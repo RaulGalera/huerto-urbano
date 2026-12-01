@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colores, estilos } from '../estilos';
 import { useCuenta } from '../cuenta';
@@ -8,7 +8,7 @@ import Casilla from '../componentes/Casilla';
 import Legal from './Legal';
 import { IDIOMAS, idioma, ponerIdioma, t } from '../idioma';
 
-function Campo({ etiqueta, valor, onCambio, secreto, ejemplo }) {
+function Campo({ etiqueta, valor, onCambio, secreto, ejemplo, onEnviar }) {
   return (
     <View>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
@@ -22,6 +22,8 @@ function Campo({ etiqueta, valor, onCambio, secreto, ejemplo }) {
         autoCorrect={false}
         placeholder={ejemplo}
         placeholderTextColor={colores.gris}
+        onSubmitEditing={onEnviar}
+        returnKeyType={onEnviar ? 'go' : 'next'}
       />
     </View>
   );
@@ -83,8 +85,8 @@ export default function Login() {
 
         {modo === 'registro' ? <Campo etiqueta={t('Nombre')} valor={nombre} onCambio={setNombre} ejemplo={t('Ej: Ana')} /> : null}
         <Campo etiqueta={t('Usuario')} valor={usuario} onCambio={setUsuario} ejemplo={t('Ej: ana')} />
-        <Campo etiqueta={t('Contrasena')} valor={contrasena} onCambio={setContrasena} secreto />
-        {modo === 'registro' ? <Campo etiqueta={t('Repetir contrasena')} valor={repetir} onCambio={setRepetir} secreto /> : null}
+        <Campo etiqueta={t('Contrasena')} valor={contrasena} onCambio={setContrasena} secreto onEnviar={modo === 'entrar' ? enviar : undefined} />
+        {modo === 'registro' ? <Campo etiqueta={t('Repetir contrasena')} valor={repetir} onCambio={setRepetir} secreto onEnviar={enviar} /> : null}
         {modo === 'registro' ? (
           <View>
             <Text style={estilos.etiqueta}>{t('Idioma de la app')}</Text>
@@ -97,7 +99,7 @@ export default function Login() {
         {error ? <Text style={{ color: colores.rojo, marginTop: 14 }}>{t(error)}</Text> : null}
 
         <Pressable accessibilityRole="button" accessibilityState={{ busy: ocupado }} style={[estilos.boton, { marginTop: 24, opacity: ocupado ? 0.6 : 1 }]} onPress={enviar}>
-          <Text style={estilos.botonTexto}>{t(modo === 'entrar' ? 'Entrar' : 'Crear cuenta')}</Text>
+          {ocupado ? <ActivityIndicator color={colores.blanco} /> : <Text style={estilos.botonTexto}>{t(modo === 'entrar' ? 'Entrar' : 'Crear cuenta')}</Text>}
         </Pressable>
         <Pressable accessibilityRole="button" style={{ marginTop: 18, alignItems: 'center', padding: 6 }} onPress={cambiarModo}>
           <Text style={{ color: colores.verde, fontWeight: '600' }}>
