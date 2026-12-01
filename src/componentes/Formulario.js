@@ -63,7 +63,7 @@ function prepararInicial(campos, inicial) {
   return v;
 }
 
-export default function Formulario({ titulo, campos, inicial, onGuardar, onCerrar, onBorrar, ayuda }) {
+export default function Formulario({ titulo, campos, inicial, onGuardar, onCerrar, onBorrar, ayuda, validar }) {
   const [valores, setValores] = useState(() => prepararInicial(campos, inicial));
   const [error, setError] = useState('');
 
@@ -99,6 +99,11 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         limpio[c.clave] = f;
       }
     }
+    const fallo = validar ? validar(limpio) : null;
+    if (fallo) {
+      setError(fallo);
+      return;
+    }
     onGuardar(limpio);
   }
 
@@ -129,7 +134,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
             {c.tipo === 'desplegable' ? (
               <Desplegable opciones={c.opciones} valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
             ) : c.tipo === 'fecha' ? (
-              <SelectorFecha valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
+              <SelectorFecha valor={valores[c.clave]} desde={c.desde ? valores[c.desde] : null} onCambio={(v) => cambiar(c.clave, v)} />
             ) : c.tipo === 'chips' ? (
               <Chips opciones={c.opciones} valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
             ) : (

@@ -78,6 +78,8 @@ const textos = {
     'Todavia no hay nada. Pulsa el boton de abajo.': 'Nothing here yet. Tap the button below.',
     'No hay opciones. Crea primero el dato necesario.': 'No options. Create the needed item first.',
     'Falta rellenar:': 'Missing field:',
+    'La fecha de fin no puede ser anterior a la de inicio': 'The end date cannot be before the start date',
+    'La cosecha no puede ser anterior a la siembra': 'The harvest cannot be before the sowing',
     'tiene que ser un numero': 'must be a number',
     'tiene que ser una fecha DD/MM/AAAA': 'must be a date DD/MM/YYYY',
     'DD/MM/AAAA': 'DD/MM/YYYY',

@@ -19,7 +19,7 @@ function confirmar(mensaje, accion) {
   ]);
 }
 
-export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloNuevo, tituloEditar, campos, nuevo, items, renderTitulo, renderTexto, renderDato, avisoBorrar, filtros = [], resumen, accion, ayuda }) {
+export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloNuevo, tituloEditar, campos, nuevo, items, renderTitulo, renderTexto, renderDato, avisoBorrar, filtros = [], resumen, accion, ayuda, validar }) {
   const { guardar, borrar } = useDatos();
   const [editando, setEditando] = useState(null);
   const [busqueda, setBusqueda] = useState('');
@@ -108,6 +108,7 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
           titulo={editando.id ? tituloEditar : tituloNuevo || textoNuevo}
           campos={campos}
           ayuda={ayuda}
+          validar={validar}
           inicial={editando}
           onCerrar={() => setEditando(null)}
           onGuardar={(v) => {

@@ -16,8 +16,8 @@ function aIso(anio, mes, dia) {
   return anio + '-' + String(mes + 1).padStart(2, '0') + '-' + String(dia).padStart(2, '0');
 }
 
-function Calendario({ inicial, onElegir, onCerrar }) {
-  const base = inicial || hoyIso();
+function Calendario({ inicial, desde, onElegir, onCerrar }) {
+  const base = inicial || desde || hoyIso();
   const [anio, setAnio] = useState(Number(base.slice(0, 4)));
   const [mes, setMes] = useState(Number(base.slice(5, 7)) - 1);
   const hoy = hoyIso();
@@ -96,7 +96,7 @@ function Calendario({ inicial, onElegir, onCerrar }) {
   );
 }
 
-export default function SelectorFecha({ valor, onCambio }) {
+export default function SelectorFecha({ valor, onCambio, desde }) {
   const [abierto, setAbierto] = useState(false);
   const iso = leerFecha(valor || '');
   return (
@@ -108,6 +108,7 @@ export default function SelectorFecha({ valor, onCambio }) {
       {abierto ? (
         <Calendario
           inicial={iso}
+          desde={desde ? leerFecha(desde) : null}
           onCerrar={() => setAbierto(false)}
           onElegir={(f) => {
             onCambio(verFecha(f));

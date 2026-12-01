@@ -40,6 +40,10 @@ export default function Cosechas() {
       nuevo={() => ({ siembraId: undefined, fecha: hoy(), kilos: '', notas: '' })}
       filtros={filtros}
       resumen={resumen}
+      validar={(v) => {
+        const s = siembra(v);
+        return s && v.fecha < s.fecha ? t('La cosecha no puede ser anterior a la siembra') + ' (' + verFecha(s.fecha) + ')' : null;
+      }}
       items={ordenarPorFecha(datos.cosechas)}
       renderTitulo={(c) => (siembra(c) ? siembra(c).cultivo : t('Siembra borrada')) + ' - ' + numero(c.kilos) + ' kg'}
       renderTexto={(c) => [(siembra(c) ? nombrePor(datos.parcelas, siembra(c).parcelaId) + ' - ' : '') + verFecha(c.fecha)]}

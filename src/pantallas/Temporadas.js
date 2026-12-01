@@ -25,7 +25,7 @@ export default function Temporadas() {
   const campos = [
     { clave: 'nombre', etiqueta: t('Nombre'), tipo: 'texto', obligatorio: true, ejemplo: t('Ej: Primavera 2026') },
     { clave: 'inicio', etiqueta: t('Fecha de inicio'), tipo: 'fecha', obligatorio: true },
-    { clave: 'fin', etiqueta: t('Fecha de fin'), tipo: 'fecha', obligatorio: true },
+    { clave: 'fin', etiqueta: t('Fecha de fin'), tipo: 'fecha', obligatorio: true, desde: 'inicio' },
   ];
   const accion =
     datos.temporadas.length > 1 ? (
@@ -56,6 +56,7 @@ export default function Temporadas() {
         renderTexto={(tem) => [verFecha(tem.inicio) + ' - ' + verFecha(tem.fin), balance(tem)]}
         renderDato={(tem) => (tem.inicio <= f && f <= tem.fin ? { texto: t('Actual'), color: colores.verde } : null)}
         avisoBorrar={t('Se borraran tambien las siembras y cosechas de esta temporada. Continuar?')}
+        validar={(v) => (v.fin < v.inicio ? t('La fecha de fin no puede ser anterior a la de inicio') : null)}
       />
       {comparando ? <Comparar datos={datos} config={config} onCerrar={() => setComparando(false)} /> : null}
     </>
