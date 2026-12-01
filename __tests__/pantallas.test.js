@@ -162,6 +162,15 @@ describe('Login', () => {
     expect(await screen.findByText('Dentro Administrador')).toBeTruthy();
   });
 
+  test('se entra pulsando Intro en la contrasena', async () => {
+    await render(<CuentaProvider><Prueba /></CuentaProvider>);
+    await screen.findByText('Entrar');
+    await escribir('Usuario', 'admin');
+    await escribir('Contrasena', 'admin123');
+    await fireEvent(screen.getByLabelText('Contrasena'), 'submitEditing');
+    expect(await screen.findByText('Dentro Administrador')).toBeTruthy();
+  });
+
   test('el registro pide la edad y aceptar la privacidad', async () => {
     await render(<CuentaProvider><Prueba /></CuentaProvider>);
     await fireEvent.press(await screen.findByText('No tengo cuenta, quiero registrarme'));
@@ -214,4 +223,28 @@ test('Formulario muestra los consejos segun lo que se escribe', async () => {
   expect(screen.queryByText('Se lleva mal con Patata')).toBeNull();
   await fireEvent.changeText(screen.getByDisplayValue(''), 'Tomate');
   expect(screen.getByText('Se lleva mal con Patata')).toBeTruthy();
+});
+
+test('Formulario no guarda si la validacion falla', async () => {
+  const onGuardar = jest.fn();
+  const campos = [
+    { clave: 'inicio', etiqueta: 'Inicio', tipo: 'fecha' },
+    { clave: 'fin', etiqueta: 'Fin', tipo: 'fecha', desde: 'inicio' },
+  ];
+  const validar = (v) => (v.fin < v.inicio ? 'Fin antes de inicio' : null);
+  await render(<Formulario titulo="Temporada" campos={campos} inicial={{ inicio: '2026-12-10', fin: '2026-12-05' }} validar={validar} onGuardar={onGuardar} onCerrar={() => {}} />);
+  await fireEvent.press(screen.getByText('Guardar'));
+  expect(screen.getByText('Fin antes de inicio')).toBeTruthy();
+  expect(onGuardar).not.toHaveBeenCalled();
+});
+
+test('Formulario guarda las fechas en formato ISO si la validacion pasa', async () => {
+  const onGuardar = jest.fn();
+  const campos = [
+    { clave: 'inicio', etiqueta: 'Inicio', tipo: 'fecha' },
+    { clave: 'fin', etiqueta: 'Fin', tipo: 'fecha' },
+  ];
+  await render(<Formulario titulo="Temporada" campos={campos} inicial={{ inicio: '2026-12-01', fin: '2026-12-05' }} validar={(v) => (v.fin < v.inicio ? 'mal' : null)} onGuardar={onGuardar} onCerrar={() => {}} />);
+  await fireEvent.press(screen.getByText('Guardar'));
+  expect(onGuardar).toHaveBeenCalledWith({ inicio: '2026-12-01', fin: '2026-12-05' });
 });
