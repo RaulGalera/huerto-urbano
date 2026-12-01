@@ -1,6 +1,6 @@
 # Cumplimiento legal de Huerto Urbano
 
-Este documento resume que leyes afectan a la app, que hace ya la app para cumplirlas y y como lo cumple la API REST en AWS.
+Este documento resume que leyes afectan a la app, que hace ya la app para cumplirlas y como lo cumple la API REST en AWS.
 
 ## Leyes y normas que se aplican
 
@@ -38,7 +38,7 @@ La API esta en `backend/` y se monta con AWS SAM.
 - Pagina web publica `/borrar-cuenta` para borrar la cuenta sin tener la app instalada, como pide Google Play.
 - Logs de CloudWatch que se borran solos a los 90 dias y sin datos personales (solo el tipo de error).
 - Ninguna clave en el repositorio. En la app solo van la URL de la API y el id del cliente de Cognito, que son publicos, en un `.env` que no se sube.
-- Pendiente: registro de actividades de tratamiento, un documento corto con que datos se tratan, para que, donde y cuanto tiempo.
+- Registro de actividades de tratamiento (art. 30 RGPD) en [registro-tratamiento.md](registro-tratamiento.md): que datos se tratan, para que, donde y cuanto tiempo.
 
 ## Fuentes
 
