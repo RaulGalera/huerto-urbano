@@ -1,0 +1,29 @@
+export function crearAlmacenMemoria() {
+  const filas = new Map();
+  const clave = (pk, sk) => pk + '|' + sk;
+
+  return {
+    async leer(pk, sk) {
+      const f = filas.get(clave(pk, sk));
+      return f ? structuredClone(f.datos) : null;
+    },
+    async leerTodo(pk) {
+      return [...filas.values()].filter((f) => f.pk === pk).map((f) => ({ sk: f.sk, datos: structuredClone(f.datos) }));
+    },
+    async escribir(pk, sk, datos) {
+      filas.set(clave(pk, sk), { pk, sk, datos: structuredClone(datos) });
+    },
+    async borrar(pk, sk) {
+      filas.delete(clave(pk, sk));
+    },
+    async escribirVarios(pk, lista) {
+      lista.forEach((x) => filas.set(clave(pk, x.sk), { pk, sk: x.sk, datos: structuredClone(x.datos) }));
+    },
+    async borrarVarios(pk, sks) {
+      sks.forEach((sk) => filas.delete(clave(pk, sk)));
+    },
+    async leerPerfiles() {
+      return [...filas.values()].filter((f) => f.sk === 'PERFIL').map((f) => ({ pk: f.pk, datos: structuredClone(f.datos) }));
+    },
+  };
+}

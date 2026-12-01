@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { crearAlmacenDynamo } from '../src/almacen-dynamo.js';
+
+test('leerTodo sigue las paginas de DynamoDB', async () => {
+  const llamadas = [];
+  const paginas = [
+    { Items: [{ pk: 'U#a', sk: 'parcelas#1', datos: { id: '1' } }], LastEvaluatedKey: { pk: 'U#a', sk: 'parcelas#1' } },
+    { Items: [{ pk: 'U#a', sk: 'parcelas#2', datos: { id: '2' } }] },
+  ];
+  const almacen = crearAlmacenDynamo({ tabla: 'T', enviar: async (n, e) => (llamadas.push([n, e]), paginas.shift()) });
+  const filas = await almacen.leerTodo('U#a');
+  assert.deepEqual(filas.map((f) => f.sk), ['parcelas#1', 'parcelas#2']);
+  assert.equal(llamadas[1][1].ExclusiveStartKey.sk, 'parcelas#1');
+});
+
+test('escribirVarios va en lotes de 25 y reintenta lo que queda pendiente', async () => {
+  const lotes = [];
+  let primera = true;
+  const almacen = crearAlmacenDynamo({
+    tabla: 'T',
+    esperar: async () => {},
+    enviar: async (n, e) => {
+      const peticiones = e.RequestItems.T;
+      lotes.push(peticiones.length);
+      if (primera) {
+        primera = false;
+        return { UnprocessedItems: { T: peticiones.slice(0, 3) } };
+      }
+      return {};
+    },
+  });
+  const lista = Array.from({ length: 60 }, (_, i) => ({ sk: 'riegos#' + i, datos: { id: String(i) } }));
+  await almacen.escribirVarios('U#a', lista);
+  assert.deepEqual(lotes, [25, 3, 25, 10]);
+});
+
+test('si DynamoDB nunca acepta da error', async () => {
+  const almacen = crearAlmacenDynamo({ tabla: 'T', esperar: async () => {}, enviar: async (n, e) => ({ UnprocessedItems: e.RequestItems }) });
+  await assert.rejects(almacen.borrarVarios('U#a', ['x']));
+});
+
+test('leer devuelve null si no existe', async () => {
+  const almacen = crearAlmacenDynamo({ tabla: 'T', enviar: async () => ({}) });
+  assert.equal(await almacen.leer('U#a', 'PERFIL'), null);
+});

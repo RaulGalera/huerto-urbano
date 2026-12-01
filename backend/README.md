@@ -1,0 +1,79 @@
+# API de Huerto Urbano
+
+API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway (HTTP API), una Lambda en Node.js 22, DynamoDB y Cognito para las cuentas. Todo se crea con la plantilla `template.yaml` de AWS SAM, asi que se puede montar y borrar con un comando.
+
+## Como esta hecha
+
+- `src/api.js`: recibe la peticion, mira quien es el usuario por el token de Cognito y hace lo que toque.
+- `src/validar.js`: comprueba los datos que llegan (campos permitidos, fechas, numeros, ids).
+- `src/almacen-dynamo.js`: lee y escribe en DynamoDB. `src/almacen-memoria.js` hace lo mismo en memoria para las pruebas.
+- `src/handler.js`: punto de entrada de la Lambda.
+- `src/alta.js`: confirma solo las cuentas nuevas, porque la app no pide email.
+
+En DynamoDB hay una sola tabla. Cada fila tiene `pk` (el usuario, `U#<id>`) y `sk` (que es: `PERFIL`, `AJUSTES` o `parcelas#<id>`, `siembras#<id>`...). Asi cada usuario solo puede leer sus filas, porque el id sale siempre del token y nunca de lo que manda la app. La configuracion del admin va en `pk = CONFIG`.
+
+## Rutas
+
+Todas necesitan la cabecera `Authorization` con el token de Cognito.
+
+| Metodo | Ruta | Que hace |
+| --- | --- | --- |
+| GET | /yo | Mi perfil (se crea la primera vez) |
+| PATCH | /yo | Cambiar nombre, idioma, tema, tamano de texto, avisos, bienvenida o aceptacion legal |
+| DELETE | /yo | Borrar mi cuenta y todos mis datos |
+| GET | /yo/datos | Todos mis datos en JSON (para cargar la app y para exportar) |
+| GET, POST | /temporadas, /parcelas, /siembras, /riegos, /cosechas | Listar y crear |
+| PUT, DELETE | /<lista>/<id> | Editar y borrar (al borrar se borra lo que cuelga, igual que en la app) |
+| PUT | /ajustes | Guardar los ajustes (ciudad, lluvias) |
+| POST | /importar | Subir los datos que habia en el movil. Sustituye lo que haya en la nube |
+| GET | /config | Precios, agua e impuestos |
+| PUT | /config | Cambiar la configuracion (solo admin) |
+| GET | /usuarios | Lista de usuarios (solo admin) |
+| PATCH, DELETE | /usuarios/<id> | Cambiar el rol o borrar un usuario (solo admin) |
+
+## Pruebas
+
+No hace falta AWS ni instalar nada, se usa el test runner de Node:
+
+```
+cd backend
+npm test
+```
+
+## Desplegar en el AWS Academy Learner Lab
+
+1. Arranca el lab (Start Lab) y abre la consola de AWS cuando el punto este en verde.
+2. Abre CloudShell (region us-east-1) y descarga el repo:
+
+```
+git clone https://github.com/RaulGalera/huerto-urbano.git
+cd huerto-urbano/backend
+```
+
+3. Despliega. En el lab no se pueden crear roles, por eso se usa LabRole:
+
+```
+ROL=$(aws iam get-role --role-name LabRole --query Role.Arn --output text)
+sam deploy --stack-name huerto-api --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides RolLambda=$ROL --no-confirm-changeset
+```
+
+Al terminar salen `UrlApi`, `UserPoolId` y `ClienteId`. No son secretos, la app los necesita para conectarse.
+
+4. Para hacer admin a un usuario despues de registrarlo:
+
+```
+aws cognito-idp admin-add-user-to-group --user-pool-id <UserPoolId> --username <usuario> --group-name admin
+```
+
+5. Para borrarlo todo y no gastar saldo: `sam delete --stack-name huerto-api`.
+
+Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app solo lleva la URL de la API y los ids de Cognito.
+
+## RGPD
+
+- Contrasenas en Cognito, nunca en la tabla.
+- Tabla cifrada y todo por HTTPS.
+- Borrar la cuenta borra los datos y la cuenta de Cognito.
+- Exportar con `GET /yo/datos`.
+- Logs sin datos personales y que se borran a los 90 dias.
+- En el lab la region es us-east-1. En produccion iria en la UE (eu-west-1 o eu-south-2), solo cambia la region al desplegar.

@@ -1,0 +1,151 @@
+import { Fallo } from './fallo.js';
+
+export const TIPOS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas'];
+
+const ESQUEMAS = {
+  temporadas: { nombre: ['texto', true], inicio: ['fecha', true], fin: ['fecha'], notas: ['largo'] },
+  parcelas: { nombre: ['texto', true], metros: ['numero'], ubicacion: ['texto'], aireLibre: ['sino'], gastos: ['numero'], notas: ['largo'] },
+  siembras: { cultivo: ['texto', true], parcelaId: ['id', true], temporadaId: ['id', true], fecha: ['fecha', true], cantidad: ['numero'], notas: ['largo'] },
+  riegos: { parcelaId: ['id', true], fecha: ['fecha', true], litros: ['numero'], metodo: ['texto'], notas: ['largo'] },
+  cosechas: { siembraId: ['id', true], fecha: ['fecha', true], kilos: ['numero', true], notas: ['largo'] },
+};
+
+const MAX_ELEMENTOS = 5000;
+const MAX_AJUSTES = 20000;
+
+export function esId(v) {
+  return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v);
+}
+
+function esFecha(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(v + 'T00:00:00Z');
+  return !isNaN(d) && d.toISOString().slice(0, 10) === v;
+}
+
+function vacio(v) {
+  return v === undefined || v === null || v === '';
+}
+
+function valor(tipo, campo, v) {
+  if (tipo === 'texto' || tipo === 'largo') {
+    if (typeof v !== 'string') throw new Fallo(400, campo + ' tiene que ser texto');
+    const limpio = v.trim();
+    if (limpio.length > (tipo === 'texto' ? 100 : 2000)) throw new Fallo(400, campo + ' es demasiado largo');
+    return limpio;
+  }
+  if (tipo === 'fecha') {
+    if (!esFecha(v)) throw new Fallo(400, campo + ' tiene que ser una fecha AAAA-MM-DD');
+    return v;
+  }
+  if (tipo === 'numero') {
+    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 10000000) throw new Fallo(400, campo + ' tiene que ser un numero positivo');
+    return v;
+  }
+  if (tipo === 'id') {
+    if (!esId(v)) throw new Fallo(400, campo + ' no es un id valido');
+    return v;
+  }
+  if (tipo === 'sino') {
+    if (v !== 'si' && v !== 'no') throw new Fallo(400, campo + ' tiene que ser si o no');
+    return v;
+  }
+  throw new Fallo(500, 'Tipo desconocido');
+}
+
+function esObjeto(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+export function validarElemento(tipo, cuerpo) {
+  const esquema = ESQUEMAS[tipo];
+  if (!esquema) throw new Fallo(404, 'Ruta no encontrada');
+  if (!esObjeto(cuerpo)) throw new Fallo(400, 'El cuerpo tiene que ser un objeto JSON');
+  const limpio = {};
+  Object.keys(cuerpo).forEach((campo) => {
+    if (campo === 'id') return;
+    if (!esquema[campo]) throw new Fallo(400, 'Campo no permitido: ' + campo);
+  });
+  Object.keys(esquema).forEach((campo) => {
+    const [tipoCampo, obligatorio] = esquema[campo];
+    const v = cuerpo[campo];
+    if (vacio(v)) {
+      if (obligatorio) throw new Fallo(400, 'Falta ' + campo);
+      return;
+    }
+    limpio[campo] = valor(tipoCampo, campo, v);
+    if (obligatorio && limpio[campo] === '') throw new Fallo(400, 'Falta ' + campo);
+  });
+  return limpio;
+}
+
+const PERFIL = {
+  nombre: (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 60,
+  idioma: (v) => v === 'es' || v === 'en',
+  tema: (v) => v === 'claro' || v === 'oscuro' || v === 'sistema',
+  texto: (v) => v === 'normal' || v === 'grande' || v === 'enorme',
+  avisos: (v) => typeof v === 'boolean',
+  bienvenida: (v) => typeof v === 'boolean',
+  legal: (v) => esObjeto(v) && typeof v.version === 'string' && v.version.length <= 20 && typeof v.fecha === 'string' && v.fecha.length <= 40 && Object.keys(v).length === 2,
+};
+
+export function validarPerfil(cuerpo) {
+  if (!esObjeto(cuerpo)) throw new Fallo(400, 'El cuerpo tiene que ser un objeto JSON');
+  const cambios = {};
+  Object.keys(cuerpo).forEach((campo) => {
+    if (!PERFIL[campo]) throw new Fallo(400, 'Campo no permitido: ' + campo);
+    if (!PERFIL[campo](cuerpo[campo])) throw new Fallo(400, 'Valor no valido en ' + campo);
+    cambios[campo] = typeof cuerpo[campo] === 'string' ? cuerpo[campo].trim() : cuerpo[campo];
+  });
+  return cambios;
+}
+
+export function validarAjustes(cuerpo) {
+  if (!esObjeto(cuerpo)) throw new Fallo(400, 'Los ajustes tienen que ser un objeto JSON');
+  if (JSON.stringify(cuerpo).length > MAX_AJUSTES) throw new Fallo(413, 'Los ajustes son demasiado grandes');
+  return cuerpo;
+}
+
+export function validarConfig(cuerpo) {
+  if (!esObjeto(cuerpo)) throw new Fallo(400, 'La configuracion tiene que ser un objeto JSON');
+  const limpio = {};
+  Object.keys(cuerpo).forEach((campo) => {
+    const v = cuerpo[campo];
+    if (campo === 'precioAgua' || campo === 'impuestos') {
+      if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 1000) throw new Fallo(400, 'Valor no valido en ' + campo);
+    } else if (campo === 'versionPrecios') {
+      if (!Number.isInteger(v) || v < 0) throw new Fallo(400, 'Valor no valido en versionPrecios');
+    } else if (campo === 'precios') {
+      if (!esObjeto(v) || Object.keys(v).length > 200) throw new Fallo(400, 'Valor no valido en precios');
+      Object.keys(v).forEach((k) => {
+        if (k.length > 40 || typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < 0 || v[k] > 1000) throw new Fallo(400, 'Precio no valido: ' + k);
+      });
+    } else {
+      throw new Fallo(400, 'Campo no permitido: ' + campo);
+    }
+    limpio[campo] = v;
+  });
+  return limpio;
+}
+
+export function validarImportacion(cuerpo) {
+  if (!esObjeto(cuerpo)) throw new Fallo(400, 'El cuerpo tiene que ser un objeto JSON');
+  const elementos = [];
+  Object.keys(cuerpo).forEach((clave) => {
+    if (clave !== 'ajustes' && !TIPOS.includes(clave)) throw new Fallo(400, 'Lista no permitida: ' + clave);
+  });
+  TIPOS.forEach((tipo) => {
+    const lista = cuerpo[tipo] === undefined ? [] : cuerpo[tipo];
+    if (!Array.isArray(lista)) throw new Fallo(400, tipo + ' tiene que ser una lista');
+    const vistos = new Set();
+    lista.forEach((x) => {
+      if (!esObjeto(x) || !esId(x.id)) throw new Fallo(400, 'Hay un elemento sin id valido en ' + tipo);
+      if (vistos.has(x.id)) throw new Fallo(400, 'Id repetido en ' + tipo + ': ' + x.id);
+      vistos.add(x.id);
+      elementos.push({ tipo, id: x.id, datos: { id: x.id, ...validarElemento(tipo, x) } });
+    });
+  });
+  if (elementos.length > MAX_ELEMENTOS) throw new Fallo(413, 'Demasiados datos para importar de una vez');
+  const ajustes = cuerpo.ajustes === undefined ? null : validarAjustes(cuerpo.ajustes);
+  return { elementos, ajustes };
+}

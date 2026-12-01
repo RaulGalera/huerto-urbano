@@ -1,0 +1,156 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: API REST de Huerto Urbano (API Gateway, Lambda, DynamoDB y Cognito)
+
+Parameters:
+  RolLambda:
+    Type: String
+    Description: ARN del rol que usan las Lambda. En el Learner Lab es arn:aws:iam::<cuenta>:role/LabRole
+  OrigenesPermitidos:
+    Type: CommaDelimitedList
+    Default: '*'
+    Description: Origenes web que pueden llamar a la API (CORS)
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    MemorySize: 256
+    Timeout: 10
+
+Resources:
+  Tabla:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+
+  Usuarios:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub '${AWS::StackName}-usuarios'
+      UsernameConfiguration:
+        CaseSensitive: false
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: false
+          RequireUppercase: false
+          RequireNumbers: true
+          RequireSymbols: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: admin_only
+            Priority: 1
+      LambdaConfig:
+        PreSignUp: !GetAtt FuncionAlta.Arn
+
+  ClienteApp:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Usuarios
+      ClientName: app
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 1
+      IdTokenValidity: 1
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: hours
+        IdToken: hours
+        RefreshToken: days
+
+  GrupoAdmin:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref Usuarios
+      GroupName: admin
+
+  FuncionAlta:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/alta.handler
+      Role: !Ref RolLambda
+      LoggingConfig:
+        LogGroup: !Ref LogsAlta
+
+  PermisoAlta:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref FuncionAlta
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt Usuarios.Arn
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: !Ref OrigenesPermitidos
+        AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+        AllowHeaders: [authorization, content-type]
+        MaxAge: 600
+      Auth:
+        DefaultAuthorizer: Cognito
+        Authorizers:
+          Cognito:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${Usuarios}'
+              audience:
+                - !Ref ClienteApp
+
+  FuncionApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/handler.handler
+      Role: !Ref RolLambda
+      LoggingConfig:
+        LogGroup: !Ref LogsApi
+      Environment:
+        Variables:
+          TABLA: !Ref Tabla
+          USER_POOL_ID: !Ref Usuarios
+      Events:
+        Todo:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /{proxy+}
+            Method: ANY
+
+  LogsApi:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 90
+
+  LogsAlta:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 90
+
+Outputs:
+  UrlApi:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  UserPoolId:
+    Value: !Ref Usuarios
+  ClienteId:
+    Value: !Ref ClienteApp
+  Tabla:
+    Value: !Ref Tabla

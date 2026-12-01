@@ -1,0 +1,217 @@
+import { Fallo } from './fallo.js';
+import { TIPOS, esId, validarAjustes, validarConfig, validarElemento, validarImportacion, validarPerfil } from './validar.js';
+
+const CONFIG = 'CONFIG';
+const MAX_CUERPO = 1000000;
+
+function pkDe(sub) {
+  return 'U#' + sub;
+}
+
+function respuesta(estado, cuerpo) {
+  if (cuerpo === undefined) return { statusCode: estado };
+  return { statusCode: estado, headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) };
+}
+
+function leerCuerpo(evento) {
+  if (!evento.body) return undefined;
+  const texto = evento.isBase64Encoded ? Buffer.from(evento.body, 'base64').toString('utf8') : evento.body;
+  if (texto.length > MAX_CUERPO) throw new Fallo(413, 'La peticion es demasiado grande');
+  try {
+    return JSON.parse(texto);
+  } catch {
+    throw new Fallo(400, 'El cuerpo no es JSON valido');
+  }
+}
+
+function gruposDe(claims) {
+  const g = claims['cognito:groups'];
+  if (Array.isArray(g)) return g;
+  if (typeof g === 'string') return g.replace(/[[\]]/g, '').split(/[\s,]+/).filter(Boolean);
+  return [];
+}
+
+function quienEs(evento) {
+  const claims = evento.requestContext && evento.requestContext.authorizer && evento.requestContext.authorizer.jwt && evento.requestContext.authorizer.jwt.claims;
+  if (!claims || !claims.sub) throw new Fallo(401, 'Falta iniciar sesion');
+  const usuario = claims['cognito:username'] || claims.username || claims.sub;
+  return { sub: claims.sub, pk: pkDe(claims.sub), usuario, nombre: claims.name, admin: gruposDe(claims).includes('admin') };
+}
+
+function soloAdmin(yo) {
+  if (!yo.admin) throw new Fallo(403, 'Solo para administradores');
+}
+
+function agrupar(filas) {
+  const datos = { perfil: null, temporadas: [], parcelas: [], siembras: [], riegos: [], cosechas: [], ajustes: {} };
+  filas.forEach((f) => {
+    if (f.sk === 'PERFIL') datos.perfil = f.datos;
+    else if (f.sk === 'AJUSTES') datos.ajustes = f.datos;
+    else {
+      const tipo = f.sk.split('#')[0];
+      if (datos[tipo]) datos[tipo].push(f.datos);
+    }
+  });
+  return datos;
+}
+
+function arrastrados(datos, tipo, id) {
+  const sks = [tipo + '#' + id];
+  let siembras = [];
+  if (tipo === 'parcelas') {
+    siembras = datos.siembras.filter((s) => s.parcelaId === id);
+    datos.riegos.filter((r) => r.parcelaId === id).forEach((r) => sks.push('riegos#' + r.id));
+  }
+  if (tipo === 'temporadas') siembras = datos.siembras.filter((s) => s.temporadaId === id);
+  if (tipo === 'siembras') siembras = [{ id }];
+  const ids = new Set(siembras.map((s) => s.id));
+  siembras.forEach((s) => s.id !== id && sks.push('siembras#' + s.id));
+  datos.cosechas.filter((c) => ids.has(c.siembraId)).forEach((c) => sks.push('cosechas#' + c.id));
+  return sks;
+}
+
+async function perfilDe(yo, almacen, ahora) {
+  const guardado = await almacen.leer(yo.pk, 'PERFIL');
+  const rol = yo.admin ? 'admin' : 'usuario';
+  if (guardado && guardado.rol === rol) return guardado;
+  const perfil = guardado ? { ...guardado, rol } : { usuario: yo.usuario, nombre: yo.nombre || yo.usuario, rol, creado: ahora() };
+  await almacen.escribir(yo.pk, 'PERFIL', perfil);
+  return perfil;
+}
+
+async function quedaOtroAdmin(almacen, pk) {
+  const perfiles = await almacen.leerPerfiles();
+  return perfiles.some((p) => p.pk !== pk && p.datos.rol === 'admin');
+}
+
+async function borrarTodo(almacen, pk) {
+  const filas = await almacen.leerTodo(pk);
+  await almacen.borrarVarios(pk, filas.map((f) => f.sk));
+}
+
+async function atender(evento, { almacen, cuentas, nuevoId, ahora }) {
+  const metodo = evento.requestContext.http.method;
+  const partes = (evento.rawPath || '/').split('/').filter(Boolean).map(decodeURIComponent);
+  const yo = quienEs(evento);
+  const miPerfil = await perfilDe(yo, almacen, ahora);
+  const [a, b, c] = partes;
+  const cuerpo = () => leerCuerpo(evento);
+
+  if (a === 'yo' && !b) {
+    if (metodo === 'GET') return respuesta(200, miPerfil);
+    if (metodo === 'PATCH') {
+      const cambios = validarPerfil(cuerpo());
+      const perfil = { ...miPerfil, ...cambios };
+      await almacen.escribir(yo.pk, 'PERFIL', perfil);
+      return respuesta(200, perfil);
+    }
+    if (metodo === 'DELETE') {
+      if (yo.admin && !(await quedaOtroAdmin(almacen, yo.pk))) throw new Fallo(409, 'Tiene que quedar al menos un administrador');
+      await borrarTodo(almacen, yo.pk);
+      await cuentas.borrar(yo.usuario);
+      return respuesta(204);
+    }
+  }
+
+  if (a === 'yo' && b === 'datos' && !c && metodo === 'GET') {
+    return respuesta(200, agrupar(await almacen.leerTodo(yo.pk)));
+  }
+
+  if (a === 'ajustes' && !b && metodo === 'PUT') {
+    const ajustes = validarAjustes(cuerpo());
+    await almacen.escribir(yo.pk, 'AJUSTES', ajustes);
+    return respuesta(200, ajustes);
+  }
+
+  if (a === 'importar' && !b && metodo === 'POST') {
+    const { elementos, ajustes } = validarImportacion(cuerpo());
+    const antes = (await almacen.leerTodo(yo.pk)).filter((f) => f.sk !== 'PERFIL' && (ajustes || f.sk !== 'AJUSTES'));
+    await almacen.borrarVarios(yo.pk, antes.map((f) => f.sk));
+    const filas = elementos.map((e) => ({ sk: e.tipo + '#' + e.id, datos: e.datos }));
+    if (ajustes) filas.push({ sk: 'AJUSTES', datos: ajustes });
+    await almacen.escribirVarios(yo.pk, filas);
+    return respuesta(200, { importados: elementos.length });
+  }
+
+  if (a === 'config' && !b) {
+    if (metodo === 'GET') return respuesta(200, (await almacen.leer(CONFIG, 'GLOBAL')) || {});
+    if (metodo === 'PUT') {
+      soloAdmin(yo);
+      const config = validarConfig(cuerpo());
+      await almacen.escribir(CONFIG, 'GLOBAL', config);
+      return respuesta(200, config);
+    }
+  }
+
+  if (a === 'usuarios' && !c) {
+    soloAdmin(yo);
+    if (!b && metodo === 'GET') {
+      const perfiles = await almacen.leerPerfiles();
+      return respuesta(200, perfiles.map((p) => ({ id: p.pk.slice(2), ...p.datos })));
+    }
+    if (b) {
+      const pk = pkDe(b);
+      if (pk === yo.pk) throw new Fallo(409, 'No puedes cambiar ni borrar tu propio usuario desde aqui');
+      const perfil = await almacen.leer(pk, 'PERFIL');
+      if (!perfil) throw new Fallo(404, 'Ese usuario no existe');
+      if (metodo === 'DELETE') {
+        await borrarTodo(almacen, pk);
+        await cuentas.borrar(perfil.usuario);
+        return respuesta(204);
+      }
+      if (metodo === 'PATCH') {
+        const datos = cuerpo();
+        const rol = datos && datos.rol;
+        if (rol !== 'admin' && rol !== 'usuario') throw new Fallo(400, 'El rol tiene que ser admin o usuario');
+        await cuentas.cambiarRol(perfil.usuario, rol);
+        const nuevo = { ...perfil, rol };
+        await almacen.escribir(pk, 'PERFIL', nuevo);
+        return respuesta(200, { id: b, ...nuevo });
+      }
+    }
+  }
+
+  if (TIPOS.includes(a) && !c) {
+    if (!b && metodo === 'GET') {
+      const filas = await almacen.leerTodo(yo.pk);
+      return respuesta(200, filas.filter((f) => f.sk.startsWith(a + '#')).map((f) => f.datos));
+    }
+    if (!b && metodo === 'POST') {
+      const datos = cuerpo();
+      const limpio = validarElemento(a, datos);
+      let id = datos.id;
+      if (id !== undefined && !esId(id)) throw new Fallo(400, 'id no es un id valido');
+      if (id === undefined) id = nuevoId();
+      else if (await almacen.leer(yo.pk, a + '#' + id)) throw new Fallo(409, 'Ya existe un elemento con ese id');
+      const elemento = { id, ...limpio };
+      await almacen.escribir(yo.pk, a + '#' + id, elemento);
+      return respuesta(201, elemento);
+    }
+    if (b && metodo === 'PUT') {
+      if (!esId(b)) throw new Fallo(400, 'id no es un id valido');
+      const datos = cuerpo();
+      if (datos && datos.id !== undefined && datos.id !== b) throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
+      const elemento = { id: b, ...validarElemento(a, datos) };
+      await almacen.escribir(yo.pk, a + '#' + b, elemento);
+      return respuesta(200, elemento);
+    }
+    if (b && metodo === 'DELETE') {
+      if (!esId(b)) throw new Fallo(400, 'id no es un id valido');
+      const datos = agrupar(await almacen.leerTodo(yo.pk));
+      await almacen.borrarVarios(yo.pk, arrastrados(datos, a, b));
+      return respuesta(204);
+    }
+  }
+
+  throw new Fallo(404, 'Ruta no encontrada');
+}
+
+export async function responder(evento, deps) {
+  try {
+    return await atender(evento, deps);
+  } catch (e) {
+    if (e instanceof Fallo) return respuesta(e.estado, { error: e.message });
+    (deps.registrar || console.error)('Error interno: ' + (e && e.name));
+    return respuesta(500, { error: 'Error interno' });
+  }
+}
