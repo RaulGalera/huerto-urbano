@@ -43,6 +43,7 @@ yarn-error.*
 # secretos (claves de AWS, URL privadas)
 .env
 .env.*
+!.env.example
 
 # pruebas e2e
 test-results/

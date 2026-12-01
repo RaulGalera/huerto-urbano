@@ -1,0 +1,97 @@
+import { crearNube, hayNube } from '../src/nube';
+
+const config = { api: 'https://api.ejemplo', region: 'us-east-1', cliente: 'c1' };
+
+function respuesta(status, cuerpo) {
+  return { status, ok: status >= 200 && status < 300, json: async () => cuerpo };
+}
+
+function montar(respuestas, inicial = null) {
+  const llamadas = [];
+  let sesion = inicial;
+  let reloj = 1000000;
+  const nube = crearNube({
+    config,
+    pedir: async (url, o) => {
+      llamadas.push({ url, ...o, body: o.body ? JSON.parse(o.body) : undefined });
+      const r = respuestas.shift();
+      if (r instanceof Error) throw r;
+      return r;
+    },
+    leerSesion: async () => sesion,
+    guardarSesion: async (s) => (sesion = s),
+    ahora: () => reloj,
+  });
+  return { nube, llamadas, sesion: () => sesion, avanzar: (ms) => (reloj += ms) };
+}
+
+const tokens = { AuthenticationResult: { IdToken: 'id1', RefreshToken: 'r1', ExpiresIn: 3600 } };
+
+test('hayNube necesita los tres datos', () => {
+  expect(hayNube(config)).toBe(true);
+  expect(hayNube({ ...config, api: '' })).toBe(false);
+});
+
+test('entrar guarda la sesion y la API lleva el token', async () => {
+  const m = montar([respuesta(200, tokens), respuesta(200, [{ id: 'p1' }])]);
+  await m.nube.entrar(' ana ', 'clave123');
+  expect(m.llamadas[0].headers['X-Amz-Target']).toBe('AWSCognitoIdentityProviderService.InitiateAuth');
+  expect(m.llamadas[0].body).toEqual({ ClientId: 'c1', AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: 'ana', PASSWORD: 'clave123' } });
+  expect(m.sesion()).toEqual({ token: 'id1', refresco: 'r1', caduca: 1000000 + 3600000 });
+  expect(await m.nube.api('GET', '/parcelas')).toEqual([{ id: 'p1' }]);
+  expect(m.llamadas[1].url).toBe('https://api.ejemplo/parcelas');
+  expect(m.llamadas[1].headers.Authorization).toBe('id1');
+});
+
+test('traduce los errores de Cognito', async () => {
+  const m = montar([respuesta(400, { __type: 'NotAuthorizedException' }), respuesta(400, { __type: 'UsernameExistsException' })]);
+  await expect(m.nube.entrar('ana', 'mal')).rejects.toThrow('Usuario o contrasena incorrectos');
+  await expect(m.nube.registrar('ana', 'clave123', 'Ana')).rejects.toThrow('Ese usuario ya existe');
+});
+
+test('registrar crea la cuenta y entra', async () => {
+  const m = montar([respuesta(200, {}), respuesta(200, tokens)]);
+  await m.nube.registrar('ana', 'clave123', ' Ana ');
+  expect(m.llamadas[0].body.UserAttributes).toEqual([{ Name: 'name', Value: 'Ana' }]);
+  expect(m.sesion().token).toBe('id1');
+});
+
+test('renueva el token si esta a punto de caducar', async () => {
+  const m = montar([respuesta(200, { AuthenticationResult: { IdToken: 'id2', ExpiresIn: 3600 } }), respuesta(200, {})], { token: 'id1', refresco: 'r1', caduca: 1000000 + 30000 });
+  await m.nube.api('PUT', '/ajustes', { a: 1 });
+  expect(m.llamadas[0].body.AuthFlow).toBe('REFRESH_TOKEN_AUTH');
+  expect(m.llamadas[1].headers.Authorization).toBe('id2');
+  expect(m.llamadas[1].body).toEqual({ a: 1 });
+  expect(m.sesion().refresco).toBe('r1');
+});
+
+test('si la API dice 401 renueva y repite una vez', async () => {
+  const m = montar([respuesta(401, {}), respuesta(200, { AuthenticationResult: { IdToken: 'id2', ExpiresIn: 3600 } }), respuesta(204)], { token: 'id1', refresco: 'r1', caduca: 9e12 });
+  expect(await m.nube.api('DELETE', '/parcelas/p1')).toBe(null);
+  expect(m.llamadas).toHaveLength(3);
+});
+
+test('si el refresco ya no vale cierra la sesion', async () => {
+  const m = montar([respuesta(400, { __type: 'NotAuthorizedException' })], { token: 'id1', refresco: 'r1', caduca: 0 });
+  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('Tu sesion ha caducado, vuelve a entrar');
+  expect(m.sesion()).toBe(null);
+});
+
+test('errores de la API y sin conexion', async () => {
+  const m = montar([respuesta(400, { error: 'Falta nombre' }), new Error('red')], { token: 'id1', refresco: 'r1', caduca: 9e12 });
+  await expect(m.nube.api('POST', '/parcelas', {})).rejects.toThrow('Falta nombre');
+  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('No hay conexion con el servidor');
+});
+
+test('sin sesion no llama a la API', async () => {
+  const m = montar([]);
+  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('Tienes que iniciar sesion');
+  expect(m.llamadas).toHaveLength(0);
+});
+
+test('salir borra la sesion aunque falle la red', async () => {
+  const m = montar([new Error('red')], { token: 'id1', refresco: 'r1', caduca: 9e12 });
+  await m.nube.salir();
+  expect(m.sesion()).toBe(null);
+  expect(m.llamadas[0].body).toEqual({ ClientId: 'c1', Token: 'r1' });
+});
