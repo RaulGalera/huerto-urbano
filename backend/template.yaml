@@ -134,6 +134,14 @@ Resources:
             ApiId: !Ref Api
             Path: /{proxy+}
             Method: ANY
+        Previo:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /{proxy+}
+            Method: OPTIONS
+            Auth:
+              Authorizer: NONE
 
   LogsApi:
     Type: AWS::Logs::LogGroup

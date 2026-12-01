@@ -91,6 +91,7 @@ async function borrarTodo(almacen, pk) {
 
 async function atender(evento, { almacen, cuentas, nuevoId, ahora }) {
   const metodo = evento.requestContext.http.method;
+  if (metodo === 'OPTIONS') return respuesta(204);
   const partes = (evento.rawPath || '/').split('/').filter(Boolean).map(decodeURIComponent);
   const yo = quienEs(evento);
   const miPerfil = await perfilDe(yo, almacen, ahora);

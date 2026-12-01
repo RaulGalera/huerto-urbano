@@ -179,3 +179,8 @@ test('ruta desconocida da 404 y un fallo interno da 500 sin detalles', async () 
   assert.equal(r.estado, 500);
   assert.deepEqual(r.datos, { error: 'Error interno' });
 });
+
+test('la peticion previa de CORS no pide sesion', async () => {
+  const { pedir } = crearEntorno();
+  assert.equal((await pedir('OPTIONS', '/yo', undefined, { sub: null })).estado, 204);
+});
