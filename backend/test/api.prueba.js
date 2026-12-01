@@ -184,3 +184,23 @@ test('la peticion previa de CORS no pide sesion', async () => {
   const { pedir } = crearEntorno();
   assert.equal((await pedir('OPTIONS', '/yo', undefined, { sub: null })).estado, 204);
 });
+
+test('la pagina para borrar la cuenta es publica y lleva el cliente de Cognito', async () => {
+  const { pedir } = crearEntorno();
+  const r = await pedir('GET', '/borrar-cuenta', undefined, { sub: null });
+  assert.equal(r.estado, 200);
+  assert.match(r.html, /Borrar mi cuenta/);
+  assert.match(r.html, /const CLIENTE = 'cli1'/);
+});
+
+test('las estadisticas suman los datos de todos y son solo para el admin', async () => {
+  const { pedir } = crearEntorno();
+  const admin = { sub: 'jefe', usuario: 'jefe', grupos: ['admin'] };
+  await pedir('POST', '/parcelas', { id: 'p1', nombre: 'Uno' });
+  await pedir('POST', '/riegos', { id: 'r1', parcelaId: 'p1', fecha: '2026-03-11', litros: 5 });
+  await pedir('POST', '/cosechas', { id: 'c1', siembraId: 's1', fecha: '2026-05-01', kilos: 2.5 });
+  await pedir('POST', '/parcelas', { id: 'p2', nombre: 'Dos' }, admin);
+  assert.equal((await pedir('GET', '/estadisticas')).estado, 403);
+  const r = await pedir('GET', '/estadisticas', undefined, admin);
+  assert.deepEqual(r.datos, { usuarios: 2, parcelas: 2, siembras: 0, kilos: 2.5, litros: 5, porUsuario: { ana: 1, jefe: 1 } });
+});

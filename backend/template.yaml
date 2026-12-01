@@ -127,6 +127,7 @@ Resources:
         Variables:
           TABLA: !Ref Tabla
           USER_POOL_ID: !Ref Usuarios
+          CLIENTE_ID: !Ref ClienteApp
       Events:
         Todo:
           Type: HttpApi
@@ -134,6 +135,14 @@ Resources:
             ApiId: !Ref Api
             Path: /{proxy+}
             Method: ANY
+        Borrar:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /borrar-cuenta
+            Method: GET
+            Auth:
+              Authorizer: NONE
         Previo:
           Type: HttpApi
           Properties:
@@ -156,6 +165,8 @@ Resources:
 Outputs:
   UrlApi:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  UrlBorrarCuenta:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com/borrar-cuenta'
   UserPoolId:
     Value: !Ref Usuarios
   ClienteId:

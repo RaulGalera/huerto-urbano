@@ -1,4 +1,5 @@
 import { Fallo } from './fallo.js';
+import { paginaBorrar } from './pagina-borrar.js';
 import { TIPOS, esId, validarAjustes, validarConfig, validarElemento, validarImportacion, validarPerfil } from './validar.js';
 
 const CONFIG = 'CONFIG';
@@ -11,6 +12,23 @@ function pkDe(sub) {
 function respuesta(estado, cuerpo) {
   if (cuerpo === undefined) return { statusCode: estado };
   return { statusCode: estado, headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) };
+}
+
+function estadisticas(filas) {
+  const r = { usuarios: 0, parcelas: 0, siembras: 0, kilos: 0, litros: 0, porUsuario: {} };
+  filas.forEach((f) => {
+    if (!f.pk.startsWith('U#')) return;
+    const id = f.pk.slice(2);
+    if (f.sk === 'PERFIL') r.usuarios++;
+    if (f.sk.startsWith('parcelas#')) {
+      r.parcelas++;
+      r.porUsuario[id] = (r.porUsuario[id] || 0) + 1;
+    }
+    if (f.sk.startsWith('siembras#')) r.siembras++;
+    if (f.sk.startsWith('cosechas#')) r.kilos += Number(f.datos.kilos) || 0;
+    if (f.sk.startsWith('riegos#')) r.litros += Number(f.datos.litros) || 0;
+  });
+  return r;
 }
 
 function leerCuerpo(evento) {
@@ -89,9 +107,19 @@ async function borrarTodo(almacen, pk) {
   await almacen.borrarVarios(pk, filas.map((f) => f.sk));
 }
 
-async function atender(evento, { almacen, cuentas, nuevoId, ahora }) {
+async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
   const metodo = evento.requestContext.http.method;
   if (metodo === 'OPTIONS') return respuesta(204);
+  if (metodo === 'GET' && evento.rawPath === '/borrar-cuenta') {
+    return {
+      statusCode: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://cognito-idp." + cognito.region + '.amazonaws.com',
+      },
+      body: paginaBorrar(cognito),
+    };
+  }
   const partes = (evento.rawPath || '/').split('/').filter(Boolean).map(decodeURIComponent);
   const yo = quienEs(evento);
   const miPerfil = await perfilDe(yo, almacen, ahora);
@@ -142,6 +170,11 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora }) {
       await almacen.escribir(CONFIG, 'GLOBAL', config);
       return respuesta(200, config);
     }
+  }
+
+  if (a === 'estadisticas' && !b && metodo === 'GET') {
+    soloAdmin(yo);
+    return respuesta(200, estadisticas(await almacen.leerTodasLasFilas()));
   }
 
   if (a === 'usuarios' && !c) {

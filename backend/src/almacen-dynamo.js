@@ -46,6 +46,16 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
     async borrarVarios(pk, sks) {
       await lote(sks.map((sk) => ({ DeleteRequest: { Key: { pk, sk } } })));
     },
+    async leerTodasLasFilas() {
+      const filas = [];
+      let desde;
+      do {
+        const r = await enviar('Scan', { TableName: tabla, ExclusiveStartKey: desde });
+        (r.Items || []).forEach((f) => filas.push({ pk: f.pk, sk: f.sk, datos: f.datos }));
+        desde = r.LastEvaluatedKey;
+      } while (desde);
+      return filas;
+    },
     async leerPerfiles() {
       const perfiles = [];
       let desde;

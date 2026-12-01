@@ -9,12 +9,13 @@ API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway 
 - `src/almacen-dynamo.js`: lee y escribe en DynamoDB. `src/almacen-memoria.js` hace lo mismo en memoria para las pruebas.
 - `src/handler.js`: punto de entrada de la Lambda.
 - `src/alta.js`: confirma solo las cuentas nuevas, porque la app no pide email.
+- `src/pagina-borrar.js`: pagina web para borrar la cuenta.
 
 En DynamoDB hay una sola tabla. Cada fila tiene `pk` (el usuario, `U#<id>`) y `sk` (que es: `PERFIL`, `AJUSTES` o `parcelas#<id>`, `siembras#<id>`...). Asi cada usuario solo puede leer sus filas, porque el id sale siempre del token y nunca de lo que manda la app. La configuracion del admin va en `pk = CONFIG`.
 
 ## Rutas
 
-Todas necesitan la cabecera `Authorization` con el token de Cognito.
+Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET /borrar-cuenta`, que es una pagina web publica para borrar la cuenta sin la app (la pide Google Play).
 
 | Metodo | Ruta | Que hace |
 | --- | --- | --- |
@@ -28,6 +29,7 @@ Todas necesitan la cabecera `Authorization` con el token de Cognito.
 | POST | /importar | Subir los datos que habia en el movil. Sustituye lo que haya en la nube |
 | GET | /config | Precios, agua e impuestos |
 | PUT | /config | Cambiar la configuracion (solo admin) |
+| GET | /estadisticas | Totales de toda la app (solo admin) |
 | GET | /usuarios | Lista de usuarios (solo admin) |
 | PATCH, DELETE | /usuarios/<id> | Cambiar el rol o borrar un usuario (solo admin) |
 
@@ -57,7 +59,9 @@ ROL=$(aws iam get-role --role-name LabRole --query Role.Arn --output text)
 sam deploy --stack-name huerto-api --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides RolLambda=$ROL --no-confirm-changeset
 ```
 
-Al terminar salen `UrlApi`, `UserPoolId` y `ClienteId`. No son secretos, la app los necesita para conectarse.
+Al terminar salen `UrlApi`, `UrlBorrarCuenta`, `UserPoolId` y `ClienteId`. No son secretos. Copia `.env.example` a `.env` en la raiz del proyecto y pon `UrlApi` y `ClienteId`, y reinicia Expo.
+
+Para actualizarla despues de un cambio: `git pull` y el mismo `sam deploy`.
 
 4. Para hacer admin a un usuario despues de registrarlo:
 

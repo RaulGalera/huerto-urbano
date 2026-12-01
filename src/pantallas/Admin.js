@@ -52,7 +52,7 @@ function aNumero(texto) {
 }
 
 export default function Admin() {
-  const { usuarios, usuario, config, guardarConfig, cambiarRol, borrarUsuario } = useCuenta();
+  const { usuarios, usuario, config, guardarConfig, cambiarRol, borrarUsuario, nube } = useCuenta();
   const { datos, reemplazar } = useDatos();
   const [precios, setPrecios] = useState(() => Object.entries(config.precios).map(([k, v]) => ({ cultivo: k, precio: aTexto(v) })));
   const [agua, setAgua] = useState(aTexto(config.precioAgua));
@@ -64,6 +64,15 @@ export default function Admin() {
 
   useEffect(() => {
     let vivo = true;
+    if (nube) {
+      nube
+        .api('GET', '/estadisticas')
+        .then((r) => vivo && setStats({ ...r, porUsuario: usuarios.map((u) => r.porUsuario[u.id] || 0) }))
+        .catch(() => {});
+      return () => {
+        vivo = false;
+      };
+    }
     Promise.all(usuarios.map((u) => leerDatos(u.id))).then((todos) => {
       if (!vivo) return;
       const suma = (campo) => todos.reduce((a, d) => a + d[campo].length, 0);

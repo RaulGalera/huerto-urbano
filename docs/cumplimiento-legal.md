@@ -1,6 +1,6 @@
 # Cumplimiento legal de Huerto Urbano
 
-Este documento resume que leyes afectan a la app, que hace ya la app para cumplirlas y que tiene que hacer la API REST cuando este en AWS.
+Este documento resume que leyes afectan a la app, que hace ya la app para cumplirlas y y como lo cumple la API REST en AWS.
 
 ## Leyes y normas que se aplican
 
@@ -21,22 +21,24 @@ Este documento resume que leyes afectan a la app, que hace ya la app para cumpli
 
 ## Que falta antes de publicar
 
-- Para publicar en Google Play hace falta una pagina web donde pedir el borrado de la cuenta sin la app. De momento se pide por email (ya puesto en `src/legal.js`).
+- Poner en la ficha de Google Play la URL de la pagina `/borrar-cuenta` de la API cuando este desplegada en la UE.
 - Rellenar el formulario de seguridad de datos de Google Play Console y la etiqueta de privacidad de App Store.
 
-## Que tiene que cumplir la API REST en AWS
+## Como lo cumple la API REST en AWS
 
-- Region de la UE, mejor Espana (eu-south-2) o Irlanda (eu-west-1). El DPA de AWS para el RGPD ya va incluido en sus condiciones, AWS es el encargado del tratamiento y nosotros el responsable.
-- Todo por HTTPS (API Gateway o un balanceador con certificado de ACM). Nada por HTTP.
-- Datos cifrados en reposo (RDS o DynamoDB con cifrado KMS activado, tambien las copias de seguridad).
-- Contrasenas: el servidor no debe guardar la contrasena tal cual. Lo mejor es usar Amazon Cognito o, si se hace a mano, bcrypt o argon2. La app enviaria la contrasena solo por HTTPS.
-- Autenticacion con token (JWT) que caduque. Cada usuario solo puede leer y escribir sus propios datos (comprobarlo en cada endpoint con el id del token, nunca con un id que mande la app).
-- Endpoint para borrar la cuenta (por ejemplo `DELETE /usuarios/yo`) que borre al usuario y todos sus datos. Las copias de seguridad tienen que caducar en 30 dias como mucho, que es lo que dice la politica.
-- Endpoint para exportar los datos (`GET /usuarios/yo/datos`) en JSON.
-- Una pagina web sencilla para pedir el borrado sin tener la app instalada.
-- Logs sin datos personales y que se borren solos (por ejemplo 90 dias en CloudWatch).
-- Claves y secretos fuera del repositorio: en AWS Secrets Manager o en un `.env` que esta en el `.gitignore`. En la app solo puede ir la URL publica de la API, nunca una clave.
-- Registro de actividades de tratamiento: un documento corto con que datos se tratan, para que, donde y cuanto tiempo (se puede sacar de la politica de privacidad).
+La API esta en `backend/` y se monta con AWS SAM.
+
+- Region: en el AWS Academy Learner Lab del curso solo se puede usar us-east-1. Para publicar de verdad se despliega igual en la UE, Espana (eu-south-2) o Irlanda (eu-west-1), cambiando solo la region. El DPA de AWS para el RGPD va incluido en sus condiciones: AWS es el encargado del tratamiento y nosotros el responsable.
+- Todo por HTTPS con API Gateway.
+- DynamoDB con cifrado en reposo activado.
+- Contrasenas en Amazon Cognito, nunca en nuestra tabla. Minimo 8 caracteres y un numero. No se pide email (minimizacion de datos).
+- Token JWT de Cognito que caduca en 1 hora. Cada ruta saca el usuario del token, nunca de lo que manda la app, asi que nadie puede leer datos de otro.
+- `DELETE /yo` borra la cuenta de Cognito y todos los datos. No hay copias de seguridad de la tabla, asi que no quedan datos guardados despues.
+- `GET /yo/datos` devuelve todos los datos en JSON (portabilidad).
+- Pagina web publica `/borrar-cuenta` para borrar la cuenta sin tener la app instalada, como pide Google Play.
+- Logs de CloudWatch que se borran solos a los 90 dias y sin datos personales (solo el tipo de error).
+- Ninguna clave en el repositorio. En la app solo van la URL de la API y el id del cliente de Cognito, que son publicos, en un `.env` que no se sube.
+- Pendiente: registro de actividades de tratamiento, un documento corto con que datos se tratan, para que, donde y cuanto tiempo.
 
 ## Fuentes
 

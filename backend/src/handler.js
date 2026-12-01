@@ -36,5 +36,6 @@ export async function handler(evento) {
     cuentas,
     nuevoId: () => randomUUID().replace(/-/g, '').slice(0, 20),
     ahora: () => new Date().toISOString(),
+    cognito: { region: process.env.AWS_REGION, cliente: process.env.CLIENTE_ID },
   });
 }

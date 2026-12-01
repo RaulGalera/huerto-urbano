@@ -107,7 +107,8 @@ Ninguna fuente de precios tiene API, asi que los precios van dentro de la app co
 | --- | --- |
 | Framework | React Native 0.88 con Expo SDK 58 |
 | Lenguaje | JavaScript (React 19, hooks y Context) |
-| Persistencia | AsyncStorage (localStorage en web) |
+| Persistencia | AsyncStorage (localStorage en web) como copia local y DynamoDB en la nube |
+| Backend | AWS: API Gateway, Lambda (Node.js 22), DynamoDB y Cognito, montado con AWS SAM (`backend/`) |
 | Tiempo | API de Open-Meteo, modelo AROME de Meteo-France (gratis y sin clave) |
 | Ubicacion | expo-location |
 | Iconos | @expo/vector-icons (Ionicons) |
@@ -178,8 +179,10 @@ Estan en `e2e/`. Abren la version web en un navegador con tamano de movil y usan
 ```
 App.js                    Sesion, idioma, pestanas y navegacion
 src/
-  cuenta.js               Usuarios, sesion, config de precios, borrado de cuenta
-  datos.js                Datos de cada usuario (guardar, borrar, reemplazar)
+  cuenta.js               Elige modo local o nube. Modo local: usuarios, sesion, precios
+  cuentaNube.js           Modo nube: cuenta con Cognito, perfil y precios desde la API
+  nube.js                 Login con Cognito, renovar el token y llamar a la API
+  datos.js                Datos de cada usuario, cola sin conexion y subida a la nube
   claves.js               Contrasenas con sal y migracion de las antiguas
   sha256.js               SHA-256 en JavaScript para las contrasenas
   calculos.js             Beneficio por temporada y por parcela
@@ -206,9 +209,12 @@ src/
                           Comparar, Login, Perfil, Admin, Legal
 __tests__/                Tests de Jest
 e2e/                      Pruebas de principio a fin con Playwright
+backend/                  API REST en AWS (ver backend/README.md)
 docs/                     Documentacion (cumplimiento legal) y capturas
 .github/workflows/        Tests automaticos con GitHub Actions
 ```
+
+La app funciona en dos modos. Si existe el archivo `.env` con la URL de la API y el cliente de Cognito (ver `.env.example`), usa la nube: la cuenta va en Cognito y los datos en DynamoDB, con una copia en el movil para seguir funcionando sin internet. Los cambios hechos sin conexion se guardan en una cola y se envian al volver la red. Si no hay `.env`, todo se guarda solo en el movil como antes (asi funcionan los tests y GitHub Actions). Como montar la API esta en `backend/README.md`.
 
 El estado se reparte en dos Context de React:
 
@@ -236,6 +242,7 @@ flowchart LR
   PA --> ES
   PA --> LO
   ES --> AS[(AsyncStorage)]
+  ES --> API{{API en AWS: Lambda, DynamoDB y Cognito}}
   TI --> OM{{Open-Meteo}}
   CO --> NO{{Notificaciones del movil}}
 ```
@@ -305,10 +312,10 @@ Hecho
 - [x] Beneficio con precios reales, PDF y comparar temporadas.
 - [x] Espanol e ingles, modo oscuro, tamano del texto y accesibilidad.
 - [x] Tests, pruebas de principio a fin y GitHub Actions.
+- [x] API REST en AWS con login de Cognito, datos en DynamoDB, uso sin conexion y pagina web para borrar la cuenta.
 
 Pendiente
 
-- [ ] API REST en AWS (region de la UE) para sincronizar los datos entre dispositivos, con HTTPS, datos cifrados, autenticacion con token y endpoints para exportar y borrar la cuenta. Los requisitos estan en `docs/cumplimiento-legal.md`.
 - [ ] Formulas de beneficio definitivas.
 - [ ] APK instalable sin Expo Go.
 - [ ] Fotos en siembras y cosechas.
