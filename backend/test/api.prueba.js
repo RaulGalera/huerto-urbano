@@ -14,7 +14,7 @@ test('el perfil se crea la primera vez y se puede cambiar', async () => {
   const { pedir } = crearEntorno();
   const r = await pedir('GET', '/yo');
   assert.equal(r.estado, 200);
-  assert.deepEqual(r.datos, { usuario: 'ana', nombre: 'ana', rol: 'usuario', creado: '2026-12-01T10:00:00.000Z' });
+  assert.deepEqual(r.datos, { id: 'ana', usuario: 'ana', nombre: 'ana', rol: 'usuario', creado: '2026-12-01T10:00:00.000Z' });
   const c = await pedir('PATCH', '/yo', { nombre: ' Ana ', idioma: 'en', tema: 'oscuro', texto: 'grande', avisos: true });
   assert.equal(c.estado, 200);
   assert.equal(c.datos.nombre, 'Ana');

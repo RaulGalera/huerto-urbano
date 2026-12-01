@@ -45,15 +45,15 @@ async function llamar(pedir, url, opciones) {
   return { r, datos };
 }
 
-async function cognito(accion, cuerpo, { config, pedir }) {
+async function cognito(accion, cuerpo, { config, pedir }, errores = {}) {
   const { r, datos } = await llamar(pedir, 'https://cognito-idp.' + config.region + '.amazonaws.com/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-amz-json-1.1', 'X-Amz-Target': 'AWSCognitoIdentityProviderService.' + accion },
-    body: JSON.stringify({ ClientId: config.cliente, ...cuerpo }),
+    body: JSON.stringify(accion === 'ChangePassword' ? cuerpo : { ClientId: config.cliente, ...cuerpo }),
   });
   if (!r.ok) {
     const tipo = ((datos && datos.__type) || '').split('#').pop();
-    throw new ErrorNube(ERRORES[tipo] || 'No se ha podido conectar con tu cuenta', r.status);
+    throw new ErrorNube(errores[tipo] || ERRORES[tipo] || 'No se ha podido conectar con tu cuenta', r.status);
   }
   return datos || {};
 }
@@ -61,6 +61,7 @@ async function cognito(accion, cuerpo, { config, pedir }) {
 function sesionDe(resultado, ahora, refresco) {
   return {
     token: resultado.IdToken,
+    acceso: resultado.AccessToken,
     refresco: resultado.RefreshToken || refresco,
     caduca: ahora + resultado.ExpiresIn * 1000,
   };
@@ -96,6 +97,20 @@ export function crearNube({ config = NUBE, pedir = (u, o) => fetch(u, o), leerSe
     }
   }
 
+  async function comprobar(usuario, contrasena) {
+    await cognito('InitiateAuth', { AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: usuario, PASSWORD: contrasena } }, deps, { NotAuthorizedException: 'La contrasena actual no es correcta' });
+  }
+
+  async function cambiarContrasena(actual, nueva) {
+    let sesion = await leerSesion();
+    if (!sesion) throw new ErrorNube('Tienes que iniciar sesion', 401);
+    if (sesion.caduca - MARGEN < ahora()) sesion = await refrescar(sesion);
+    await cognito('ChangePassword', { AccessToken: sesion.acceso, PreviousPassword: actual, ProposedPassword: nueva }, deps, {
+      NotAuthorizedException: 'La contrasena actual no es correcta',
+      InvalidPasswordException: 'La contrasena nueva debe tener al menos 8 caracteres y un numero',
+    });
+  }
+
   async function salir() {
     const sesion = await leerSesion();
     await guardarSesion(null);
@@ -129,5 +144,9 @@ export function crearNube({ config = NUBE, pedir = (u, o) => fetch(u, o), leerSe
     return datos;
   }
 
-  return { entrar, registrar, salir, api };
+  async function haySesion() {
+    return Boolean(await leerSesion());
+  }
+
+  return { entrar, registrar, salir, api, comprobar, cambiarContrasena, haySesion };
 }

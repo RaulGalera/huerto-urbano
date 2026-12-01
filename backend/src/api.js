@@ -99,12 +99,12 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora }) {
   const cuerpo = () => leerCuerpo(evento);
 
   if (a === 'yo' && !b) {
-    if (metodo === 'GET') return respuesta(200, miPerfil);
+    if (metodo === 'GET') return respuesta(200, { id: yo.sub, ...miPerfil });
     if (metodo === 'PATCH') {
       const cambios = validarPerfil(cuerpo());
       const perfil = { ...miPerfil, ...cambios };
       await almacen.escribir(yo.pk, 'PERFIL', perfil);
-      return respuesta(200, perfil);
+      return respuesta(200, { id: yo.sub, ...perfil });
     }
     if (metodo === 'DELETE') {
       if (yo.admin && !(await quedaOtroAdmin(almacen, yo.pk))) throw new Fallo(409, 'Tiene que quedar al menos un administrador');

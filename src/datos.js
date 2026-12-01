@@ -1,9 +1,65 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fechaLocal } from './util';
 import { juntarLluvias } from './tiempo';
+import { CuentaContext } from './contextoCuenta';
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
+const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas'];
+
+export function tieneDatos(d) {
+  return Boolean(d) && LISTAS.some((l) => (d[l] || []).length > 0);
+}
+
+export function soloDatos(d) {
+  const r = { ajustes: d.ajustes || {} };
+  LISTAS.forEach((l) => (r[l] = d[l] || []));
+  return r;
+}
+
+export async function datosLocalesDe(nombreUsuario) {
+  const texto = await AsyncStorage.getItem('huerto_usuarios');
+  const lista = texto ? JSON.parse(texto) : [];
+  const cuenta = lista.find((u) => u.usuario.toLowerCase() === String(nombreUsuario).toLowerCase());
+  const datos = cuenta ? await AsyncStorage.getItem(claveDatos(cuenta.id)) : await AsyncStorage.getItem(CLAVE_ANTIGUA);
+  return datos ? JSON.parse(datos) : null;
+}
+
+export function crearCola({ nube, leer, guardar }) {
+  let cadena = Promise.resolve();
+
+  async function vaciar() {
+    let pendientes = await leer();
+    while (pendientes.length > 0) {
+      const [op] = pendientes;
+      try {
+        await nube.api(op.metodo, op.ruta, op.cuerpo);
+      } catch (e) {
+        if (e.estado === 0 || e.estado === 401 || e.estado >= 500) return false;
+      }
+      pendientes = (await leer()).slice(1);
+      await guardar(pendientes);
+    }
+    return true;
+  }
+
+  return {
+    enviar(op) {
+      cadena = cadena.then(async () => {
+        await guardar([...(await leer()), op]);
+        await vaciar();
+      });
+      return cadena;
+    },
+    vaciar() {
+      let ok;
+      cadena = cadena.then(async () => {
+        ok = await vaciar();
+      });
+      return cadena.then(() => ok);
+    },
+  };
+}
 
 export function claveDatos(usuarioId) {
   return 'huerto_datos_' + usuarioId;
@@ -34,8 +90,46 @@ export function hoy() {
 }
 
 export function DatosProvider({ usuarioId, migrar, children }) {
+  const cuenta = useContext(CuentaContext);
+  const nube = cuenta && cuenta.nube;
+  const nombreUsuario = cuenta && cuenta.usuario ? cuenta.usuario.usuario : '';
   const [datos, setDatos] = useState(vacio);
   const [cargado, setCargado] = useState(false);
+  const cola = useRef(null);
+  const ajustesEnviados = useRef(null);
+
+  if (nube && !cola.current) {
+    const clave = 'huerto_pendientes_' + usuarioId;
+    cola.current = crearCola({
+      nube,
+      leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
+      guardar: (lista) => AsyncStorage.setItem(clave, JSON.stringify(lista)),
+    });
+  }
+
+  function enviar(metodo, ruta, cuerpo) {
+    if (cola.current) cola.current.enviar({ metodo, ruta, cuerpo }).catch(() => {});
+  }
+
+  async function traerDeLaNube(locales) {
+    const ok = await cola.current.vaciar();
+    if (!ok) return;
+    const remotos = await nube.api('GET', '/yo/datos');
+    const vacioRemoto = !tieneDatos(remotos) && Object.keys(remotos.ajustes || {}).length === 0;
+    if (vacioRemoto) {
+      const paraSubir = tieneDatos(locales) ? locales : await datosLocalesDe(nombreUsuario);
+      if (tieneDatos(paraSubir)) {
+        const subir = soloDatos(paraSubir);
+        await nube.api('POST', '/importar', subir);
+        ajustesEnviados.current = JSON.stringify(subir.ajustes);
+        setDatos({ ...vacio, ...subir });
+        return;
+      }
+    }
+    const nuevos = soloDatos(remotos);
+    ajustesEnviados.current = JSON.stringify(nuevos.ajustes);
+    setDatos(nuevos);
+  }
 
   useEffect(() => {
     (async () => {
@@ -45,12 +139,29 @@ export function DatosProvider({ usuarioId, migrar, children }) {
           texto = await AsyncStorage.getItem(CLAVE_ANTIGUA);
           if (texto) await AsyncStorage.removeItem(CLAVE_ANTIGUA);
         }
-        if (texto) setDatos({ ...vacio, ...JSON.parse(texto) });
+        const locales = texto ? { ...vacio, ...JSON.parse(texto) } : null;
+        if (locales) setDatos(locales);
+        if (nube) {
+          ajustesEnviados.current = JSON.stringify((locales && locales.ajustes) || {});
+          try {
+            await traerDeLaNube(locales);
+          } catch (e) {
+            console.warn('No se pudieron traer los datos de la nube: ' + e.message);
+          }
+        }
       } finally {
         setCargado(true);
       }
     })();
   }, [usuarioId, migrar]);
+
+  useEffect(() => {
+    if (!cargado || !nube || ajustesEnviados.current === null) return;
+    const texto = JSON.stringify(datos.ajustes || {});
+    if (texto === ajustesEnviados.current) return;
+    ajustesEnviados.current = texto;
+    enviar('PUT', '/ajustes', datos.ajustes || {});
+  }, [datos.ajustes, cargado]);
 
   useEffect(() => {
     if (cargado) AsyncStorage.setItem(claveDatos(usuarioId), JSON.stringify(datos));
@@ -70,21 +181,27 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   }
 
   function reemplazar(nuevos) {
+    if (nube) {
+      const subir = { ...soloDatos({ ...vacio, ...nuevos }), ajustes: nuevos.ajustes || datos.ajustes || {} };
+      ajustesEnviados.current = JSON.stringify(subir.ajustes);
+      enviar('POST', '/importar', subir);
+    }
     setDatos((d) => ({ ...vacio, ...nuevos, ajustes: nuevos.ajustes || d.ajustes }));
   }
 
   function guardar(tipo, item) {
+    const completo = item.id ? item : { ...item, id: nuevoId() };
     setDatos((d) => {
       const lista = d[tipo];
-      const existe = lista.some((x) => x.id === item.id);
-      const nueva = existe
-        ? lista.map((x) => (x.id === item.id ? item : x))
-        : [...lista, { ...item, id: nuevoId() }];
+      const existe = lista.some((x) => x.id === completo.id);
+      const nueva = existe ? lista.map((x) => (x.id === completo.id ? completo : x)) : [...lista, completo];
       return { ...d, [tipo]: nueva };
     });
+    enviar('PUT', '/' + tipo + '/' + completo.id, completo);
   }
 
   function borrar(tipo, id) {
+    enviar('DELETE', '/' + tipo + '/' + id);
     setDatos((d) => {
       const n = { ...d, [tipo]: d[tipo].filter((x) => x.id !== id) };
       if (tipo === 'parcelas') {

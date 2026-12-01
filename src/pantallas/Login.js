@@ -35,6 +35,7 @@ export default function Login() {
   const [contrasena, setContrasena] = useState('');
   const [repetir, setRepetir] = useState('');
   const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
   const [idiomaElegido, setIdiomaElegido] = useState(idioma());
   const [edad, setEdad] = useState(false);
   const [privacidad, setPrivacidad] = useState(false);
@@ -45,16 +46,23 @@ export default function Login() {
     setIdiomaElegido(i);
   }
 
-  function enviar() {
+  async function enviar() {
+    if (ocupado) return;
     if (modo === 'entrar') {
-      setError(entrar(usuario, contrasena) || '');
+      setOcupado(true);
+      const fallo = await entrar(usuario, contrasena);
+      setOcupado(false);
+      setError(fallo || '');
       return;
     }
     if (contrasena !== repetir) {
       setError(t('Las contrasenas no coinciden'));
       return;
     }
-    setError(registrar(nombre, usuario, contrasena, idiomaElegido, { edad, privacidad }) || '');
+    setOcupado(true);
+    const fallo = await registrar(nombre, usuario, contrasena, idiomaElegido, { edad, privacidad });
+    setOcupado(false);
+    setError(fallo || '');
   }
 
   function cambiarModo() {
@@ -88,7 +96,7 @@ export default function Login() {
 
         {error ? <Text style={{ color: colores.rojo, marginTop: 14 }}>{t(error)}</Text> : null}
 
-        <Pressable accessibilityRole="button" style={[estilos.boton, { marginTop: 24 }]} onPress={enviar}>
+        <Pressable accessibilityRole="button" accessibilityState={{ busy: ocupado }} style={[estilos.boton, { marginTop: 24, opacity: ocupado ? 0.6 : 1 }]} onPress={enviar}>
           <Text style={estilos.botonTexto}>{t(modo === 'entrar' ? 'Entrar' : 'Crear cuenta')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" style={{ marginTop: 18, alignItems: 'center', padding: 6 }} onPress={cambiarModo}>

@@ -1,8 +1,11 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { comprobarClave, crearClave, esAntigua } from './claves';
 import { VERSION_LEGAL } from './legal';
 import { actualizarPrecios, configInicial, VERSION_PRECIOS } from './precios';
+import { CuentaContext } from './contextoCuenta';
+import { CuentaNubeProvider } from './cuentaNube';
+import { hayNube } from './nube';
 
 const CLAVE_USUARIOS = 'huerto_usuarios';
 const CLAVE_SESION = 'huerto_sesion';
@@ -10,7 +13,6 @@ const CLAVE_CONFIG = 'huerto_config';
 
 export const ADMIN_INICIAL = { usuario: 'admin', contrasena: 'admin123' };
 
-const CuentaContext = createContext(null);
 
 function idNuevo() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -18,6 +20,11 @@ function idNuevo() {
 
 
 export function CuentaProvider({ children }) {
+  if (hayNube()) return <CuentaNubeProvider>{children}</CuentaNubeProvider>;
+  return <CuentaLocalProvider>{children}</CuentaLocalProvider>;
+}
+
+export function CuentaLocalProvider({ children }) {
   const [usuarios, setUsuarios] = useState([]);
   const [sesion, setSesion] = useState(null);
   const [config, setConfig] = useState(configInicial);
@@ -168,7 +175,7 @@ export function CuentaProvider({ children }) {
 
   return (
     <CuentaContext.Provider
-      value={{ usuarios, usuario, esAdmin: usuario ? usuario.rol === 'admin' : false, config, cargado, entrar, registrar, salir, cambiarContrasena, cambiarNombre, cambiarIdioma, cambiarTema, cambiarTexto, cambiarAvisos, marcarBienvenida, borrarMiCuenta, cambiarRol, borrarUsuario, guardarConfig }}
+      value={{ nube: null, usuarios, usuario, esAdmin: usuario ? usuario.rol === 'admin' : false, config, cargado, entrar, registrar, salir, cambiarContrasena, cambiarNombre, cambiarIdioma, cambiarTema, cambiarTexto, cambiarAvisos, marcarBienvenida, borrarMiCuenta, cambiarRol, borrarUsuario, guardarConfig }}
     >
       {children}
     </CuentaContext.Provider>

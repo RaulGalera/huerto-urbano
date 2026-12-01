@@ -80,7 +80,7 @@ export default function Admin() {
     setMensaje({ texto, color: error ? colores.rojo : colores.verde });
   }
 
-  function guardarPrecios() {
+  async function guardarPrecios() {
     const lista = {};
     for (const p of precios) {
       const n = aNumero(p.precio);
@@ -91,8 +91,8 @@ export default function Admin() {
     const i = aNumero(impuestos);
     if (a === null) return avisar(t('Precio del agua no valido'), true);
     if (i === null || i > 100) return avisar(t('Impuestos tiene que estar entre 0 y 100'), true);
-    guardarConfig({ ...config, precios: lista, precioAgua: a, impuestos: i });
-    avisar(t('Precios guardados'));
+    const error = await guardarConfig({ ...config, precios: lista, precioAgua: a, impuestos: i });
+    avisar(t(error || 'Precios guardados'), !!error);
   }
 
   function anadirCultivo() {
@@ -193,8 +193,8 @@ export default function Admin() {
             </View>
             <Pressable accessibilityRole="button"
               style={{ borderWidth: 1, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 }}
-              onPress={() => {
-                const error = cambiarRol(u.id, u.rol === 'admin' ? 'usuario' : 'admin');
+              onPress={async () => {
+                const error = await cambiarRol(u.id, u.rol === 'admin' ? 'usuario' : 'admin');
                 avisar(t(error || 'Rol cambiado'), !!error);
               }}
             >
@@ -206,8 +206,8 @@ export default function Admin() {
                 accessibilityRole="button"
                 accessibilityLabel={t('Borrar usuario') + ' ' + u.usuario}
                 onPress={() =>
-                  confirmar(t('Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'), () => {
-                    const error = borrarUsuario(u.id);
+                  confirmar(t('Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'), async () => {
+                    const error = await borrarUsuario(u.id);
                     avisar(t(error || 'Usuario borrado'), !!error);
                   })
                 }

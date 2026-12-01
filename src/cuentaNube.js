@@ -1,0 +1,205 @@
+import { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { CuentaContext } from './contextoCuenta';
+import { VERSION_LEGAL } from './legal';
+import { crearNube } from './nube';
+import { actualizarPrecios, configInicial, VERSION_PRECIOS } from './precios';
+
+const CLAVE_SESION = 'huerto_nube_sesion';
+const CLAVE_PERFIL = 'huerto_nube_perfil';
+const CLAVE_CONFIG = 'huerto_nube_config';
+
+export const nubeApp = crearNube({
+  leerSesion: async () => {
+    const texto = await AsyncStorage.getItem(CLAVE_SESION);
+    return texto ? JSON.parse(texto) : null;
+  },
+  guardarSesion: async (sesion) => {
+    if (sesion) await AsyncStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+    else await AsyncStorage.removeItem(CLAVE_SESION);
+  },
+});
+
+export function mezclarConfig(guardada) {
+  const precios = { ...(guardada.precios || configInicial.precios) };
+  const viejos = guardada.versionPrecios !== VERSION_PRECIOS;
+  return { ...configInicial, ...guardada, precios: viejos ? actualizarPrecios(precios) : precios, versionPrecios: VERSION_PRECIOS };
+}
+
+export function validarRegistro(nombre, usuario, contrasena, acepta) {
+  if (!nombre.trim() || !usuario.trim() || !contrasena) return 'Rellena todos los campos';
+  if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(usuario.trim())) return 'El usuario debe tener de 3 a 20 letras o numeros, sin espacios';
+  if (contrasena.length < 8 || !/[0-9]/.test(contrasena)) return 'La contrasena debe tener al menos 8 caracteres y un numero';
+  if (!acepta.edad) return 'Tienes que tener 14 anos o mas para registrarte';
+  if (!acepta.privacidad) return 'Tienes que aceptar la politica de privacidad y las condiciones de uso';
+  return null;
+}
+
+async function leerJson(clave) {
+  const texto = await AsyncStorage.getItem(clave);
+  return texto ? JSON.parse(texto) : null;
+}
+
+export function CuentaNubeProvider({ children, nube = nubeApp }) {
+  const [usuario, setUsuario] = useState(null);
+  const [lista, setLista] = useState([]);
+  const [config, setConfig] = useState(configInicial);
+  const [cargado, setCargado] = useState(false);
+
+  function ponerPerfil(perfil) {
+    setUsuario(perfil);
+    if (perfil) AsyncStorage.setItem(CLAVE_PERFIL, JSON.stringify(perfil));
+    else AsyncStorage.removeItem(CLAVE_PERFIL);
+  }
+
+  async function cargar() {
+    try {
+      ponerPerfil(await nube.api('GET', '/yo'));
+    } catch (e) {
+      if (e.estado === 401) {
+        await nube.salir();
+        ponerPerfil(null);
+        return;
+      }
+      const guardado = await leerJson(CLAVE_PERFIL);
+      if (guardado) setUsuario(guardado);
+    }
+    try {
+      const remota = await nube.api('GET', '/config');
+      setConfig(mezclarConfig(remota));
+      AsyncStorage.setItem(CLAVE_CONFIG, JSON.stringify(remota));
+    } catch {
+      const guardada = await leerJson(CLAVE_CONFIG);
+      if (guardada) setConfig(mezclarConfig(guardada));
+    }
+  }
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (await nube.haySesion()) await cargar();
+      } finally {
+        setCargado(true);
+      }
+    })();
+  }, []);
+
+  const esAdmin = usuario ? usuario.rol === 'admin' : false;
+
+  useEffect(() => {
+    if (!esAdmin) return;
+    nube.api('GET', '/usuarios').then(setLista).catch(() => {});
+  }, [esAdmin, usuario && usuario.id]);
+
+  async function intentar(fn) {
+    try {
+      await fn();
+      return null;
+    } catch (e) {
+      return e.message;
+    }
+  }
+
+  function entrar(nombreUsuario, contrasena) {
+    return intentar(async () => {
+      await nube.entrar(nombreUsuario, contrasena);
+      await cargar();
+    });
+  }
+
+  function registrar(nombre, nombreUsuario, contrasena, idioma = 'es', acepta = {}) {
+    const error = validarRegistro(nombre, nombreUsuario, contrasena, acepta);
+    if (error) return Promise.resolve(error);
+    return intentar(async () => {
+      await nube.registrar(nombreUsuario, contrasena, nombre);
+      const ahora = new Date().toISOString();
+      await nube.api('PATCH', '/yo', { nombre: nombre.trim(), idioma, legal: { version: VERSION_LEGAL, fecha: ahora } });
+      await cargar();
+    });
+  }
+
+  async function salir() {
+    ponerPerfil(null);
+    setLista([]);
+    await nube.salir();
+  }
+
+  function cambiarPerfil(cambios) {
+    setUsuario((u) => (u ? { ...u, ...cambios } : u));
+    return intentar(async () => ponerPerfil(await nube.api('PATCH', '/yo', cambios)));
+  }
+
+  function cambiarNombre(id, nombre) {
+    if (!nombre.trim()) return Promise.resolve('Rellena todos los campos');
+    return cambiarPerfil({ nombre: nombre.trim() });
+  }
+
+  function cambiarContrasena(id, actual, nueva) {
+    if (nueva.length < 8 || !/[0-9]/.test(nueva)) return Promise.resolve('La contrasena nueva debe tener al menos 8 caracteres y un numero');
+    return intentar(() => nube.cambiarContrasena(actual, nueva));
+  }
+
+  function borrarMiCuenta(contrasena) {
+    return intentar(async () => {
+      await nube.comprobar(usuario.usuario, contrasena);
+      await nube.api('DELETE', '/yo');
+      await AsyncStorage.removeItem('huerto_datos_' + usuario.id);
+      await salir();
+    });
+  }
+
+  function cambiarRol(id, rol) {
+    return intentar(async () => {
+      const cambiado = await nube.api('PATCH', '/usuarios/' + id, { rol });
+      setLista((l) => l.map((x) => (x.id === id ? cambiado : x)));
+    });
+  }
+
+  function borrarUsuario(id) {
+    if (usuario && id === usuario.id) return Promise.resolve('No puedes borrar tu propio usuario');
+    return intentar(async () => {
+      await nube.api('DELETE', '/usuarios/' + id);
+      setLista((l) => l.filter((x) => x.id !== id));
+    });
+  }
+
+  function guardarConfig(nueva) {
+    setConfig(nueva);
+    const { precioAgua, impuestos, precios, versionPrecios } = nueva;
+    return intentar(async () => {
+      const guardada = await nube.api('PUT', '/config', { precioAgua, impuestos, precios, versionPrecios });
+      AsyncStorage.setItem(CLAVE_CONFIG, JSON.stringify(guardada));
+    });
+  }
+
+  const usuarios = esAdmin && lista.length ? lista : usuario ? [usuario] : [];
+
+  return (
+    <CuentaContext.Provider
+      value={{
+        nube,
+        usuarios,
+        usuario,
+        esAdmin,
+        config,
+        cargado,
+        entrar,
+        registrar,
+        salir,
+        cambiarContrasena,
+        cambiarNombre,
+        cambiarIdioma: (id, idioma) => cambiarPerfil({ idioma }),
+        cambiarTema: (id, tema) => cambiarPerfil({ tema }),
+        cambiarTexto: (id, texto) => cambiarPerfil({ texto }),
+        cambiarAvisos: (id, avisos) => cambiarPerfil({ avisos }),
+        marcarBienvenida: () => cambiarPerfil({ bienvenida: true }),
+        borrarMiCuenta,
+        cambiarRol,
+        borrarUsuario,
+        guardarConfig,
+      }}
+    >
+      {children}
+    </CuentaContext.Provider>
+  );
+}

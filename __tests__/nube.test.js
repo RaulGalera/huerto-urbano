@@ -25,7 +25,7 @@ function montar(respuestas, inicial = null) {
   return { nube, llamadas, sesion: () => sesion, avanzar: (ms) => (reloj += ms) };
 }
 
-const tokens = { AuthenticationResult: { IdToken: 'id1', RefreshToken: 'r1', ExpiresIn: 3600 } };
+const tokens = { AuthenticationResult: { IdToken: 'id1', AccessToken: 'a1', RefreshToken: 'r1', ExpiresIn: 3600 } };
 
 test('hayNube necesita los tres datos', () => {
   expect(hayNube(config)).toBe(true);
@@ -37,7 +37,7 @@ test('entrar guarda la sesion y la API lleva el token', async () => {
   await m.nube.entrar(' ana ', 'clave123');
   expect(m.llamadas[0].headers['X-Amz-Target']).toBe('AWSCognitoIdentityProviderService.InitiateAuth');
   expect(m.llamadas[0].body).toEqual({ ClientId: 'c1', AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: 'ana', PASSWORD: 'clave123' } });
-  expect(m.sesion()).toEqual({ token: 'id1', refresco: 'r1', caduca: 1000000 + 3600000 });
+  expect(m.sesion()).toEqual({ token: 'id1', acceso: 'a1', refresco: 'r1', caduca: 1000000 + 3600000 });
   expect(await m.nube.api('GET', '/parcelas')).toEqual([{ id: 'p1' }]);
   expect(m.llamadas[1].url).toBe('https://api.ejemplo/parcelas');
   expect(m.llamadas[1].headers.Authorization).toBe('id1');
@@ -94,4 +94,17 @@ test('salir borra la sesion aunque falle la red', async () => {
   await m.nube.salir();
   expect(m.sesion()).toBe(null);
   expect(m.llamadas[0].body).toEqual({ ClientId: 'c1', Token: 'r1' });
+});
+
+test('cambiar la contrasena usa el token de acceso y no manda el cliente', async () => {
+  const m = montar([respuesta(400, { __type: 'NotAuthorizedException' }), respuesta(200, {})], { token: 'id1', acceso: 'a1', refresco: 'r1', caduca: 9e12 });
+  await expect(m.nube.cambiarContrasena('mal', 'nueva1234')).rejects.toThrow('La contrasena actual no es correcta');
+  await m.nube.cambiarContrasena('bien1234', 'nueva1234');
+  expect(m.llamadas[1].headers['X-Amz-Target']).toBe('AWSCognitoIdentityProviderService.ChangePassword');
+  expect(m.llamadas[1].body).toEqual({ AccessToken: 'a1', PreviousPassword: 'bien1234', ProposedPassword: 'nueva1234' });
+});
+
+test('comprobar la contrasena', async () => {
+  const m = montar([respuesta(400, { __type: 'NotAuthorizedException' })]);
+  await expect(m.nube.comprobar('ana', 'mal')).rejects.toThrow('La contrasena actual no es correcta');
 });
