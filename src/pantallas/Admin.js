@@ -20,7 +20,7 @@ function confirmar(mensaje, accion) {
   ]);
 }
 
-function Seccion({ icono, titulo, children }) {
+function Seccion({ icono, titulo, aviso, children }) {
   return (
     <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { gap: 8, marginBottom: 6 }]}>
@@ -28,6 +28,7 @@ function Seccion({ icono, titulo, children }) {
         <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{titulo}</Text>
       </View>
       {children}
+      {aviso ? <Text style={{ color: aviso.color, marginTop: 12 }}>{aviso.texto}</Text> : null}
     </View>
   );
 }
@@ -61,6 +62,7 @@ export default function Admin() {
   const [nuevoPrecio, setNuevoPrecio] = useState('');
   const [mensaje, setMensaje] = useState(null);
   const [stats, setStats] = useState(null);
+  const admins = usuarios.filter((u) => u.rol === 'admin').length;
 
   useEffect(() => {
     let vivo = true;
@@ -73,7 +75,7 @@ export default function Admin() {
         vivo = false;
       };
     }
-    Promise.all(usuarios.map((u) => leerDatos(u.id))).then((todos) => {
+    Promise.all(usuarios.map((u) => (u.id === usuario.id ? datos : leerDatos(u.id)))).then((todos) => {
       if (!vivo) return;
       const suma = (campo) => todos.reduce((a, d) => a + d[campo].length, 0);
       const kilos = todos.reduce((a, d) => a + d.cosechas.reduce((b, c) => b + (Number(c.kilos) || 0), 0), 0);
@@ -85,39 +87,43 @@ export default function Admin() {
     };
   }, [usuarios, datos]);
 
-  function avisar(texto, error) {
-    setMensaje({ texto, color: error ? colores.rojo : colores.verde });
+  function avisar(seccion, texto, error) {
+    setMensaje({ seccion, texto, color: error ? colores.rojo : colores.verde });
+  }
+
+  function aviso(seccion) {
+    return mensaje && mensaje.seccion === seccion ? mensaje : null;
   }
 
   async function guardarPrecios() {
     const lista = {};
     for (const p of precios) {
       const n = aNumero(p.precio);
-      if (n === null) return avisar(t('Precio no valido en') + ' ' + p.cultivo, true);
+      if (n === null) return avisar('precios', t('Precio no valido en') + ' ' + p.cultivo, true);
       lista[p.cultivo] = n;
     }
     const a = aNumero(agua);
     const i = aNumero(impuestos);
-    if (a === null) return avisar(t('Precio del agua no valido'), true);
-    if (i === null || i > 100) return avisar(t('Impuestos tiene que estar entre 0 y 100'), true);
+    if (a === null) return avisar('precios', t('Precio del agua no valido'), true);
+    if (i === null || i > 100) return avisar('precios', t('Impuestos tiene que estar entre 0 y 100'), true);
     const error = await guardarConfig({ ...config, precios: lista, precioAgua: a, impuestos: i });
-    avisar(t(error || 'Precios guardados'), !!error);
+    avisar('precios', t(error || 'Precios guardados'), !!error);
   }
 
   function anadirCultivo() {
     const c = normalizar(nuevoCultivo);
     const n = aNumero(nuevoPrecio);
-    if (!c || n === null) return avisar(t('Escribe el cultivo y un precio valido'), true);
+    if (!c || n === null) return avisar('precios', t('Escribe el cultivo y un precio valido'), true);
     setPrecios([...precios.filter((p) => p.cultivo !== c), { cultivo: c, precio: aTexto(n) }]);
     setNuevoCultivo('');
     setNuevoPrecio('');
-    avisar(t('Cultivo anadido. Pulsa Guardar precios para confirmar.'));
+    avisar('precios', t('Cultivo anadido. Pulsa Guardar precios para confirmar.'));
   }
 
   function restaurar() {
     confirmar(t('Volver a los precios por defecto?'), () => {
       setPrecios(Object.entries(preciosIniciales).map(([k, v]) => ({ cultivo: k, precio: aTexto(v) })));
-      avisar(t('Precios restaurados. Pulsa Guardar precios para confirmar.'));
+      avisar('precios', t('Precios restaurados. Pulsa Guardar precios para confirmar.'));
     });
   }
 
@@ -127,8 +133,6 @@ export default function Admin() {
         <Ionicons name="construct" size={22} color={colores.naranja} />
         <Text style={[estilos.titulo, { marginBottom: 0, fontSize: tam(20) }]} accessibilityRole="header">{t('Modo admin')}</Text>
       </View>
-
-      {mensaje ? <Text style={{ color: mensaje.color, marginBottom: 10 }}>{mensaje.texto}</Text> : null}
 
       <Seccion icono="stats-chart" titulo={t('Estadisticas de la app')}>
         {stats ? (
@@ -144,7 +148,7 @@ export default function Admin() {
         )}
       </Seccion>
 
-      <Seccion icono="pricetags" titulo={t('Precios de mercado (EUR/kg)')}>
+      <Seccion icono="pricetags" titulo={t('Precios de mercado (EUR/kg)')} aviso={aviso('precios')}>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 8 }]}>{t('Se usan para calcular el beneficio de todos los usuarios.')}</Text>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 8 }]}>{t('Son precios oficiales: el mayorista de Mercamadrid y el de origen del Ministerio de Agricultura. Debajo de cada uno sale su fuente y su fecha. Los marcados como aproximado no salen en esas fuentes.')}</Text>
         {precios
@@ -189,7 +193,7 @@ export default function Admin() {
         </Pressable>
       </Seccion>
 
-      <Seccion icono="people" titulo={t('Usuarios')}>
+      <Seccion icono="people" titulo={t('Usuarios')} aviso={aviso('usuarios')}>
         {usuarios.map((u, i) => (
           <View key={u.id} style={[estilos.fila, { gap: 8, marginTop: 10 }]}>
             <View style={{ flex: 1 }}>
@@ -200,15 +204,17 @@ export default function Admin() {
                 @{u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} - {stats ? stats.porUsuario[i] : 0} {t('parcelas')}
               </Text>
             </View>
-            <Pressable accessibilityRole="button"
-              style={{ borderWidth: 1, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 }}
-              onPress={async () => {
-                const error = await cambiarRol(u.id, u.rol === 'admin' ? 'usuario' : 'admin');
-                avisar(t(error || 'Rol cambiado'), !!error);
-              }}
-            >
-              <Text style={{ fontSize: tam(12), color: colores.texto }}>{t(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin')}</Text>
-            </Pressable>
+            {u.rol === 'admin' && admins === 1 ? null : (
+              <Pressable accessibilityRole="button"
+                style={{ borderWidth: 1, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 }}
+                onPress={async () => {
+                  const error = await cambiarRol(u.id, u.rol === 'admin' ? 'usuario' : 'admin');
+                  avisar('usuarios', t(error || 'Rol cambiado'), !!error);
+                }}
+              >
+                <Text style={{ fontSize: tam(12), color: colores.texto }}>{t(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin')}</Text>
+              </Pressable>
+            )}
             {u.id !== usuario.id ? (
               <Pressable
                 hitSlop={8}
@@ -217,7 +223,7 @@ export default function Admin() {
                 onPress={() =>
                   confirmar(t('Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'), async () => {
                     const error = await borrarUsuario(u.id);
-                    avisar(t(error || 'Usuario borrado'), !!error);
+                    avisar('usuarios', t(error || 'Usuario borrado'), !!error);
                   })
                 }
               >
@@ -228,7 +234,7 @@ export default function Admin() {
         ))}
       </Seccion>
 
-      <Seccion icono="flask" titulo={t('Herramientas')}>
+      <Seccion icono="flask" titulo={t('Herramientas')} aviso={aviso('herramientas')}>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 12 }]}>
           {t('Carga un huerto de ejemplo con temporadas, parcelas, siembras, riegos y cosechas. Viene bien para ensenar la app.')}
         </Text>
@@ -237,7 +243,7 @@ export default function Admin() {
           onPress={() =>
             confirmar(t('Se sustituiran tus datos por los de ejemplo. Continuar?'), () => {
               reemplazar(crearDatosEjemplo(hoy()));
-              avisar(t('Datos de ejemplo cargados'));
+              avisar('herramientas', t('Datos de ejemplo cargados'));
             })
           }
         >
@@ -249,7 +255,7 @@ export default function Admin() {
           onPress={() =>
             confirmar(t('Se borraran todos tus datos. Continuar?'), () => {
               reemplazar(vacio);
-              avisar(t('Datos borrados'));
+              avisar('herramientas', t('Datos borrados'));
             })
           }
         >
