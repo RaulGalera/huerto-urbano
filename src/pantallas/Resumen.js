@@ -32,7 +32,7 @@ function Linea({ texto, valor, color, negrita }) {
   );
 }
 
-export default function Resumen({ onPerfil }) {
+export default function Resumen({ onPerfil, onIr }) {
   const { datos, guardar, guardarAjustes, guardarLluvias } = useDatos();
   const guardarUbicacion = useCallback((ciudad) => guardarAjustes({ ciudad }), [guardarAjustes]);
   const { usuario, config, esAdmin } = useCuenta();
@@ -87,7 +87,15 @@ export default function Resumen({ onPerfil }) {
 
       <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Temporada')}</Text>
       {temporadas.length === 0 ? (
-        <Text style={estilos.tarjetaTexto}>{t('Crea una temporada en la pestana Temp. para ver el resumen.')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onIr && onIr('temporadas')}
+          style={[estilos.tarjeta, estilos.fila, { gap: 12, marginBottom: 0, borderStyle: 'dashed', borderColor: colores.verde }]}
+        >
+          <Ionicons name="calendar-outline" size={24} color={colores.verde} />
+          <Text style={[estilos.tarjetaTexto, { flex: 1, marginTop: 0, fontSize: tam(14), color: colores.texto }]}>{t('Crea una temporada en la pestana Temp. para ver el resumen.')}</Text>
+          <Ionicons name="chevron-forward" size={20} color={colores.verde} />
+        </Pressable>
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {temporadas.map((x) => {
@@ -143,7 +151,7 @@ export default function Resumen({ onPerfil }) {
           listas.map((s) => (
             <View key={s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
               <Ionicons name="checkmark-circle" size={18} color={colores.verde} />
-              <Text style={{ color: colores.texto, fontSize: tam(14) }}>
+              <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
                 {s.cultivo} ({nombrePor(datos.parcelas, s.parcelaId)}) {t('lista para cosechar')}
               </Text>
             </View>
@@ -154,7 +162,7 @@ export default function Resumen({ onPerfil }) {
         {proximas.map((x) => (
           <View key={x.s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
             <Ionicons name="time-outline" size={18} color={colores.naranja} />
-            <Text style={{ color: colores.texto, fontSize: tam(14) }}>
+            <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
               {x.s.cultivo} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'dia' : 'dias')}
             </Text>
           </View>

@@ -50,7 +50,7 @@ function Contenido({ perfil, setPerfil }) {
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
-        <Pantalla onPerfil={() => setPerfil(true)} />
+        <Pantalla onPerfil={() => setPerfil(true)} onIr={setActual} />
       </View>
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: colores.borde, backgroundColor: colores.superficie, paddingTop: 10, paddingBottom: 12 }}>
         {pestanas.map((p) => {
