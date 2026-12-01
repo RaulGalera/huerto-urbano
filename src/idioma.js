@@ -289,6 +289,8 @@ const textos = {
     'Kilos cosechados entre todos:': 'Kilos harvested by everyone:',
     'Agua usada entre todos:': 'Water used by everyone:',
     'Cargando...': 'Loading...',
+    'Guardando...': 'Saving...',
+    'Borrando...': 'Deleting...',
     'Precios de mercado (EUR/kg)': 'Market prices (EUR/kg)',
     'Se usan para calcular el beneficio de todos los usuarios.': 'They are used to calculate the profit of every user.',
     'Nuevo cultivo': 'New crop',

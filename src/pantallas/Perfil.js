@@ -116,6 +116,7 @@ export default function Perfil({ onCerrar }) {
   }
 
   async function guardarNombre() {
+    setAvisoNombre({ texto: t('Guardando...'), color: colores.gris });
     const error = await cambiarNombre(usuario.id, nombre);
     setAvisoNombre(error ? { texto: t(error), color: colores.rojo } : { texto: t('Nombre guardado'), color: colores.verde });
   }
@@ -132,6 +133,7 @@ export default function Perfil({ onCerrar }) {
   function borrarCuenta() {
     const pregunta = t('Se borrara tu cuenta y todos tus datos. No se puede deshacer. Continuar?');
     const hacer = async () => {
+      setAvisoBorrar(t('Borrando...'));
       const error = await borrarMiCuenta(claveBorrar);
       if (error) setAvisoBorrar(t(error));
       else quitarAvisos();
@@ -147,6 +149,7 @@ export default function Perfil({ onCerrar }) {
   }
 
   async function guardarContrasena() {
+    setMensaje({ texto: t('Guardando...'), color: colores.gris });
     const error = await cambiarContrasena(usuario.id, actual, nueva);
     setMensaje(error ? { texto: t(error), color: colores.rojo } : { texto: t('Contrasena cambiada'), color: colores.verde });
     if (!error) {
