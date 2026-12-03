@@ -1,35 +1,35 @@
 # API de Huerto Urbano
 
-API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway (HTTP API), una Lambda en Node.js 22, DynamoDB y Cognito para las cuentas. Todo se crea con la plantilla `template.yaml` de AWS SAM, asi que se puede montar y borrar con un comando.
+API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway (HTTP API), una Lambda en Node.js 22, DynamoDB y Cognito para las cuentas. Todo se crea con la plantilla `template.yaml` de AWS SAM, así que se puede montar y borrar con un comando.
 
-## Como esta hecha
+## Cómo está hecha
 
-- `src/api.js`: recibe la peticion, mira quien es el usuario por el token de Cognito y hace lo que toque.
-- `src/validar.js`: comprueba los datos que llegan (campos permitidos, fechas, numeros, ids).
+- `src/api.js`: recibe la petición, mira quien es el usuario por el token de Cognito y hace lo que toque.
+- `src/validar.js`: comprueba los datos que llegan (campos permitidos, fechas, números, ids).
 - `src/almacen-dynamo.js`: lee y escribe en DynamoDB. `src/almacen-memoria.js` hace lo mismo en memoria para las pruebas.
 - `src/handler.js`: punto de entrada de la Lambda.
 - `src/alta.js`: confirma solo las cuentas nuevas, porque la app no pide email.
-- `src/pagina-borrar.js`: pagina web para borrar la cuenta.
+- `src/pagina-borrar.js`: página web para borrar la cuenta.
 - `src/telegram.js`: manda las alarmas de CloudWatch a un bot de Telegram.
 
-En DynamoDB hay una sola tabla. Cada fila tiene `pk` (el usuario, `U#<id>`) y `sk` (que es: `PERFIL`, `AJUSTES` o `parcelas#<id>`, `siembras#<id>`...). Asi cada usuario solo puede leer sus filas, porque el id sale siempre del token y nunca de lo que manda la app. La configuracion del admin va en `pk = CONFIG`.
+En DynamoDB hay una sola tabla. Cada fila tiene `pk` (el usuario, `U#<id>`) y `sk` (qué es: `PERFIL`, `AJUSTES` o `parcelas#<id>`, `siembras#<id>`...). Así cada usuario solo puede leer sus filas, porque el id sale siempre del token y nunca de lo que manda la app. La configuración del admin va en `pk = CONFIG`.
 
 ## Rutas
 
-Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET /borrar-cuenta`, que es una pagina web publica para borrar la cuenta sin la app (la pide Google Play).
+Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET /borrar-cuenta`, que es una página web pública para borrar la cuenta sin la app (la pide Google Play).
 
-| Metodo | Ruta | Que hace |
+| Método | Ruta | Qué hace |
 | --- | --- | --- |
 | GET | /yo | Mi perfil (se crea la primera vez) |
-| PATCH | /yo | Cambiar nombre, idioma, tema, tamano de texto, avisos, bienvenida o aceptacion legal |
+| PATCH | /yo | Cambiar nombre, idioma, tema, tamaño de texto, avisos, bienvenida o aceptación legal |
 | DELETE | /yo | Borrar mi cuenta y todos mis datos |
 | GET | /yo/datos | Todos mis datos en JSON (para cargar la app y para exportar) |
 | GET, POST | /temporadas, /parcelas, /siembras, /riegos, /cosechas | Listar y crear |
 | PUT, DELETE | /<lista>/<id> | Editar y borrar (al borrar se borra lo que cuelga, igual que en la app) |
 | PUT | /ajustes | Guardar los ajustes (ciudad, lluvias) |
-| POST | /importar | Subir los datos que habia en el movil. Sustituye lo que haya en la nube |
+| POST | /importar | Subir los datos que había en el móvil. Sustituye lo que haya en la nube |
 | GET | /config | Precios, agua e impuestos |
-| PUT | /config | Cambiar la configuracion (solo admin) |
+| PUT | /config | Cambiar la configuración (solo admin) |
 | GET | /estadisticas | Totales de toda la app (solo admin) |
 | GET | /usuarios | Lista de usuarios (solo admin) |
 | PATCH, DELETE | /usuarios/<id> | Cambiar el rol o borrar un usuario (solo admin) |
@@ -48,7 +48,7 @@ Para revisar la plantilla de SAM: `pipx run cfn-lint template.yaml`.
 ## Desplegar en el AWS Academy Learner Lab
 
 1. Arranca el lab (Start Lab) y abre la consola de AWS cuando el punto este en verde.
-2. Abre CloudShell (region us-east-1) y descarga el repo:
+2. Abre CloudShell (región us-east-1) y descarga el repo:
 
 ```
 git clone https://github.com/RaulGalera/huerto-urbano.git
@@ -59,26 +59,27 @@ cd huerto-urbano/backend
 
 ```
 ROL=$(aws iam get-role --role-name LabRole --query Role.Arn --output text)
+sam build
 sam deploy --stack-name huerto-api --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides RolLambda=$ROL --no-confirm-changeset
 ```
 
-Al terminar salen `UrlApi`, `UrlBorrarCuenta`, `UserPoolId` y `ClienteId`. No son secretos. Copia `.env.example` a `.env` en la raiz del proyecto y pon `UrlApi` y `ClienteId`, y reinicia Expo.
+Al terminar salen `UrlApi`, `UrlBorrarCuenta`, `UserPoolId` y `ClienteId`. No son secretos. Copia `.env.example` a `.env` en la raíz del proyecto y pon `UrlApi` y `ClienteId`, y reinicia Expo.
 
-Para actualizarla despues de un cambio: `git pull` y el mismo `sam deploy`.
+Para actualizarla después de un cambio: `git pull`, `sam build` y el mismo `sam deploy`.
 
-4. Para hacer admin a un usuario despues de registrarlo:
+4. Para hacer admin a un usuario después de registrarlo:
 
 ```
 aws cognito-idp admin-add-user-to-group --user-pool-id <UserPoolId> --username <usuario> --group-name admin
 ```
 
-5. Monitorizacion: el despliegue crea un panel de CloudWatch (`huerto-api-panel`, su enlace sale en `Panel`) con peticiones, errores 4XX y 5XX, tiempos, la Lambda, DynamoDB y los ultimos errores de los logs. Tambien crea alarmas si falla alguna Lambda, si la API devuelve 5XX o si la Lambda rechaza peticiones por limite. Los logs se guardan 90 dias. Las alarmas pueden llegar al movil por Telegram, mira el punto siguiente.
+5. Monitorización: el despliegue crea un panel de CloudWatch (`huerto-api-panel`, su enlace sale en `Panel`) con peticiones, errores 4XX y 5XX, tiempos, la Lambda, DynamoDB y los últimos errores de los logs. También crea alarmas si falla alguna Lambda, si la API devuelve 5XX o si la Lambda rechaza peticiones por límite. Los logs se guardan 90 días. Las alarmas pueden llegar al móvil por Telegram, mira el punto siguiente.
 
 6. Avisos por Telegram (opcional):
    - En Telegram habla con `@BotFather`, manda `/newbot` y ponle un nombre. Te da un token.
-   - Abre tu bot, pulsale Iniciar y mandale cualquier mensaje.
-   - En CloudShell: `curl -s https://api.telegram.org/bot<token>/getUpdates` y copia el numero de `"chat":{"id":...}`.
-   - Anade `TelegramToken=<token> TelegramChat=<id>` en `--parameter-overrides` del `sam deploy`. Si no se ponen no se crea nada.
+   - Abre tu bot, púlsale Iniciar y mándale cualquier mensaje.
+   - En CloudShell: `curl -s https://api.telegram.org/bot<token>/getUpdates` y copia el número de `"chat":{"id":...}`.
+   - Añade `TelegramToken=<token> TelegramChat=<id>` en `--parameter-overrides` del `sam deploy`. Si no se ponen no se crea nada.
    - Prueba: `aws sns publish --topic-arn <TemaAvisos> --message "Prueba de avisos"` (el ARN sale en las salidas del deploy).
 
    El token y el id solo van en el comando, nunca en el repo.
@@ -89,20 +90,20 @@ Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app sol
 
 ## Seguridad
 
-- El usuario sale siempre del token de Cognito, nunca de lo que manda la app, asi que nadie puede leer ni tocar datos de otro.
+- El usuario sale siempre del token de Cognito, nunca de lo que manda la app, así que nadie puede leer ni tocar datos de otro.
 - Las rutas de admin miran que el token tenga el grupo `admin`. Nadie puede darse el rol cambiando su perfil.
-- Todo lo que llega se valida: solo los campos permitidos, ids con letras, numeros, `-` y `_`, fechas reales, numeros con limite y textos con largo maximo. Los cuerpos de mas de 1 MB se rechazan.
+- Todo lo que llega se valida: solo los campos permitidos, ids con letras, números, `-` y `_`, fechas reales, números con límite y textos con largo máximo. Los cuerpos de más de 1 MB se rechazan.
 - Los errores internos devuelven solo "Error interno", sin detalles.
-- Todas las respuestas llevan `nosniff` y `no-store`. La pagina de borrar la cuenta no se puede meter en un iframe de otra web.
-- La API acepta como mucho 20 peticiones por segundo (40 de golpe) para no gastar saldo si alguien la ataca. Se cambia con los parametros `LimitePorSegundo` y `LimiteRafaga`.
-- Permisos: en el lab no se pueden crear roles, asi que la Lambda usa LabRole. En una cuenta normal tendria un rol propio solo con permiso para su tabla de DynamoDB (leer, escribir, borrar y scan) y para `AdminDeleteUser`, `AdminAddUserToGroup` y `AdminRemoveUserFromGroup` en su grupo de usuarios de Cognito.
+- Todas las respuestas llevan `nosniff` y `no-store`. La página de borrar la cuenta no se puede meter en un iframe de otra web.
+- La API acepta como mucho 20 peticiones por segundo (40 de golpe) para no gastar saldo si alguien la ataca. Se cambia con los parámetros `LimitePorSegundo` y `LimiteRafaga`.
+- Permisos: en el lab no se pueden crear roles, así que la Lambda usa LabRole. En una cuenta normal tendría un rol propio solo con permiso para su tabla de DynamoDB (leer, escribir, borrar y scan) y para `AdminDeleteUser`, `AdminAddUserToGroup` y `AdminRemoveUserFromGroup` en su grupo de usuarios de Cognito.
 - Las pruebas de `test/seguridad.prueba.js` comprueban todo esto.
 
 ## RGPD
 
-- Contrasenas en Cognito, nunca en la tabla.
+- Contraseñas en Cognito, nunca en la tabla.
 - Tabla cifrada y todo por HTTPS.
 - Borrar la cuenta borra los datos y la cuenta de Cognito.
 - Exportar con `GET /yo/datos`.
-- Logs sin datos personales y que se borran a los 90 dias.
-- En el lab la region es us-east-1. En produccion iria en la UE (eu-west-1 o eu-south-2), solo cambia la region al desplegar.
+- Logs sin datos personales y que se borran a los 90 días.
+- En el lab la región es us-east-1. En producción iría en la UE (eu-west-1 o eu-south-2), solo cambia la región al desplegar.

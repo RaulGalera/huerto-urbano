@@ -2,6 +2,15 @@
 
 Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
+## Sin publicar
+
+### Cambiado
+
+- Los textos en español de la app llevan tildes, eñes y signos de apertura de pregunta. También los avisos legales, los errores de la API y la página para borrar la cuenta. El inglés no cambia.
+- Los nombres de cultivos del calendario y de los precios del admin salen con acento (calabacín, judía verde, brócoli...).
+- Las temperaturas del tiempo se muestran en °C.
+- Documentación revisada y puesta al día, con capturas nuevas.
+
 ## [1.2.0] - 2026-12-03
 
 ### Cambiado
@@ -14,7 +23,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Restaurar una copia pegando el texto: los datos ya se guardan en la nube con la cuenta.
 - Exportar siembras, riegos y cosechas a CSV: el balance de cada temporada se descarga en PDF.
-- La pantalla Comparar temporadas, que ahora esta dentro del inicio.
+- La pantalla Comparar temporadas, que ahora está dentro del inicio.
 
 ## [1.1.2] - 2026-12-03
 
@@ -22,69 +31,69 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Icono propio de la app: un brote sobre un bancal de tierra con el verde de la app. Incluye icono adaptable y monocromo de Android y favicon para la web.
 - Pantalla de carga con el icono, en claro y en oscuro.
-- Version de escritorio para Windows: instalador .exe con acceso directo, la misma cuenta y los mismos datos en la nube que el movil.
-- El Release de cada version trae el APK y el instalador de Windows.
+- Versión de escritorio para Windows: instalador .exe con acceso directo, la misma cuenta y los mismos datos en la nube que el móvil.
+- El Release de cada versión trae el APK y el instalador de Windows.
 
 ## [1.1.1] - 2026-12-03
 
 ### Arreglado
 
-- El APK se conecta a la nube: el login con las cuentas de Cognito ya funciona. Antes se compilaba sin la direccion de la API y entraba en modo local.
+- El APK se conecta a la nube: el login con las cuentas de Cognito ya funciona. Antes se compilaba sin la dirección de la API y entraba en modo local.
 
 ## [1.1.0] - 2026-12-03
 
 ### Nuevo
 
-- APK de Android firmado en cada version publicada en GitHub Releases, generado solo con GitHub Actions al subir un tag.
-- Grafica de agua por mes, litros por m2 en cada parcela y total con el coste del agua.
-- Tamano del texto en Mi cuenta: normal, grande o muy grande.
-- Pruebas de principio a fin con Playwright (`npm run e2e`), tambien en GitHub Actions.
+- APK de Android firmado en cada versión publicada en GitHub Releases, generado solo con GitHub Actions al subir un tag.
+- Gráfica de agua por mes, litros por m2 en cada parcela y total con el coste del agua.
+- Tamaño del texto en Mi cuenta: normal, grande o muy grande.
+- Pruebas de principio a fin con Playwright (`npm run e2e`), también en GitHub Actions.
 
 ### Cambiado
 
-- El modo oscuro tambien se aplica a la barra y al fondo del sistema en Android (expo-system-ui).
-- Accesibilidad: rol y nombre en todos los botones, etiqueta en todos los campos, encabezados marcados y mas contraste en los colores gris y naranja del tema claro.
+- El modo oscuro también se aplica a la barra y al fondo del sistema en Android (expo-system-ui).
+- Accesibilidad: rol y nombre en todos los botones, etiqueta en todos los campos, encabezados marcados y más contraste en los colores gris y naranja del tema claro.
 - Seguridad: la API rechaza campos con nombres raros y rutas mal codificadas, lleva cabeceras de seguridad y limita las peticiones por segundo. Dependencias sin vulnerabilidades en produccion.
-- Mas tests: cuentas locales, exportar archivos, PDF, ubicacion, calendario, aviso legal y seguridad de la API.
-- Precios reales: mayorista de Mercamadrid (Mercasa) y en origen del Ministerio de Agricultura, con su fuente y su fecha en la pantalla de admin. Los precios que el admin no habia tocado se actualizan solos.
+- Más tests: cuentas locales, exportar archivos, PDF, ubicación, calendario, aviso legal y seguridad de la API.
+- Precios reales: mayorista de Mercamadrid (Mercasa) y en origen del Ministerio de Agricultura, con su fuente y su fecha en la pantalla de admin. Los precios que el admin no había tocado se actualizan solos.
 
 ## [1.0.0] - 2026-11-26
 
 ### Nuevo
 
-- Rotacion de cultivos: al sembrar avisa si en esa parcela hubo la misma familia la temporada anterior.
+- Rotación de cultivos: al sembrar avisa si en esa parcela hubo la misma familia la temporada anterior.
 - Plantas amigas y enemigas: al sembrar dice si el cultivo se lleva bien o mal con lo que ya hay en la parcela.
-- La lluvia de los ultimos 3 dias cuenta como riego en las parcelas al aire libre (5 mm o mas).
+- La lluvia de los últimos 3 días cuenta como riego en las parcelas al aire libre (5 mm o más).
 - Exportar siembras, riegos y cosechas a Excel (CSV).
-- Avisos de riego en el movil a las 9:00 si una parcela lleva 3 dias o mas sin regar.
+- Avisos de riego en el móvil a las 9:00 si una parcela lleva 3 días o más sin regar.
 - Comparar dos temporadas: kilos, agua, ingresos, gastos, beneficio y cultivo estrella.
-- Panel de filtros por temporada, parcela, verdura y metodo de riego.
+- Panel de filtros por temporada, parcela, verdura y método de riego.
 - Balance de la temporada en PDF.
-- Guia de bienvenida de tres pasos.
-- Modo oscuro y graficas en el inicio.
+- Guía de bienvenida de tres pasos.
+- Modo oscuro y gráficas en el inicio.
 
 ### Cambiado
 
 - Riegos y cosechas empiezan filtrados por la temporada actual, igual que las siembras.
-- Las fechas usan la hora del movil en vez de la hora UTC.
+- Las fechas usan la hora del móvil en vez de la hora UTC.
 - La zona segura de la pantalla usa react-native-safe-area-context.
 
 ### Arreglado
 
 - Mi cuenta ya no se cierra al cambiar el idioma o el tema.
-- Los avisos de riego se quitan al cerrar sesion o borrar la cuenta.
-- Los datos de ejemplo ya no repiten riegos el mismo dia.
+- Los avisos de riego se quitan al cerrar sesión o borrar la cuenta.
+- Los datos de ejemplo ya no repiten riegos el mismo día.
 
 ## [0.9.0] - 2026-11-25
 
 ### Nuevo
 
 - Temporadas, parcelas, siembras, riegos y cosechas con buscador.
-- Calendario de cultivos con fecha de cosecha estimada y que sembrar cada mes.
-- Prevision del tiempo con Open-Meteo y consejo de riego.
-- Calculo del beneficio por temporada y por parcela.
-- Usuarios con contrasena con sal, modo administrador y precios de mercado.
-- Espanol e ingles.
-- Privacidad y cumplimiento del RGPD: politica, aviso legal, exportar y borrar la cuenta.
+- Calendario de cultivos con fecha de cosecha estimada y qué sembrar cada mes.
+- Previsión del tiempo con Open-Meteo y consejo de riego.
+- Cálculo del beneficio por temporada y por parcela.
+- Usuarios con contraseña con sal, modo administrador y precios de mercado.
+- Español e inglés.
+- Privacidad y cumplimiento del RGPD: política, aviso legal, exportar y borrar la cuenta.
 - Copia de seguridad para exportar y restaurar los datos.
 - Tests con Jest.
