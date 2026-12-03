@@ -10,10 +10,6 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    env:
-      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
-      EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
-      EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
     steps:
       - uses: actions/checkout@v7
 
@@ -31,6 +27,10 @@ jobs:
         run: node scripts/version-release.js "${GITHUB_REF_NAME#v}"
 
       - name: Comprobar config de la nube
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
+          EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
         run: |
           for v in EXPO_PUBLIC_API_URL EXPO_PUBLIC_COGNITO_REGION EXPO_PUBLIC_COGNITO_CLIENTE; do
             if [ -z "${!v}" ]; then
@@ -44,14 +44,23 @@ jobs:
       - run: npm test -- --ci
 
       - name: Generar proyecto Android
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
+          EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
         run: npx expo prebuild --platform android --no-install
 
       - name: Compilar APK
         working-directory: android
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
+          EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Firmar APK
         env:
+          EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
