@@ -10,6 +10,7 @@ API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway 
 - `src/handler.js`: punto de entrada de la Lambda.
 - `src/alta.js`: confirma solo las cuentas nuevas, porque la app no pide email.
 - `src/pagina-borrar.js`: pagina web para borrar la cuenta.
+- `src/telegram.js`: manda las alarmas de CloudWatch a un bot de Telegram.
 
 En DynamoDB hay una sola tabla. Cada fila tiene `pk` (el usuario, `U#<id>`) y `sk` (que es: `PERFIL`, `AJUSTES` o `parcelas#<id>`, `siembras#<id>`...). Asi cada usuario solo puede leer sus filas, porque el id sale siempre del token y nunca de lo que manda la app. La configuracion del admin va en `pk = CONFIG`.
 
@@ -71,9 +72,18 @@ Para actualizarla despues de un cambio: `git pull` y el mismo `sam deploy`.
 aws cognito-idp admin-add-user-to-group --user-pool-id <UserPoolId> --username <usuario> --group-name admin
 ```
 
-5. Monitorizacion: el despliegue crea un panel de CloudWatch (`huerto-api-panel`, su enlace sale en `Panel`) con peticiones, errores 4XX y 5XX, tiempos, la Lambda, DynamoDB y los ultimos errores de los logs. Tambien crea alarmas si falla alguna Lambda, si la API devuelve 5XX o si la Lambda rechaza peticiones por limite. Los logs se guardan 90 dias. Para recibir las alarmas por correo, anade `EmailAvisos=tu@correo` en `--parameter-overrides` y confirma el email que manda AWS.
+5. Monitorizacion: el despliegue crea un panel de CloudWatch (`huerto-api-panel`, su enlace sale en `Panel`) con peticiones, errores 4XX y 5XX, tiempos, la Lambda, DynamoDB y los ultimos errores de los logs. Tambien crea alarmas si falla alguna Lambda, si la API devuelve 5XX o si la Lambda rechaza peticiones por limite. Los logs se guardan 90 dias. Las alarmas pueden llegar al movil por Telegram, mira el punto siguiente.
 
-6. Para borrarlo todo y no gastar saldo: `sam delete --stack-name huerto-api`.
+6. Avisos por Telegram (opcional):
+   - En Telegram habla con `@BotFather`, manda `/newbot` y ponle un nombre. Te da un token.
+   - Abre tu bot, pulsale Iniciar y mandale cualquier mensaje.
+   - En CloudShell: `curl -s https://api.telegram.org/bot<token>/getUpdates` y copia el numero de `"chat":{"id":...}`.
+   - Anade `TelegramToken=<token> TelegramChat=<id>` en `--parameter-overrides` del `sam deploy`. Si no se ponen no se crea nada.
+   - Prueba: `aws sns publish --topic-arn <TemaAvisos> --message "Prueba de avisos"` (el ARN sale en las salidas del deploy).
+
+   El token y el id solo van en el comando, nunca en el repo.
+
+7. Para borrarlo todo y no gastar saldo: `sam delete --stack-name huerto-api`.
 
 Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app solo lleva la URL de la API y los ids de Cognito.
 

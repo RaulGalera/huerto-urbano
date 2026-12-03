@@ -10,10 +10,16 @@ Parameters:
     Type: CommaDelimitedList
     Default: '*'
     Description: Origenes web que pueden llamar a la API (CORS)
-  EmailAvisos:
+  TelegramToken:
     Type: String
     Default: ''
-    Description: Email para recibir las alarmas. Vacio para no recibir correos
+    NoEcho: true
+    Description: Token del bot de Telegram que manda las alarmas. Vacio para no mandarlas
+  TelegramChat:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Id del chat de Telegram que recibe las alarmas
   LimitePorSegundo:
     Type: Number
     Default: 20
@@ -24,7 +30,9 @@ Parameters:
     Description: Peticiones de golpe que acepta la API antes de devolver 429
 
 Conditions:
-  HayEmail: !Not [!Equals [!Ref EmailAvisos, '']]
+  HayTelegram: !And
+    - !Not [!Equals [!Ref TelegramToken, '']]
+    - !Not [!Equals [!Ref TelegramChat, '']]
 
 Globals:
   Function:
@@ -185,13 +193,30 @@ Resources:
     Properties:
       TopicName: !Sub '${AWS::StackName}-avisos'
 
-  AvisoEmail:
-    Type: AWS::SNS::Subscription
-    Condition: HayEmail
+  LogsTelegram:
+    Type: AWS::Logs::LogGroup
+    Condition: HayTelegram
     Properties:
-      TopicArn: !Ref Avisos
-      Protocol: email
-      Endpoint: !Ref EmailAvisos
+      RetentionInDays: 90
+
+  FuncionTelegram:
+    Type: AWS::Serverless::Function
+    Condition: HayTelegram
+    Properties:
+      CodeUri: ./
+      Handler: src/telegram.handler
+      Role: !Ref RolLambda
+      LoggingConfig:
+        LogGroup: !Ref LogsTelegram
+      Environment:
+        Variables:
+          TELEGRAM_TOKEN: !Ref TelegramToken
+          TELEGRAM_CHAT: !Ref TelegramChat
+      Events:
+        Avisos:
+          Type: SNS
+          Properties:
+            Topic: !Ref Avisos
 
   AlarmaErroresApi:
     Type: AWS::CloudWatch::Alarm
@@ -374,5 +399,7 @@ Outputs:
     Value: !Ref ClienteApp
   Tabla:
     Value: !Ref Tabla
+  TemaAvisos:
+    Value: !Ref Avisos
   Panel:
     Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=${AWS::StackName}-panel'

@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Las alarmas del servidor llegan por Telegram en vez de por correo.
+
 ## [1.1.2] - 2026-12-03
 
 ### Nuevo
