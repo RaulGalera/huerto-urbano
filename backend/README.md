@@ -69,7 +69,9 @@ Para actualizarla despues de un cambio: `git pull` y el mismo `sam deploy`.
 aws cognito-idp admin-add-user-to-group --user-pool-id <UserPoolId> --username <usuario> --group-name admin
 ```
 
-5. Para borrarlo todo y no gastar saldo: `sam delete --stack-name huerto-api`.
+5. Monitorizacion: el despliegue crea un panel de CloudWatch (`huerto-api-panel`, su enlace sale en `Panel`) con peticiones, errores 4XX y 5XX, tiempos, la Lambda, DynamoDB y los ultimos errores de los logs. Tambien crea alarmas si falla alguna Lambda, si la API devuelve 5XX o si la Lambda rechaza peticiones por limite. Los logs se guardan 90 dias. Para recibir las alarmas por correo, anade `EmailAvisos=tu@correo` en `--parameter-overrides` y confirma el email que manda AWS.
+
+6. Para borrarlo todo y no gastar saldo: `sam delete --stack-name huerto-api`.
 
 Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app solo lleva la URL de la API y los ids de Cognito.
 

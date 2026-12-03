@@ -10,6 +10,13 @@ Parameters:
     Type: CommaDelimitedList
     Default: '*'
     Description: Origenes web que pueden llamar a la API (CORS)
+  EmailAvisos:
+    Type: String
+    Default: ''
+    Description: Email para recibir las alarmas. Vacio para no recibir correos
+
+Conditions:
+  HayEmail: !Not [!Equals [!Ref EmailAvisos, '']]
 
 Globals:
   Function:
@@ -162,6 +169,189 @@ Resources:
     Properties:
       RetentionInDays: 90
 
+  Avisos:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub '${AWS::StackName}-avisos'
+
+  AvisoEmail:
+    Type: AWS::SNS::Subscription
+    Condition: HayEmail
+    Properties:
+      TopicArn: !Ref Avisos
+      Protocol: email
+      Endpoint: !Ref EmailAvisos
+
+  AlarmaErroresApi:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-errores-api'
+      AlarmDescription: La Lambda de la API ha fallado
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref FuncionApi
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Avisos]
+      OKActions: [!Ref Avisos]
+
+  AlarmaErroresAlta:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-errores-alta'
+      AlarmDescription: La Lambda de alta de usuarios ha fallado
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref FuncionAlta
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Avisos]
+      OKActions: [!Ref Avisos]
+
+  AlarmaLimiteApi:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-limite-api'
+      AlarmDescription: La Lambda de la API ha rechazado peticiones por limite de concurrencia
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref FuncionApi
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Avisos]
+
+  Alarma5xx:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-5xx'
+      AlarmDescription: La API ha devuelto errores 5XX
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref Api
+        - Name: Stage
+          Value: $default
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Avisos]
+      OKActions: [!Ref Avisos]
+
+  Panel:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub '${AWS::StackName}-panel'
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric", "x": 0, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "Peticiones a la API",
+                "region": "${AWS::Region}",
+                "stat": "Sum", "period": 300, "view": "timeSeries",
+                "metrics": [
+                  ["AWS/ApiGateway", "Count", "ApiId", "${Api}", "Stage", "$default", {"label": "Peticiones"}],
+                  [".", "4xx", ".", ".", ".", ".", {"label": "4XX"}],
+                  [".", "5xx", ".", ".", ".", ".", {"label": "5XX"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 12, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "Tiempo de respuesta de la API (ms)",
+                "region": "${AWS::Region}",
+                "period": 300, "view": "timeSeries",
+                "metrics": [
+                  ["AWS/ApiGateway", "Latency", "ApiId", "${Api}", "Stage", "$default", {"stat": "Average", "label": "Media"}],
+                  ["...", {"stat": "p95", "label": "p95"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Lambda de la API",
+                "region": "${AWS::Region}",
+                "stat": "Sum", "period": 300, "view": "timeSeries",
+                "metrics": [
+                  ["AWS/Lambda", "Invocations", "FunctionName", "${FuncionApi}", {"label": "Invocaciones"}],
+                  [".", "Errors", ".", ".", {"label": "Errores"}],
+                  [".", "Throttles", ".", ".", {"label": "Limitadas"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 12, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Duracion de la Lambda (ms)",
+                "region": "${AWS::Region}",
+                "period": 300, "view": "timeSeries",
+                "metrics": [
+                  ["AWS/Lambda", "Duration", "FunctionName", "${FuncionApi}", {"stat": "Average", "label": "Media"}],
+                  ["...", {"stat": "Maximum", "label": "Maxima"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 12, "width": 12, "height": 6,
+              "properties": {
+                "title": "DynamoDB",
+                "region": "${AWS::Region}",
+                "stat": "Sum", "period": 300, "view": "timeSeries",
+                "metrics": [
+                  ["AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "${Tabla}", {"label": "Lecturas"}],
+                  [".", "ConsumedWriteCapacityUnits", ".", ".", {"label": "Escrituras"}]
+                ]
+              }
+            },
+            {
+              "type": "alarm", "x": 12, "y": 12, "width": 12, "height": 6,
+              "properties": {
+                "title": "Alarmas",
+                "alarms": [
+                  "${AlarmaErroresApi.Arn}",
+                  "${AlarmaErroresAlta.Arn}",
+                  "${AlarmaLimiteApi.Arn}",
+                  "${Alarma5xx.Arn}"
+                ]
+              }
+            },
+            {
+              "type": "log", "x": 0, "y": 18, "width": 24, "height": 6,
+              "properties": {
+                "title": "Ultimos errores en los logs de la API",
+                "region": "${AWS::Region}",
+                "view": "table",
+                "query": "SOURCE '${LogsApi}' | fields @timestamp, @message | filter @message like /ERROR|Error|error/ | sort @timestamp desc | limit 20"
+              }
+            }
+          ]
+        }
+
 Outputs:
   UrlApi:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
@@ -173,3 +363,5 @@ Outputs:
     Value: !Ref ClienteApp
   Tabla:
     Value: !Ref Tabla
+  Panel:
+    Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=${AWS::StackName}-panel'
