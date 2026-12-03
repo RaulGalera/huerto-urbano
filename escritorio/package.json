@@ -1,0 +1,15 @@
+{
+  "name": "huerto-urbano-escritorio",
+  "version": "1.1.2",
+  "description": "Huerto Urbano para escritorio de Windows",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "exe": "node construir.js"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  }
+}
