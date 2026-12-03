@@ -16,6 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm test -- --ci
 
   backend:
@@ -29,6 +30,7 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: pipx run cfn-lint template.yaml
 
   e2e:
     runs-on: ubuntu-latest
