@@ -28,6 +28,7 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
 - [Puesta en marcha](#puesta-en-marcha)
 - [Scripts](#scripts)
 - [Tests](#tests)
+- [Versiones y APK](#versiones-y-apk)
 - [Arquitectura](#arquitectura)
 - [Modelo de datos](#modelo-de-datos)
 - [Calculo del beneficio](#calculo-del-beneficio)
@@ -174,6 +175,18 @@ Estan en `e2e/`. Abren la version web en un navegador con tamano de movil y usan
 - El texto de la app se puede agrandar.
 - La app se puede cambiar a ingles.
 
+## Versiones y APK
+
+El APK de Android de cada version se descarga en [Releases](https://github.com/RaulGalera/huerto-urbano/releases). Se abre en el movil y se instala (puede pedir permitir apps de origen desconocido).
+
+Para publicar una version nueva:
+
+1. Subir la version en `app.json` y `package.json` y pasar lo de "Sin publicar" del CHANGELOG a una seccion con el numero y la fecha.
+2. Hacer commit y crear el tag: `git tag v1.2.0` y `git push origin master v1.2.0`.
+3. El workflow `release.yml` pasa los tests, genera el proyecto Android con `expo prebuild`, compila el APK con Gradle, lo firma y crea el Release con las notas del CHANGELOG.
+
+La firma usa un keystore guardado en los secretos del repo (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`). El keystore nunca se sube al repo. Hay que guardar una copia, porque sin el mismo keystore no se pueden publicar actualizaciones que se instalen encima.
+
 ## Arquitectura
 
 ```
@@ -314,12 +327,12 @@ Hecho
 - [x] Beneficio con precios reales, PDF y comparar temporadas.
 - [x] Espanol e ingles, modo oscuro, tamano del texto y accesibilidad.
 - [x] Tests, pruebas de principio a fin y GitHub Actions.
+- [x] APK firmado en GitHub Releases con cada version.
 - [x] API REST en AWS con login de Cognito, datos en DynamoDB, uso sin conexion y pagina web para borrar la cuenta.
 
 Pendiente
 
 - [ ] Formulas de beneficio definitivas.
-- [ ] APK instalable sin Expo Go.
 - [ ] Fotos en siembras y cosechas.
 - [ ] Recordatorio de siembra segun el calendario de cultivos.
 

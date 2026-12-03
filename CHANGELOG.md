@@ -4,19 +4,21 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-03
+
 ### Nuevo
 
+- APK de Android firmado en cada version publicada en GitHub Releases, generado solo con GitHub Actions al subir un tag.
 - Grafica de agua por mes, litros por m2 en cada parcela y total con el coste del agua.
 - Tamano del texto en Mi cuenta: normal, grande o muy grande.
 - Pruebas de principio a fin con Playwright (`npm run e2e`), tambien en GitHub Actions.
 
 ### Cambiado
 
+- El modo oscuro tambien se aplica a la barra y al fondo del sistema en Android (expo-system-ui).
 - Accesibilidad: rol y nombre en todos los botones, etiqueta en todos los campos, encabezados marcados y mas contraste en los colores gris y naranja del tema claro.
-
 - Seguridad: la API rechaza campos con nombres raros y rutas mal codificadas, lleva cabeceras de seguridad y limita las peticiones por segundo. Dependencias sin vulnerabilidades en produccion.
 - Mas tests: cuentas locales, exportar archivos, PDF, ubicacion, calendario, aviso legal y seguridad de la API.
-
 - Precios reales: mayorista de Mercamadrid (Mercasa) y en origen del Ministerio de Agricultura, con su fuente y su fecha en la pantalla de admin. Los precios que el admin no habia tocado se actualizan solos.
 
 ## [1.0.0] - 2026-11-26
