@@ -4,6 +4,12 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.1.1] - 2026-12-03
+
+### Arreglado
+
+- El APK se conecta a la nube: el login con las cuentas de Cognito ya funciona. Antes se compilaba sin la direccion de la API y entraba en modo local.
+
 ## [1.1.0] - 2026-12-03
 
 ### Nuevo

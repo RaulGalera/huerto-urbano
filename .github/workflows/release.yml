@@ -10,6 +10,10 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
+      EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
     steps:
       - uses: actions/checkout@v7
 
@@ -25,6 +29,15 @@ jobs:
 
       - name: Comprobar version
         run: node scripts/version-release.js "${GITHUB_REF_NAME#v}"
+
+      - name: Comprobar config de la nube
+        run: |
+          for v in EXPO_PUBLIC_API_URL EXPO_PUBLIC_COGNITO_REGION EXPO_PUBLIC_COGNITO_CLIENTE; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Falta la variable $v en Settings > Secrets and variables > Actions > Variables"
+              exit 1
+            fi
+          done
 
       - run: npm ci
 
@@ -55,6 +68,7 @@ jobs:
             --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
             --out "$APK" android/app/build/outputs/apk/release/app-release.apk
           "$TOOLS/apksigner" verify --print-certs "$APK" | head -3
+          unzip -p "$APK" assets/index.android.bundle | grep -q "$EXPO_PUBLIC_COGNITO_CLIENTE" || { echo "::error::El APK no lleva la config de la nube"; exit 1; }
           rm -f "$RUNNER_TEMP/huerto.jks"
           sha256sum "$APK" > "$APK.sha256"
 
