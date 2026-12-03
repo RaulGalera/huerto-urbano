@@ -10,6 +10,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Icono propio de la app: un brote sobre un bancal de tierra con el verde de la app. Incluye icono adaptable y monocromo de Android y favicon para la web.
 - Pantalla de carga con el icono, en claro y en oscuro.
+- Version de escritorio para Windows: instalador .exe con acceso directo, la misma cuenta y los mismos datos en la nube que el movil.
+- El Release de cada version trae el APK y el instalador de Windows.
 
 ## [1.1.1] - 2026-12-03
 

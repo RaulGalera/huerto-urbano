@@ -28,7 +28,7 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
 - [Puesta en marcha](#puesta-en-marcha)
 - [Scripts](#scripts)
 - [Tests](#tests)
-- [Versiones y APK](#versiones-y-apk)
+- [Versiones, APK y Windows](#versiones-apk-y-windows)
 - [Arquitectura](#arquitectura)
 - [Modelo de datos](#modelo-de-datos)
 - [Calculo del beneficio](#calculo-del-beneficio)
@@ -148,6 +148,8 @@ La primera vez se crea un administrador: usuario `admin`, contrasena `admin123`.
 | `npm run web` | Abre la app en el navegador |
 | `npm test` | Ejecuta los tests |
 | `npm run e2e` | Genera la version web y lanza las pruebas de principio a fin |
+| `cd escritorio && npm start` | Abre la version web exportada como programa de escritorio |
+| `cd escritorio && npm run exe` | Crea el instalador de Windows |
 
 ## Tests
 
@@ -175,17 +177,31 @@ Estan en `e2e/`. Abren la version web en un navegador con tamano de movil y usan
 - El texto de la app se puede agrandar.
 - La app se puede cambiar a ingles.
 
-## Versiones y APK
+## Versiones, APK y Windows
 
-El APK de Android de cada version se descarga en [Releases](https://github.com/RaulGalera/huerto-urbano/releases). Se abre en el movil y se instala (puede pedir permitir apps de origen desconocido).
+El APK de Android y el instalador de Windows de cada version se descargan en [Releases](https://github.com/RaulGalera/huerto-urbano/releases). El APK se abre en el movil y se instala (puede pedir permitir apps de origen desconocido).
+
+En Windows se descarga `huerto-urbano-vX.Y.Z-windows.exe` y se instala como cualquier programa, con acceso directo en el escritorio y en el menu Inicio. El instalador no esta firmado, asi que la primera vez Windows SmartScreen avisa de que es una app desconocida: hay que pulsar "Mas informacion" y despues "Ejecutar de todas formas". Se desinstala desde Configuracion > Aplicaciones.
+
+La version de escritorio esta en la carpeta `escritorio`: es la version web de Expo dentro de Electron, con la misma cuenta y la misma nube que el movil. Para probarla o compilarla a mano:
+
+```bash
+npx expo export --platform web
+cd escritorio
+npm install
+npm start
+npm run exe
+```
+
+`npm start` abre la app en una ventana y `npm run exe` deja el instalador en `escritorio/salida` (hay que compilarlo en Windows).
 
 Para publicar una version nueva:
 
 1. Subir la version en `app.json` y `package.json` y pasar lo de "Sin publicar" del CHANGELOG a una seccion con el numero y la fecha.
 2. Hacer commit y crear el tag: `git tag v1.2.0` y `git push origin master v1.2.0`.
-3. El workflow `release.yml` pasa los tests, genera el proyecto Android con `expo prebuild`, compila el APK con Gradle, lo firma y crea el Release con las notas del CHANGELOG.
+3. El workflow `release.yml` pasa los tests, genera el proyecto Android con `expo prebuild`, compila el APK con Gradle y lo firma. A la vez, en una maquina Windows, exporta la web y crea el instalador `.exe` con electron-builder. Al final crea el Release con los dos archivos y las notas del CHANGELOG.
 
-La direccion de la API y los datos de Cognito van como variables del repo (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_REGION` y `EXPO_PUBLIC_COGNITO_CLIENTE`, en Settings > Secrets and variables > Actions > Variables). Si falta alguna el workflow se para, para no publicar un APK en modo local.
+La direccion de la API y los datos de Cognito van como variables del repo (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_REGION` y `EXPO_PUBLIC_COGNITO_CLIENTE`, en Settings > Secrets and variables > Actions > Variables). Si falta alguna el workflow se para, para no publicar un APK ni un .exe en modo local.
 
 La firma usa un keystore guardado en los secretos del repo (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`). El keystore nunca se sube al repo. Hay que guardar una copia, porque sin el mismo keystore no se pueden publicar actualizaciones que se instalen encima.
 
@@ -330,6 +346,7 @@ Hecho
 - [x] Espanol e ingles, modo oscuro, tamano del texto y accesibilidad.
 - [x] Tests, pruebas de principio a fin y GitHub Actions.
 - [x] APK firmado en GitHub Releases con cada version.
+- [x] Programa de escritorio para Windows con instalador .exe.
 - [x] API REST en AWS con login de Cognito, datos en DynamoDB, uso sin conexion y pagina web para borrar la cuenta.
 
 Pendiente

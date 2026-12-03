@@ -81,6 +81,75 @@ jobs:
           rm -f "$RUNNER_TEMP/huerto.jks"
           sha256sum "$APK" > "$APK.sha256"
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: huerto-urbano-${{ github.ref_name }}.apk*
+          if-no-files-found: error
+
+  exe:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            escritorio/package-lock.json
+
+      - name: Comprobar version
+        run: node scripts/version-release.js "${GITHUB_REF_NAME#v}"
+
+      - run: npm ci
+
+      - name: Exportar la web
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
+          EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
+        run: |
+          if [ -z "$EXPO_PUBLIC_COGNITO_CLIENTE" ]; then
+            echo "::error::Faltan las variables EXPO_PUBLIC_* de la nube"
+            exit 1
+          fi
+          npx expo export --platform web
+          grep -rlq "$EXPO_PUBLIC_COGNITO_CLIENTE" dist/_expo || { echo "::error::La web no lleva la config de la nube"; exit 1; }
+
+      - name: Compilar instalador
+        working-directory: escritorio
+        run: |
+          npm ci
+          npm run exe
+
+      - name: Preparar .exe
+        run: |
+          EXE="huerto-urbano-$GITHUB_REF_NAME-windows.exe"
+          mv "escritorio/salida/$EXE" .
+          sha256sum "$EXE" > "$EXE.sha256"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: exe
+          path: huerto-urbano-${{ github.ref_name }}-windows.exe*
+          if-no-files-found: error
+
+  publicar:
+    needs: [apk, exe]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: archivos
+          merge-multiple: true
+
       - name: Notas del CHANGELOG
         run: node scripts/notas-release.js "${GITHUB_REF_NAME#v}" > notas.md
 
@@ -88,6 +157,4 @@ jobs:
         with:
           name: Huerto Urbano ${{ github.ref_name }}
           body_path: notas.md
-          files: |
-            huerto-urbano-${{ github.ref_name }}.apk
-            huerto-urbano-${{ github.ref_name }}.apk.sha256
+          files: archivos/*
