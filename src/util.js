@@ -80,3 +80,13 @@ export function cultivosDe(siembras) {
     .sort((a, b) => a.localeCompare(b))
     .map((k) => ({ id: k, texto: vistos[k] }));
 }
+
+export function filtrar(items, texto, aTexto) {
+  const buscado = quitarAcentos(texto.trim().toLowerCase());
+  if (!buscado) return items;
+  return items.filter((x) => quitarAcentos(aTexto(x).toLowerCase()).includes(buscado));
+}
+
+function quitarAcentos(s) {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}

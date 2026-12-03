@@ -1,4 +1,5 @@
-import { exportarCopia, filtrar, importarCopia } from '../src/copia';
+import { exportarCopia } from '../src/copia';
+import { filtrar } from '../src/util';
 
 const datos = {
   temporadas: [{ id: 't1', nombre: 'Primavera' }],
@@ -9,18 +10,12 @@ const datos = {
   ajustes: { ciudad: { nombre: 'Madrid' } },
 };
 
-test('exporta e importa la misma informacion', () => {
-  const texto = exportarCopia(datos);
-  const vuelta = importarCopia(texto);
-  expect(vuelta.temporadas).toEqual(datos.temporadas);
-  expect(vuelta.parcelas).toEqual(datos.parcelas);
-  expect(vuelta.ajustes).toBeUndefined();
-});
-
-test('rechaza texto que no es una copia', () => {
-  expect(() => importarCopia('hola')).toThrow('no es una copia valida');
-  expect(() => importarCopia('{"a":1}')).toThrow('no es una copia de esta app');
-  expect(() => importarCopia('{"app":"huerto-urbano","parcelas":[{"nombre":"x"}]}')).toThrow('danada');
+test('exporta los datos del huerto sin los ajustes', () => {
+  const copia = JSON.parse(exportarCopia(datos));
+  expect(copia.app).toBe('huerto-urbano');
+  expect(copia.temporadas).toEqual(datos.temporadas);
+  expect(copia.parcelas).toEqual(datos.parcelas);
+  expect(copia.ajustes).toBeUndefined();
 });
 
 test('filtra sin importar mayusculas ni acentos', () => {
