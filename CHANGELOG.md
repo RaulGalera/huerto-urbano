@@ -2,7 +2,7 @@
 
 Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
-## Sin publicar
+## [1.2.1] - 2026-12-03
 
 ### Cambiado
 

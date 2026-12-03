@@ -1,6 +1,6 @@
 {
   "name": "huerto-urbano",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "App multiplataforma para gestionar un huerto urbano: temporadas, parcelas, siembras, riegos y cosechas.",
   "private": true,
   "main": "index.js",
