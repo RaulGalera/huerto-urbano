@@ -42,6 +42,8 @@ cd backend
 npm test
 ```
 
+Para revisar la plantilla de SAM: `pipx run cfn-lint template.yaml`.
+
 ## Desplegar en el AWS Academy Learner Lab
 
 1. Arranca el lab (Start Lab) y abre la consola de AWS cuando el punto este en verde.
@@ -74,6 +76,17 @@ aws cognito-idp admin-add-user-to-group --user-pool-id <UserPoolId> --username <
 6. Para borrarlo todo y no gastar saldo: `sam delete --stack-name huerto-api`.
 
 Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app solo lleva la URL de la API y los ids de Cognito.
+
+## Seguridad
+
+- El usuario sale siempre del token de Cognito, nunca de lo que manda la app, asi que nadie puede leer ni tocar datos de otro.
+- Las rutas de admin miran que el token tenga el grupo `admin`. Nadie puede darse el rol cambiando su perfil.
+- Todo lo que llega se valida: solo los campos permitidos, ids con letras, numeros, `-` y `_`, fechas reales, numeros con limite y textos con largo maximo. Los cuerpos de mas de 1 MB se rechazan.
+- Los errores internos devuelven solo "Error interno", sin detalles.
+- Todas las respuestas llevan `nosniff` y `no-store`. La pagina de borrar la cuenta no se puede meter en un iframe de otra web.
+- La API acepta como mucho 20 peticiones por segundo (40 de golpe) para no gastar saldo si alguien la ataca. Se cambia con los parametros `LimitePorSegundo` y `LimiteRafaga`.
+- Permisos: en el lab no se pueden crear roles, asi que la Lambda usa LabRole. En una cuenta normal tendria un rol propio solo con permiso para su tabla de DynamoDB (leer, escribir, borrar y scan) y para `AdminDeleteUser`, `AdminAddUserToGroup` y `AdminRemoveUserFromGroup` en su grupo de usuarios de Cognito.
+- Las pruebas de `test/seguridad.prueba.js` comprueban todo esto.
 
 ## RGPD
 

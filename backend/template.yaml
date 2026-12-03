@@ -14,6 +14,14 @@ Parameters:
     Type: String
     Default: ''
     Description: Email para recibir las alarmas. Vacio para no recibir correos
+  LimitePorSegundo:
+    Type: Number
+    Default: 20
+    Description: Peticiones por segundo que acepta la API en total, para no gastar saldo si alguien la ataca
+  LimiteRafaga:
+    Type: Number
+    Default: 40
+    Description: Peticiones de golpe que acepta la API antes de devolver 429
 
 Conditions:
   HayEmail: !Not [!Equals [!Ref EmailAvisos, '']]
@@ -107,6 +115,9 @@ Resources:
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: !Ref LimiteRafaga
+        ThrottlingRateLimit: !Ref LimitePorSegundo
       CorsConfiguration:
         AllowOrigins: !Ref OrigenesPermitidos
         AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]

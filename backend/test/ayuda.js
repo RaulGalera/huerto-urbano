@@ -22,17 +22,20 @@ export function crearEntorno() {
     cognito: { region: 'us-east-1', cliente: 'cli1' },
   };
 
-  async function pedir(metodo, ruta, cuerpo, { sub = 'ana', usuario = 'ana', grupos } = {}) {
+  async function pedir(metodo, ruta, cuerpo, { sub = 'ana', usuario = 'ana', grupos, base64 } = {}) {
     const claims = sub ? { sub, 'cognito:username': usuario } : null;
     if (claims && grupos) claims['cognito:groups'] = grupos;
+    let body = cuerpo === undefined ? undefined : typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo);
+    if (base64 && body !== undefined) body = Buffer.from(body).toString('base64');
     const evento = {
       rawPath: ruta,
       requestContext: { http: { method: metodo }, authorizer: claims ? { jwt: { claims } } : undefined },
-      body: cuerpo === undefined ? undefined : typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo),
+      body,
+      isBase64Encoded: Boolean(base64),
     };
     const r = await responder(evento, deps);
     const html = r.headers && String(r.headers['content-type']).startsWith('text/html');
-    return { estado: r.statusCode, datos: r.body && !html ? JSON.parse(r.body) : undefined, html: html ? r.body : undefined };
+    return { estado: r.statusCode, cabeceras: r.headers || {}, datos: r.body && !html ? JSON.parse(r.body) : undefined, html: html ? r.body : undefined };
   }
 
   return { almacen, borrados, roles, pedir };

@@ -9,9 +9,19 @@ function pkDe(sub) {
   return 'U#' + sub;
 }
 
+const SEGURIDAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store' };
+
 function respuesta(estado, cuerpo) {
-  if (cuerpo === undefined) return { statusCode: estado };
-  return { statusCode: estado, headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) };
+  if (cuerpo === undefined) return { statusCode: estado, headers: { ...SEGURIDAD } };
+  return { statusCode: estado, headers: { ...SEGURIDAD, 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) };
+}
+
+function trozos(ruta) {
+  try {
+    return (ruta || '/').split('/').filter(Boolean).map(decodeURIComponent);
+  } catch {
+    throw new Fallo(400, 'La ruta no es valida');
+  }
 }
 
 function estadisticas(filas) {
@@ -114,13 +124,15 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
     return {
       statusCode: 200,
       headers: {
+        ...SEGURIDAD,
         'content-type': 'text/html; charset=utf-8',
-        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://cognito-idp." + cognito.region + '.amazonaws.com',
+        'x-frame-options': 'DENY',
+        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://cognito-idp." + cognito.region + ".amazonaws.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       },
       body: paginaBorrar(cognito),
     };
   }
-  const partes = (evento.rawPath || '/').split('/').filter(Boolean).map(decodeURIComponent);
+  const partes = trozos(evento.rawPath);
   const yo = quienEs(evento);
   const miPerfil = await perfilDe(yo, almacen, ahora);
   const [a, b, c] = partes;

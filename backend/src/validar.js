@@ -58,13 +58,13 @@ function esObjeto(v) {
 }
 
 export function validarElemento(tipo, cuerpo) {
-  const esquema = ESQUEMAS[tipo];
+  const esquema = Object.hasOwn(ESQUEMAS, tipo) ? ESQUEMAS[tipo] : null;
   if (!esquema) throw new Fallo(404, 'Ruta no encontrada');
   if (!esObjeto(cuerpo)) throw new Fallo(400, 'El cuerpo tiene que ser un objeto JSON');
   const limpio = {};
   Object.keys(cuerpo).forEach((campo) => {
     if (campo === 'id') return;
-    if (!esquema[campo]) throw new Fallo(400, 'Campo no permitido: ' + campo);
+    if (!Object.hasOwn(esquema, campo)) throw new Fallo(400, 'Campo no permitido: ' + campo);
   });
   Object.keys(esquema).forEach((campo) => {
     const [tipoCampo, obligatorio] = esquema[campo];
@@ -93,7 +93,7 @@ export function validarPerfil(cuerpo) {
   if (!esObjeto(cuerpo)) throw new Fallo(400, 'El cuerpo tiene que ser un objeto JSON');
   const cambios = {};
   Object.keys(cuerpo).forEach((campo) => {
-    if (!PERFIL[campo]) throw new Fallo(400, 'Campo no permitido: ' + campo);
+    if (!Object.hasOwn(PERFIL, campo)) throw new Fallo(400, 'Campo no permitido: ' + campo);
     if (!PERFIL[campo](cuerpo[campo])) throw new Fallo(400, 'Valor no valido en ' + campo);
     cambios[campo] = typeof cuerpo[campo] === 'string' ? cuerpo[campo].trim() : cuerpo[campo];
   });
