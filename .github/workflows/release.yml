@@ -11,14 +11,14 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -61,7 +61,7 @@ jobs:
       - name: Notas del CHANGELOG
         run: node scripts/notas-release.js "${GITHUB_REF_NAME#v}" > notas.md
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: Huerto Urbano ${{ github.ref_name }}
           body_path: notas.md
