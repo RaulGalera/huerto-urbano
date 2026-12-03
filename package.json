@@ -45,5 +45,10 @@
       "/node_modules/",
       "/e2e/"
     ]
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.10"
+    }
   }
 }
