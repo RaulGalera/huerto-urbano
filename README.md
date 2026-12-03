@@ -72,7 +72,7 @@ Cuentas
 - Modo oscuro: como el movil, claro u oscuro.
 - Tamano del texto: normal, grande o muy grande, para toda la app.
 - Avisos de riego en el movil: si una parcela lleva 3 dias o mas sin regar te llega una notificacion a las 9:00. Se activan en Mi cuenta y tienen un boton para probarlos.
-- Mi cuenta: cambiar nombre, contrasena, idioma, apariencia, tamano del texto, avisos y ubicacion, exportar siembras, riegos y cosechas a Excel (CSV), copia de seguridad (exportar y restaurar), privacidad y borrar la cuenta.
+- Mi cuenta: cambiar nombre, contrasena, idioma, apariencia, tamano del texto, avisos y ubicacion, exportar siembras, riegos y cosechas a Excel (CSV), privacidad, descargar mis datos en JSON y borrar la cuenta.
 
 Modo admin
 
@@ -159,7 +159,7 @@ npm test
 
 GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`).
 
-135 tests en `__tests__/` (77 % de las lineas) que cubren: cuentas locales (contrasenas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicacion redondeada, calendario, pantallas (bienvenida, graficas, filtros, comparar temporadas, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, calculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y prevision combinada, contrasenas con sal, SHA-256, copia de seguridad, buscador, filtros, graficas de kilos y de agua, datos de ejemplo, rotacion y plantas amigas, lluvia como riego, exportar a CSV y accesibilidad (contraste de colores, tamano del texto y botones con rol para lectores de pantalla).
+135 tests en `__tests__/` (77 % de las lineas) que cubren: cuentas locales (contrasenas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicacion redondeada, calendario, pantallas (bienvenida, graficas, filtros, comparar temporadas, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, calculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y prevision combinada, contrasenas con sal, SHA-256, descargar mis datos, buscador, filtros, graficas de kilos y de agua, datos de ejemplo, rotacion y plantas amigas, lluvia como riego, exportar a CSV y accesibilidad (contraste de colores, tamano del texto y botones con rol para lectores de pantalla).
 
 ### Pruebas de principio a fin
 
@@ -229,11 +229,11 @@ src/
   archivos.js             Descargar o compartir archivos
   tiempo.js               Prevision de Open-Meteo, lluvia de los ultimos dias y consejo de riego
   ubicacion.js            GPS con expo-location
-  copia.js                Exportar y restaurar datos, filtro del buscador
+  copia.js                Descargar mis datos en JSON (portabilidad)
   avisos.js               Avisos de riego programados en el movil
   idioma.js               Textos en espanol e ingles
   legal.js                Privacidad, aviso legal, condiciones, accesibilidad
-  util.js                 Fechas, numeros y ayudas varias
+  util.js                 Fechas, numeros, buscador y ayudas varias
   componentes/            ListaEditable, Formulario, Filtros, Chips, Casilla, SelectorFecha,
                           Tiempo, Graficas, Bienvenida
   pantallas/              Resumen, Parcelas, Siembras, Riegos, Cosechas, Temporadas,

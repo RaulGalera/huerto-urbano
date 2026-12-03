@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
@@ -7,7 +7,7 @@ import { useDatos } from '../datos';
 import { buscarCiudad, CIUDAD_POR_DEFECTO } from '../tiempo';
 import { ubicacionActual } from '../ubicacion';
 import Admin from './Admin';
-import { exportarCopia, importarCopia } from '../copia';
+import { exportarCopia } from '../copia';
 import { IDIOMAS, t } from '../idioma';
 import Chips from '../componentes/Chips';
 import Legal from './Legal';
@@ -28,8 +28,7 @@ export default function Perfil({ onCerrar }) {
   const [mensaje, setMensaje] = useState(null);
   const [avisoRiego, setAvisoRiego] = useState('');
   const [avisoCsv, setAvisoCsv] = useState(null);
-  const { datos, guardarAjustes, reemplazar } = useDatos();
-  const [textoCopia, setTextoCopia] = useState('');
+  const { datos, guardarAjustes } = useDatos();
   const [avisoCopia, setAvisoCopia] = useState(null);
   const ciudad = (datos.ajustes && datos.ajustes.ciudad) || null;
   const [busqueda, setBusqueda] = useState('');
@@ -72,46 +71,12 @@ export default function Perfil({ onCerrar }) {
   }
 
   async function exportar() {
-    const texto = exportarCopia(datos);
     const nombre = 'huerto-' + fechaLocal() + '.json';
-    if (Platform.OS === 'web') {
-      const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = nombre;
-      a.click();
-      URL.revokeObjectURL(url);
-      setAvisoCopia({ texto: t('Copia descargada:') + ' ' + nombre, color: colores.verde });
-      return;
-    }
     try {
-      await Share.share({ title: nombre, message: texto });
+      const r = await compartirTexto(exportarCopia(datos), nombre, 'application/json');
+      setAvisoCopia({ texto: r === 'descargado' ? t('Archivo descargado:') + ' ' + nombre : t('Archivo listo:') + ' ' + nombre, color: colores.verde });
     } catch (e) {
-      setAvisoCopia({ texto: t('No se pudo compartir la copia'), color: colores.rojo });
-    }
-  }
-
-  function restaurar() {
-    let nuevos;
-    try {
-      nuevos = importarCopia(textoCopia);
-    } catch (e) {
-      setAvisoCopia({ texto: t(e.message), color: colores.rojo });
-      return;
-    }
-    const hacer = () => {
-      reemplazar(nuevos);
-      setTextoCopia('');
-      setAvisoCopia({ texto: t('Datos restaurados'), color: colores.verde });
-    };
-    const pregunta = t('Se cambiaran tus datos actuales por los de la copia. Continuar?');
-    if (Platform.OS === 'web') {
-      if (window.confirm(pregunta)) hacer();
-    } else {
-      Alert.alert(t('Restaurar copia'), pregunta, [
-        { text: t('Cancelar'), style: 'cancel' },
-        { text: t('Restaurar'), onPress: hacer },
-      ]);
+      setAvisoCopia({ texto: t('No se pudo exportar el archivo'), color: colores.rojo });
     }
   }
 
@@ -351,36 +316,16 @@ export default function Perfil({ onCerrar }) {
         </View>
 
         <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Copia de seguridad')}</Text>
-          <Text style={estilos.tarjetaTexto}>{t('Guarda tus temporadas, parcelas, siembras, riegos y cosechas para no perderlas.')}</Text>
-          <Pressable accessibilityRole="button" style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={exportar}>
-            <Ionicons name="download-outline" size={18} color={colores.verde} />
-            <Text style={estilos.botonSecundarioTexto}>{t('Exportar mis datos')}</Text>
-          </Pressable>
-          <Text style={estilos.etiqueta}>{t('Para restaurar, pega aqui el texto de la copia')}</Text>
-          <TextInput
-            style={[estilos.input, { height: 80, paddingTop: 10, textAlignVertical: 'top' }]}
-            value={textoCopia}
-            onChangeText={setTextoCopia}
-            accessibilityLabel={t('Para restaurar, pega aqui el texto de la copia')}
-            multiline
-            autoCapitalize="none"
-            placeholder='{"app":"huerto-urbano", ...}'
-            placeholderTextColor={colores.gris}
-          />
-          <Pressable accessibilityRole="button" style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={restaurar}>
-            <Ionicons name="refresh-outline" size={18} color={colores.verde} />
-            <Text style={estilos.botonSecundarioTexto}>{t('Restaurar copia')}</Text>
-          </Pressable>
-          {avisoCopia ? <Text style={{ color: avisoCopia.color, marginTop: 8 }}>{avisoCopia.texto}</Text> : null}
-        </View>
-
-        <View style={estilos.tarjeta}>
           <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Privacidad')}</Text>
           <Pressable style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={() => setVerLegal(true)} accessibilityRole="button">
             <Ionicons name="shield-checkmark-outline" size={18} color={colores.verde} />
             <Text style={estilos.botonSecundarioTexto}>{t('Privacidad y aviso legal')}</Text>
           </Pressable>
+          <Pressable accessibilityRole="button" style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={exportar}>
+            <Ionicons name="download-outline" size={18} color={colores.verde} />
+            <Text style={estilos.botonSecundarioTexto}>{t('Exportar mis datos')}</Text>
+          </Pressable>
+          {avisoCopia ? <Text style={{ color: avisoCopia.color, marginTop: 8 }}>{avisoCopia.texto}</Text> : null}
           <Text style={[estilos.etiqueta, { marginTop: 16 }]}>{t('Para borrar tu cuenta escribe tu contrasena')}</Text>
           <TextInput style={estilos.input} value={claveBorrar} onChangeText={setClaveBorrar} secureTextEntry autoCapitalize="none" accessibilityLabel={t('Contrasena')} />
           {avisoBorrar ? <Text style={{ color: colores.rojo, marginTop: 8 }}>{avisoBorrar}</Text> : null}

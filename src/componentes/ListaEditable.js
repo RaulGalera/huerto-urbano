@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colores, estilos, tam } from '../estilos';
 import { useDatos } from '../datos';
 import Formulario from './Formulario';
-import { filtrar } from '../copia';
+import { filtrar } from '../util';
 import PanelFiltros, { aplicarFiltros, BotonFiltros, Pastillas, valoresFiltros } from './Filtros';
 import { t } from '../idioma';
 
