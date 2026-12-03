@@ -156,7 +156,7 @@ npm test
 
 GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`).
 
-89 tests en `__tests__/` que cubren: pantallas (bienvenida, graficas, filtros, comparar temporadas, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, calculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y prevision combinada, contrasenas con sal, SHA-256, copia de seguridad, buscador, filtros, graficas de kilos y de agua, datos de ejemplo, rotacion y plantas amigas, lluvia como riego, exportar a CSV y accesibilidad (contraste de colores, tamano del texto y botones con rol para lectores de pantalla).
+135 tests en `__tests__/` (77 % de las lineas) que cubren: cuentas locales (contrasenas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicacion redondeada, calendario, pantallas (bienvenida, graficas, filtros, comparar temporadas, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, calculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y prevision combinada, contrasenas con sal, SHA-256, copia de seguridad, buscador, filtros, graficas de kilos y de agua, datos de ejemplo, rotacion y plantas amigas, lluvia como riego, exportar a CSV y accesibilidad (contraste de colores, tamano del texto y botones con rol para lectores de pantalla).
 
 ### Pruebas de principio a fin
 
@@ -300,6 +300,8 @@ El detalle y lo que tiene que cumplir el servidor esta en [docs/cumplimiento-leg
 
 - Contrasenas con sal aleatoria de 16 bytes y 2000 vueltas de SHA-256. Las cuentas con el formato antiguo se migran solas al iniciar sesion.
 - El repositorio no contiene claves ni secretos. Los ficheros `.env` estan en `.gitignore`.
+- `npm audit --omit=dev` sin vulnerabilidades, comprobado en GitHub Actions en cada push. Las que quedan son de Jest y solo se usan al pasar los tests.
+- La API comprueba el usuario con el token de Cognito, valida todo lo que llega, no da detalles de los errores y limita las peticiones por segundo. Detalle en [backend/README.md](backend/README.md#seguridad).
 - Open-Meteo no necesita clave y solo recibe coordenadas, nunca datos del usuario.
 
 ## Hoja de ruta

@@ -14,6 +14,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Accesibilidad: rol y nombre en todos los botones, etiqueta en todos los campos, encabezados marcados y mas contraste en los colores gris y naranja del tema claro.
 
+- Seguridad: la API rechaza campos con nombres raros y rutas mal codificadas, lleva cabeceras de seguridad y limita las peticiones por segundo. Dependencias sin vulnerabilidades en produccion.
+- Mas tests: cuentas locales, exportar archivos, PDF, ubicacion, calendario, aviso legal y seguridad de la API.
+
 - Precios reales: mayorista de Mercamadrid (Mercasa) y en origen del Ministerio de Agricultura, con su fuente y su fecha en la pantalla de admin. Los precios que el admin no habia tocado se actualizan solos.
 
 ## [1.0.0] - 2026-11-26

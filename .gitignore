@@ -48,3 +48,4 @@ yarn-error.*
 # pruebas e2e
 test-results/
 playwright-report/
+coverage/
