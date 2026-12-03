@@ -2,11 +2,19 @@
 
 Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
-## [Sin publicar]
+## [1.2.0] - 2026-12-03
 
 ### Cambiado
 
+- El inicio compara la temporada elegida con la anterior (siembras, kilos, agua y beneficio) justo debajo del beneficio. Antes era una pantalla aparte en Temporadas.
+- Exportar mis datos pasa a la tarjeta de Privacidad y descarga un archivo JSON. Se mantiene porque es el derecho de portabilidad del RGPD.
 - Las alarmas del servidor llegan por Telegram en vez de por correo.
+
+### Quitado
+
+- Restaurar una copia pegando el texto: los datos ya se guardan en la nube con la cuenta.
+- Exportar siembras, riegos y cosechas a CSV: el balance de cada temporada se descarga en PDF.
+- La pantalla Comparar temporadas, que ahora esta dentro del inicio.
 
 ## [1.1.2] - 2026-12-03
 

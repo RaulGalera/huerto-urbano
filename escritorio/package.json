@@ -1,6 +1,6 @@
 {
   "name": "huerto-urbano-escritorio",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Huerto Urbano para escritorio de Windows",
   "private": true,
   "main": "main.js",
