@@ -4,6 +4,13 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.1.2] - 2026-12-03
+
+### Nuevo
+
+- Icono propio de la app: un brote sobre un bancal de tierra con el verde de la app. Incluye icono adaptable y monocromo de Android y favicon para la web.
+- Pantalla de carga con el icono, en claro y en oscuro.
+
 ## [1.1.1] - 2026-12-03
 
 ### Arreglado

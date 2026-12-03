@@ -2,7 +2,7 @@
   "expo": {
     "name": "Huerto Urbano",
     "slug": "huerto-urbano",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2f7d32",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -28,7 +28,20 @@
           "locationWhenInUsePermission": "La app usa tu ubicacion para mostrar el tiempo de tu huerto."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#f6f7f2",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#111511"
+          }
+        }
+      ]
     ]
   }
 }
