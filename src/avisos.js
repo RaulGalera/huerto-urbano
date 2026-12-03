@@ -41,7 +41,7 @@ export function sinRegar(datos, fecha) {
 export function textoAviso(lista) {
   const titulo = lista.length === 1 ? t('Toca regar') + ': ' + lista[0].parcela.nombre : t('Toca regar') + ': ' + lista.length + ' ' + t('parcelas');
   const cuerpo = lista
-    .map((a) => a.parcela.nombre + ' (' + (a.dias === null ? t('nunca regada') : a.dias + ' ' + t('dias sin riego')) + ')')
+    .map((a) => a.parcela.nombre + ' (' + (a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')) + ')')
     .join(', ');
   return { titulo, cuerpo };
 }
@@ -109,7 +109,7 @@ export async function probarAviso(datos) {
   const N = modulo();
   if (!N) return false;
   const lista = sinRegar(datos, fechaLocal(new Date()));
-  const texto = lista.length ? textoAviso(lista) : { titulo: t('Avisos de riego'), cuerpo: t('Todas tus parcelas estan regadas.') };
+  const texto = lista.length ? textoAviso(lista) : { titulo: t('Avisos de riego'), cuerpo: t('Todas tus parcelas están regadas.') };
   await prepararCanal(N);
   await N.scheduleNotificationAsync({
     content: { title: texto.titulo, body: texto.cuerpo },

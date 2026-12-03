@@ -39,11 +39,11 @@ function valor(tipo, campo, v) {
     return v;
   }
   if (tipo === 'numero') {
-    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 10000000) throw new Fallo(400, campo + ' tiene que ser un numero positivo');
+    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 10000000) throw new Fallo(400, campo + ' tiene que ser un número positivo');
     return v;
   }
   if (tipo === 'id') {
-    if (!esId(v)) throw new Fallo(400, campo + ' no es un id valido');
+    if (!esId(v)) throw new Fallo(400, campo + ' no es un id válido');
     return v;
   }
   if (tipo === 'sino') {
@@ -94,7 +94,7 @@ export function validarPerfil(cuerpo) {
   const cambios = {};
   Object.keys(cuerpo).forEach((campo) => {
     if (!Object.hasOwn(PERFIL, campo)) throw new Fallo(400, 'Campo no permitido: ' + campo);
-    if (!PERFIL[campo](cuerpo[campo])) throw new Fallo(400, 'Valor no valido en ' + campo);
+    if (!PERFIL[campo](cuerpo[campo])) throw new Fallo(400, 'Valor no válido en ' + campo);
     cambios[campo] = typeof cuerpo[campo] === 'string' ? cuerpo[campo].trim() : cuerpo[campo];
   });
   return cambios;
@@ -107,18 +107,18 @@ export function validarAjustes(cuerpo) {
 }
 
 export function validarConfig(cuerpo) {
-  if (!esObjeto(cuerpo)) throw new Fallo(400, 'La configuracion tiene que ser un objeto JSON');
+  if (!esObjeto(cuerpo)) throw new Fallo(400, 'La configuración tiene que ser un objeto JSON');
   const limpio = {};
   Object.keys(cuerpo).forEach((campo) => {
     const v = cuerpo[campo];
     if (campo === 'precioAgua' || campo === 'impuestos') {
-      if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 1000) throw new Fallo(400, 'Valor no valido en ' + campo);
+      if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 1000) throw new Fallo(400, 'Valor no válido en ' + campo);
     } else if (campo === 'versionPrecios') {
-      if (!Number.isInteger(v) || v < 0) throw new Fallo(400, 'Valor no valido en versionPrecios');
+      if (!Number.isInteger(v) || v < 0) throw new Fallo(400, 'Valor no válido en versionPrecios');
     } else if (campo === 'precios') {
-      if (!esObjeto(v) || Object.keys(v).length > 200) throw new Fallo(400, 'Valor no valido en precios');
+      if (!esObjeto(v) || Object.keys(v).length > 200) throw new Fallo(400, 'Valor no válido en precios');
       Object.keys(v).forEach((k) => {
-        if (k.length > 40 || typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < 0 || v[k] > 1000) throw new Fallo(400, 'Precio no valido: ' + k);
+        if (k.length > 40 || typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < 0 || v[k] > 1000) throw new Fallo(400, 'Precio no válido: ' + k);
       });
     } else {
       throw new Fallo(400, 'Campo no permitido: ' + campo);
@@ -139,7 +139,7 @@ export function validarImportacion(cuerpo) {
     if (!Array.isArray(lista)) throw new Fallo(400, tipo + ' tiene que ser una lista');
     const vistos = new Set();
     lista.forEach((x) => {
-      if (!esObjeto(x) || !esId(x.id)) throw new Fallo(400, 'Hay un elemento sin id valido en ' + tipo);
+      if (!esObjeto(x) || !esId(x.id)) throw new Fallo(400, 'Hay un elemento sin id válido en ' + tipo);
       if (vistos.has(x.id)) throw new Fallo(400, 'Id repetido en ' + tipo + ': ' + x.id);
       vistos.add(x.id);
       elementos.push({ tipo, id: x.id, datos: { id: x.id, ...validarElemento(tipo, x) } });

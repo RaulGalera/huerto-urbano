@@ -30,7 +30,7 @@ export default function Siembras() {
     const e = estadoSiembra(s, datos.cosechas, hoy());
     if (!e) return null;
     if (e.lista) return { texto: t('Lista para cosechar'), color: colores.verde };
-    if (e.faltan > 0 && !e.cosechada) return { texto: t('Cosecha en') + ' ' + e.faltan + ' ' + t(e.faltan === 1 ? 'dia' : 'dias'), color: colores.naranja };
+    if (e.faltan > 0 && !e.cosechada) return { texto: t('Cosecha en') + ' ' + e.faltan + ' ' + t(e.faltan === 1 ? 'día' : 'días'), color: colores.naranja };
     return null;
   }
 
@@ -72,7 +72,7 @@ export default function Siembras() {
         cosechaEstimada(s) + ' - ' + cosechado(s.id),
       ]}
       renderDato={estimacion}
-      avisoBorrar={t('Se borraran tambien sus cosechas. Continuar?')}
+      avisoBorrar={t('Se borrarán también sus cosechas. ¿Continuar?')}
     />
   );
 }

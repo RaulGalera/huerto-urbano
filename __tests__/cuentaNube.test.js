@@ -23,7 +23,7 @@ function crearNubeFalsa({ remotos = {}, sinRed = false } = {}) {
       return sesion;
     },
     async entrar(u, c) {
-      if (c !== 'clave1234') throw new ErrorNube('Usuario o contrasena incorrectos', 400);
+      if (c !== 'clave1234') throw new ErrorNube('Usuario o contraseña incorrectos', 400);
       sesion = true;
     },
     async registrar() {
@@ -36,7 +36,7 @@ function crearNubeFalsa({ remotos = {}, sinRed = false } = {}) {
     async cambiarContrasena() {},
     async api(metodo, ruta, cuerpo) {
       llamadas.push([metodo, ruta, cuerpo]);
-      if (this.red.caida) throw new ErrorNube('No hay conexion con el servidor', 0);
+      if (this.red.caida) throw new ErrorNube('No hay conexión con el servidor', 0);
       if (ruta === '/yo' && metodo === 'GET') return perfil;
       if (ruta === '/yo' && metodo === 'PATCH') return (perfil = { ...perfil, ...cuerpo });
       if (ruta === '/config') return { precioAgua: 3 };
@@ -64,9 +64,9 @@ beforeEach(() => AsyncStorage.clear());
 
 test('validarRegistro pide 8 caracteres y un numero', () => {
   const ok = { edad: true, privacidad: true };
-  expect(validarRegistro('Ana', 'ana', 'corta1', ok)).toBe('La contrasena debe tener al menos 8 caracteres y un numero');
-  expect(validarRegistro('Ana', 'ana', 'sinnumeros', ok)).toBe('La contrasena debe tener al menos 8 caracteres y un numero');
-  expect(validarRegistro('Ana', 'ana', 'clave1234', { edad: true })).toBe('Tienes que aceptar la politica de privacidad y las condiciones de uso');
+  expect(validarRegistro('Ana', 'ana', 'corta1', ok)).toBe('La contraseña debe tener al menos 8 caracteres y un número');
+  expect(validarRegistro('Ana', 'ana', 'sinnumeros', ok)).toBe('La contraseña debe tener al menos 8 caracteres y un número');
+  expect(validarRegistro('Ana', 'ana', 'clave1234', { edad: true })).toBe('Tienes que aceptar la política de privacidad y las condiciones de uso');
   expect(validarRegistro('Ana', 'ana', 'clave1234', ok)).toBe(null);
 });
 
@@ -115,7 +115,7 @@ async function entrar(nube) {
     </CuentaNubeProvider>
   );
   await fireEvent.changeText(await screen.findByLabelText('Usuario'), 'ana');
-  await fireEvent.changeText(screen.getByLabelText('Contrasena'), 'clave1234');
+  await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'clave1234');
   await fireEvent.press(screen.getByText('Entrar'));
 }
 
@@ -127,9 +127,9 @@ test('con contrasena mala no entra y muestra el error', async () => {
     </CuentaNubeProvider>
   );
   await fireEvent.changeText(await screen.findByLabelText('Usuario'), 'ana');
-  await fireEvent.changeText(screen.getByLabelText('Contrasena'), 'mala');
+  await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'mala');
   await fireEvent.press(screen.getByText('Entrar'));
-  expect(await screen.findByText('Usuario o contrasena incorrectos')).toBeTruthy();
+  expect(await screen.findByText('Usuario o contraseña incorrectos')).toBeTruthy();
 });
 
 test('al entrar carga los datos de la nube y guarda los cambios alli', async () => {

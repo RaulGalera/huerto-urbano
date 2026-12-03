@@ -15,7 +15,7 @@ const datos = {
 };
 
 test('familias y relaciones entre cultivos', () => {
-  expect(familiaDe('Tomates')).toBe('solanaceas');
+  expect(familiaDe('Tomates')).toBe('solanáceas');
   expect(familiaDe('Kiwi')).toBeNull();
   expect(relacion('tomate', 'Lechugas')).toBe('amiga');
   expect(relacion('Patata', 'tomate')).toBe('enemiga');
@@ -30,7 +30,7 @@ test('temporada anterior por fecha de inicio', () => {
 
 test('avisa si se repite familia en la misma parcela', () => {
   const r = repiteFamilia(datos, { cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't2' });
-  expect(r).toEqual({ familia: 'solanaceas', temporada: 'Primavera', cultivos: ['Pimiento'] });
+  expect(r).toEqual({ familia: 'solanáceas', temporada: 'Primavera', cultivos: ['Pimiento'] });
   expect(repiteFamilia(datos, { cultivo: 'Tomate', parcelaId: 'p2', temporadaId: 't2' })).toBeNull();
   expect(repiteFamilia(datos, { cultivo: 'Zanahoria', parcelaId: 'p1', temporadaId: 't2' })).toBeNull();
 });
@@ -44,7 +44,7 @@ test('vecinas amigas y enemigas en la misma parcela y temporada', () => {
 test('consejos para el formulario', () => {
   const c = consejosSiembra(datos, { cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't2' });
   expect(c.map((x) => x.tono)).toEqual(['mal', 'bien']);
-  expect(c[0].texto).toBe('Rotacion: en esta parcela hubo Pimiento (solanaceas) en Primavera. Mejor cambiar de familia para no cansar la tierra.');
-  expect(c[1].texto).toBe('Se lleva bien con Cebolla, Lechuga, que ya estan en esta parcela.');
+  expect(c[0].texto).toBe('Rotación: en esta parcela hubo Pimiento (solanáceas) en Primavera. Mejor cambiar de familia para no cansar la tierra.');
+  expect(c[1].texto).toBe('Se lleva bien con Cebolla, Lechuga, que ya están en esta parcela.');
   expect(consejosSiembra(datos, { cultivo: '', parcelaId: 'p1' })).toEqual([]);
 });

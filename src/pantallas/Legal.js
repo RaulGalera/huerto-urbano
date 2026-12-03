@@ -15,7 +15,7 @@ export default function Legal({ onCerrar }) {
         </Pressable>
         <Text style={estilos.titulo} accessibilityRole="header">{t('Privacidad y aviso legal')}</Text>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 12 }]}>
-          {t('Version del')} {verFecha(VERSION_LEGAL)}
+          {t('Versión del')} {verFecha(VERSION_LEGAL)}
         </Text>
         {textosLegales(idioma()).map((s) => (
           <View key={s.titulo} style={estilos.tarjeta}>

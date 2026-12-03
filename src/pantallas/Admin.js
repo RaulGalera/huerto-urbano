@@ -5,7 +5,7 @@ import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { hoy, leerDatos, useDatos, vacio } from '../datos';
 import { crearDatosEjemplo } from '../ejemplo';
-import { normalizar, origenPrecio, preciosIniciales } from '../precios';
+import { nombreCultivo, normalizar, origenPrecio, preciosIniciales } from '../precios';
 import { numero, verFecha } from '../util';
 import { t } from '../idioma';
 
@@ -99,12 +99,12 @@ export default function Admin() {
     const lista = {};
     for (const p of precios) {
       const n = aNumero(p.precio);
-      if (n === null) return avisar('precios', t('Precio no valido en') + ' ' + p.cultivo, true);
+      if (n === null) return avisar('precios', t('Precio no válido en') + ' ' + p.cultivo, true);
       lista[p.cultivo] = n;
     }
     const a = aNumero(agua);
     const i = aNumero(impuestos);
-    if (a === null) return avisar('precios', t('Precio del agua no valido'), true);
+    if (a === null) return avisar('precios', t('Precio del agua no válido'), true);
     if (i === null || i > 100) return avisar('precios', t('Impuestos tiene que estar entre 0 y 100'), true);
     const error = await guardarConfig({ ...config, precios: lista, precioAgua: a, impuestos: i });
     avisar('precios', t(error || 'Precios guardados'), !!error);
@@ -113,15 +113,15 @@ export default function Admin() {
   function anadirCultivo() {
     const c = normalizar(nuevoCultivo);
     const n = aNumero(nuevoPrecio);
-    if (!c || n === null) return avisar('precios', t('Escribe el cultivo y un precio valido'), true);
+    if (!c || n === null) return avisar('precios', t('Escribe el cultivo y un precio válido'), true);
     setPrecios([...precios.filter((p) => p.cultivo !== c), { cultivo: c, precio: aTexto(n) }]);
     setNuevoCultivo('');
     setNuevoPrecio('');
-    avisar('precios', t('Cultivo anadido. Pulsa Guardar precios para confirmar.'));
+    avisar('precios', t('Cultivo añadido. Pulsa Guardar precios para confirmar.'));
   }
 
   function restaurar() {
-    confirmar(t('Volver a los precios por defecto?'), () => {
+    confirmar(t('¿Volver a los precios por defecto?'), () => {
       setPrecios(Object.entries(preciosIniciales).map(([k, v]) => ({ cultivo: k, precio: aTexto(v) })));
       avisar('precios', t('Precios restaurados. Pulsa Guardar precios para confirmar.'));
     });
@@ -134,7 +134,7 @@ export default function Admin() {
         <Text style={[estilos.titulo, { marginBottom: 0, fontSize: tam(20) }]} accessibilityRole="header">{t('Modo admin')}</Text>
       </View>
 
-      <Seccion icono="stats-chart" titulo={t('Estadisticas de la app')}>
+      <Seccion icono="stats-chart" titulo={t('Estadísticas de la app')}>
         {stats ? (
           <>
             <Text style={estilos.tarjetaTexto}>{t('Usuarios registrados:')} {usuarios.length}</Text>
@@ -157,17 +157,17 @@ export default function Admin() {
           .map((p) => (
             <View key={p.cultivo} style={[estilos.fila, { gap: 8, marginTop: 6 }]}>
               <View style={{ flex: 1 }}>
-                <Text style={{ textTransform: 'capitalize', color: colores.texto }}>{p.cultivo}</Text>
+                <Text style={{ textTransform: 'capitalize', color: colores.texto }}>{nombreCultivo(p.cultivo)}</Text>
                 {textoOrigen(p.cultivo, p.precio) ? <Text style={{ fontSize: tam(12), color: colores.gris }}>{textoOrigen(p.cultivo, p.precio)}</Text> : null}
               </View>
               <TextInput
-                accessibilityLabel={t('Precio') + ' ' + p.cultivo}
+                accessibilityLabel={t('Precio') + ' ' + nombreCultivo(p.cultivo)}
                 style={[estilos.input, { width: 90, height: 38, textAlign: 'right' }]}
                 value={p.precio}
                 keyboardType="decimal-pad"
                 onChangeText={(v) => setPrecios(precios.map((x) => (x.cultivo === p.cultivo ? { ...x, precio: v } : x)))}
               />
-              <Pressable hitSlop={8} onPress={() => setPrecios(precios.filter((x) => x.cultivo !== p.cultivo))} accessibilityRole="button" accessibilityLabel={t('Quitar') + ' ' + p.cultivo}>
+              <Pressable hitSlop={8} onPress={() => setPrecios(precios.filter((x) => x.cultivo !== p.cultivo))} accessibilityRole="button" accessibilityLabel={t('Quitar') + ' ' + nombreCultivo(p.cultivo)}>
                 <Ionicons name="close-circle-outline" size={22} color={colores.rojo} />
               </Pressable>
             </View>
@@ -175,7 +175,7 @@ export default function Admin() {
         <View style={[estilos.fila, { gap: 8, marginTop: 12 }]}>
           <TextInput accessibilityLabel={t('Nuevo cultivo')} style={[estilos.input, { flex: 1, height: 38 }]} value={nuevoCultivo} onChangeText={setNuevoCultivo} placeholder={t('Nuevo cultivo')} placeholderTextColor={colores.gris} />
           <TextInput accessibilityLabel="EUR/kg" style={[estilos.input, { width: 90, height: 38, textAlign: 'right' }]} value={nuevoPrecio} onChangeText={setNuevoPrecio} placeholder="EUR/kg" placeholderTextColor={colores.gris} keyboardType="decimal-pad" />
-          <Pressable hitSlop={8} onPress={anadirCultivo} accessibilityRole="button" accessibilityLabel={t('Anadir cultivo')}>
+          <Pressable hitSlop={8} onPress={anadirCultivo} accessibilityRole="button" accessibilityLabel={t('Añadir cultivo')}>
             <Ionicons name="add-circle" size={26} color={colores.verde} />
           </Pressable>
         </View>
@@ -198,7 +198,7 @@ export default function Admin() {
           <View key={u.id} style={[estilos.fila, { gap: 8, marginTop: 10 }]}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: colores.texto, fontWeight: '600' }}>
-                {u.nombre} {u.id === usuario.id ? t('(tu)') : ''}
+                {u.nombre} {u.id === usuario.id ? t('(tú)') : ''}
               </Text>
               <Text style={estilos.tarjetaTexto}>
                 @{u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} - {stats ? stats.porUsuario[i] : 0} {t('parcelas')}
@@ -221,7 +221,7 @@ export default function Admin() {
                 accessibilityRole="button"
                 accessibilityLabel={t('Borrar usuario') + ' ' + u.usuario}
                 onPress={() =>
-                  confirmar(t('Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'), async () => {
+                  confirmar(t('¿Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'), async () => {
                     const error = await borrarUsuario(u.id);
                     avisar('usuarios', t(error || 'Usuario borrado'), !!error);
                   })
@@ -236,12 +236,12 @@ export default function Admin() {
 
       <Seccion icono="flask" titulo={t('Herramientas')} aviso={aviso('herramientas')}>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 12 }]}>
-          {t('Carga un huerto de ejemplo con temporadas, parcelas, siembras, riegos y cosechas. Viene bien para ensenar la app.')}
+          {t('Carga un huerto de ejemplo con temporadas, parcelas, siembras, riegos y cosechas. Viene bien para enseñar la app.')}
         </Text>
         <Pressable accessibilityRole="button"
           style={[estilos.botonSecundario, estilos.fila, { gap: 8 }]}
           onPress={() =>
-            confirmar(t('Se sustituiran tus datos por los de ejemplo. Continuar?'), () => {
+            confirmar(t('Se sustituirán tus datos por los de ejemplo. ¿Continuar?'), () => {
               reemplazar(crearDatosEjemplo(hoy()));
               avisar('herramientas', t('Datos de ejemplo cargados'));
             })
@@ -253,7 +253,7 @@ export default function Admin() {
         <Pressable accessibilityRole="button"
           style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]}
           onPress={() =>
-            confirmar(t('Se borraran todos tus datos. Continuar?'), () => {
+            confirmar(t('Se borrarán todos tus datos. ¿Continuar?'), () => {
               reemplazar(vacio);
               avisar('herramientas', t('Datos borrados'));
             })

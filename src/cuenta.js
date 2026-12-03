@@ -73,7 +73,7 @@ export function CuentaLocalProvider({ children }) {
 
   function entrar(usuario, contrasena) {
     const u = usuarios.find((x) => x.usuario.toLowerCase() === usuario.trim().toLowerCase());
-    if (!u || !comprobarClave(u, contrasena)) return 'Usuario o contrasena incorrectos';
+    if (!u || !comprobarClave(u, contrasena)) return 'Usuario o contraseña incorrectos';
     if (esAntigua(u)) guardarUsuarios(usuarios.map((x) => (x.id === u.id ? { ...x, ...crearClave(contrasena) } : x)));
     setSesion(u.id);
     AsyncStorage.setItem(CLAVE_SESION, u.id);
@@ -83,11 +83,11 @@ export function CuentaLocalProvider({ children }) {
   function registrar(nombre, usuario, contrasena, idioma = 'es', acepta = {}) {
     const limpio = usuario.trim();
     if (!nombre.trim() || !limpio || !contrasena) return 'Rellena todos los campos';
-    if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(limpio)) return 'El usuario debe tener de 3 a 20 letras o numeros, sin espacios';
-    if (contrasena.length < 6) return 'La contrasena debe tener al menos 6 caracteres';
+    if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(limpio)) return 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
+    if (contrasena.length < 6) return 'La contraseña debe tener al menos 6 caracteres';
     if (usuarios.some((x) => x.usuario.toLowerCase() === limpio.toLowerCase())) return 'Ese usuario ya existe';
-    if (!acepta.edad) return 'Tienes que tener 14 anos o mas para registrarte';
-    if (!acepta.privacidad) return 'Tienes que aceptar la politica de privacidad y las condiciones de uso';
+    if (!acepta.edad) return 'Tienes que tener 14 años o más para registrarte';
+    if (!acepta.privacidad) return 'Tienes que aceptar la política de privacidad y las condiciones de uso';
     const ahora = new Date().toISOString();
     const nuevo = { id: idNuevo(), usuario: limpio, nombre: nombre.trim(), ...crearClave(contrasena), rol: 'usuario', idioma, creado: ahora, legal: { version: VERSION_LEGAL, fecha: ahora } };
     guardarUsuarios([...usuarios, nuevo]);
@@ -103,8 +103,8 @@ export function CuentaLocalProvider({ children }) {
 
   function cambiarContrasena(id, actual, nueva) {
     const u = usuarios.find((x) => x.id === id);
-    if (!u || !comprobarClave(u, actual)) return 'La contrasena actual no es correcta';
-    if (nueva.length < 6) return 'La contrasena nueva debe tener al menos 6 caracteres';
+    if (!u || !comprobarClave(u, actual)) return 'La contraseña actual no es correcta';
+    if (nueva.length < 6) return 'La contraseña nueva debe tener al menos 6 caracteres';
     guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, ...crearClave(nueva) } : x)));
     return null;
   }
@@ -117,7 +117,7 @@ export function CuentaLocalProvider({ children }) {
 
   function borrarMiCuenta(contrasena) {
     const u = usuarios.find((x) => x.id === sesion);
-    if (!u || !comprobarClave(u, contrasena)) return 'La contrasena actual no es correcta';
+    if (!u || !comprobarClave(u, contrasena)) return 'La contraseña actual no es correcta';
     const admins = usuarios.filter((x) => x.rol === 'admin');
     if (u.rol === 'admin' && admins.length === 1 && usuarios.length > 1) return 'Tiene que quedar al menos un administrador';
     const resto = usuarios.filter((x) => x.id !== u.id);

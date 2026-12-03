@@ -7,17 +7,17 @@ export const RESPONSABLE = {
 
 const es = [
   {
-    titulo: 'Politica de privacidad',
+    titulo: 'Política de privacidad',
     parrafos: [
       'Responsable: ' + RESPONSABLE.nombre + '. Contacto: ' + RESPONSABLE.email + '.',
-      'Que datos guardamos: tu nombre, tu usuario, tu contrasena cifrada con sal, el idioma y los datos del huerto que apuntas (temporadas, parcelas, siembras, riegos y cosechas). Si tu quieres, tambien la ciudad o la ubicacion del huerto.',
-      'Para que: para que puedas usar la app, ver tus resumenes y calcular el beneficio. No hay publicidad, no se venden datos y no se usa inteligencia artificial.',
-      'Base legal: la ejecucion del servicio que pides al registrarte (articulo 6.1.b del RGPD). La ubicacion solo se usa si tu la activas.',
-      'Ubicacion: solo se pide cuando pulsas el boton de GPS. Se usa para pedir el tiempo a Open-Meteo, que recibe las coordenadas aproximadas pero no tu nombre. Puedes quitar el permiso en los ajustes del movil cuando quieras.',
-      'Donde se guardan: en tu dispositivo y, cuando la app use su servidor, en Amazon Web Services (AWS) dentro de la Union Europea, region de Espana (eu-south-2). AWS actua como encargado del tratamiento con su contrato de proteccion de datos (DPA). La conexion va cifrada (HTTPS) y los datos se guardan cifrados.',
-      'Cuanto tiempo: mientras tengas la cuenta. Si la borras, se borran tus datos en el momento, tambien del servidor. No guardamos copias de seguridad.',
-      'Tus derechos: puedes ver y corregir tus datos (Mi cuenta), descargarlos (Exportar mis datos), borrar la cuenta (Borrar mi cuenta) y oponerte o limitar el tratamiento escribiendo a ' + RESPONSABLE.email + '. Si no te atendemos bien, puedes reclamar ante la Agencia Espanola de Proteccion de Datos (www.aepd.es).',
-      'Menores: hay que tener 14 anos o mas. Si tienes menos, tienen que registrarte tus padres o tutores.',
+      'Qué datos guardamos: tu nombre, tu usuario, tu contraseña cifrada con sal, el idioma y los datos del huerto que apuntas (temporadas, parcelas, siembras, riegos y cosechas). Si tú quieres, también la ciudad o la ubicación del huerto.',
+      'Para qué: para que puedas usar la app, ver tus resúmenes y calcular el beneficio. No hay publicidad, no se venden datos y no se usa inteligencia artificial.',
+      'Base legal: la ejecución del servicio que pides al registrarte (artículo 6.1.b del RGPD). La ubicación solo se usa si tú la activas.',
+      'Ubicación: solo se pide cuando pulsas el botón de GPS. Se usa para pedir el tiempo a Open-Meteo, que recibe las coordenadas aproximadas pero no tu nombre. Puedes quitar el permiso en los ajustes del móvil cuando quieras.',
+      'Dónde se guardan: en tu dispositivo y, cuando la app use su servidor, en Amazon Web Services (AWS) dentro de la Unión Europea, región de España (eu-south-2). AWS actúa como encargado del tratamiento con su contrato de protección de datos (DPA). La conexión va cifrada (HTTPS) y los datos se guardan cifrados.',
+      'Cuánto tiempo: mientras tengas la cuenta. Si la borras, se borran tus datos en el momento, también del servidor. No guardamos copias de seguridad.',
+      'Tus derechos: puedes ver y corregir tus datos (Mi cuenta), descargarlos (Exportar mis datos), borrar la cuenta (Borrar mi cuenta) y oponerte o limitar el tratamiento escribiendo a ' + RESPONSABLE.email + '. Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).',
+      'Menores: hay que tener 14 años o más. Si tienes menos, tienen que registrarte tus padres o tutores.',
       'Borrado sin la app: escribe a ' + RESPONSABLE.email + ' con el asunto Borrar cuenta y la borramos en menos de un mes.',
     ],
   },
@@ -25,22 +25,22 @@ const es = [
     titulo: 'Aviso legal',
     parrafos: [
       'Huerto Urbano es un proyecto de 2 DAM. Contacto: ' + RESPONSABLE.email + '.',
-      'La app es gratuita y no vende nada. Cumple la Ley 34/2002 de servicios de la sociedad de la informacion (LSSI), el RGPD y la Ley Organica 3/2018 (LOPDGDD).',
+      'La app es gratuita y no vende nada. Cumple la Ley 34/2002 de servicios de la sociedad de la información (LSSI), el RGPD y la Ley Orgánica 3/2018 (LOPDGDD).',
     ],
   },
   {
     titulo: 'Condiciones de uso',
     parrafos: [
       'La app sirve para apuntar el trabajo de tu huerto. Los precios, el tiempo y las fechas de cosecha son orientativos.',
-      'Eres responsable de lo que escribes y de guardar bien tu contrasena. No uses la app para nada ilegal.',
+      'Eres responsable de lo que escribes y de guardar bien tu contraseña. No uses la app para nada ilegal.',
       'Podemos cambiar estas condiciones. Si cambian, te lo avisaremos en la app.',
     ],
   },
   {
     titulo: 'Accesibilidad',
     parrafos: [
-      'La app intenta seguir las pautas WCAG 2.1 nivel AA: los botones con icono tienen nombre para lectores de pantalla, los textos se pueden ampliar con el tamano de letra del sistema y los colores tienen buen contraste.',
-      'Si encuentras algun problema de accesibilidad, escribe a ' + RESPONSABLE.email + '.',
+      'La app intenta seguir las pautas WCAG 2.1 nivel AA: los botones con icono tienen nombre para lectores de pantalla, los textos se pueden ampliar con el tamaño de letra del sistema y los colores tienen buen contraste.',
+      'Si encuentras algún problema de accesibilidad, escribe a ' + RESPONSABLE.email + '.',
     ],
   },
 ];

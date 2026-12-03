@@ -44,11 +44,11 @@ function estadisticas(filas) {
 function leerCuerpo(evento) {
   if (!evento.body) return undefined;
   const texto = evento.isBase64Encoded ? Buffer.from(evento.body, 'base64').toString('utf8') : evento.body;
-  if (texto.length > MAX_CUERPO) throw new Fallo(413, 'La peticion es demasiado grande');
+  if (texto.length > MAX_CUERPO) throw new Fallo(413, 'La petición es demasiado grande');
   try {
     return JSON.parse(texto);
   } catch {
-    throw new Fallo(400, 'El cuerpo no es JSON valido');
+    throw new Fallo(400, 'El cuerpo no es JSON válido');
   }
 }
 
@@ -61,7 +61,7 @@ function gruposDe(claims) {
 
 function quienEs(evento) {
   const claims = evento.requestContext && evento.requestContext.authorizer && evento.requestContext.authorizer.jwt && evento.requestContext.authorizer.jwt.claims;
-  if (!claims || !claims.sub) throw new Fallo(401, 'Falta iniciar sesion');
+  if (!claims || !claims.sub) throw new Fallo(401, 'Falta iniciar sesión');
   const usuario = claims['cognito:username'] || claims.username || claims.sub;
   return { sub: claims.sub, pk: pkDe(claims.sub), usuario, nombre: claims.name, admin: gruposDe(claims).includes('admin') };
 }
@@ -197,7 +197,7 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
     }
     if (b) {
       const pk = pkDe(b);
-      if (pk === yo.pk) throw new Fallo(409, 'No puedes cambiar ni borrar tu propio usuario desde aqui');
+      if (pk === yo.pk) throw new Fallo(409, 'No puedes cambiar ni borrar tu propio usuario desde aquí');
       const perfil = await almacen.leer(pk, 'PERFIL');
       if (!perfil) throw new Fallo(404, 'Ese usuario no existe');
       if (metodo === 'DELETE') {
@@ -226,7 +226,7 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
       const datos = cuerpo();
       const limpio = validarElemento(a, datos);
       let id = datos.id;
-      if (id !== undefined && !esId(id)) throw new Fallo(400, 'id no es un id valido');
+      if (id !== undefined && !esId(id)) throw new Fallo(400, 'id no es un id válido');
       if (id === undefined) id = nuevoId();
       else if (await almacen.leer(yo.pk, a + '#' + id)) throw new Fallo(409, 'Ya existe un elemento con ese id');
       const elemento = { id, ...limpio };
@@ -234,7 +234,7 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
       return respuesta(201, elemento);
     }
     if (b && metodo === 'PUT') {
-      if (!esId(b)) throw new Fallo(400, 'id no es un id valido');
+      if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
       const datos = cuerpo();
       if (datos && datos.id !== undefined && datos.id !== b) throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
       const elemento = { id: b, ...validarElemento(a, datos) };
@@ -242,7 +242,7 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
       return respuesta(200, elemento);
     }
     if (b && metodo === 'DELETE') {
-      if (!esId(b)) throw new Fallo(400, 'id no es un id valido');
+      if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
       const datos = agrupar(await almacen.leerTodo(yo.pk));
       await almacen.borrarVarios(yo.pk, arrastrados(datos, a, b));
       return respuesta(204);

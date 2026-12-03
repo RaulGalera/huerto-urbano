@@ -24,12 +24,12 @@ p { line-height: 1.5; }
 <body>
 <main>
 <h1>Borrar mi cuenta de Huerto Urbano</h1>
-<p>Escribe tu usuario y tu contrasena. Se borrara tu cuenta y todos tus datos (temporadas, parcelas, siembras, riegos y cosechas). No se puede deshacer.</p>
+<p>Escribe tu usuario y tu contraseña. Se borrará tu cuenta y todos tus datos (temporadas, parcelas, siembras, riegos y cosechas). No se puede deshacer.</p>
 <p lang="en">Enter your username and password to delete your account and all your data. This cannot be undone.</p>
 <form id="formulario">
 <label for="usuario">Usuario</label>
 <input id="usuario" autocomplete="username" required>
-<label for="contrasena">Contrasena</label>
+<label for="contrasena">Contraseña</label>
 <input id="contrasena" type="password" autocomplete="current-password" required>
 <button id="boton" type="submit">Borrar mi cuenta</button>
 </form>
@@ -42,7 +42,7 @@ const aviso = document.getElementById('aviso');
 const boton = document.getElementById('boton');
 document.getElementById('formulario').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!confirm('Se borrara tu cuenta y todos tus datos. Continuar?')) return;
+  if (!confirm('Se borrará tu cuenta y todos tus datos. ¿Continuar?')) return;
   boton.disabled = true;
   aviso.style.color = '#1d2b1d';
   aviso.textContent = 'Borrando...';
@@ -52,7 +52,7 @@ document.getElementById('formulario').addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/x-amz-json-1.1', 'X-Amz-Target': 'AWSCognitoIdentityProviderService.InitiateAuth' },
       body: JSON.stringify({ ClientId: CLIENTE, AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: document.getElementById('usuario').value.trim(), PASSWORD: document.getElementById('contrasena').value } }),
     });
-    if (!r.ok) throw new Error('Usuario o contrasena incorrectos');
+    if (!r.ok) throw new Error('Usuario o contraseña incorrectos');
     const token = (await r.json()).AuthenticationResult.IdToken;
     const b = await fetch('yo', { method: 'DELETE', headers: { Authorization: token } });
     if (b.status !== 204) throw new Error(((await b.json().catch(() => ({}))).error) || 'No se ha podido borrar la cuenta');
@@ -61,7 +61,7 @@ document.getElementById('formulario').addEventListener('submit', async (e) => {
     aviso.textContent = 'Tu cuenta y tus datos se han borrado.';
   } catch (error) {
     aviso.style.color = '#c62828';
-    aviso.textContent = error.message === 'Failed to fetch' ? 'No hay conexion con el servidor' : error.message;
+    aviso.textContent = error.message === 'Failed to fetch' ? 'No hay conexión con el servidor' : error.message;
     boton.disabled = false;
   }
 });

@@ -85,7 +85,7 @@ test('si no hay visor de pdf se comparte', async () => {
 
 test('sin permiso no se lee la ubicacion', async () => {
   Location.requestForegroundPermissionsAsync.mockResolvedValue({ status: 'denied' });
-  await expect(ubicacionActual()).rejects.toThrow('Sin permiso de ubicacion');
+  await expect(ubicacionActual()).rejects.toThrow('Sin permiso de ubicación');
   expect(Location.getCurrentPositionAsync).not.toHaveBeenCalled();
 });
 
@@ -101,7 +101,7 @@ test('si no se sabe la ciudad se usa un nombre generico', async () => {
   Location.requestForegroundPermissionsAsync.mockResolvedValue({ status: 'granted' });
   Location.getCurrentPositionAsync.mockResolvedValue({ coords: { latitude: 1, longitude: 2 } });
   Location.reverseGeocodeAsync.mockRejectedValue(new Error('sin red'));
-  expect((await ubicacionActual()).nombre).toBe('Mi ubicacion');
+  expect((await ubicacionActual()).nombre).toBe('Mi ubicación');
   Location.reverseGeocodeAsync.mockResolvedValue([{ region: 'Andalucia' }]);
   expect((await ubicacionActual()).nombre).toBe('Andalucia');
 });

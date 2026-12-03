@@ -11,6 +11,7 @@ import Tiempo from '../componentes/Tiempo';
 import Graficas from '../componentes/Graficas';
 import FrenteAnterior from '../componentes/FrenteAnterior';
 import { estadoSiembra, nombreMes, paraSembrar } from '../cultivos';
+import { nombreCultivo } from '../precios';
 import { t } from '../idioma';
 import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
@@ -94,7 +95,7 @@ export default function Resumen({ onPerfil, onIr }) {
           style={[estilos.tarjeta, estilos.fila, { gap: 12, marginBottom: 0, borderStyle: 'dashed', borderColor: colores.verde }]}
         >
           <Ionicons name="calendar-outline" size={24} color={colores.verde} />
-          <Text style={[estilos.tarjetaTexto, { flex: 1, marginTop: 0, fontSize: tam(14), color: colores.texto }]}>{t('Crea una temporada en la pestana Temp. para ver el resumen.')}</Text>
+          <Text style={[estilos.tarjetaTexto, { flex: 1, marginTop: 0, fontSize: tam(14), color: colores.texto }]}>{t('Crea una temporada en la pestaña Temp. para ver el resumen.')}</Text>
           <Ionicons name="chevron-forward" size={20} color={colores.verde} />
         </Pressable>
       ) : (
@@ -115,12 +116,12 @@ export default function Resumen({ onPerfil, onIr }) {
           <Ionicons name="alert-circle" size={22} color={colores.rojo} style={{ marginRight: 12 }} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: colores.rojo, fontWeight: '600', fontSize: tam(14), marginBottom: 6 }}>
-              {t('Parcelas sin regar')} ({DIAS_AVISO_RIEGO} {t('dias o mas')})
+              {t('Parcelas sin regar')} ({DIAS_AVISO_RIEGO} {t('días o más')})
             </Text>
             {avisos.map((a) => (
               <View key={a.parcela.id} style={[estilos.fila, { justifyContent: 'space-between', marginTop: 6 }]}>
                 <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
-                  {a.parcela.nombre} - {a.dias === null ? t('nunca regada') : a.dias + ' ' + t('dias sin riego')}
+                  {a.parcela.nombre} - {a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')}
                 </Text>
                 <Pressable accessibilityRole="button"
                   onPress={() => guardar('riegos', { parcelaId: a.parcela.id, fecha: hoy(), litros: '', metodo: 'Manguera' })}
@@ -164,12 +165,12 @@ export default function Resumen({ onPerfil, onIr }) {
           <View key={x.s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
             <Ionicons name="time-outline" size={18} color={colores.naranja} />
             <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
-              {x.s.cultivo} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'dia' : 'dias')}
+              {x.s.cultivo} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'día' : 'días')}
             </Text>
           </View>
         ))}
         <Text style={[estilos.etiqueta, { marginTop: 14 }]}>{t('Para sembrar en')} {t(nombreMes(mes))}</Text>
-        <Text style={{ color: colores.texto, fontSize: tam(14), textTransform: 'capitalize' }}>{sembrarAhora.join(', ')}</Text>
+        <Text style={{ color: colores.texto, fontSize: tam(14), textTransform: 'capitalize' }}>{sembrarAhora.map(nombreCultivo).join(', ')}</Text>
       </View>
 
       <Graficas datos={datos} config={config} temporada={datos.temporadas.find((x) => x.id === elegida)} />
@@ -202,7 +203,7 @@ export default function Resumen({ onPerfil, onIr }) {
           ) : null}
           {cuentas.sinPrecio.length > 0 ? (
             <Text style={[estilos.tarjetaTexto, { color: colores.naranja, marginTop: 12 }]}>
-              {t('Sin precio de mercado:')} {cuentas.sinPrecio.join(', ')}. {t(esAdmin ? 'Anadelo en el modo admin.' : 'Pide al administrador que lo anada.')}
+              {t('Sin precio de mercado:')} {cuentas.sinPrecio.join(', ')}. {t(esAdmin ? 'Añádelo en el modo admin.' : 'Pide al administrador que lo añada.')}
             </Text>
           ) : null}
         </View>

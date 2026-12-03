@@ -7,16 +7,16 @@ import { numero, verFecha } from '../util';
 import { ubicacionActual } from '../ubicacion';
 import { t } from '../idioma';
 
-const DIAS = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 function nombreDia(fecha, i) {
   if (i === 0) return t('Hoy');
-  if (i === 1) return t('Manana');
+  if (i === 1) return t('Mañana');
   return t(DIAS[new Date(fecha + 'T12:00:00').getDay()]);
 }
 
 function textoConsejo(c) {
-  if (c.tipo === 'lluvia') return t('Van a caer unos') + ' ' + c.mm + ' ' + t('mm en dos dias. Puedes saltarte el riego.');
+  if (c.tipo === 'lluvia') return t('Van a caer unos') + ' ' + c.mm + ' ' + t('mm en dos días. Puedes saltarte el riego.');
   return t(c.texto);
 }
 
@@ -30,13 +30,13 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
   const [avisoGps, setAvisoGps] = useState('');
 
   function usarGps() {
-    setAvisoGps(t('Buscando tu ubicacion...'));
+    setAvisoGps(t('Buscando tu ubicación...'));
     ubicacionActual()
       .then((u) => {
         setAvisoGps('');
         if (onUbicacion) onUbicacion(u);
       })
-      .catch(() => setAvisoGps(t('No se pudo usar el GPS. Revisa el permiso de ubicacion.')));
+      .catch(() => setAvisoGps(t('No se pudo usar el GPS. Revisa el permiso de ubicación.')));
   }
 
 
@@ -75,21 +75,21 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
         <>
           <Pressable style={[estilos.fila, { gap: 6, marginTop: 6, alignSelf: 'flex-start' }]} onPress={usarGps} accessibilityRole="button" hitSlop={8}>
             <Ionicons name="navigate-outline" size={14} color={colores.verde} />
-            <Text style={{ fontSize: tam(13), color: colores.verde, fontWeight: '600' }}>{t('Usar mi ubicacion (GPS)')}</Text>
+            <Text style={{ fontSize: tam(13), color: colores.verde, fontWeight: '600' }}>{t('Usar mi ubicación (GPS)')}</Text>
           </Pressable>
           {avisoGps ? <Text style={[estilos.tarjetaTexto, { marginTop: 6 }]}>{avisoGps}</Text> : null}
         </>
       ) : null}
 
       {estado.cargando ? <ActivityIndicator color={colores.verde} style={{ marginTop: 12 }} /> : null}
-      {estado.error ? <Text style={[estilos.tarjetaTexto, { color: colores.rojo }]}>{t('No se pudo cargar el tiempo. Revisa la conexion.')}</Text> : null}
+      {estado.error ? <Text style={[estilos.tarjetaTexto, { color: colores.rojo }]}>{t('No se pudo cargar el tiempo. Revisa la conexión.')}</Text> : null}
 
       {estado.tiempo ? (
         <>
           <View style={[estilos.fila, { gap: 10, marginTop: 12 }]}>
             <Ionicons name={describirCodigo(estado.tiempo.actual.codigo).icono} size={36} color={colores.verde} />
             <View>
-              <Text style={{ fontSize: tam(26), fontWeight: '700', color: colores.texto }}>{Math.round(estado.tiempo.actual.temperatura)} C</Text>
+              <Text style={{ fontSize: tam(26), fontWeight: '700', color: colores.texto }}>{Math.round(estado.tiempo.actual.temperatura)} °C</Text>
               <Text style={estilos.tarjetaTexto}>{t('Ahora:')} {t(describirCodigo(estado.tiempo.actual.codigo).texto)}</Text>
             </View>
           </View>
@@ -101,7 +101,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
                   <Text style={{ fontSize: tam(12), fontWeight: '600', color: colores.texto }}>{nombreDia(d.fecha, i)}</Text>
                   <Ionicons name={c.icono} size={26} color={colores.verde} style={{ marginVertical: 4 }} />
                   <Text style={{ fontSize: tam(13), color: colores.texto }}>
-                    {redondear(d.maxima)} / {redondear(d.minima)} C
+                    {redondear(d.maxima)} / {redondear(d.minima)} °C
                   </Text>
                   <View style={[estilos.fila, { gap: 2, marginTop: 4 }]}>
                     <Ionicons name="water-outline" size={12} color={colores.gris} />
@@ -125,7 +125,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
               </Text>
             </View>
           ) : null}
-          <Text style={[estilos.tarjetaTexto, { fontSize: tam(11), marginTop: 10 }]}>{t('Datos:')} {estado.tiempo.modelo} {t('via')} Open-Meteo</Text>
+          <Text style={[estilos.tarjetaTexto, { fontSize: tam(11), marginTop: 10 }]}>{t('Datos:')} {estado.tiempo.modelo} {t('vía')} Open-Meteo</Text>
         </>
       ) : null}
     </View>

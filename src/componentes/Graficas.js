@@ -68,9 +68,9 @@ export default function Graficas({ datos, config, temporada }) {
   }
   return (
     <View style={[estilos.tarjeta, { paddingBottom: 18 }]}>
-      <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto, marginBottom: 10 }}>{t('Graficas')}</Text>
+      <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto, marginBottom: 10 }}>{t('Gráficas')}</Text>
       <Chips opciones={opciones} valor={tipo} onCambiar={setTipo} abajo={0} />
-      {vacio ? <Text style={[estilos.tarjetaTexto, { marginTop: 12 }]}>{t('Sin datos para esta grafica.')}</Text> : contenido}
+      {vacio ? <Text style={[estilos.tarjetaTexto, { marginTop: 12 }]}>{t('Sin datos para esta gráfica.')}</Text> : contenido}
       {!vacio && pie ? <Text style={[estilos.tarjetaTexto, { marginTop: 12 }]}>{pie}</Text> : null}
     </View>
   );

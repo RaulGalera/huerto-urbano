@@ -41,10 +41,10 @@ test('sinRegar usa el ultimo riego hasta esa fecha', () => {
 test('textoAviso con una y varias parcelas', () => {
   const una = textoAviso([{ parcela: { nombre: 'Bancal 1' }, dias: 4 }]);
   expect(una.titulo).toBe('Toca regar: Bancal 1');
-  expect(una.cuerpo).toBe('Bancal 1 (4 dias sin riego)');
+  expect(una.cuerpo).toBe('Bancal 1 (4 días sin riego)');
   const varias = textoAviso(sinRegar(datos, '2026-11-27'));
   expect(varias.titulo).toBe('Toca regar: 2 parcelas');
-  expect(varias.cuerpo).toBe('Bancal 1 (3 dias sin riego), Maceta (nunca regada)');
+  expect(varias.cuerpo).toBe('Bancal 1 (3 días sin riego), Maceta (nunca regada)');
 });
 
 test('planAvisos programa a las 9 de los proximos dias', () => {

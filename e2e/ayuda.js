@@ -14,7 +14,7 @@ async function saltarBienvenida(page) {
 
 async function entrar(page, usuario, contrasena) {
   await page.getByLabel('Usuario').fill(usuario);
-  await page.getByLabel('Contrasena', { exact: true }).fill(contrasena);
+  await page.getByLabel('Contraseña', { exact: true }).fill(contrasena);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await saltarBienvenida(page);
   await expect(page.getByText('Mi huerto')).toBeVisible();
@@ -24,10 +24,10 @@ async function registrar(page, nombre, usuario, contrasena) {
   await page.getByRole('button', { name: 'No tengo cuenta, quiero registrarme' }).click();
   await page.getByLabel('Nombre').fill(nombre);
   await page.getByLabel('Usuario').fill(usuario);
-  await page.getByLabel('Contrasena', { exact: true }).fill(contrasena);
-  await page.getByLabel('Repetir contrasena').fill(contrasena);
-  await page.getByRole('checkbox', { name: 'Tengo 14 anos o mas' }).click();
-  await page.getByRole('checkbox', { name: /He leido y acepto/ }).click();
+  await page.getByLabel('Contraseña', { exact: true }).fill(contrasena);
+  await page.getByLabel('Repetir contraseña').fill(contrasena);
+  await page.getByRole('checkbox', { name: 'Tengo 14 años o más' }).click();
+  await page.getByRole('checkbox', { name: /He leído y acepto/ }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await saltarBienvenida(page);
   await expect(page.getByText('Mi huerto')).toBeVisible();

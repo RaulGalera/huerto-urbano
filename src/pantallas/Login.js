@@ -58,7 +58,7 @@ export default function Login() {
       return;
     }
     if (contrasena !== repetir) {
-      setError(t('Las contrasenas no coinciden'));
+      setError(t('Las contraseñas no coinciden'));
       return;
     }
     setOcupado(true);
@@ -80,19 +80,19 @@ export default function Login() {
             <Ionicons name="leaf" size={42} color={colores.verde} />
           </View>
           <Text style={[estilos.titulo, { marginTop: 14, marginBottom: 4 }]} accessibilityRole="header">Huerto Urbano</Text>
-          <Text style={estilos.tarjetaTexto}>{t(modo === 'entrar' ? 'Inicia sesion para ver tu huerto' : 'Crea tu cuenta')}</Text>
+          <Text style={estilos.tarjetaTexto}>{t(modo === 'entrar' ? 'Inicia sesión para ver tu huerto' : 'Crea tu cuenta')}</Text>
         </View>
 
         {modo === 'registro' ? <Campo etiqueta={t('Nombre')} valor={nombre} onCambio={setNombre} ejemplo={t('Ej: Ana')} /> : null}
         <Campo etiqueta={t('Usuario')} valor={usuario} onCambio={setUsuario} ejemplo={t('Ej: ana')} />
-        <Campo etiqueta={t('Contrasena')} valor={contrasena} onCambio={setContrasena} secreto onEnviar={modo === 'entrar' ? enviar : undefined} />
-        {modo === 'registro' ? <Campo etiqueta={t('Repetir contrasena')} valor={repetir} onCambio={setRepetir} secreto onEnviar={enviar} /> : null}
+        <Campo etiqueta={t('Contraseña')} valor={contrasena} onCambio={setContrasena} secreto onEnviar={modo === 'entrar' ? enviar : undefined} />
+        {modo === 'registro' ? <Campo etiqueta={t('Repetir contraseña')} valor={repetir} onCambio={setRepetir} secreto onEnviar={enviar} /> : null}
         {modo === 'registro' ? (
           <View>
             <Text style={estilos.etiqueta}>{t('Idioma de la app')}</Text>
             <Chips opciones={IDIOMAS} valor={idiomaElegido} onCambiar={elegirIdioma} abajo={0} />
-            <Casilla marcada={edad} onCambiar={setEdad} texto={t('Tengo 14 anos o mas')} />
-            <Casilla marcada={privacidad} onCambiar={setPrivacidad} texto={t('He leido y acepto la politica de privacidad y las condiciones de uso')} />
+            <Casilla marcada={edad} onCambiar={setEdad} texto={t('Tengo 14 años o más')} />
+            <Casilla marcada={privacidad} onCambiar={setPrivacidad} texto={t('He leído y acepto la política de privacidad y las condiciones de uso')} />
           </View>
         ) : null}
 

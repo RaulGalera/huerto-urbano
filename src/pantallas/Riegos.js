@@ -20,7 +20,7 @@ export default function Riegos() {
         return r.fecha >= x.inicio && r.fecha <= x.fin;
       },
     },
-    { clave: 'metodo', titulo: t('Metodo'), opciones: ['Manguera', 'Regadera', 'Goteo'].map((m) => ({ id: m, texto: t(m) })), aplica: (r, id) => r.metodo === id },
+    { clave: 'metodo', titulo: t('Método'), opciones: ['Manguera', 'Regadera', 'Goteo'].map((m) => ({ id: m, texto: t(m) })), aplica: (r, id) => r.metodo === id },
   ];
   function resumen(lista) {
     const litros = lista.reduce((a, r) => a + (Number(r.litros) || 0), 0);
@@ -32,7 +32,7 @@ export default function Riegos() {
     { clave: 'litros', etiqueta: t('Litros'), tipo: 'numero' },
     {
       clave: 'metodo',
-      etiqueta: t('Metodo'),
+      etiqueta: t('Método'),
       tipo: 'chips',
       opciones: [
         { valor: 'Manguera', texto: t('Manguera') },

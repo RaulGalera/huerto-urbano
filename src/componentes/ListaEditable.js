@@ -61,7 +61,7 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
               placeholderTextColor={colores.gris}
             />
             {busqueda ? (
-              <Pressable onPress={() => setBusqueda('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Borrar busqueda')}>
+              <Pressable onPress={() => setBusqueda('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Borrar búsqueda')}>
                 <Ionicons name="close-circle" size={18} color={colores.gris} />
               </Pressable>
             ) : null}
@@ -78,7 +78,7 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
         ListEmptyComponent={
           <View style={{ alignItems: 'center', marginTop: 40 }}>
             <Ionicons name={(icono || 'leaf') + '-outline'} size={48} color={colores.borde} />
-            <Text style={[estilos.vacio, { marginTop: 10 }]}>{t(items.length ? 'No hay resultados con estos filtros.' : 'Todavia no hay nada. Pulsa el boton de abajo.')}</Text>
+            <Text style={[estilos.vacio, { marginTop: 10 }]}>{t(items.length ? 'No hay resultados con estos filtros.' : 'Todavía no hay nada. Pulsa el botón de abajo.')}</Text>
           </View>
         }
         renderItem={({ item }) => {
@@ -118,7 +118,7 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
           onBorrar={
             editando.id
               ? () =>
-                  confirmar(avisoBorrar || t('Seguro que quieres borrarlo?'), () => {
+                  confirmar(avisoBorrar || t('¿Seguro que quieres borrarlo?'), () => {
                     borrar(tipo, editando.id);
                     setEditando(null);
                   })

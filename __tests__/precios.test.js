@@ -1,4 +1,4 @@
-import { actualizarPrecios, configInicial, FUENTES, origenPrecio, preciosIniciales, preciosReales } from '../src/precios';
+import { actualizarPrecios, configInicial, FUENTES, nombreCultivo, origenPrecio, preciosIniciales, preciosReales } from '../src/precios';
 import { cultivos } from '../src/cultivos';
 
 test('cada precio tiene una fuente conocida y fecha si es oficial', () => {
@@ -27,4 +27,10 @@ test('dice de donde sale cada precio', () => {
   expect(origenPrecio('tomate', 2.12)).toMatchObject({ nombre: 'Mercamadrid (Mercasa)', fecha: '2026-11-24' });
   expect(origenPrecio('tomate', 3)).toEqual({ aMano: true });
   expect(origenPrecio('kiwi', 3)).toBeNull();
+});
+
+test('nombreCultivo pone los acentos y deja igual lo que no conoce', () => {
+  expect(nombreCultivo('calabacin')).toBe('calabacín');
+  expect(nombreCultivo('judia verde')).toBe('judía verde');
+  expect(nombreCultivo('tomate')).toBe('tomate');
 });

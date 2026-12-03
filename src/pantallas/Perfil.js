@@ -34,14 +34,14 @@ export default function Perfil({ onCerrar }) {
   const [avisoCiudad, setAvisoCiudad] = useState('');
 
   async function usarGps() {
-    setAvisoCiudad(t('Buscando tu ubicacion...'));
+    setAvisoCiudad(t('Buscando tu ubicación...'));
     try {
       const u = await ubicacionActual();
       guardarAjustes({ ciudad: u });
       setResultados([]);
-      setAvisoCiudad(t('Ubicacion guardada:') + ' ' + u.nombre);
+      setAvisoCiudad(t('Ubicación guardada:') + ' ' + u.nombre);
     } catch (e) {
-      setAvisoCiudad(t('No se pudo usar el GPS. Revisa el permiso de ubicacion.'));
+      setAvisoCiudad(t('No se pudo usar el GPS. Revisa el permiso de ubicación.'));
     }
   }
 
@@ -53,7 +53,7 @@ export default function Perfil({ onCerrar }) {
       setResultados(lista);
       setAvisoCiudad(lista.length ? '' : t('No se ha encontrado esa ciudad'));
     } catch (e) {
-      setAvisoCiudad(t('No se pudo buscar. Revisa la conexion.'));
+      setAvisoCiudad(t('No se pudo buscar. Revisa la conexión.'));
     }
   }
 
@@ -83,7 +83,7 @@ export default function Perfil({ onCerrar }) {
   }
 
   function borrarCuenta() {
-    const pregunta = t('Se borrara tu cuenta y todos tus datos. No se puede deshacer. Continuar?');
+    const pregunta = t('Se borrará tu cuenta y todos tus datos. No se puede deshacer. ¿Continuar?');
     const hacer = async () => {
       setAvisoBorrar(t('Borrando...'));
       const error = await borrarMiCuenta(claveBorrar);
@@ -103,7 +103,7 @@ export default function Perfil({ onCerrar }) {
   async function guardarContrasena() {
     setMensaje({ texto: t('Guardando...'), color: colores.gris });
     const error = await cambiarContrasena(usuario.id, actual, nueva);
-    setMensaje(error ? { texto: t(error), color: colores.rojo } : { texto: t('Contrasena cambiada'), color: colores.verde });
+    setMensaje(error ? { texto: t(error), color: colores.rojo } : { texto: t('Contraseña cambiada'), color: colores.verde });
     if (!error) {
       setActual('');
       setNueva('');
@@ -119,7 +119,7 @@ export default function Perfil({ onCerrar }) {
     try {
       const permitido = await pedirPermiso();
       if (permitido) cambiarAvisos(usuario.id, true);
-      else setAvisoRiego(t('Sin permiso para mostrar avisos. Activalo en los ajustes del movil.'));
+      else setAvisoRiego(t('Sin permiso para mostrar avisos. Actívalo en los ajustes del móvil.'));
     } catch (e) {
       setAvisoRiego(t('No se pudieron activar los avisos.') + ' ' + String((e && e.message) || e));
     }
@@ -128,7 +128,7 @@ export default function Perfil({ onCerrar }) {
   async function probarRiego() {
     try {
       await probarAviso(datos);
-      setAvisoRiego(t('Te llegara un aviso en unos segundos.'));
+      setAvisoRiego(t('Te llegará un aviso en unos segundos.'));
     } catch (e) {
       setAvisoRiego(t('No se pudieron activar los avisos.') + ' ' + String((e && e.message) || e));
     }
@@ -173,7 +173,7 @@ export default function Perfil({ onCerrar }) {
           <View style={{ marginTop: 10 }}>
             <Chips
               opciones={[
-                { id: 'sistema', texto: t('Como el movil') },
+                { id: 'sistema', texto: t('Como el móvil') },
                 { id: 'claro', texto: t('Claro') },
                 { id: 'oscuro', texto: t('Oscuro') },
               ]}
@@ -185,7 +185,7 @@ export default function Perfil({ onCerrar }) {
         </View>
 
         <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Tamano del texto')}</Text>
+          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Tamaño del texto')}</Text>
           <Text style={estilos.tarjetaTexto}>{t('Agranda las letras de toda la app.')}</Text>
           <View style={{ marginTop: 10 }}>
             <Chips
@@ -205,8 +205,8 @@ export default function Perfil({ onCerrar }) {
           <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Avisos de riego')}</Text>
           <Text style={estilos.tarjetaTexto}>
             {Platform.OS === 'web'
-              ? t('Los avisos solo funcionan en el movil.')
-              : t('Te avisamos a las') + ' ' + HORA_AVISO + ':00 ' + t('si una parcela lleva') + ' ' + DIAS_AVISO_RIEGO + ' ' + t('dias o mas sin regar.')}
+              ? t('Los avisos solo funcionan en el móvil.')
+              : t('Te avisamos a las') + ' ' + HORA_AVISO + ':00 ' + t('si una parcela lleva') + ' ' + DIAS_AVISO_RIEGO + ' ' + t('días o más sin regar.')}
           </Text>
           {Platform.OS === 'web' ? null : (
             <View style={{ marginTop: 10 }}>
@@ -230,19 +230,19 @@ export default function Perfil({ onCerrar }) {
         </View>
 
         <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Cambiar contrasena')}</Text>
-          <Text style={estilos.etiqueta}>{t('Contrasena actual')}</Text>
-          <TextInput accessibilityLabel={t('Contrasena actual')} style={estilos.input} value={actual} onChangeText={setActual} secureTextEntry autoCapitalize="none" />
-          <Text style={estilos.etiqueta}>{t('Contrasena nueva')}</Text>
-          <TextInput accessibilityLabel={t('Contrasena nueva')} style={estilos.input} value={nueva} onChangeText={setNueva} secureTextEntry autoCapitalize="none" />
+          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Cambiar contraseña')}</Text>
+          <Text style={estilos.etiqueta}>{t('Contraseña actual')}</Text>
+          <TextInput accessibilityLabel={t('Contraseña actual')} style={estilos.input} value={actual} onChangeText={setActual} secureTextEntry autoCapitalize="none" />
+          <Text style={estilos.etiqueta}>{t('Contraseña nueva')}</Text>
+          <TextInput accessibilityLabel={t('Contraseña nueva')} style={estilos.input} value={nueva} onChangeText={setNueva} secureTextEntry autoCapitalize="none" />
           {mensaje ? <Text style={{ color: mensaje.color, marginTop: 10 }}>{mensaje.texto}</Text> : null}
           <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 14 }]} onPress={guardarContrasena}>
-            <Text style={estilos.botonSecundarioTexto}>{t('Guardar contrasena')}</Text>
+            <Text style={estilos.botonSecundarioTexto}>{t('Guardar contraseña')}</Text>
           </Pressable>
         </View>
 
         <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Ubicacion del huerto')}</Text>
+          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Ubicación del huerto')}</Text>
           <Text style={estilos.tarjetaTexto}>
             {t('Se usa para el tiempo y la lluvia. Ahora:')} {ciudad ? ciudad.nombre + (ciudad.gps ? ' (GPS)' : '') : CIUDAD_POR_DEFECTO.nombre + ' ' + t('(por defecto)')}
           </Text>
@@ -252,7 +252,7 @@ export default function Perfil({ onCerrar }) {
               value={busqueda}
               onChangeText={setBusqueda}
               onSubmitEditing={buscar}
-              accessibilityLabel={t('Ubicacion del huerto')}
+              accessibilityLabel={t('Ubicación del huerto')}
               placeholder={t('Ej: Valencia')}
               placeholderTextColor={colores.gris}
             />
@@ -262,7 +262,7 @@ export default function Perfil({ onCerrar }) {
           </View>
           <Pressable accessibilityRole="button" style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={usarGps}>
             <Ionicons name="navigate-outline" size={18} color={colores.verde} />
-            <Text style={estilos.botonSecundarioTexto}>{t('Usar mi ubicacion (GPS)')}</Text>
+            <Text style={estilos.botonSecundarioTexto}>{t('Usar mi ubicación (GPS)')}</Text>
           </Pressable>
           {avisoCiudad ? <Text style={[estilos.tarjetaTexto, { marginTop: 8 }]}>{avisoCiudad}</Text> : null}
           {resultados.map((c) => (
@@ -273,7 +273,7 @@ export default function Perfil({ onCerrar }) {
                 guardarAjustes({ ciudad: { nombre: c.nombre, latitud: c.latitud, longitud: c.longitud } });
                 setResultados([]);
                 setBusqueda('');
-                setAvisoCiudad(t('Ubicacion guardada:') + ' ' + c.nombre);
+                setAvisoCiudad(t('Ubicación guardada:') + ' ' + c.nombre);
               }}
             >
               <Ionicons name="location-outline" size={18} color={colores.verde} />
@@ -295,8 +295,8 @@ export default function Perfil({ onCerrar }) {
             <Text style={estilos.botonSecundarioTexto}>{t('Exportar mis datos')}</Text>
           </Pressable>
           {avisoCopia ? <Text style={{ color: avisoCopia.color, marginTop: 8 }}>{avisoCopia.texto}</Text> : null}
-          <Text style={[estilos.etiqueta, { marginTop: 16 }]}>{t('Para borrar tu cuenta escribe tu contrasena')}</Text>
-          <TextInput style={estilos.input} value={claveBorrar} onChangeText={setClaveBorrar} secureTextEntry autoCapitalize="none" accessibilityLabel={t('Contrasena')} />
+          <Text style={[estilos.etiqueta, { marginTop: 16 }]}>{t('Para borrar tu cuenta escribe tu contraseña')}</Text>
+          <TextInput style={estilos.input} value={claveBorrar} onChangeText={setClaveBorrar} secureTextEntry autoCapitalize="none" accessibilityLabel={t('Contraseña')} />
           {avisoBorrar ? <Text style={{ color: colores.rojo, marginTop: 8 }}>{avisoBorrar}</Text> : null}
           <Pressable style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10, borderColor: colores.rojo }]} onPress={borrarCuenta} accessibilityRole="button">
             <Ionicons name="trash-outline" size={18} color={colores.rojo} />
@@ -309,7 +309,7 @@ export default function Perfil({ onCerrar }) {
 
         <Pressable accessibilityRole="button" style={[estilos.boton, estilos.fila, { gap: 8, backgroundColor: colores.rojo, marginTop: 10 }]} onPress={salirDeLaCuenta}>
           <Ionicons name="log-out-outline" size={20} color={colores.blanco} />
-          <Text style={estilos.botonTexto}>{t('Cerrar sesion')}</Text>
+          <Text style={estilos.botonTexto}>{t('Cerrar sesión')}</Text>
         </Pressable>
       </ScrollView>
     </Modal>

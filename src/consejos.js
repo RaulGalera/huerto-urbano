@@ -114,7 +114,7 @@ export function vecinas(datos, siembra) {
 }
 
 function yaEsta(lista) {
-  return t(lista.length === 1 ? 'que ya esta en esta parcela.' : 'que ya estan en esta parcela.');
+  return t(lista.length === 1 ? 'que ya está en esta parcela.' : 'que ya están en esta parcela.');
 }
 
 export function consejosSiembra(datos, siembra) {
@@ -124,7 +124,7 @@ export function consejosSiembra(datos, siembra) {
   if (rep) {
     lista.push({
       tono: 'mal',
-      texto: t('Rotacion: en esta parcela hubo') + ' ' + rep.cultivos.join(', ') + ' (' + t(rep.familia) + ') ' + t('en') + ' ' + rep.temporada + '. ' + t('Mejor cambiar de familia para no cansar la tierra.'),
+      texto: t('Rotación: en esta parcela hubo') + ' ' + rep.cultivos.join(', ') + ' (' + t(rep.familia) + ') ' + t('en') + ' ' + rep.temporada + '. ' + t('Mejor cambiar de familia para no cansar la tierra.'),
     });
   }
   const v = vecinas(datos, siembra);

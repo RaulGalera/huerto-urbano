@@ -59,7 +59,7 @@ describe('Bienvenida', () => {
   });
 });
 
-describe('Graficas', () => {
+describe('Gráficas', () => {
   test('cambia de grafica con los chips', async () => {
     await render(<Graficas datos={datos} config={config} temporada={datos.temporadas[0]} />);
     expect(screen.getByText('12,0 kg')).toBeTruthy();
@@ -73,7 +73,7 @@ describe('Graficas', () => {
   test('avisa si no hay datos', async () => {
     const vacio = { ...datos, siembras: [], riegos: [], cosechas: [] };
     await render(<Graficas datos={vacio} config={config} temporada={datos.temporadas[0]} />);
-    expect(screen.getByText('Sin datos para esta grafica.')).toBeTruthy();
+    expect(screen.getByText('Sin datos para esta gráfica.')).toBeTruthy();
   });
 });
 
@@ -157,7 +157,7 @@ describe('Login', () => {
     await render(<CuentaProvider><Prueba /></CuentaProvider>);
     await screen.findByText('Entrar');
     await escribir('Usuario', 'admin');
-    await escribir('Contrasena', 'mala123');
+    await escribir('Contraseña', 'mala123');
     await fireEvent.press(screen.getByText('Entrar'));
     expect(screen.queryByText(/Dentro/)).toBeNull();
   });
@@ -166,7 +166,7 @@ describe('Login', () => {
     await render(<CuentaProvider><Prueba /></CuentaProvider>);
     await screen.findByText('Entrar');
     await escribir('Usuario', 'admin');
-    await escribir('Contrasena', 'admin123');
+    await escribir('Contraseña', 'admin123');
     await fireEvent.press(screen.getByText('Entrar'));
     expect(await screen.findByText('Dentro Administrador')).toBeTruthy();
   });
@@ -175,8 +175,8 @@ describe('Login', () => {
     await render(<CuentaProvider><Prueba /></CuentaProvider>);
     await screen.findByText('Entrar');
     await escribir('Usuario', 'admin');
-    await escribir('Contrasena', 'admin123');
-    await fireEvent(screen.getByLabelText('Contrasena'), 'submitEditing');
+    await escribir('Contraseña', 'admin123');
+    await fireEvent(screen.getByLabelText('Contraseña'), 'submitEditing');
     expect(await screen.findByText('Dentro Administrador')).toBeTruthy();
   });
 
@@ -185,12 +185,12 @@ describe('Login', () => {
     await fireEvent.press(await screen.findByText('No tengo cuenta, quiero registrarme'));
     await escribir('Nombre', 'Ana');
     await escribir('Usuario', 'ana');
-    await escribir('Contrasena', 'secreta1');
-    await escribir('Repetir contrasena', 'secreta1');
+    await escribir('Contraseña', 'secreta1');
+    await escribir('Repetir contraseña', 'secreta1');
     await fireEvent.press(screen.getByText('Crear cuenta'));
-    expect(screen.getByText('Tienes que tener 14 anos o mas para registrarte')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Tengo 14 anos o mas'));
-    await fireEvent.press(screen.getByText('He leido y acepto la politica de privacidad y las condiciones de uso'));
+    expect(screen.getByText('Tienes que tener 14 años o más para registrarte')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Tengo 14 años o más'));
+    await fireEvent.press(screen.getByText('He leído y acepto la política de privacidad y las condiciones de uso'));
     await fireEvent.press(screen.getByText('Crear cuenta'));
     expect(await screen.findByText('Dentro Ana')).toBeTruthy();
   });
@@ -214,7 +214,7 @@ describe('Avisos de riego en Mi cuenta', () => {
     await render(<CuentaProvider><Prueba /></CuentaProvider>);
     await screen.findByText('Entrar');
     await fireEvent.changeText(screen.getByLabelText('Usuario'), 'admin');
-    await fireEvent.changeText(screen.getByLabelText('Contrasena'), 'admin123');
+    await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'admin123');
     await fireEvent.press(screen.getByText('Entrar'));
     expect(await screen.findByText('Avisos de riego')).toBeTruthy();
     expect(screen.queryByText('Probar aviso')).toBeNull();
@@ -222,7 +222,7 @@ describe('Avisos de riego en Mi cuenta', () => {
     expect(Notificaciones.requestPermissionsAsync).toHaveBeenCalled();
     await fireEvent.press(await screen.findByText('Probar aviso'));
     expect(Notificaciones.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText('Te llegara un aviso en unos segundos.')).toBeTruthy();
+    expect(await screen.findByText('Te llegará un aviso en unos segundos.')).toBeTruthy();
   });
 });
 

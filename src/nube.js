@@ -7,13 +7,13 @@ export const NUBE = {
 const MARGEN = 60000;
 
 const ERRORES = {
-  NotAuthorizedException: 'Usuario o contrasena incorrectos',
-  UserNotFoundException: 'Usuario o contrasena incorrectos',
+  NotAuthorizedException: 'Usuario o contraseña incorrectos',
+  UserNotFoundException: 'Usuario o contraseña incorrectos',
   UsernameExistsException: 'Ese usuario ya existe',
-  InvalidPasswordException: 'La contrasena debe tener al menos 8 caracteres y un numero',
+  InvalidPasswordException: 'La contraseña debe tener al menos 8 caracteres y un número',
   InvalidParameterException: 'Revisa los datos del formulario',
-  TooManyRequestsException: 'Demasiados intentos, prueba mas tarde',
-  LimitExceededException: 'Demasiados intentos, prueba mas tarde',
+  TooManyRequestsException: 'Demasiados intentos, prueba más tarde',
+  LimitExceededException: 'Demasiados intentos, prueba más tarde',
 };
 
 export class ErrorNube extends Error {
@@ -32,7 +32,7 @@ async function llamar(pedir, url, opciones) {
   try {
     r = await pedir(url, opciones);
   } catch {
-    throw new ErrorNube('No hay conexion con el servidor', 0);
+    throw new ErrorNube('No hay conexión con el servidor', 0);
   }
   let datos = null;
   if (r.status !== 204) {
@@ -91,23 +91,23 @@ export function crearNube({ config = NUBE, pedir = (u, o) => fetch(u, o), leerSe
     } catch (e) {
       if (e.estado === 400) {
         await guardarSesion(null);
-        throw new ErrorNube('Tu sesion ha caducado, vuelve a entrar', 401);
+        throw new ErrorNube('Tu sesión ha caducado, vuelve a entrar', 401);
       }
       throw e;
     }
   }
 
   async function comprobar(usuario, contrasena) {
-    await cognito('InitiateAuth', { AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: usuario, PASSWORD: contrasena } }, deps, { NotAuthorizedException: 'La contrasena actual no es correcta' });
+    await cognito('InitiateAuth', { AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: usuario, PASSWORD: contrasena } }, deps, { NotAuthorizedException: 'La contraseña actual no es correcta' });
   }
 
   async function cambiarContrasena(actual, nueva) {
     let sesion = await leerSesion();
-    if (!sesion) throw new ErrorNube('Tienes que iniciar sesion', 401);
+    if (!sesion) throw new ErrorNube('Tienes que iniciar sesión', 401);
     if (sesion.caduca - MARGEN < ahora()) sesion = await refrescar(sesion);
     await cognito('ChangePassword', { AccessToken: sesion.acceso, PreviousPassword: actual, ProposedPassword: nueva }, deps, {
-      NotAuthorizedException: 'La contrasena actual no es correcta',
-      InvalidPasswordException: 'La contrasena nueva debe tener al menos 8 caracteres y un numero',
+      NotAuthorizedException: 'La contraseña actual no es correcta',
+      InvalidPasswordException: 'La contraseña nueva debe tener al menos 8 caracteres y un número',
     });
   }
 
@@ -133,7 +133,7 @@ export function crearNube({ config = NUBE, pedir = (u, o) => fetch(u, o), leerSe
 
   async function api(metodo, ruta, cuerpo) {
     let sesion = await leerSesion();
-    if (!sesion) throw new ErrorNube('Tienes que iniciar sesion', 401);
+    if (!sesion) throw new ErrorNube('Tienes que iniciar sesión', 401);
     if (sesion.caduca - MARGEN < ahora()) sesion = await refrescar(sesion);
     let { r, datos } = await peticion(metodo, ruta, cuerpo, sesion);
     if (r.status === 401) {

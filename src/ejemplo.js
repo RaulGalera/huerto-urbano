@@ -15,14 +15,14 @@ export function crearDatosEjemplo(hoy) {
     { id: id(), nombre: 'Bancal 1', metros: 6, ubicacion: 'Patio trasero', gastos: 6, notas: 'Tierra con compost' },
     { id: id(), nombre: 'Bancal 2', metros: 8, ubicacion: 'Patio trasero', gastos: 2, notas: '' },
     { id: id(), nombre: 'Mesa de cultivo', metros: 2, ubicacion: 'Terraza', gastos: 3, notas: '' },
-    { id: id(), nombre: 'Macetas', metros: 1, ubicacion: 'Balcon', gastos: 2, notas: '' },
+    { id: id(), nombre: 'Macetas', metros: 1, ubicacion: 'Balcón', gastos: 2, notas: '' },
   ];
   const [b1, b2, mesa, macetas] = parcelas;
 
   const siembras = [
     { id: id(), cultivo: 'Tomate', parcelaId: b1.id, temporadaId: actual.id, fecha: dia(hoy, -80), cantidad: 10, notas: 'Variedad cherry' },
     { id: id(), cultivo: 'Pimiento', parcelaId: b1.id, temporadaId: actual.id, fecha: dia(hoy, -75), cantidad: 6, notas: '' },
-    { id: id(), cultivo: 'Calabacin', parcelaId: b2.id, temporadaId: actual.id, fecha: dia(hoy, -70), cantidad: 4, notas: '' },
+    { id: id(), cultivo: 'Calabacín', parcelaId: b2.id, temporadaId: actual.id, fecha: dia(hoy, -70), cantidad: 4, notas: '' },
     { id: id(), cultivo: 'Lechuga', parcelaId: mesa.id, temporadaId: actual.id, fecha: dia(hoy, -60), cantidad: 12, notas: '' },
     { id: id(), cultivo: 'Fresa', parcelaId: macetas.id, temporadaId: actual.id, fecha: dia(hoy, -85), cantidad: 8, notas: '' },
     { id: id(), cultivo: 'Cebolla', parcelaId: b2.id, temporadaId: anterior.id, fecha: dia(hoy, -250), cantidad: 30, notas: '' },
@@ -31,7 +31,7 @@ export function crearDatosEjemplo(hoy) {
   const [tomate, pimiento, calabacin, lechuga, fresa, cebolla, habas] = siembras;
   siembras.push(
     { id: id(), cultivo: 'Zanahoria', parcelaId: mesa.id, temporadaId: actual.id, fecha: dia(hoy, -80), cantidad: 20, notas: '' },
-    { id: id(), cultivo: 'Rabano', parcelaId: macetas.id, temporadaId: actual.id, fecha: dia(hoy, -22), cantidad: 15, notas: '' }
+    { id: id(), cultivo: 'Rábano', parcelaId: macetas.id, temporadaId: actual.id, fecha: dia(hoy, -22), cantidad: 15, notas: '' }
   );
 
   const cosechas = [

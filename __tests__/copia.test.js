@@ -19,7 +19,7 @@ test('exporta los datos del huerto sin los ajustes', () => {
 });
 
 test('filtra sin importar mayusculas ni acentos', () => {
-  const lista = [{ n: 'Tomate cherry' }, { n: 'Calabacin' }, { n: 'Judia verde' }];
+  const lista = [{ n: 'Tomate cherry' }, { n: 'Calabacín' }, { n: 'Judia verde' }];
   expect(filtrar(lista, 'TOMATE', (x) => x.n)).toHaveLength(1);
   expect(filtrar(lista, 'calabacín', (x) => x.n)).toHaveLength(1);
   expect(filtrar(lista, '  ', (x) => x.n)).toHaveLength(3);

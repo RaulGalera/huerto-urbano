@@ -45,7 +45,7 @@ test('entrar guarda la sesion y la API lleva el token', async () => {
 
 test('traduce los errores de Cognito', async () => {
   const m = montar([respuesta(400, { __type: 'NotAuthorizedException' }), respuesta(400, { __type: 'UsernameExistsException' })]);
-  await expect(m.nube.entrar('ana', 'mal')).rejects.toThrow('Usuario o contrasena incorrectos');
+  await expect(m.nube.entrar('ana', 'mal')).rejects.toThrow('Usuario o contraseña incorrectos');
   await expect(m.nube.registrar('ana', 'clave123', 'Ana')).rejects.toThrow('Ese usuario ya existe');
 });
 
@@ -73,19 +73,19 @@ test('si la API dice 401 renueva y repite una vez', async () => {
 
 test('si el refresco ya no vale cierra la sesion', async () => {
   const m = montar([respuesta(400, { __type: 'NotAuthorizedException' })], { token: 'id1', refresco: 'r1', caduca: 0 });
-  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('Tu sesion ha caducado, vuelve a entrar');
+  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('Tu sesión ha caducado, vuelve a entrar');
   expect(m.sesion()).toBe(null);
 });
 
 test('errores de la API y sin conexion', async () => {
   const m = montar([respuesta(400, { error: 'Falta nombre' }), new Error('red')], { token: 'id1', refresco: 'r1', caduca: 9e12 });
   await expect(m.nube.api('POST', '/parcelas', {})).rejects.toThrow('Falta nombre');
-  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('No hay conexion con el servidor');
+  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('No hay conexión con el servidor');
 });
 
 test('sin sesion no llama a la API', async () => {
   const m = montar([]);
-  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('Tienes que iniciar sesion');
+  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('Tienes que iniciar sesión');
   expect(m.llamadas).toHaveLength(0);
 });
 
@@ -98,7 +98,7 @@ test('salir borra la sesion aunque falle la red', async () => {
 
 test('cambiar la contrasena usa el token de acceso y no manda el cliente', async () => {
   const m = montar([respuesta(400, { __type: 'NotAuthorizedException' }), respuesta(200, {})], { token: 'id1', acceso: 'a1', refresco: 'r1', caduca: 9e12 });
-  await expect(m.nube.cambiarContrasena('mal', 'nueva1234')).rejects.toThrow('La contrasena actual no es correcta');
+  await expect(m.nube.cambiarContrasena('mal', 'nueva1234')).rejects.toThrow('La contraseña actual no es correcta');
   await m.nube.cambiarContrasena('bien1234', 'nueva1234');
   expect(m.llamadas[1].headers['X-Amz-Target']).toBe('AWSCognitoIdentityProviderService.ChangePassword');
   expect(m.llamadas[1].body).toEqual({ AccessToken: 'a1', PreviousPassword: 'bien1234', ProposedPassword: 'nueva1234' });
@@ -106,5 +106,5 @@ test('cambiar la contrasena usa el token de acceso y no manda el cliente', async
 
 test('comprobar la contrasena', async () => {
   const m = montar([respuesta(400, { __type: 'NotAuthorizedException' })]);
-  await expect(m.nube.comprobar('ana', 'mal')).rejects.toThrow('La contrasena actual no es correcta');
+  await expect(m.nube.comprobar('ana', 'mal')).rejects.toThrow('La contraseña actual no es correcta');
 });

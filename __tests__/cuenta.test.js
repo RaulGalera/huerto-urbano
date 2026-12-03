@@ -51,8 +51,8 @@ test('la primera vez crea el admin sin guardar la contrasena en claro', async ()
 
 test('entrar con datos malos no abre sesion y no dice que fallo', async () => {
   const c = await montar();
-  expect(await hacer(() => c.actual.entrar('admin', 'mal'))).toBe('Usuario o contrasena incorrectos');
-  expect(await hacer(() => c.actual.entrar('nadie', 'admin123'))).toBe('Usuario o contrasena incorrectos');
+  expect(await hacer(() => c.actual.entrar('admin', 'mal'))).toBe('Usuario o contraseña incorrectos');
+  expect(await hacer(() => c.actual.entrar('nadie', 'admin123'))).toBe('Usuario o contraseña incorrectos');
   expect(c.actual.usuario).toBe(null);
   expect(await AsyncStorage.getItem('huerto_sesion')).toBe(null);
   expect(await hacer(() => c.actual.entrar('  ADMIN ', 'admin123'))).toBe(null);
@@ -85,7 +85,7 @@ test('el registro valida usuario, contrasena, edad y privacidad', async () => {
   expect(await reg('Ana', '<script>', 'secreta1')).toMatch(/de 3 a 20/);
   expect(await reg('Ana', 'ana', '12345')).toMatch(/al menos 6/);
   expect(await reg('Ana', 'Admin', 'secreta1')).toBe('Ese usuario ya existe');
-  expect(await reg('Ana', 'ana', 'secreta1', { privacidad: true })).toMatch(/14 anos/);
+  expect(await reg('Ana', 'ana', 'secreta1', { privacidad: true })).toMatch(/14 años/);
   expect(await reg('Ana', 'ana', 'secreta1', { edad: true })).toMatch(/privacidad/);
   expect(c.actual.usuarios).toHaveLength(1);
   expect(await reg(' Ana ', ' ana ', 'secreta1')).toBe(null);
@@ -103,7 +103,7 @@ test('cambiar la contrasena pide la actual', async () => {
   expect(await hacer(() => c.actual.cambiarContrasena(id, 'admin123', '123'))).toMatch(/al menos 6/);
   expect(await hacer(() => c.actual.cambiarContrasena(id, 'admin123', 'nueva123'))).toBe(null);
   await hacer(() => c.actual.salir());
-  expect(await hacer(() => c.actual.entrar('admin', 'admin123'))).toBe('Usuario o contrasena incorrectos');
+  expect(await hacer(() => c.actual.entrar('admin', 'admin123'))).toBe('Usuario o contraseña incorrectos');
   expect(await hacer(() => c.actual.entrar('admin', 'nueva123'))).toBe(null);
 });
 

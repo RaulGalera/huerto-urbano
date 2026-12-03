@@ -85,7 +85,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
       if (c.tipo === 'numero') {
         const n = Number(String(v).replace(',', '.'));
         if (isNaN(n) || n < 0) {
-          setError(c.etiqueta + ' ' + t('tiene que ser un numero'));
+          setError(c.etiqueta + ' ' + t('tiene que ser un número'));
           return;
         }
         limpio[c.clave] = n;

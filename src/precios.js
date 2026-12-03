@@ -106,3 +106,16 @@ export function buscarEnCatalogo(catalogo, nombre) {
 export function precioDe(config, cultivo) {
   return buscarEnCatalogo(config.precios || {}, cultivo);
 }
+
+const CON_ACENTO = {
+  calabacin: 'calabacín',
+  'judia verde': 'judía verde',
+  brocoli: 'brócoli',
+  rabano: 'rábano',
+  melon: 'melón',
+  sandia: 'sandía',
+};
+
+export function nombreCultivo(clave) {
+  return CON_ACENTO[clave] || clave;
+}

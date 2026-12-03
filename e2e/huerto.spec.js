@@ -12,7 +12,7 @@ test('el admin entra y ve el inicio', async ({ page }) => {
 
 test('no deja entrar con una contrasena mala', async ({ page }) => {
   await page.getByLabel('Usuario').fill('admin');
-  await page.getByLabel('Contrasena', { exact: true }).fill('mala');
+  await page.getByLabel('Contraseña', { exact: true }).fill('mala');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByText(/incorrect/i)).toBeVisible();
 });
