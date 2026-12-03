@@ -6,7 +6,7 @@ import Chips from '../src/componentes/Chips';
 import Casilla from '../src/componentes/Casilla';
 import PanelFiltros, { Pastillas } from '../src/componentes/Filtros';
 import Login from '../src/pantallas/Login';
-import Comparar from '../src/pantallas/Comparar';
+import FrenteAnterior, { temporadaAnterior } from '../src/componentes/FrenteAnterior';
 import Formulario from '../src/componentes/Formulario';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaProvider, useCuenta } from '../src/cuenta';
@@ -117,18 +117,27 @@ describe('Filtros', () => {
   });
 });
 
-test('Comparar muestra las dos temporadas y el cambio', async () => {
+test('el resumen compara la temporada con la anterior', async () => {
   const dos = {
     ...datos,
     temporadas: [...datos.temporadas, { id: 't2', nombre: 'Otono', inicio: '2026-09-01', fin: '2026-12-31' }],
     siembras: [...datos.siembras, { id: 's2', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't2', fecha: '2026-09-10' }],
     cosechas: [...datos.cosechas, { id: 'c2', siembraId: 's2', fecha: '2026-11-01', kilos: '6' }],
   };
-  await render(<Comparar datos={dos} config={config} onCerrar={() => {}} />);
-  expect(screen.getByText('Comparar temporadas')).toBeTruthy();
+  const otono = dos.temporadas.find((x) => x.id === 't2');
+  const primera = temporadaAnterior(dos.temporadas, 't2');
+  expect(primera.id).not.toBe('t2');
+  expect(temporadaAnterior(dos.temporadas, primera.id)).toBeNull();
+  await render(<FrenteAnterior datos={dos} config={config} temporada={otono} />);
+  expect(screen.getByText('Frente a ' + primera.nombre)).toBeTruthy();
   expect(screen.getByText('12,0 kg')).toBeTruthy();
   expect(screen.getByText('6,0 kg')).toBeTruthy();
   expect(screen.getAllByText('-50%').length).toBeGreaterThan(0);
+});
+
+test('sin temporada anterior no se muestra la comparacion', async () => {
+  await render(<FrenteAnterior datos={datos} config={config} temporada={datos.temporadas[0]} />);
+  expect(screen.queryByText(/Frente a/)).toBeNull();
 });
 
 describe('Login', () => {

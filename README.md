@@ -83,9 +83,9 @@ Modo admin
 
 ## Capturas
 
-| Inicio | Graficas y beneficio | Comparar temporadas |
+| Inicio | Graficas y beneficio | Frente a la temporada anterior |
 | :---: | :---: | :---: |
-| <img src="docs/capturas/inicio.png" width="220" alt="Inicio" /> | <img src="docs/capturas/graficas.png" width="220" alt="Graficas" /> | <img src="docs/capturas/comparar.png" width="220" alt="Comparar temporadas" /> |
+| <img src="docs/capturas/inicio.png" width="220" alt="Inicio" /> | <img src="docs/capturas/graficas.png" width="220" alt="Graficas" /> | <img src="docs/capturas/comparar.png" width="220" alt="Frente a la temporada anterior" /> |
 | **Nueva siembra con consejos** | **Filtros** | **Modo oscuro** |
 | <img src="docs/capturas/consejos.png" width="220" alt="Consejos al sembrar" /> | <img src="docs/capturas/filtros.png" width="220" alt="Filtros" /> | <img src="docs/capturas/oscuro.png" width="220" alt="Modo oscuro" /> |
 | **Agua por parcela y coste** | **Precios reales con su fuente** | **Tamano del texto** |
@@ -159,7 +159,7 @@ npm test
 
 GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`).
 
-135 tests en `__tests__/` (77 % de las lineas) que cubren: cuentas locales (contrasenas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicacion redondeada, calendario, pantallas (bienvenida, graficas, filtros, comparar temporadas, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, calculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y prevision combinada, contrasenas con sal, SHA-256, descargar mis datos, buscador, filtros, graficas de kilos y de agua, datos de ejemplo, rotacion y plantas amigas, lluvia como riego y accesibilidad (contraste de colores, tamano del texto y botones con rol para lectores de pantalla).
+131 tests en `__tests__/` (77 % de las lineas) que cubren: cuentas locales (contrasenas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicacion redondeada, calendario, pantallas (bienvenida, graficas, filtros, comparacion con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, calculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y prevision combinada, contrasenas con sal, SHA-256, descargar mis datos, buscador, filtros, graficas de kilos y de agua, datos de ejemplo, rotacion y plantas amigas, lluvia como riego y accesibilidad (contraste de colores, tamano del texto y botones con rol para lectores de pantalla).
 
 ### Pruebas de principio a fin
 
@@ -234,9 +234,9 @@ src/
   legal.js                Privacidad, aviso legal, condiciones, accesibilidad
   util.js                 Fechas, numeros, buscador y ayudas varias
   componentes/            ListaEditable, Formulario, Filtros, Chips, Casilla, SelectorFecha,
-                          Tiempo, Graficas, Bienvenida
+                          Tiempo, Graficas, FrenteAnterior, Bienvenida
   pantallas/              Resumen, Parcelas, Siembras, Riegos, Cosechas, Temporadas,
-                          Comparar, Login, Perfil, Admin, Legal
+                          Login, Perfil, Admin, Legal
 __tests__/                Tests de Jest
 e2e/                      Pruebas de principio a fin con Playwright
 backend/                  API REST en AWS (ver backend/README.md)
@@ -256,7 +256,7 @@ flowchart LR
   subgraph PA[Pantallas]
     R[Resumen]
     P[Parcelas, Siembras, Riegos, Cosechas]
-    T[Temporadas y Comparar]
+    T[Temporadas]
     PE[Perfil y Admin]
   end
   subgraph ES[Estado]
@@ -341,7 +341,7 @@ Hecho
 - [x] Parcelas, siembras, riegos, cosechas y temporadas con buscador y filtros.
 - [x] Tiempo, lluvia como riego y avisos de riego en el movil.
 - [x] Calendario de cultivos, rotacion y plantas amigas.
-- [x] Beneficio con precios reales, PDF y comparar temporadas.
+- [x] Beneficio con precios reales, PDF y comparacion con la temporada anterior.
 - [x] Espanol e ingles, modo oscuro, tamano del texto y accesibilidad.
 - [x] Tests, pruebas de principio a fin y GitHub Actions.
 - [x] APK firmado en GitHub Releases con cada version.

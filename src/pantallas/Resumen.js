@@ -9,6 +9,7 @@ import { useCuenta } from '../cuenta';
 import { calcularBeneficio, euros } from '../calculos';
 import Tiempo from '../componentes/Tiempo';
 import Graficas from '../componentes/Graficas';
+import FrenteAnterior from '../componentes/FrenteAnterior';
 import { estadoSiembra, nombreMes, paraSembrar } from '../cultivos';
 import { t } from '../idioma';
 import { htmlBalance } from '../informe';
@@ -206,6 +207,8 @@ export default function Resumen({ onPerfil, onIr }) {
           ) : null}
         </View>
       ) : null}
+
+      <FrenteAnterior datos={datos} config={config} temporada={datos.temporadas.find((x) => x.id === elegida)} />
     </ScrollView>
   );
 }
