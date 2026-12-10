@@ -2,6 +2,13 @@
 
 Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
+## [1.3.0] - 2026-12-10
+
+### Cambiado
+
+- En pantallas anchas (la versión de PC o una ventana del navegador de 1000 px o más) la app ya no se ve como un móvil estirado: el menú pasa a una barra lateral, el inicio se reparte en dos columnas y las listas de parcelas, siembras, riegos, cosechas y temporadas se muestran en dos o tres columnas.
+- En el móvil todo sigue igual.
+
 ## [1.2.1] - 2026-12-03
 
 ### Cambiado
