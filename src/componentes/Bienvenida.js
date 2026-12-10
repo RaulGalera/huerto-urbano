@@ -5,7 +5,7 @@ import { colores, estilos, tam } from '../estilos';
 import { t } from '../idioma';
 
 export const PASOS = [
-  { icono: 'calendar', titulo: 'Crea una temporada', texto: 'Empieza en la pestaña Temp. con las fechas de la temporada y añade tus parcelas.' },
+  { icono: 'calendar', titulo: 'Crea una temporada', texto: 'Empieza en la pestaña Temporadas con las fechas de la temporada y añade tus parcelas.' },
   { icono: 'leaf', titulo: 'Apunta lo que haces', texto: 'Guarda siembras, riegos y cosechas. Pulsa una tarjeta para editarla o borrarla.' },
   { icono: 'home', titulo: 'Mira el inicio', texto: 'Ahí tienes los avisos de riego, el tiempo, las gráficas y el beneficio de la temporada.' },
 ];

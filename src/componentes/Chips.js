@@ -1,9 +1,10 @@
-import { Pressable, ScrollView, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { estiloChip } from '../estilos';
+import FilaChips from './FilaChips';
 
 export default function Chips({ opciones, valor, onCambiar, abajo = 14 }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginBottom: abajo }} contentContainerStyle={{ gap: 8 }}>
+    <FilaChips style={{ flexGrow: 0, marginBottom: abajo }} contentContainerStyle={{ gap: 8 }}>
       {opciones.map((f) => {
         const e = estiloChip(f.id === valor);
         return (
@@ -12,6 +13,6 @@ export default function Chips({ opciones, valor, onCambiar, abajo = 14 }) {
           </Pressable>
         );
       })}
-    </ScrollView>
+    </FilaChips>
   );
 }

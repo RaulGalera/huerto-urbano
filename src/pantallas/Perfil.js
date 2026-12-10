@@ -173,7 +173,7 @@ export default function Perfil({ onCerrar }) {
           <View style={{ marginTop: 10 }}>
             <Chips
               opciones={[
-                { id: 'sistema', texto: t('Como el móvil') },
+                { id: 'sistema', texto: t('Como el sistema') },
                 { id: 'claro', texto: t('Claro') },
                 { id: 'oscuro', texto: t('Oscuro') },
               ]}

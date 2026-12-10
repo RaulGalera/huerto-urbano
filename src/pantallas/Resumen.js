@@ -16,6 +16,7 @@ import { t } from '../idioma';
 import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
 import { useEscritorio } from '../ancho';
+import FilaChips from '../componentes/FilaChips';
 
 function Dato({ valor, texto }) {
   return (
@@ -181,11 +182,11 @@ export default function Resumen({ onPerfil, onIr }) {
           style={[estilos.tarjeta, estilos.fila, { gap: 12, marginBottom: 0, borderStyle: 'dashed', borderColor: colores.verde }]}
         >
           <Ionicons name="calendar-outline" size={24} color={colores.verde} />
-          <Text style={[estilos.tarjetaTexto, { flex: 1, marginTop: 0, fontSize: tam(14), color: colores.texto }]}>{t('Crea una temporada en la pestaña Temp. para ver el resumen.')}</Text>
+          <Text style={[estilos.tarjetaTexto, { flex: 1, marginTop: 0, fontSize: tam(14), color: colores.texto }]}>{t('Crea una temporada en la pestaña Temporadas para ver el resumen.')}</Text>
           <Ionicons name="chevron-forward" size={20} color={colores.verde} />
         </Pressable>
       ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <FilaChips contentContainerStyle={{ gap: 8 }}>
           {temporadas.map((x) => {
             const e = estiloChip(x.id === elegida);
             return (
@@ -194,7 +195,7 @@ export default function Resumen({ onPerfil, onIr }) {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </FilaChips>
       )}
 
       {avisos.length > 0 ? (

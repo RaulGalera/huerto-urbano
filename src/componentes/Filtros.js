@@ -2,6 +2,7 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { t } from '../idioma';
+import FilaChips from './FilaChips';
 
 export function valoresFiltros(filtros, elegidos) {
   const valores = {};
@@ -20,7 +21,7 @@ export function Pastillas({ filtros, valores, onQuitar }) {
   const activos = filtros.filter((f) => valores[f.clave] !== 'todas');
   if (!activos.length) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginBottom: 10 }} contentContainerStyle={{ gap: 6 }}>
+    <FilaChips style={{ flexGrow: 0, marginBottom: 10 }} contentContainerStyle={{ gap: 6 }}>
       {activos.map((f) => {
         const o = f.opciones.find((x) => x.id === valores[f.clave]);
         return (
@@ -36,7 +37,7 @@ export function Pastillas({ filtros, valores, onQuitar }) {
           </Pressable>
         );
       })}
-    </ScrollView>
+    </FilaChips>
   );
 }
 

@@ -7,6 +7,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Cambiado
 
 - En pantallas anchas (la versión de PC o una ventana del navegador de 1000 px o más) la app ya no se ve como un móvil estirado: el menú pasa a una barra lateral, el inicio se reparte en dos columnas y las listas de parcelas, siembras, riegos, cosechas y temporadas se muestran en dos o tres columnas.
+- En el PC las filas de botones (temporadas, gráficas y filtros) bajan a otra línea en vez de cortarse, porque con el ratón no se pueden arrastrar de lado.
+- La barra de desplazamiento sigue el tema claro u oscuro de la app.
+- La opción de apariencia "Como el móvil" pasa a llamarse "Como el sistema" y los textos que hablaban de la pestaña "Temp." dicen "Temporadas".
 - En el móvil todo sigue igual.
 
 ## [1.2.1] - 2026-12-03

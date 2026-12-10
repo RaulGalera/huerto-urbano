@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -155,6 +155,12 @@ function Marco() {
   const actual = elegirTema(usuario && usuario.tema, sistema);
   const texto = (usuario && usuario.texto) || 'normal';
   ponerTema(actual, texto);
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.style.colorScheme = actual === 'oscuro' ? 'dark' : 'light';
+      document.body.style.backgroundColor = colores.fondo;
+    }
+  }, [actual]);
   return (
     <SafeAreaView key={actual + texto} style={{ flex: 1, backgroundColor: colores.fondo }}>
       <View style={{ flex: 1, width: '100%', maxWidth: escritorio && usuario ? undefined : 900, alignSelf: 'center' }}>
