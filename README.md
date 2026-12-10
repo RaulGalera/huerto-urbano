@@ -379,6 +379,7 @@ El detalle y lo que tiene que cumplir el servidor está en [docs/cumplimiento-le
 - El repositorio no contiene claves ni secretos. Los ficheros `.env` están en `.gitignore`.
 - `npm audit --omit=dev` sin vulnerabilidades, comprobado en GitHub Actions en cada push. Las que quedan son de Jest y solo se usan al pasar los tests.
 - La API comprueba el usuario con el token de Cognito, valida todo lo que llega, no da detalles de los errores y limita las peticiones por segundo. Detalle en [backend/README.md](backend/README.md#seguridad).
+- Dependabot revisa cada semana las dependencias de la app y del programa de escritorio, y cada mes las de GitHub Actions, y abre una pull request cuando hay una versión nueva o un fallo de seguridad (`.github/dependabot.yml`). Las versiones grandes de Expo y React Native se suben a mano con `npx expo install --fix`.
 - Open-Meteo no necesita clave y solo recibe coordenadas, nunca datos del usuario.
 
 ## Hoja de ruta
