@@ -49,8 +49,8 @@ export default function Graficas({ datos, config, temporada }) {
     { id: 'aguaMes', texto: t('Agua por mes') },
     { id: 'beneficio', texto: t('Beneficio por temporada') },
   ];
-  let contenido = null;
-  let vacio = false;
+  let contenido;
+  let vacio;
   let pie = null;
   if (tipo === 'agua' || tipo === 'aguaMes') {
     const r = resumenAgua(datos, config, temporada);

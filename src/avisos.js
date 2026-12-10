@@ -71,7 +71,9 @@ async function prepararCanal(N) {
   if (Platform.OS !== 'android') return;
   try {
     await N.setNotificationChannelAsync(CANAL, { name: t('Avisos de riego'), importance: N.AndroidImportance.DEFAULT });
-  } catch (e) {}
+  } catch {
+    return;
+  }
 }
 
 export async function pedirPermiso() {
