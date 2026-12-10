@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/RaulGalera/huerto-urbano/actions/workflows/tests.yml"><img src="https://github.com/RaulGalera/huerto-urbano/actions/workflows/tests.yml/badge.svg" alt="Tests" /></a>
+  <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRaulGalera%2Fhuerto-urbano%2Fbadges%2Fcobertura.json" alt="Cobertura de tests" />
   <a href="https://github.com/RaulGalera/huerto-urbano/releases/latest"><img src="https://img.shields.io/github/v/release/RaulGalera/huerto-urbano?color=2E7D32&label=versi%C3%B3n" alt="Última versión" /></a>
   <img src="https://img.shields.io/badge/Expo_SDK-58-000020" alt="Expo SDK 58" />
   <img src="https://img.shields.io/badge/React_Native-0.88-61DAFB" alt="React Native 0.88" />
@@ -191,7 +192,7 @@ En modo local la primera vez se crea un administrador: usuario `admin`, contrase
 npm test
 ```
 
-GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`).
+GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`). Al entrar un cambio en `master` calcula la cobertura y actualiza la insignia del principio, que se guarda en la rama `badges`.
 
 145 tests en `__tests__/` (79 % de las líneas) que cubren: cuentas locales (contraseñas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicación redondeada, calendario, pantallas (bienvenida, gráficas, filtros, comparación con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, cálculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y previsión combinada, contraseñas con sal, SHA-256, descargar mis datos, buscador, filtros, gráficas de kilos y de agua, datos de ejemplo, rotación y plantas amigas, lluvia como riego y accesibilidad (contraste de colores, tamaño del texto y botones con rol para lectores de pantalla).
 
