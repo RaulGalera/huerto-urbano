@@ -13,11 +13,9 @@ const CLAVE_CONFIG = 'huerto_config';
 
 export const ADMIN_INICIAL = { usuario: 'admin', contrasena: 'admin123' };
 
-
 function idNuevo() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
-
 
 export function CuentaProvider({ children }) {
   if (hayNube()) return <CuentaNubeProvider>{children}</CuentaNubeProvider>;
@@ -58,7 +56,12 @@ export function CuentaLocalProvider({ children }) {
           const guardada = JSON.parse(c);
           const precios = { ...(guardada.precios || configInicial.precios) };
           const viejos = guardada.versionPrecios !== VERSION_PRECIOS;
-          setConfig({ ...configInicial, ...guardada, precios: viejos ? actualizarPrecios(precios) : precios, versionPrecios: VERSION_PRECIOS });
+          setConfig({
+            ...configInicial,
+            ...guardada,
+            precios: viejos ? actualizarPrecios(precios) : precios,
+            versionPrecios: VERSION_PRECIOS,
+          });
         }
       } finally {
         setCargado(true);
@@ -89,7 +92,16 @@ export function CuentaLocalProvider({ children }) {
     if (!acepta.edad) return 'Tienes que tener 14 años o más para registrarte';
     if (!acepta.privacidad) return 'Tienes que aceptar la política de privacidad y las condiciones de uso';
     const ahora = new Date().toISOString();
-    const nuevo = { id: idNuevo(), usuario: limpio, nombre: nombre.trim(), ...crearClave(contrasena), rol: 'usuario', idioma, creado: ahora, legal: { version: VERSION_LEGAL, fecha: ahora } };
+    const nuevo = {
+      id: idNuevo(),
+      usuario: limpio,
+      nombre: nombre.trim(),
+      ...crearClave(contrasena),
+      rol: 'usuario',
+      idioma,
+      creado: ahora,
+      legal: { version: VERSION_LEGAL, fecha: ahora },
+    };
     guardarUsuarios([...usuarios, nuevo]);
     setSesion(nuevo.id);
     AsyncStorage.setItem(CLAVE_SESION, nuevo.id);
@@ -119,7 +131,8 @@ export function CuentaLocalProvider({ children }) {
     const u = usuarios.find((x) => x.id === sesion);
     if (!u || !comprobarClave(u, contrasena)) return 'La contraseña actual no es correcta';
     const admins = usuarios.filter((x) => x.rol === 'admin');
-    if (u.rol === 'admin' && admins.length === 1 && usuarios.length > 1) return 'Tiene que quedar al menos un administrador';
+    if (u.rol === 'admin' && admins.length === 1 && usuarios.length > 1)
+      return 'Tiene que quedar al menos un administrador';
     const resto = usuarios.filter((x) => x.id !== u.id);
     AsyncStorage.removeItem('huerto_datos_' + u.id);
     if (resto.length === 0) {
@@ -154,7 +167,8 @@ export function CuentaLocalProvider({ children }) {
 
   function cambiarRol(id, rol) {
     const admins = usuarios.filter((x) => x.rol === 'admin');
-    if (rol !== 'admin' && admins.length === 1 && admins[0].id === id) return 'Tiene que quedar al menos un administrador';
+    if (rol !== 'admin' && admins.length === 1 && admins[0].id === id)
+      return 'Tiene que quedar al menos un administrador';
     guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, rol } : x)));
     return null;
   }
@@ -175,7 +189,28 @@ export function CuentaLocalProvider({ children }) {
 
   return (
     <CuentaContext.Provider
-      value={{ nube: null, usuarios, usuario, esAdmin: usuario ? usuario.rol === 'admin' : false, config, cargado, entrar, registrar, salir, cambiarContrasena, cambiarNombre, cambiarIdioma, cambiarTema, cambiarTexto, cambiarAvisos, marcarBienvenida, borrarMiCuenta, cambiarRol, borrarUsuario, guardarConfig }}
+      value={{
+        nube: null,
+        usuarios,
+        usuario,
+        esAdmin: usuario ? usuario.rol === 'admin' : false,
+        config,
+        cargado,
+        entrar,
+        registrar,
+        salir,
+        cambiarContrasena,
+        cambiarNombre,
+        cambiarIdioma,
+        cambiarTema,
+        cambiarTexto,
+        cambiarAvisos,
+        marcarBienvenida,
+        borrarMiCuenta,
+        cambiarRol,
+        borrarUsuario,
+        guardarConfig,
+      }}
     >
       {children}
     </CuentaContext.Provider>

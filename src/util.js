@@ -32,7 +32,9 @@ export function leerFecha(texto) {
 }
 
 export function numero(n, decimales = 1) {
-  return Number(n || 0).toFixed(decimales).replace('.', ',');
+  return Number(n || 0)
+    .toFixed(decimales)
+    .replace('.', ',');
 }
 
 export function textoSiembra(s, parcelas) {
@@ -55,7 +57,9 @@ export function diasDelMes(anio, mes) {
 }
 
 export function claveCultivo(nombre) {
-  return String(nombre || '').trim().toLowerCase();
+  return String(nombre || '')
+    .trim()
+    .toLowerCase();
 }
 
 export function cultivosDe(siembras) {

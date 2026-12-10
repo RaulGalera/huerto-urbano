@@ -11,7 +11,16 @@ if (inicio === -1) {
 }
 let fin = lineas.findIndex((l, i) => i > inicio && l.startsWith('## '));
 if (fin === -1) fin = lineas.length;
-const notas = lineas.slice(inicio + 1, fin).join('\n').trim();
-const enlaces = notas.split('\n').filter((l) => !/^\[[^\]]+\]:\s/.test(l)).join('\n').trim();
+const notas = lineas
+  .slice(inicio + 1, fin)
+  .join('\n')
+  .trim();
+const enlaces = notas
+  .split('\n')
+  .filter((l) => !/^\[[^\]]+\]:\s/.test(l))
+  .join('\n')
+  .trim();
 console.log(enlaces);
-console.log('\nPara instalarla en Android descarga el archivo .apk y ábrelo en el móvil. Puede que tengas que permitir instalar apps de origen desconocido.');
+console.log(
+  '\nPara instalarla en Android descarga el archivo .apk y ábrelo en el móvil. Puede que tengas que permitir instalar apps de origen desconocido.',
+);

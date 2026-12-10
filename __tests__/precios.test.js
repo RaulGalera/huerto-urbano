@@ -1,4 +1,12 @@
-import { actualizarPrecios, configInicial, FUENTES, nombreCultivo, origenPrecio, preciosIniciales, preciosReales } from '../src/precios';
+import {
+  actualizarPrecios,
+  configInicial,
+  FUENTES,
+  nombreCultivo,
+  origenPrecio,
+  preciosIniciales,
+  preciosReales,
+} from '../src/precios';
 import { cultivos } from '../src/cultivos';
 
 test('cada precio tiene una fuente conocida y fecha si es oficial', () => {

@@ -1,9 +1,14 @@
-import { ajusteEpoca, diasParaRegar, idAuto, litrosCalculados, litrosDe, riegosAutomaticos, sumaLitros } from '../src/riego';
+import {
+  ajusteEpoca,
+  diasParaRegar,
+  idAuto,
+  litrosCalculados,
+  litrosDe,
+  riegosAutomaticos,
+  sumaLitros,
+} from '../src/riego';
 
-const parcelas = [
-  { id: 'p1', caudal: 15, regadera: 8, goteros: 20, litrosGotero: 4 },
-  { id: 'p2' },
-];
+const parcelas = [{ id: 'p1', caudal: 15, regadera: 8, goteros: 20, litrosGotero: 4 }, { id: 'p2' }];
 
 test('calcula los litros segun el metodo', () => {
   expect(litrosCalculados({ metodo: 'Manguera', minutos: 10 }, parcelas[0])).toBe(150);
@@ -19,17 +24,34 @@ test('los litros escritos a mano mandan', () => {
   expect(litrosDe({ parcelaId: 'p1', metodo: 'Manguera', minutos: 10, litros: 50 }, parcelas)).toBe(50);
   expect(litrosDe({ parcelaId: 'p1', metodo: 'Manguera', minutos: 10, litros: '' }, parcelas)).toBe(150);
   expect(litrosDe({ parcelaId: 'x', metodo: 'Goteo', minutos: 10 }, parcelas)).toBe(0);
-  expect(sumaLitros([{ parcelaId: 'p1', litros: 5 }, { parcelaId: 'p2', metodo: 'Regadera', regaderas: 1 }], parcelas)).toBe(15);
+  expect(
+    sumaLitros(
+      [
+        { parcelaId: 'p1', litros: 5 },
+        { parcelaId: 'p2', metodo: 'Regadera', regaderas: 1 },
+      ],
+      parcelas,
+    ),
+  ).toBe(15);
 });
 
 test('el goteo automatico rellena los dias que faltan', () => {
   const datos = {
-    parcelas: [{ id: 'p1', goteoAuto: 'si', goteoDesde: '2026-12-08', goteoMinutos: 20 }, { id: 'p2', goteoAuto: 'no' }],
+    parcelas: [
+      { id: 'p1', goteoAuto: 'si', goteoDesde: '2026-12-08', goteoMinutos: 20 },
+      { id: 'p2', goteoAuto: 'no' },
+    ],
     riegos: [{ id: idAuto('p1', '2026-12-08'), parcelaId: 'p1', fecha: '2026-12-08', auto: 'si' }],
   };
   const nuevos = riegosAutomaticos(datos, '2026-12-10');
   expect(nuevos.map((r) => r.fecha)).toEqual(['2026-12-09', '2026-12-10']);
-  expect(nuevos[0]).toMatchObject({ id: 'auto-p1-20261209', parcelaId: 'p1', metodo: 'Goteo', minutos: 20, auto: 'si' });
+  expect(nuevos[0]).toMatchObject({
+    id: 'auto-p1-20261209',
+    parcelaId: 'p1',
+    metodo: 'Goteo',
+    minutos: 20,
+    auto: 'si',
+  });
   expect(riegosAutomaticos({ ...datos, riegos: [...datos.riegos, ...nuevos] }, '2026-12-10')).toEqual([]);
 });
 

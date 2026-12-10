@@ -17,8 +17,10 @@ export function litrosCalculados(riego, parcela) {
   const p = parcela || {};
   const minutos = num(riego.minutos);
   if (riego.metodo === 'Manguera' && minutos !== null) return minutos * (num(p.caudal) || CAUDAL_MANGUERA);
-  if (riego.metodo === 'Regadera' && num(riego.regaderas) !== null) return num(riego.regaderas) * (num(p.regadera) || LITROS_REGADERA);
-  if (riego.metodo === 'Goteo' && minutos !== null && num(p.goteros)) return (minutos / 60) * num(p.goteros) * (num(p.litrosGotero) || LITROS_GOTERO);
+  if (riego.metodo === 'Regadera' && num(riego.regaderas) !== null)
+    return num(riego.regaderas) * (num(p.regadera) || LITROS_REGADERA);
+  if (riego.metodo === 'Goteo' && minutos !== null && num(p.goteros))
+    return (minutos / 60) * num(p.goteros) * (num(p.litrosGotero) || LITROS_GOTERO);
   return null;
 }
 
@@ -44,14 +46,24 @@ export function tieneGoteoAuto(parcela) {
 export function riegosAutomaticos(datos, fecha) {
   const nuevos = [];
   datos.parcelas.filter(tieneGoteoAuto).forEach((p) => {
-    const fechas = datos.riegos.filter((r) => r.parcelaId === p.id && r.auto === 'si').map((r) => r.fecha).sort();
+    const fechas = datos.riegos
+      .filter((r) => r.parcelaId === p.id && r.auto === 'si')
+      .map((r) => r.fecha)
+      .sort();
     const ultima = fechas[fechas.length - 1];
     let desde = p.goteoDesde;
     if (ultima && ultima >= desde) desde = sumarDias(ultima, 1);
     const limite = sumarDias(fecha, 1 - MAX_DIAS_AUTO);
     if (desde < limite) desde = limite;
     for (let d = desde; d <= fecha; d = sumarDias(d, 1)) {
-      nuevos.push({ id: idAuto(p.id, d), parcelaId: p.id, fecha: d, metodo: 'Goteo', minutos: num(p.goteoMinutos), auto: 'si' });
+      nuevos.push({
+        id: idAuto(p.id, d),
+        parcelaId: p.id,
+        fecha: d,
+        metodo: 'Goteo',
+        minutos: num(p.goteoMinutos),
+        auto: 'si',
+      });
     }
   });
   return nuevos;
@@ -65,8 +77,12 @@ export function ajusteEpoca(mes) {
 }
 
 export function cultivosActivos(datos, parcela, fecha) {
-  const temporadas = (datos.temporadas || []).filter((x) => x.inicio <= fecha && (!x.fin || fecha <= x.fin)).map((x) => x.id);
-  return (datos.siembras || []).filter((s) => s.parcelaId === parcela.id && temporadas.includes(s.temporadaId) && s.fecha <= fecha).map((s) => s.cultivo);
+  const temporadas = (datos.temporadas || [])
+    .filter((x) => x.inicio <= fecha && (!x.fin || fecha <= x.fin))
+    .map((x) => x.id);
+  return (datos.siembras || [])
+    .filter((s) => s.parcelaId === parcela.id && temporadas.includes(s.temporadaId) && s.fecha <= fecha)
+    .map((s) => s.cultivo);
 }
 
 export function diasParaRegar(datos, parcela, fecha) {
@@ -76,7 +92,7 @@ export function diasParaRegar(datos, parcela, fecha) {
     ...lista.map((c) => {
       const info = infoCultivo(c);
       return DIAS_POR_NIVEL[(info && info.agua) || 'media'];
-    })
+    }),
   );
   return Math.max(1, base + ajusteEpoca(Number(fecha.slice(5, 7))));
 }

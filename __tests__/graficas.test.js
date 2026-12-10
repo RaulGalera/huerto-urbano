@@ -1,4 +1,11 @@
-import { aguaPorMes, aguaPorParcela, beneficioPorTemporada, kilosPorCultivo, kilosPorMes, resumenAgua } from '../src/graficas';
+import {
+  aguaPorMes,
+  aguaPorParcela,
+  beneficioPorTemporada,
+  kilosPorCultivo,
+  kilosPorMes,
+  resumenAgua,
+} from '../src/graficas';
 
 const datos = {
   temporadas: [

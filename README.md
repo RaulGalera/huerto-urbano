@@ -182,6 +182,8 @@ En modo local la primera vez se crea un administrador: usuario `admin`, contrase
 | `npm run ios` | Abre la app en iOS |
 | `npm run web` | Abre la app en el navegador |
 | `npm test` | Ejecuta los tests |
+| `npm run lint` | Revisa el código con ESLint y el formato con Prettier |
+| `npm run format` | Formatea el código con Prettier y arregla lo que pueda ESLint |
 | `npm run e2e` | Genera la versión web y lanza las pruebas de principio a fin |
 | `cd escritorio && npm start` | Abre la versión web exportada como programa de escritorio |
 | `cd escritorio && npm run exe` | Crea el instalador de Windows |
@@ -378,6 +380,7 @@ El detalle y lo que tiene que cumplir el servidor está en [docs/cumplimiento-le
 - El repositorio no contiene claves ni secretos. Los ficheros `.env` están en `.gitignore`.
 - `npm audit --omit=dev` sin vulnerabilidades, comprobado en GitHub Actions en cada push. Las que quedan son de Jest y solo se usan al pasar los tests.
 - La API comprueba el usuario con el token de Cognito, valida todo lo que llega, no da detalles de los errores y limita las peticiones por segundo. Detalle en [backend/README.md](backend/README.md#seguridad).
+- Dependabot revisa cada semana las dependencias de la app y del programa de escritorio, y cada mes las de GitHub Actions, y abre una pull request cuando hay una versión nueva o un fallo de seguridad (`.github/dependabot.yml`). Las versiones grandes de Expo y React Native se suben a mano con `npx expo install --fix`.
 - Open-Meteo no necesita clave y solo recibe coordenadas, nunca datos del usuario.
 
 ## Hoja de ruta
@@ -406,5 +409,7 @@ Pendiente
 
 - Código en español y sin comentarios. Los nombres de variables, funciones, archivos y claves van sin acentos; los textos que ve el usuario sí llevan tildes y eñes.
 - Un commit por cada mejora, con mensaje corto en español y formato `tipo(ámbito): descripción` (`feat`, `fix`, `docs`, `refactor`...).
-- Antes de subir: `npm test` tiene que pasar entero, y `npm run e2e` si se tocan pantallas.
+- Estilo del código marcado por ESLint y Prettier (`eslint.config.js`, `.prettierrc.json`).
+- Antes de subir: `npm run lint` y `npm test` tienen que pasar enteros, y `npm run e2e` si se tocan pantallas.
 - Los cambios de cada versión se apuntan en [CHANGELOG.md](CHANGELOG.md).
+- Cómo trabajar con ramas, issues y pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).

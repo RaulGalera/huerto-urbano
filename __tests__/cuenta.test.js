@@ -6,13 +6,16 @@ import { CuentaContext } from '../src/contextoCuenta';
 import { crearClave } from '../src/claves';
 import { sha256 } from '../src/sha256';
 
-jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 
 const ACEPTA = { edad: true, privacidad: true };
 
 async function montar(guardado = {}) {
   await AsyncStorage.clear();
-  for (const [k, v] of Object.entries(guardado)) await AsyncStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+  for (const [k, v] of Object.entries(guardado))
+    await AsyncStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   const ref = { actual: null };
   function Espia() {
     ref.actual = useContext(CuentaContext);
@@ -21,7 +24,7 @@ async function montar(guardado = {}) {
   render(
     <CuentaLocalProvider>
       <Espia />
-    </CuentaLocalProvider>
+    </CuentaLocalProvider>,
   );
   await waitFor(() => expect(ref.actual.cargado).toBe(true));
   return ref;
@@ -158,7 +161,14 @@ test('las preferencias y el nombre se guardan', async () => {
   await hacer(() => c.actual.cambiarAvisos(id, true));
   await hacer(() => c.actual.cambiarIdioma(id, 'en'));
   await hacer(() => c.actual.marcarBienvenida(id));
-  expect((await guardados())[0]).toMatchObject({ nombre: 'Jefa', tema: 'oscuro', texto: 'grande', avisos: true, idioma: 'en', bienvenida: true });
+  expect((await guardados())[0]).toMatchObject({
+    nombre: 'Jefa',
+    tema: 'oscuro',
+    texto: 'grande',
+    avisos: true,
+    idioma: 'en',
+    bienvenida: true,
+  });
 });
 
 test('la configuracion guardada se carga y actualiza los precios viejos', async () => {

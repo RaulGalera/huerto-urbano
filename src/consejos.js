@@ -95,7 +95,13 @@ export function repiteFamilia(datos, siembra) {
   if (!familia || !siembra.parcelaId || !siembra.temporadaId) return null;
   const anterior = temporadaAnterior(datos.temporadas, siembra.temporadaId);
   if (!anterior) return null;
-  const antes = datos.siembras.filter((s) => s.id !== siembra.id && s.parcelaId === siembra.parcelaId && s.temporadaId === anterior.id && familiaDe(s.cultivo) === familia);
+  const antes = datos.siembras.filter(
+    (s) =>
+      s.id !== siembra.id &&
+      s.parcelaId === siembra.parcelaId &&
+      s.temporadaId === anterior.id &&
+      familiaDe(s.cultivo) === familia,
+  );
   if (!antes.length) return null;
   return { familia, temporada: anterior.nombre, cultivos: unicos(antes.map((s) => s.cultivo)) };
 }
@@ -124,11 +130,24 @@ export function consejosSiembra(datos, siembra) {
   if (rep) {
     lista.push({
       tono: 'mal',
-      texto: t('Rotación: en esta parcela hubo') + ' ' + rep.cultivos.join(', ') + ' (' + t(rep.familia) + ') ' + t('en') + ' ' + rep.temporada + '. ' + t('Mejor cambiar de familia para no cansar la tierra.'),
+      texto:
+        t('Rotación: en esta parcela hubo') +
+        ' ' +
+        rep.cultivos.join(', ') +
+        ' (' +
+        t(rep.familia) +
+        ') ' +
+        t('en') +
+        ' ' +
+        rep.temporada +
+        '. ' +
+        t('Mejor cambiar de familia para no cansar la tierra.'),
     });
   }
   const v = vecinas(datos, siembra);
-  if (v.enemigas.length) lista.push({ tono: 'mal', texto: t('Se lleva mal con') + ' ' + v.enemigas.join(', ') + ', ' + yaEsta(v.enemigas) });
-  if (v.amigas.length) lista.push({ tono: 'bien', texto: t('Se lleva bien con') + ' ' + v.amigas.join(', ') + ', ' + yaEsta(v.amigas) });
+  if (v.enemigas.length)
+    lista.push({ tono: 'mal', texto: t('Se lleva mal con') + ' ' + v.enemigas.join(', ') + ', ' + yaEsta(v.enemigas) });
+  if (v.amigas.length)
+    lista.push({ tono: 'bien', texto: t('Se lleva bien con') + ' ' + v.amigas.join(', ') + ', ' + yaEsta(v.amigas) });
   return lista;
 }

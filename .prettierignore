@@ -1,0 +1,14 @@
+node_modules/
+dist/
+web-build/
+coverage/
+android/
+ios/
+escritorio/salida/
+test-results/
+playwright-report/
+package-lock.json
+*.md
+*.yml
+*.yaml
+*.json

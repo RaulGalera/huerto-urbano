@@ -5,7 +5,20 @@ import { colores, estilos, tam } from '../estilos';
 import { diasDelMes, fechaLocal, leerFecha, verFecha } from '../util';
 import { idioma, t } from '../idioma';
 
-const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const MESES = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+];
 const SEMANA = { es: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] };
 
 function hoyIso() {
@@ -34,22 +47,52 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onCerrar}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('Cerrar')} style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 20 }} onPress={onCerrar}>
-        <Pressable style={{ backgroundColor: colores.superficie, borderRadius: 14, padding: 16, width: '100%', maxWidth: 380, alignSelf: 'center' }} onPress={() => {}}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Cerrar')}
+        style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 20 }}
+        onPress={onCerrar}
+      >
+        <Pressable
+          style={{
+            backgroundColor: colores.superficie,
+            borderRadius: 14,
+            padding: 16,
+            width: '100%',
+            maxWidth: 380,
+            alignSelf: 'center',
+          }}
+          onPress={() => {}}
+        >
           <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 12 }]}>
-            <Pressable onPress={() => mover(-1)} hitSlop={10} style={{ padding: 4 }} accessibilityRole="button" accessibilityLabel={t('Mes anterior')}>
+            <Pressable
+              onPress={() => mover(-1)}
+              hitSlop={10}
+              style={{ padding: 4 }}
+              accessibilityRole="button"
+              accessibilityLabel={t('Mes anterior')}
+            >
               <Ionicons name="chevron-back" size={22} color={colores.verde} />
             </Pressable>
             <Text style={{ fontSize: tam(16), fontWeight: '700', color: colores.texto }}>
               {t(MESES[mes])} {anio}
             </Text>
-            <Pressable onPress={() => mover(1)} hitSlop={10} style={{ padding: 4 }} accessibilityRole="button" accessibilityLabel={t('Mes siguiente')}>
+            <Pressable
+              onPress={() => mover(1)}
+              hitSlop={10}
+              style={{ padding: 4 }}
+              accessibilityRole="button"
+              accessibilityLabel={t('Mes siguiente')}
+            >
               <Ionicons name="chevron-forward" size={22} color={colores.verde} />
             </Pressable>
           </View>
           <View style={{ flexDirection: 'row' }}>
             {SEMANA[idioma()].map((d, i) => (
-              <Text key={i} style={{ flex: 1, textAlign: 'center', fontSize: tam(12), color: colores.gris, marginBottom: 6 }}>
+              <Text
+                key={i}
+                style={{ flex: 1, textAlign: 'center', fontSize: tam(12), color: colores.gris, marginBottom: 6 }}
+              >
                 {d}
               </Text>
             ))}
@@ -62,7 +105,14 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
                 const elegido = iso === inicial;
                 const esHoy = iso === hoy;
                 return (
-                  <Pressable accessibilityRole="button" accessibilityLabel={verFecha(iso)} aria-selected={elegido} key={j} onPress={() => onElegir(iso)} style={{ flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={verFecha(iso)}
+                    aria-selected={elegido}
+                    key={j}
+                    onPress={() => onElegir(iso)}
+                    style={{ flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' }}
+                  >
                     <View
                       style={{
                         width: 34,
@@ -75,7 +125,14 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
                         borderColor: colores.verde,
                       }}
                     >
-                      <Text style={{ color: elegido ? colores.blanco : colores.texto, fontWeight: elegido || esHoy ? '700' : '400' }}>{d}</Text>
+                      <Text
+                        style={{
+                          color: elegido ? colores.blanco : colores.texto,
+                          fontWeight: elegido || esHoy ? '700' : '400',
+                        }}
+                      >
+                        {d}
+                      </Text>
                     </View>
                   </Pressable>
                 );
@@ -101,8 +158,14 @@ export default function SelectorFecha({ valor, onCambio, desde }) {
   const iso = leerFecha(valor || '');
   return (
     <View>
-      <Pressable accessibilityRole="button" style={[estilos.input, estilos.fila, { justifyContent: 'space-between' }]} onPress={() => setAbierto(true)}>
-        <Text style={{ fontSize: tam(15), color: valor ? colores.texto : colores.gris }}>{valor || t('Elegir fecha')}</Text>
+      <Pressable
+        accessibilityRole="button"
+        style={[estilos.input, estilos.fila, { justifyContent: 'space-between' }]}
+        onPress={() => setAbierto(true)}
+      >
+        <Text style={{ fontSize: tam(15), color: valor ? colores.texto : colores.gris }}>
+          {valor || t('Elegir fecha')}
+        </Text>
         <Ionicons name="calendar-outline" size={20} color={colores.verde} />
       </Pressable>
       {abierto ? (

@@ -18,7 +18,8 @@ export function describirCodigo(codigo) {
 }
 
 export async function buscarCiudad(nombre) {
-  const url = 'https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name=' + encodeURIComponent(nombre.trim());
+  const url =
+    'https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name=' + encodeURIComponent(nombre.trim());
   const r = await fetch(url);
   if (!r.ok) throw new Error('No se pudo buscar la ciudad');
   const j = await r.json();
@@ -40,7 +41,8 @@ function urlPrevision(latitud, longitud, modelo) {
     longitud +
     '&current=temperature_2m,weather_code' +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max' +
-    '&timezone=auto&forecast_days=3&past_days=' + DIAS_PASADOS +
+    '&timezone=auto&forecast_days=3&past_days=' +
+    DIAS_PASADOS +
     (modelo ? '&models=' + modelo : '')
   );
 }
@@ -88,7 +90,10 @@ export async function obtenerTiempo(latitud, longitud) {
     pedir(urlPrevision(latitud, longitud)).catch(() => null),
   ]);
   if (!precisa && !general) throw new Error('No se pudo obtener el tiempo');
-  const valida = precisa && precisa.daily && precisa.daily.temperature_2m_max && precisa.daily.temperature_2m_max[0] !== null ? precisa : null;
+  const valida =
+    precisa && precisa.daily && precisa.daily.temperature_2m_max && precisa.daily.temperature_2m_max[0] !== null
+      ? precisa
+      : null;
   return combinarPrevision(valida, general);
 }
 
@@ -110,7 +115,9 @@ export function juntarLluvias(antes, nuevas, hoy) {
 }
 
 export function lluviaReciente(lluvias) {
-  const fechas = Object.keys(lluvias || {}).filter((f) => lluvias[f] >= LLUVIA_COMO_RIEGO).sort();
+  const fechas = Object.keys(lluvias || {})
+    .filter((f) => lluvias[f] >= LLUVIA_COMO_RIEGO)
+    .sort();
   if (!fechas.length) return null;
   const fecha = fechas[fechas.length - 1];
   return { fecha, mm: lluvias[fecha] };
@@ -121,7 +128,11 @@ export function consejoRiego(dias) {
   const lluvia = proximos.reduce((a, d) => a + d.lluvia, 0);
   const maxima = Math.max(...proximos.map((d) => d.maxima));
   if (lluvia >= LLUVIA_SUFICIENTE) {
-    return { tipo: 'lluvia', mm: lluvia.toFixed(1).replace('.', ','), texto: 'Van a caer unos ' + lluvia.toFixed(1).replace('.', ',') + ' mm en dos días. Puedes saltarte el riego.' };
+    return {
+      tipo: 'lluvia',
+      mm: lluvia.toFixed(1).replace('.', ','),
+      texto: 'Van a caer unos ' + lluvia.toFixed(1).replace('.', ',') + ' mm en dos días. Puedes saltarte el riego.',
+    };
   }
   if (maxima >= 30) {
     return { tipo: 'calor', texto: 'Hace calor. Riega a primera hora o al atardecer.' };

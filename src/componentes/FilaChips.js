@@ -7,7 +7,12 @@ export default function FilaChips({ style, contentContainerStyle, children }) {
     return <View style={[style, contentContainerStyle, { flexDirection: 'row', flexWrap: 'wrap' }]}>{children}</View>;
   }
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={style} contentContainerStyle={contentContainerStyle}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={style}
+      contentContainerStyle={contentContainerStyle}
+    >
       {children}
     </ScrollView>
   );

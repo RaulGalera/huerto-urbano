@@ -22,9 +22,32 @@ const ESQUEMAS = {
     impuestos: ['numero'],
     notas: ['largo'],
   },
-  siembras: { cultivo: ['texto', true], parcelaId: ['id', true], temporadaId: ['id', true], fecha: ['fecha', true], cantidad: ['numero'], notas: ['largo'] },
-  riegos: { parcelaId: ['id', true], fecha: ['fecha', true], litros: ['numero'], metodo: ['texto'], minutos: ['numero'], regaderas: ['numero'], auto: ['sino'], notas: ['largo'] },
-  cosechas: { siembraId: ['id', true], fecha: ['fecha', true], kilos: ['numero', true], destino: ['opcion', false, ['consumo', 'venta']], precioVenta: ['numero'], notas: ['largo'] },
+  siembras: {
+    cultivo: ['texto', true],
+    parcelaId: ['id', true],
+    temporadaId: ['id', true],
+    fecha: ['fecha', true],
+    cantidad: ['numero'],
+    notas: ['largo'],
+  },
+  riegos: {
+    parcelaId: ['id', true],
+    fecha: ['fecha', true],
+    litros: ['numero'],
+    metodo: ['texto'],
+    minutos: ['numero'],
+    regaderas: ['numero'],
+    auto: ['sino'],
+    notas: ['largo'],
+  },
+  cosechas: {
+    siembraId: ['id', true],
+    fecha: ['fecha', true],
+    kilos: ['numero', true],
+    destino: ['opcion', false, ['consumo', 'venta']],
+    precioVenta: ['numero'],
+    notas: ['largo'],
+  },
 };
 
 const MAX_ELEMENTOS = 5000;
@@ -60,7 +83,8 @@ function valor(tipo, campo, v, opciones) {
     return v;
   }
   if (tipo === 'numero') {
-    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 10000000) throw new Fallo(400, campo + ' tiene que ser un número positivo');
+    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 10000000)
+      throw new Fallo(400, campo + ' tiene que ser un número positivo');
     return v;
   }
   if (tipo === 'id') {
@@ -107,7 +131,13 @@ const PERFIL = {
   texto: (v) => v === 'normal' || v === 'grande' || v === 'enorme',
   avisos: (v) => typeof v === 'boolean',
   bienvenida: (v) => typeof v === 'boolean',
-  legal: (v) => esObjeto(v) && typeof v.version === 'string' && v.version.length <= 20 && typeof v.fecha === 'string' && v.fecha.length <= 40 && Object.keys(v).length === 2,
+  legal: (v) =>
+    esObjeto(v) &&
+    typeof v.version === 'string' &&
+    v.version.length <= 20 &&
+    typeof v.fecha === 'string' &&
+    v.fecha.length <= 40 &&
+    Object.keys(v).length === 2,
 };
 
 export function validarPerfil(cuerpo) {
@@ -133,13 +163,15 @@ export function validarConfig(cuerpo) {
   Object.keys(cuerpo).forEach((campo) => {
     const v = cuerpo[campo];
     if (campo === 'precioAgua' || campo === 'impuestos') {
-      if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 1000) throw new Fallo(400, 'Valor no válido en ' + campo);
+      if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 1000)
+        throw new Fallo(400, 'Valor no válido en ' + campo);
     } else if (campo === 'versionPrecios') {
       if (!Number.isInteger(v) || v < 0) throw new Fallo(400, 'Valor no válido en versionPrecios');
     } else if (campo === 'precios') {
       if (!esObjeto(v) || Object.keys(v).length > 200) throw new Fallo(400, 'Valor no válido en precios');
       Object.keys(v).forEach((k) => {
-        if (k.length > 40 || typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < 0 || v[k] > 1000) throw new Fallo(400, 'Precio no válido: ' + k);
+        if (k.length > 40 || typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < 0 || v[k] > 1000)
+          throw new Fallo(400, 'Precio no válido: ' + k);
       });
     } else {
       throw new Fallo(400, 'Campo no permitido: ' + campo);

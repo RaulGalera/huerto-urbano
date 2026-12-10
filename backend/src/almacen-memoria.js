@@ -26,7 +26,9 @@ export function crearAlmacenMemoria() {
       return [...filas.values()].map((f) => ({ pk: f.pk, sk: f.sk, datos: structuredClone(f.datos) }));
     },
     async leerPerfiles() {
-      return [...filas.values()].filter((f) => f.sk === 'PERFIL').map((f) => ({ pk: f.pk, datos: structuredClone(f.datos) }));
+      return [...filas.values()]
+        .filter((f) => f.sk === 'PERFIL')
+        .map((f) => ({ pk: f.pk, datos: structuredClone(f.datos) }));
     },
   };
 }

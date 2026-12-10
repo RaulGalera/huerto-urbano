@@ -117,7 +117,11 @@ test('las fechas imposibles se rechazan', async () => {
 
 test('todas las respuestas llevan cabeceras de seguridad', async () => {
   const { pedir } = crearEntorno();
-  for (const r of [await pedir('GET', '/yo'), await pedir('GET', '/nada'), await pedir('OPTIONS', '/yo', undefined, { sub: null })]) {
+  for (const r of [
+    await pedir('GET', '/yo'),
+    await pedir('GET', '/nada'),
+    await pedir('OPTIONS', '/yo', undefined, { sub: null }),
+  ]) {
     assert.equal(r.cabeceras['x-content-type-options'], 'nosniff');
     assert.equal(r.cabeceras['cache-control'], 'no-store');
   }
@@ -145,14 +149,23 @@ test('la pagina de borrar cuenta no deja meter codigo por la configuracion', () 
 });
 
 test('el alta confirma el usuario y no toca nada mas', async () => {
-  const evento = { userName: 'ana', request: { userAttributes: {} }, response: { autoConfirmUser: false, autoVerifyEmail: false } };
+  const evento = {
+    userName: 'ana',
+    request: { userAttributes: {} },
+    response: { autoConfirmUser: false, autoVerifyEmail: false },
+  };
   const r = await alta(evento);
   assert.equal(r.response.autoConfirmUser, true);
   assert.equal(r.response.autoVerifyEmail, false);
 });
 
 test('la configuracion solo admite precios y numeros con sentido', () => {
-  assert.deepEqual(validarConfig({ precioAgua: 2, impuestos: 21, versionPrecios: 3, precios: { tomate: 1.5 } }), { precioAgua: 2, impuestos: 21, versionPrecios: 3, precios: { tomate: 1.5 } });
+  assert.deepEqual(validarConfig({ precioAgua: 2, impuestos: 21, versionPrecios: 3, precios: { tomate: 1.5 } }), {
+    precioAgua: 2,
+    impuestos: 21,
+    versionPrecios: 3,
+    precios: { tomate: 1.5 },
+  });
   falla(() => validarConfig({ precioAgua: -1 }), 400);
   falla(() => validarConfig({ impuestos: Infinity }), 400);
   falla(() => validarConfig({ versionPrecios: 1.5 }), 400);

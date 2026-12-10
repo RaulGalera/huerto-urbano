@@ -23,7 +23,7 @@ export function crearHandler(enviar = fetch, entorno = process.env) {
       const respuesta = await enviar(url, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ chat_id: entorno.TELEGRAM_CHAT, text: textoAviso(registro.Sns.Message) })
+        body: JSON.stringify({ chat_id: entorno.TELEGRAM_CHAT, text: textoAviso(registro.Sns.Message) }),
       });
       if (!respuesta.ok) throw new Error(`Telegram respondio ${respuesta.status}`);
     }

@@ -16,7 +16,13 @@ import { fechaLocal } from '../src/util';
 
 const datos = {
   temporadas: [{ id: 't', inicio: '2026-08-01', fin: '2026-12-31' }],
-  siembras: ['a', 'b', 'c'].map((p) => ({ id: 's' + p, parcelaId: p, temporadaId: 't', cultivo: 'Kiwano', fecha: '2026-08-15' })),
+  siembras: ['a', 'b', 'c'].map((p) => ({
+    id: 's' + p,
+    parcelaId: p,
+    temporadaId: 't',
+    cultivo: 'Kiwano',
+    fecha: '2026-08-15',
+  })),
   parcelas: [
     { id: 'a', nombre: 'Bancal 1' },
     { id: 'b', nombre: 'Bancal 2' },
@@ -91,13 +97,32 @@ test('la lluvia cuenta como riego solo en parcelas al aire libre', () => {
     riegos: [{ id: 'r1', parcelaId: 'b', fecha: '2026-09-20' }],
     ajustes: { lluvias: { '2026-09-24': 8, '2026-09-25': 2 } },
   };
-  expect(ultimaAgua(conLluvia, conLluvia.parcelas[0], '2026-09-26')).toEqual({ fecha: '2026-09-24', lluvia: true, mm: 8, dias: 2 });
-  expect(ultimaAgua(conLluvia, conLluvia.parcelas[1], '2026-09-26')).toEqual({ fecha: '2026-09-20', lluvia: false, dias: 6 });
+  expect(ultimaAgua(conLluvia, conLluvia.parcelas[0], '2026-09-26')).toEqual({
+    fecha: '2026-09-24',
+    lluvia: true,
+    mm: 8,
+    dias: 2,
+  });
+  expect(ultimaAgua(conLluvia, conLluvia.parcelas[1], '2026-09-26')).toEqual({
+    fecha: '2026-09-20',
+    lluvia: false,
+    dias: 6,
+  });
   expect(sinRegar(conLluvia, '2026-09-26').map((a) => a.parcela.id)).toEqual(['b']);
 });
 
 test('sinRegar no avisa de parcelas sin cultivos ni con goteo automatico', () => {
-  const otros = { ...datos, parcelas: [...datos.parcelas, { id: 'd', nombre: 'Vacia' }, { id: 'e', nombre: 'Goteo', goteoAuto: 'si', goteoDesde: '2026-09-01', goteoMinutos: 20 }] };
-  otros.siembras = [...datos.siembras, { id: 'se', parcelaId: 'e', temporadaId: 't', cultivo: 'Kiwano', fecha: '2026-08-15' }];
+  const otros = {
+    ...datos,
+    parcelas: [
+      ...datos.parcelas,
+      { id: 'd', nombre: 'Vacia' },
+      { id: 'e', nombre: 'Goteo', goteoAuto: 'si', goteoDesde: '2026-09-01', goteoMinutos: 20 },
+    ],
+  };
+  otros.siembras = [
+    ...datos.siembras,
+    { id: 'se', parcelaId: 'e', temporadaId: 't', cultivo: 'Kiwano', fecha: '2026-08-15' },
+  ];
   expect(sinRegar(otros, '2026-09-27').map((a) => a.parcela.id)).toEqual(['a', 'c']);
 });

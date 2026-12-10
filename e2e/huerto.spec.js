@@ -54,7 +54,9 @@ test('se puede agrandar el texto de la app', async ({ page }) => {
   await page.getByLabel('Mi cuenta').click();
   await page.getByRole('button', { name: 'Muy grande' }).click();
   await page.getByRole('button', { name: 'Volver' }).first().click();
-  const despues = await page.getByRole('heading', { name: 'Mi huerto' }).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  const despues = await page
+    .getByRole('heading', { name: 'Mi huerto' })
+    .evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
   expect(despues).toBeGreaterThan(antes);
 });
 
