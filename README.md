@@ -181,6 +181,8 @@ En modo local la primera vez se crea un administrador: usuario `admin`, contrase
 | `npm run ios` | Abre la app en iOS |
 | `npm run web` | Abre la app en el navegador |
 | `npm test` | Ejecuta los tests |
+| `npm run lint` | Revisa el código con ESLint y el formato con Prettier |
+| `npm run format` | Formatea el código con Prettier y arregla lo que pueda ESLint |
 | `npm run e2e` | Genera la versión web y lanza las pruebas de principio a fin |
 | `cd escritorio && npm start` | Abre la versión web exportada como programa de escritorio |
 | `cd escritorio && npm run exe` | Crea el instalador de Windows |
@@ -405,5 +407,6 @@ Pendiente
 
 - Código en español y sin comentarios. Los nombres de variables, funciones, archivos y claves van sin acentos; los textos que ve el usuario sí llevan tildes y eñes.
 - Un commit por cada mejora, con mensaje corto en español y formato `tipo(ámbito): descripción` (`feat`, `fix`, `docs`, `refactor`...).
-- Antes de subir: `npm test` tiene que pasar entero, y `npm run e2e` si se tocan pantallas.
+- Estilo del código marcado por ESLint y Prettier (`eslint.config.js`, `.prettierrc.json`).
+- Antes de subir: `npm run lint` y `npm test` tienen que pasar enteros, y `npm run e2e` si se tocan pantallas.
 - Los cambios de cada versión se apuntan en [CHANGELOG.md](CHANGELOG.md).
