@@ -7,6 +7,7 @@ import Formulario from './Formulario';
 import { filtrar } from '../util';
 import PanelFiltros, { aplicarFiltros, BotonFiltros, Pastillas, valoresFiltros } from './Filtros';
 import { t } from '../idioma';
+import { useEscritorio } from '../ancho';
 
 function confirmar(mensaje, accion) {
   if (Platform.OS === 'web') {
@@ -25,6 +26,7 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
   const [busqueda, setBusqueda] = useState('');
   const [elegidos, setElegidos] = useState({});
   const [panel, setPanel] = useState(false);
+  const { escritorio, columnas } = useEscritorio();
   const usables = filtros.filter((f) => f.opciones.length > 1);
   const valores = valoresFiltros(filtros, elegidos);
   const activos = usables.filter((f) => valores[f.clave] !== 'todas').length;
@@ -74,7 +76,10 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
       <FlatList
         data={visibles}
         keyExtractor={(x) => x.id}
+        key={'c' + columnas}
+        numColumns={columnas}
         style={{ flex: 1 }}
+        contentContainerStyle={columnas > 1 ? { marginHorizontal: -6 } : undefined}
         ListEmptyComponent={
           <View style={{ alignItems: 'center', marginTop: 40 }}>
             <Ionicons name={(icono || 'leaf') + '-outline'} size={48} color={colores.borde} />
@@ -83,8 +88,8 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
         }
         renderItem={({ item }) => {
           const dato = renderDato ? renderDato(item) : null;
-          return (
-            <Pressable accessibilityRole="button" style={estilos.tarjeta} onPress={() => setEditando(item)}>
+          const tarjeta = (
+            <Pressable accessibilityRole="button" style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]} onPress={() => setEditando(item)}>
               <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
                 <Text style={[estilos.tarjetaTitulo, { flex: 1 }]}>{renderTitulo(item)}</Text>
                 {dato ? <Text style={{ fontSize: tam(11), fontWeight: '600', color: dato.color, marginLeft: 8 }}>{dato.texto}</Text> : null}
@@ -94,9 +99,11 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
               ))}
             </Pressable>
           );
+          if (columnas === 1) return tarjeta;
+          return <View style={{ width: 100 / columnas + '%', paddingHorizontal: 6 }}>{tarjeta}</View>;
         }}
       />
-      <Pressable accessibilityRole="button" style={[estilos.boton, { marginVertical: 16 }]} onPress={() => setEditando(nuevo(valores))}>
+      <Pressable accessibilityRole="button" style={[estilos.boton, { marginVertical: 16 }, escritorio ? { alignSelf: 'flex-end', paddingHorizontal: 28 } : null]} onPress={() => setEditando(nuevo(valores))}>
         <View style={[estilos.fila, { gap: 6 }]}>
           <Ionicons name="add" size={20} color={colores.blanco} />
           <Text style={estilos.botonTexto}>{textoNuevo}</Text>

@@ -17,6 +17,7 @@ import Cosechas from './src/pantallas/Cosechas';
 import Temporadas from './src/pantallas/Temporadas';
 import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
+import { useEscritorio } from './src/ancho';
 
 const pestanas = [
   { clave: 'resumen', texto: 'Inicio', icono: 'home', Pantalla: Resumen },
@@ -24,7 +25,7 @@ const pestanas = [
   { clave: 'siembras', texto: 'Siembras', icono: 'leaf', Pantalla: Siembras },
   { clave: 'riegos', texto: 'Riegos', icono: 'water', Pantalla: Riegos },
   { clave: 'cosechas', texto: 'Cosechas', icono: 'basket', Pantalla: Cosechas },
-  { clave: 'temporadas', texto: 'Temp.', icono: 'calendar', Pantalla: Temporadas },
+  { clave: 'temporadas', texto: 'Temp.', largo: 'Temporadas', icono: 'calendar', Pantalla: Temporadas },
 ];
 
 function Contenido({ perfil, setPerfil }) {
@@ -37,12 +38,63 @@ function Contenido({ perfil, setPerfil }) {
     programarAvisos(datos, avisos).catch(() => {});
   }, [cargado, datos, avisos]);
   const [actual, setActual] = useState('resumen');
+  const { escritorio } = useEscritorio();
   const { Pantalla } = pestanas.find((p) => p.clave === actual);
 
   if (!cargado) {
     return (
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <ActivityIndicator color={colores.verde} size="large" />
+      </View>
+    );
+  }
+
+  const extras = (
+    <>
+      {perfil ? <Perfil onCerrar={() => setPerfil(false)} /> : null}
+      {usuario && !usuario.bienvenida ? <Bienvenida onFin={() => marcarBienvenida(usuario.id)} /> : null}
+    </>
+  );
+
+  if (escritorio) {
+    return (
+      <View style={{ flex: 1, flexDirection: 'row' }}>
+        <View style={{ width: 230, borderRightWidth: 1, borderColor: colores.borde, backgroundColor: colores.superficie, paddingTop: 24, paddingHorizontal: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, marginBottom: 24 }}>
+            <Ionicons name="leaf" size={26} color={colores.verde} />
+            <Text style={{ fontSize: tam(18), fontWeight: '700', color: colores.texto }}>Huerto Urbano</Text>
+          </View>
+          {pestanas.map((p) => {
+            const activo = p.clave === actual;
+            return (
+              <Pressable
+                accessibilityRole="tab"
+                aria-selected={activo}
+                key={p.clave}
+                onPress={() => setActual(p.clave)}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, marginBottom: 4, backgroundColor: activo ? colores.verdeClaro : 'transparent' }}
+              >
+                <Ionicons name={activo ? p.icono : p.icono + '-outline'} size={20} color={activo ? colores.verde : colores.gris} />
+                <Text style={{ fontSize: tam(15), fontWeight: activo ? '700' : '400', color: activo ? colores.verde : colores.texto }}>{t(p.largo || p.texto)}</Text>
+              </Pressable>
+            );
+          })}
+          <View style={{ flex: 1 }} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setPerfil(true)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, marginBottom: 16 }}
+          >
+            <Ionicons name="person-circle-outline" size={22} color={colores.gris} />
+            <Text style={{ fontSize: tam(15), color: colores.texto }}>{t('Mi cuenta')}</Text>
+          </Pressable>
+        </View>
+        <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, width: '100%', maxWidth: 1600, alignSelf: 'center', paddingHorizontal: 16 }}>
+            <Pantalla onPerfil={() => setPerfil(true)} onIr={setActual} />
+          </View>
+        </View>
+        {extras}
       </View>
     );
   }
@@ -63,8 +115,7 @@ function Contenido({ perfil, setPerfil }) {
           );
         })}
       </View>
-      {perfil ? <Perfil onCerrar={() => setPerfil(false)} /> : null}
-      {usuario && !usuario.bienvenida ? <Bienvenida onFin={() => marcarBienvenida(usuario.id)} /> : null}
+      {extras}
     </View>
   );
 }
@@ -96,6 +147,7 @@ function Marco() {
   const { usuario } = useCuenta();
   const sistema = useColorScheme();
   const [perfil, setPerfil] = useState(false);
+  const { escritorio } = useEscritorio();
   const id = usuario ? usuario.id : null;
   useEffect(() => {
     setPerfil(false);
@@ -105,7 +157,7 @@ function Marco() {
   ponerTema(actual, texto);
   return (
     <SafeAreaView key={actual + texto} style={{ flex: 1, backgroundColor: colores.fondo }}>
-      <View style={{ flex: 1, width: '100%', maxWidth: 900, alignSelf: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: escritorio && usuario ? undefined : 900, alignSelf: 'center' }}>
         <Sesion perfil={perfil} setPerfil={setPerfil} />
       </View>
       <StatusBar style={actual === 'oscuro' ? 'light' : 'dark'} />

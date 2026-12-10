@@ -15,6 +15,7 @@ import { nombreCultivo } from '../precios';
 import { t } from '../idioma';
 import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
+import { useEscritorio } from '../ancho';
 
 function Dato({ valor, texto }) {
   return (
@@ -69,6 +70,91 @@ export default function Resumen({ onPerfil, onIr }) {
   }
 
   const avisos = sinRegar(datos, hoy());
+  const { escritorio } = useEscritorio();
+
+  const columnaIzquierda = (
+    <>
+      <Tiempo ciudad={datos.ajustes && datos.ajustes.ciudad} onUbicacion={guardarUbicacion} onLluvias={guardarLluvias} />
+
+      <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>
+        <Dato valor={datos.parcelas.length} texto={t('Parcelas')} />
+        <Dato valor={siembras.length} texto={t('Siembras')} />
+        <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} />
+      </View>
+
+      <View style={[estilos.tarjeta, { marginTop: 16 }]}>
+        <View style={[estilos.fila, { gap: 8, marginBottom: 4 }]}>
+          <Ionicons name="calendar-outline" size={20} color={colores.verde} />
+          <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto }}>{t('Calendario del huerto')}</Text>
+        </View>
+        {listas.length > 0 ? (
+          listas.map((s) => (
+            <View key={s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
+              <Ionicons name="checkmark-circle" size={18} color={colores.verde} />
+              <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
+                {s.cultivo} ({nombrePor(datos.parcelas, s.parcelaId)}) {t('lista para cosechar')}
+              </Text>
+            </View>
+          ))
+        ) : (
+          <Text style={estilos.tarjetaTexto}>{t('Ninguna siembra pendiente de cosechar.')}</Text>
+        )}
+        {proximas.map((x) => (
+          <View key={x.s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
+            <Ionicons name="time-outline" size={18} color={colores.naranja} />
+            <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
+              {x.s.cultivo} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'día' : 'días')}
+            </Text>
+          </View>
+        ))}
+        <Text style={[estilos.etiqueta, { marginTop: 14 }]}>{t('Para sembrar en')} {t(nombreMes(mes))}</Text>
+        <Text style={{ color: colores.texto, fontSize: tam(14), textTransform: 'capitalize' }}>{sembrarAhora.map(nombreCultivo).join(', ')}</Text>
+      </View>
+
+    </>
+  );
+
+  const columnaDerecha = (
+    <>
+      <Graficas datos={datos} config={config} temporada={datos.temporadas.find((x) => x.id === elegida)} />
+
+      {elegida ? (
+        <View style={[estilos.tarjeta, { paddingBottom: 18 }]}>
+          <View style={[estilos.fila, { gap: 8, marginBottom: 4 }]}>
+            <Ionicons name="cash-outline" size={20} color={colores.verde} />
+            <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 }}>{t('Beneficio de la temporada')}</Text>
+            <Pressable onPress={pdf} hitSlop={10} style={[estilos.fila, { gap: 4 }]} accessibilityRole="button" accessibilityLabel={t('Descargar PDF')}>
+              <Ionicons name="download-outline" size={18} color={colores.verde} />
+              <Text style={{ color: colores.verde, fontSize: tam(13), fontWeight: '600' }}>PDF</Text>
+            </Pressable>
+          </View>
+          <Linea texto={t('Venta a precio de mercado')} valor={euros(cuentas.ingresos)} color={colores.verde} />
+          <Linea texto={t('Agua') + ' (' + numero(cuentas.litros, 0) + ' L)'} valor={euros(-cuentas.agua)} color={colores.rojo} />
+          <Linea texto={t('Gastos de las parcelas')} valor={euros(-cuentas.gastos)} color={colores.rojo} />
+          {cuentas.impuestos > 0 ? (
+            <Linea texto={t('Impuestos') + ' (' + numero(config.impuestos, 0) + '%)'} valor={euros(-cuentas.impuestos)} color={colores.rojo} />
+          ) : null}
+          <View style={{ height: 1, backgroundColor: colores.borde, marginTop: 10 }} />
+          <Linea texto={t('Beneficio')} valor={euros(cuentas.beneficio)} color={cuentas.beneficio >= 0 ? colores.verde : colores.rojo} negrita />
+          {cuentas.porParcela.length > 0 ? (
+            <View style={{ marginTop: 14 }}>
+              <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Por parcela')}</Text>
+              {cuentas.porParcela.map((x) => (
+                <Linea key={x.parcela.id} texto={x.parcela.nombre} valor={euros(x.beneficio)} color={x.beneficio >= 0 ? colores.verde : colores.rojo} />
+              ))}
+            </View>
+          ) : null}
+          {cuentas.sinPrecio.length > 0 ? (
+            <Text style={[estilos.tarjetaTexto, { color: colores.naranja, marginTop: 12 }]}>
+              {t('Sin precio de mercado:')} {cuentas.sinPrecio.join(', ')}. {t(esAdmin ? 'Añádelo en el modo admin.' : 'Pide al administrador que lo añada.')}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      <FrenteAnterior datos={datos} config={config} temporada={datos.temporadas.find((x) => x.id === elegida)} />
+    </>
+  );
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
@@ -136,80 +222,17 @@ export default function Resumen({ onPerfil, onIr }) {
         </View>
       ) : null}
 
-      <Tiempo ciudad={datos.ajustes && datos.ajustes.ciudad} onUbicacion={guardarUbicacion} onLluvias={guardarLluvias} />
-
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>
-        <Dato valor={datos.parcelas.length} texto={t('Parcelas')} />
-        <Dato valor={siembras.length} texto={t('Siembras')} />
-        <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} />
-      </View>
-
-      <View style={[estilos.tarjeta, { marginTop: 16 }]}>
-        <View style={[estilos.fila, { gap: 8, marginBottom: 4 }]}>
-          <Ionicons name="calendar-outline" size={20} color={colores.verde} />
-          <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto }}>{t('Calendario del huerto')}</Text>
+      {escritorio ? (
+        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
+          <View style={{ flex: 1 }}>{columnaIzquierda}</View>
+          <View style={{ flex: 1, marginTop: 16 }}>{columnaDerecha}</View>
         </View>
-        {listas.length > 0 ? (
-          listas.map((s) => (
-            <View key={s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
-              <Ionicons name="checkmark-circle" size={18} color={colores.verde} />
-              <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
-                {s.cultivo} ({nombrePor(datos.parcelas, s.parcelaId)}) {t('lista para cosechar')}
-              </Text>
-            </View>
-          ))
-        ) : (
-          <Text style={estilos.tarjetaTexto}>{t('Ninguna siembra pendiente de cosechar.')}</Text>
-        )}
-        {proximas.map((x) => (
-          <View key={x.s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
-            <Ionicons name="time-outline" size={18} color={colores.naranja} />
-            <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
-              {x.s.cultivo} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'día' : 'días')}
-            </Text>
-          </View>
-        ))}
-        <Text style={[estilos.etiqueta, { marginTop: 14 }]}>{t('Para sembrar en')} {t(nombreMes(mes))}</Text>
-        <Text style={{ color: colores.texto, fontSize: tam(14), textTransform: 'capitalize' }}>{sembrarAhora.map(nombreCultivo).join(', ')}</Text>
-      </View>
-
-      <Graficas datos={datos} config={config} temporada={datos.temporadas.find((x) => x.id === elegida)} />
-
-      {elegida ? (
-        <View style={[estilos.tarjeta, { paddingBottom: 18 }]}>
-          <View style={[estilos.fila, { gap: 8, marginBottom: 4 }]}>
-            <Ionicons name="cash-outline" size={20} color={colores.verde} />
-            <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 }}>{t('Beneficio de la temporada')}</Text>
-            <Pressable onPress={pdf} hitSlop={10} style={[estilos.fila, { gap: 4 }]} accessibilityRole="button" accessibilityLabel={t('Descargar PDF')}>
-              <Ionicons name="download-outline" size={18} color={colores.verde} />
-              <Text style={{ color: colores.verde, fontSize: tam(13), fontWeight: '600' }}>PDF</Text>
-            </Pressable>
-          </View>
-          <Linea texto={t('Venta a precio de mercado')} valor={euros(cuentas.ingresos)} color={colores.verde} />
-          <Linea texto={t('Agua') + ' (' + numero(cuentas.litros, 0) + ' L)'} valor={euros(-cuentas.agua)} color={colores.rojo} />
-          <Linea texto={t('Gastos de las parcelas')} valor={euros(-cuentas.gastos)} color={colores.rojo} />
-          {cuentas.impuestos > 0 ? (
-            <Linea texto={t('Impuestos') + ' (' + numero(config.impuestos, 0) + '%)'} valor={euros(-cuentas.impuestos)} color={colores.rojo} />
-          ) : null}
-          <View style={{ height: 1, backgroundColor: colores.borde, marginTop: 10 }} />
-          <Linea texto={t('Beneficio')} valor={euros(cuentas.beneficio)} color={cuentas.beneficio >= 0 ? colores.verde : colores.rojo} negrita />
-          {cuentas.porParcela.length > 0 ? (
-            <View style={{ marginTop: 14 }}>
-              <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Por parcela')}</Text>
-              {cuentas.porParcela.map((x) => (
-                <Linea key={x.parcela.id} texto={x.parcela.nombre} valor={euros(x.beneficio)} color={x.beneficio >= 0 ? colores.verde : colores.rojo} />
-              ))}
-            </View>
-          ) : null}
-          {cuentas.sinPrecio.length > 0 ? (
-            <Text style={[estilos.tarjetaTexto, { color: colores.naranja, marginTop: 12 }]}>
-              {t('Sin precio de mercado:')} {cuentas.sinPrecio.join(', ')}. {t(esAdmin ? 'Añádelo en el modo admin.' : 'Pide al administrador que lo añada.')}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-
-      <FrenteAnterior datos={datos} config={config} temporada={datos.temporadas.find((x) => x.id === elegida)} />
+      ) : (
+        <>
+          {columnaIzquierda}
+          {columnaDerecha}
+        </>
+      )}
     </ScrollView>
   );
 }
