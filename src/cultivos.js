@@ -26,7 +26,20 @@ export const cultivos = {
   calabaza: { familia: 'cucurbitáceas', dias: 110, meses: [3, 4, 5], agua: 'alta' },
 };
 
-const NOMBRES_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const NOMBRES_MES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
 
 export function nombreMes(mes) {
   return NOMBRES_MES[mes - 1];

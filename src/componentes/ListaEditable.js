@@ -20,7 +20,27 @@ function confirmar(mensaje, accion) {
   ]);
 }
 
-export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloNuevo, tituloEditar, campos, nuevo, items, renderTitulo, renderTexto, renderDato, avisoBorrar, filtros = [], resumen, accion, ayuda, validar, preparar }) {
+export default function ListaEditable({
+  tipo,
+  titulo,
+  icono,
+  textoNuevo,
+  tituloNuevo,
+  tituloEditar,
+  campos,
+  nuevo,
+  items,
+  renderTitulo,
+  renderTexto,
+  renderDato,
+  avisoBorrar,
+  filtros = [],
+  resumen,
+  accion,
+  ayuda,
+  validar,
+  preparar,
+}) {
   const { guardar, borrar } = useDatos();
   const [editando, setEditando] = useState(null);
   const [busqueda, setBusqueda] = useState('');
@@ -47,7 +67,9 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
   return (
     <View style={estilos.pantalla}>
       <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 14 }]}>
-        <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header">{titulo}</Text>
+        <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header">
+          {titulo}
+        </Text>
         {accion}
       </View>
       {verBarra ? (
@@ -63,7 +85,12 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
               placeholderTextColor={colores.gris}
             />
             {busqueda ? (
-              <Pressable onPress={() => setBusqueda('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Borrar búsqueda')}>
+              <Pressable
+                onPress={() => setBusqueda('')}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel={t('Borrar búsqueda')}
+              >
                 <Ionicons name="close-circle" size={18} color={colores.gris} />
               </Pressable>
             ) : null}
@@ -72,7 +99,9 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
         </View>
       ) : null}
       <Pastillas filtros={usables} valores={valores} onQuitar={(clave) => cambiar(clave, 'todas')} />
-      {resumen && visibles.length ? <Text style={[estilos.tarjetaTexto, { marginTop: 0, marginBottom: 10 }]}>{resumen(visibles)}</Text> : null}
+      {resumen && visibles.length ? (
+        <Text style={[estilos.tarjetaTexto, { marginTop: 0, marginBottom: 10 }]}>{resumen(visibles)}</Text>
+      ) : null}
       <FlatList
         data={visibles}
         keyExtractor={(x) => x.id}
@@ -83,33 +112,66 @@ export default function ListaEditable({ tipo, titulo, icono, textoNuevo, tituloN
         ListEmptyComponent={
           <View style={{ alignItems: 'center', marginTop: 40 }}>
             <Ionicons name={(icono || 'leaf') + '-outline'} size={48} color={colores.borde} />
-            <Text style={[estilos.vacio, { marginTop: 10 }]}>{t(items.length ? 'No hay resultados con estos filtros.' : 'Todavía no hay nada. Pulsa el botón de abajo.')}</Text>
+            <Text style={[estilos.vacio, { marginTop: 10 }]}>
+              {t(
+                items.length ? 'No hay resultados con estos filtros.' : 'Todavía no hay nada. Pulsa el botón de abajo.',
+              )}
+            </Text>
           </View>
         }
         renderItem={({ item }) => {
           const dato = renderDato ? renderDato(item) : null;
           const tarjeta = (
-            <Pressable accessibilityRole="button" style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]} onPress={() => setEditando(item)}>
+            <Pressable
+              accessibilityRole="button"
+              style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]}
+              onPress={() => setEditando(item)}
+            >
               <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
                 <Text style={[estilos.tarjetaTitulo, { flex: 1 }]}>{renderTitulo(item)}</Text>
-                {dato ? <Text style={{ fontSize: tam(11), fontWeight: '600', color: dato.color, marginLeft: 8 }}>{dato.texto}</Text> : null}
+                {dato ? (
+                  <Text style={{ fontSize: tam(11), fontWeight: '600', color: dato.color, marginLeft: 8 }}>
+                    {dato.texto}
+                  </Text>
+                ) : null}
               </View>
-              {renderTexto(item).filter(Boolean).map((linea, i) => (
-                <Text key={i} style={estilos.tarjetaTexto}>{linea}</Text>
-              ))}
+              {renderTexto(item)
+                .filter(Boolean)
+                .map((linea, i) => (
+                  <Text key={i} style={estilos.tarjetaTexto}>
+                    {linea}
+                  </Text>
+                ))}
             </Pressable>
           );
           if (columnas === 1) return tarjeta;
           return <View style={{ width: 100 / columnas + '%', paddingHorizontal: 6 }}>{tarjeta}</View>;
         }}
       />
-      <Pressable accessibilityRole="button" style={[estilos.boton, { marginVertical: 16 }, escritorio ? { alignSelf: 'flex-end', paddingHorizontal: 28 } : null]} onPress={() => setEditando(nuevo(valores))}>
+      <Pressable
+        accessibilityRole="button"
+        style={[
+          estilos.boton,
+          { marginVertical: 16 },
+          escritorio ? { alignSelf: 'flex-end', paddingHorizontal: 28 } : null,
+        ]}
+        onPress={() => setEditando(nuevo(valores))}
+      >
         <View style={[estilos.fila, { gap: 6 }]}>
           <Ionicons name="add" size={20} color={colores.blanco} />
           <Text style={estilos.botonTexto}>{textoNuevo}</Text>
         </View>
       </Pressable>
-      {panel ? <PanelFiltros filtros={usables} valores={valores} total={visibles.length} onCambiar={cambiar} onLimpiar={limpiar} onCerrar={() => setPanel(false)} /> : null}
+      {panel ? (
+        <PanelFiltros
+          filtros={usables}
+          valores={valores}
+          total={visibles.length}
+          onCambiar={cambiar}
+          onLimpiar={limpiar}
+          onCerrar={() => setPanel(false)}
+        />
+      ) : null}
       {editando ? (
         <Formulario
           titulo={editando.id ? tituloEditar : tituloNuevo || textoNuevo}

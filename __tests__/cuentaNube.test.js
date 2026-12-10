@@ -8,7 +8,9 @@ import { ErrorNube } from '../src/nube';
 import Login from '../src/pantallas/Login';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
-jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 
 function crearNubeFalsa({ remotos = {}, sinRed = false } = {}) {
   const llamadas = [];
@@ -64,9 +66,15 @@ beforeEach(() => AsyncStorage.clear());
 
 test('validarRegistro pide 8 caracteres y un numero', () => {
   const ok = { edad: true, privacidad: true };
-  expect(validarRegistro('Ana', 'ana', 'corta1', ok)).toBe('La contraseña debe tener al menos 8 caracteres y un número');
-  expect(validarRegistro('Ana', 'ana', 'sinnumeros', ok)).toBe('La contraseña debe tener al menos 8 caracteres y un número');
-  expect(validarRegistro('Ana', 'ana', 'clave1234', { edad: true })).toBe('Tienes que aceptar la política de privacidad y las condiciones de uso');
+  expect(validarRegistro('Ana', 'ana', 'corta1', ok)).toBe(
+    'La contraseña debe tener al menos 8 caracteres y un número',
+  );
+  expect(validarRegistro('Ana', 'ana', 'sinnumeros', ok)).toBe(
+    'La contraseña debe tener al menos 8 caracteres y un número',
+  );
+  expect(validarRegistro('Ana', 'ana', 'clave1234', { edad: true })).toBe(
+    'Tienes que aceptar la política de privacidad y las condiciones de uso',
+  );
   expect(validarRegistro('Ana', 'ana', 'clave1234', ok)).toBe(null);
 });
 
@@ -105,14 +113,18 @@ function Datos() {
   const { usuario } = useCuenta();
   acciones = { guardar, borrar, guardarAjustes };
   if (!cargado) return null;
-  return <Text>{usuario.nombre} tiene {datos.parcelas.length} parcelas</Text>;
+  return (
+    <Text>
+      {usuario.nombre} tiene {datos.parcelas.length} parcelas
+    </Text>
+  );
 }
 
 async function entrar(nube) {
   await render(
     <CuentaNubeProvider nube={nube}>
       <Prueba />
-    </CuentaNubeProvider>
+    </CuentaNubeProvider>,
   );
   await fireEvent.changeText(await screen.findByLabelText('Usuario'), 'ana');
   await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'clave1234');
@@ -124,7 +136,7 @@ test('con contrasena mala no entra y muestra el error', async () => {
   await render(
     <CuentaNubeProvider nube={nube}>
       <Prueba />
-    </CuentaNubeProvider>
+    </CuentaNubeProvider>,
   );
   await fireEvent.changeText(await screen.findByLabelText('Usuario'), 'ana');
   await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'mala');
@@ -147,7 +159,16 @@ test('al entrar carga los datos de la nube y guarda los cambios alli', async () 
 
 test('si la nube esta vacia sube los datos de la cuenta local con el mismo usuario', async () => {
   await AsyncStorage.setItem('huerto_usuarios', JSON.stringify([{ id: 'loc1', usuario: 'Ana' }]));
-  await AsyncStorage.setItem('huerto_datos_loc1', JSON.stringify({ parcelas: [{ id: 'p9', nombre: 'Antigua' }, { id: 'p8', nombre: 'Otra' }], ajustes: { ciudad: { nombre: 'Madrid' } } }));
+  await AsyncStorage.setItem(
+    'huerto_datos_loc1',
+    JSON.stringify({
+      parcelas: [
+        { id: 'p9', nombre: 'Antigua' },
+        { id: 'p8', nombre: 'Otra' },
+      ],
+      ajustes: { ciudad: { nombre: 'Madrid' } },
+    }),
+  );
   const nube = crearNubeFalsa();
   await entrar(nube);
   expect(await screen.findByText('ana tiene 2 parcelas')).toBeTruthy();

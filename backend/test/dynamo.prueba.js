@@ -10,7 +10,10 @@ test('leerTodo sigue las paginas de DynamoDB', async () => {
   ];
   const almacen = crearAlmacenDynamo({ tabla: 'T', enviar: async (n, e) => (llamadas.push([n, e]), paginas.shift()) });
   const filas = await almacen.leerTodo('U#a');
-  assert.deepEqual(filas.map((f) => f.sk), ['parcelas#1', 'parcelas#2']);
+  assert.deepEqual(
+    filas.map((f) => f.sk),
+    ['parcelas#1', 'parcelas#2'],
+  );
   assert.equal(llamadas[1][1].ExclusiveStartKey.sk, 'parcelas#1');
 });
 
@@ -36,7 +39,11 @@ test('escribirVarios va en lotes de 25 y reintenta lo que queda pendiente', asyn
 });
 
 test('si DynamoDB nunca acepta da error', async () => {
-  const almacen = crearAlmacenDynamo({ tabla: 'T', esperar: async () => {}, enviar: async (n, e) => ({ UnprocessedItems: e.RequestItems }) });
+  const almacen = crearAlmacenDynamo({
+    tabla: 'T',
+    esperar: async () => {},
+    enviar: async (n, e) => ({ UnprocessedItems: e.RequestItems }),
+  });
   await assert.rejects(almacen.borrarVarios('U#a', ['x']));
 });
 

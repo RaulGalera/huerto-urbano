@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colores, estilos } from '../estilos';
 import { useCuenta } from '../cuenta';
@@ -74,39 +83,92 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'center',
+          padding: 24,
+          width: '100%',
+          maxWidth: 480,
+          alignSelf: 'center',
+        }}
+      >
         <View style={{ alignItems: 'center', marginBottom: 24 }}>
-          <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: colores.verdeClaro, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            style={{
+              width: 80,
+              height: 80,
+              borderRadius: 40,
+              backgroundColor: colores.verdeClaro,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <Ionicons name="leaf" size={42} color={colores.verde} />
           </View>
-          <Text style={[estilos.titulo, { marginTop: 14, marginBottom: 4 }]} accessibilityRole="header">Huerto Urbano</Text>
-          <Text style={estilos.tarjetaTexto}>{t(modo === 'entrar' ? 'Inicia sesión para ver tu huerto' : 'Crea tu cuenta')}</Text>
+          <Text style={[estilos.titulo, { marginTop: 14, marginBottom: 4 }]} accessibilityRole="header">
+            Huerto Urbano
+          </Text>
+          <Text style={estilos.tarjetaTexto}>
+            {t(modo === 'entrar' ? 'Inicia sesión para ver tu huerto' : 'Crea tu cuenta')}
+          </Text>
         </View>
 
-        {modo === 'registro' ? <Campo etiqueta={t('Nombre')} valor={nombre} onCambio={setNombre} ejemplo={t('Ej: Ana')} /> : null}
+        {modo === 'registro' ? (
+          <Campo etiqueta={t('Nombre')} valor={nombre} onCambio={setNombre} ejemplo={t('Ej: Ana')} />
+        ) : null}
         <Campo etiqueta={t('Usuario')} valor={usuario} onCambio={setUsuario} ejemplo={t('Ej: ana')} />
-        <Campo etiqueta={t('Contraseña')} valor={contrasena} onCambio={setContrasena} secreto onEnviar={modo === 'entrar' ? enviar : undefined} />
-        {modo === 'registro' ? <Campo etiqueta={t('Repetir contraseña')} valor={repetir} onCambio={setRepetir} secreto onEnviar={enviar} /> : null}
+        <Campo
+          etiqueta={t('Contraseña')}
+          valor={contrasena}
+          onCambio={setContrasena}
+          secreto
+          onEnviar={modo === 'entrar' ? enviar : undefined}
+        />
+        {modo === 'registro' ? (
+          <Campo etiqueta={t('Repetir contraseña')} valor={repetir} onCambio={setRepetir} secreto onEnviar={enviar} />
+        ) : null}
         {modo === 'registro' ? (
           <View>
             <Text style={estilos.etiqueta}>{t('Idioma de la app')}</Text>
             <Chips opciones={IDIOMAS} valor={idiomaElegido} onCambiar={elegirIdioma} abajo={0} />
             <Casilla marcada={edad} onCambiar={setEdad} texto={t('Tengo 14 años o más')} />
-            <Casilla marcada={privacidad} onCambiar={setPrivacidad} texto={t('He leído y acepto la política de privacidad y las condiciones de uso')} />
+            <Casilla
+              marcada={privacidad}
+              onCambiar={setPrivacidad}
+              texto={t('He leído y acepto la política de privacidad y las condiciones de uso')}
+            />
           </View>
         ) : null}
 
         {error ? <Text style={{ color: colores.rojo, marginTop: 14 }}>{t(error)}</Text> : null}
 
-        <Pressable accessibilityRole="button" accessibilityState={{ busy: ocupado }} style={[estilos.boton, { marginTop: 24, opacity: ocupado ? 0.6 : 1 }]} onPress={enviar}>
-          {ocupado ? <ActivityIndicator color={colores.blanco} /> : <Text style={estilos.botonTexto}>{t(modo === 'entrar' ? 'Entrar' : 'Crear cuenta')}</Text>}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ busy: ocupado }}
+          style={[estilos.boton, { marginTop: 24, opacity: ocupado ? 0.6 : 1 }]}
+          onPress={enviar}
+        >
+          {ocupado ? (
+            <ActivityIndicator color={colores.blanco} />
+          ) : (
+            <Text style={estilos.botonTexto}>{t(modo === 'entrar' ? 'Entrar' : 'Crear cuenta')}</Text>
+          )}
         </Pressable>
-        <Pressable accessibilityRole="button" style={{ marginTop: 18, alignItems: 'center', padding: 6 }} onPress={cambiarModo}>
+        <Pressable
+          accessibilityRole="button"
+          style={{ marginTop: 18, alignItems: 'center', padding: 6 }}
+          onPress={cambiarModo}
+        >
           <Text style={{ color: colores.verde, fontWeight: '600' }}>
             {t(modo === 'entrar' ? 'No tengo cuenta, quiero registrarme' : 'Ya tengo cuenta, quiero entrar')}
           </Text>
         </Pressable>
-        <Pressable style={{ marginTop: 8, alignItems: 'center', padding: 6 }} onPress={() => setVerLegal(true)} accessibilityRole="link">
+        <Pressable
+          style={{ marginTop: 8, alignItems: 'center', padding: 6 }}
+          onPress={() => setVerLegal(true)}
+          accessibilityRole="link"
+        >
           <Text style={{ color: colores.gris, textDecorationLine: 'underline' }}>{t('Privacidad y aviso legal')}</Text>
         </Pressable>
         {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}

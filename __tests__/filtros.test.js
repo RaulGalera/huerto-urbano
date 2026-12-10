@@ -17,7 +17,10 @@ test('usa el valor por defecto y todas cuando no hay nada elegido', () => {
 });
 
 test('ignora valores que ya no existen', () => {
-  expect(valoresFiltros(filtros, { parcela: 'borrada', temporada: 'todas' })).toEqual({ parcela: 'todas', temporada: 'todas' });
+  expect(valoresFiltros(filtros, { parcela: 'borrada', temporada: 'todas' })).toEqual({
+    parcela: 'todas',
+    temporada: 'todas',
+  });
 });
 
 test('aplica varios filtros a la vez', () => {

@@ -13,24 +13,57 @@ export default function Siembras() {
 
   const campos = [
     { clave: 'cultivo', etiqueta: t('Cultivo'), tipo: 'texto', obligatorio: true, ejemplo: t('Ej: Tomate') },
-    { clave: 'parcelaId', etiqueta: t('Parcela'), tipo: 'desplegable', obligatorio: true, opciones: datos.parcelas.map((p) => ({ valor: p.id, texto: p.nombre })) },
-    { clave: 'temporadaId', etiqueta: t('Temporada'), tipo: 'desplegable', obligatorio: true, opciones: temporadas.map((x) => ({ valor: x.id, texto: x.nombre })), ayudaAqui: true },
+    {
+      clave: 'parcelaId',
+      etiqueta: t('Parcela'),
+      tipo: 'desplegable',
+      obligatorio: true,
+      opciones: datos.parcelas.map((p) => ({ valor: p.id, texto: p.nombre })),
+    },
+    {
+      clave: 'temporadaId',
+      etiqueta: t('Temporada'),
+      tipo: 'desplegable',
+      obligatorio: true,
+      opciones: temporadas.map((x) => ({ valor: x.id, texto: x.nombre })),
+      ayudaAqui: true,
+    },
     { clave: 'fecha', etiqueta: t('Fecha de siembra'), tipo: 'fecha', obligatorio: true },
     { clave: 'cantidad', etiqueta: t('Plantas o semillas'), tipo: 'numero' },
     { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
   ];
 
   const filtros = [
-    { clave: 'temporada', titulo: t('Temporada'), opciones: temporadas.map((x) => ({ id: x.id, texto: x.nombre })), defecto: actual ? actual.id : 'todas', aplica: (s, id) => s.temporadaId === id },
-    { clave: 'parcela', titulo: t('Parcela'), opciones: datos.parcelas.map((p) => ({ id: p.id, texto: p.nombre })), aplica: (s, id) => s.parcelaId === id },
-    { clave: 'verdura', titulo: t('Verdura'), opciones: cultivosDe(datos.siembras), aplica: (s, id) => claveCultivo(s.cultivo) === id },
+    {
+      clave: 'temporada',
+      titulo: t('Temporada'),
+      opciones: temporadas.map((x) => ({ id: x.id, texto: x.nombre })),
+      defecto: actual ? actual.id : 'todas',
+      aplica: (s, id) => s.temporadaId === id,
+    },
+    {
+      clave: 'parcela',
+      titulo: t('Parcela'),
+      opciones: datos.parcelas.map((p) => ({ id: p.id, texto: p.nombre })),
+      aplica: (s, id) => s.parcelaId === id,
+    },
+    {
+      clave: 'verdura',
+      titulo: t('Verdura'),
+      opciones: cultivosDe(datos.siembras),
+      aplica: (s, id) => claveCultivo(s.cultivo) === id,
+    },
   ];
 
   function estimacion(s) {
     const e = estadoSiembra(s, datos.cosechas, hoy());
     if (!e) return null;
     if (e.lista) return { texto: t('Lista para cosechar'), color: colores.verde };
-    if (e.faltan > 0 && !e.cosechada) return { texto: t('Cosecha en') + ' ' + e.faltan + ' ' + t(e.faltan === 1 ? 'día' : 'días'), color: colores.naranja };
+    if (e.faltan > 0 && !e.cosechada)
+      return {
+        texto: t('Cosecha en') + ' ' + e.faltan + ' ' + t(e.faltan === 1 ? 'día' : 'días'),
+        color: colores.naranja,
+      };
     return null;
   }
 
@@ -68,7 +101,9 @@ export default function Siembras() {
       items={ordenarPorFecha(datos.siembras)}
       renderTitulo={(s) => s.cultivo}
       renderTexto={(s) => [
-        [nombrePor(datos.parcelas, s.parcelaId), verFecha(s.fecha), s.cantidad ? s.cantidad + ' ' + t('plantas') : ''].filter(Boolean).join(' - '),
+        [nombrePor(datos.parcelas, s.parcelaId), verFecha(s.fecha), s.cantidad ? s.cantidad + ' ' + t('plantas') : '']
+          .filter(Boolean)
+          .join(' - '),
         cosechaEstimada(s) + ' - ' + cosechado(s.id),
       ]}
       renderDato={estimacion}

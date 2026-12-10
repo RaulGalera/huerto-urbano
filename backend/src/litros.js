@@ -14,7 +14,9 @@ export function litrosDe(riego, parcela) {
   const p = parcela || {};
   const minutos = num(riego.minutos);
   if (riego.metodo === 'Manguera' && minutos !== null) return minutos * (num(p.caudal) || CAUDAL_MANGUERA);
-  if (riego.metodo === 'Regadera' && num(riego.regaderas) !== null) return num(riego.regaderas) * (num(p.regadera) || LITROS_REGADERA);
-  if (riego.metodo === 'Goteo' && minutos !== null && num(p.goteros)) return (minutos / 60) * num(p.goteros) * (num(p.litrosGotero) || LITROS_GOTERO);
+  if (riego.metodo === 'Regadera' && num(riego.regaderas) !== null)
+    return num(riego.regaderas) * (num(p.regadera) || LITROS_REGADERA);
+  if (riego.metodo === 'Goteo' && minutos !== null && num(p.goteros))
+    return (minutos / 60) * num(p.goteros) * (num(p.litrosGotero) || LITROS_GOTERO);
   return 0;
 }

@@ -8,7 +8,9 @@ function num(v) {
 
 function diasDe(temporada) {
   if (!temporada.fin) return 0;
-  return Math.round((new Date(temporada.fin + 'T00:00:00Z') - new Date(temporada.inicio + 'T00:00:00Z')) / 86400000) + 1;
+  return (
+    Math.round((new Date(temporada.fin + 'T00:00:00Z') - new Date(temporada.inicio + 'T00:00:00Z')) / 86400000) + 1
+  );
 }
 
 export function gastosEnTemporada(parcela, temporada) {
@@ -17,12 +19,27 @@ export function gastosEnTemporada(parcela, temporada) {
   const cada = parcela.gastosCada || 'temporada';
   if (cada === 'mes') return (importe * diasDe(temporada) * 12) / 365;
   if (cada === 'anio') return (importe * diasDe(temporada)) / 365;
-  if (cada === 'unico') return parcela.gastosFecha && parcela.gastosFecha >= temporada.inicio && parcela.gastosFecha <= temporada.fin ? importe : 0;
+  if (cada === 'unico')
+    return parcela.gastosFecha && parcela.gastosFecha >= temporada.inicio && parcela.gastosFecha <= temporada.fin
+      ? importe
+      : 0;
   return importe;
 }
 
 export function calcularBeneficio(datos, config, temporada) {
-  const vacio = { ingresos: 0, ventas: 0, ahorro: 0, agua: 0, litros: 0, gastos: 0, impuestos: 0, bruto: 0, beneficio: 0, porParcela: [], sinPrecio: [] };
+  const vacio = {
+    ingresos: 0,
+    ventas: 0,
+    ahorro: 0,
+    agua: 0,
+    litros: 0,
+    gastos: 0,
+    impuestos: 0,
+    bruto: 0,
+    beneficio: 0,
+    porParcela: [],
+    sinPrecio: [],
+  };
   if (!temporada) return vacio;
 
   const siembras = datos.siembras.filter((s) => s.temporadaId === temporada.id);
@@ -46,7 +63,8 @@ export function calcularBeneficio(datos, config, temporada) {
               const kilos = num(c.kilos);
               if (!kilos) return;
               const venta = c.destino === 'venta';
-              const precio = venta && c.precioVenta !== undefined && c.precioVenta !== '' ? num(c.precioVenta) : mercado;
+              const precio =
+                venta && c.precioVenta !== undefined && c.precioVenta !== '' ? num(c.precioVenta) : mercado;
               if (precio === null) {
                 sinPrecio.add(s.cultivo.trim());
                 return;
@@ -63,7 +81,17 @@ export function calcularBeneficio(datos, config, temporada) {
       const base = ventas - costesVenta;
       const porcentaje = p.impuestos !== undefined && p.impuestos !== '' ? num(p.impuestos) : num(config.impuestos);
       const impuestos = base > 0 ? (base * porcentaje) / 100 : 0;
-      return { parcela: p, ingresos, ventas, ahorro, litros, agua, gastos, impuestos, beneficio: ingresos - agua - gastos - impuestos };
+      return {
+        parcela: p,
+        ingresos,
+        ventas,
+        ahorro,
+        litros,
+        agua,
+        gastos,
+        impuestos,
+        beneficio: ingresos - agua - gastos - impuestos,
+      };
     });
 
   const sumar = (campo) => porParcela.reduce((a, x) => a + x[campo], 0);
@@ -76,7 +104,19 @@ export function calcularBeneficio(datos, config, temporada) {
   const bruto = ingresos - agua - gastos;
   const impuestos = sumar('impuestos');
 
-  return { ingresos, ventas, ahorro, agua, litros, gastos, impuestos, bruto, beneficio: bruto - impuestos, porParcela, sinPrecio: [...sinPrecio] };
+  return {
+    ingresos,
+    ventas,
+    ahorro,
+    agua,
+    litros,
+    gastos,
+    impuestos,
+    bruto,
+    beneficio: bruto - impuestos,
+    porParcela,
+    sinPrecio: [...sinPrecio],
+  };
 }
 
 export function euros(n) {

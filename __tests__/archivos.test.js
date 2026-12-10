@@ -54,7 +54,10 @@ beforeEach(() => {
 test('compartir texto lo guarda en un archivo y abre el menu de compartir', async () => {
   expect(await compartirTexto('a;b', 'riegos.csv', 'text/csv')).toBe('compartido');
   expect(escritos).toEqual([['file://doc/exportes/riegos.csv', 'a;b', undefined]]);
-  expect(Sharing.shareAsync).toHaveBeenCalledWith('file://doc/exportes/riegos.csv', { mimeType: 'text/csv', dialogTitle: 'riegos.csv' });
+  expect(Sharing.shareAsync).toHaveBeenCalledWith('file://doc/exportes/riegos.csv', {
+    mimeType: 'text/csv',
+    dialogTitle: 'riegos.csv',
+  });
 });
 
 test('si no se puede compartir el archivo se comparte el texto', async () => {
@@ -80,7 +83,10 @@ test('el pdf se guarda dentro de la app y se abre', async () => {
 test('si no hay visor de pdf se comparte', async () => {
   globalThis.sinVista = true;
   expect(await descargarPdf('<p>hola</p>', 'b.pdf')).toBe('compartido');
-  expect(Sharing.shareAsync).toHaveBeenCalledWith('file://doc/informes/b.pdf', expect.objectContaining({ mimeType: 'application/pdf' }));
+  expect(Sharing.shareAsync).toHaveBeenCalledWith(
+    'file://doc/informes/b.pdf',
+    expect.objectContaining({ mimeType: 'application/pdf' }),
+  );
 });
 
 test('sin permiso no se lee la ubicacion', async () => {

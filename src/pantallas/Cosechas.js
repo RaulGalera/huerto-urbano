@@ -1,13 +1,28 @@
 import ListaEditable from '../componentes/ListaEditable';
 import { hoy, useDatos } from '../datos';
-import { claveCultivo, cultivosDe, nombrePor, numero, ordenarPorFecha, temporadaActual, textoSiembra, verFecha } from '../util';
+import {
+  claveCultivo,
+  cultivosDe,
+  nombrePor,
+  numero,
+  ordenarPorFecha,
+  temporadaActual,
+  textoSiembra,
+  verFecha,
+} from '../util';
 import { t } from '../idioma';
 import { colores } from '../estilos';
 
 export default function Cosechas() {
   const { datos } = useDatos();
   const campos = [
-    { clave: 'siembraId', etiqueta: t('Siembra'), tipo: 'desplegable', obligatorio: true, opciones: ordenarPorFecha(datos.siembras).map((s) => ({ valor: s.id, texto: textoSiembra(s, datos.parcelas) })) },
+    {
+      clave: 'siembraId',
+      etiqueta: t('Siembra'),
+      tipo: 'desplegable',
+      obligatorio: true,
+      opciones: ordenarPorFecha(datos.siembras).map((s) => ({ valor: s.id, texto: textoSiembra(s, datos.parcelas) })),
+    },
     { clave: 'fecha', etiqueta: t('Fecha'), tipo: 'fecha', obligatorio: true },
     { clave: 'kilos', etiqueta: t('Kilos'), tipo: 'numero', obligatorio: true },
     {
@@ -20,7 +35,13 @@ export default function Cosechas() {
         { valor: 'venta', texto: t('Venta') },
       ],
     },
-    { clave: 'precioVenta', etiqueta: t('Precio de venta (EUR/kg)'), tipo: 'numero', ejemplo: t('Si lo dejas vacío usamos el precio de mercado'), visible: (v) => v.destino === 'venta' },
+    {
+      clave: 'precioVenta',
+      etiqueta: t('Precio de venta (EUR/kg)'),
+      tipo: 'numero',
+      ejemplo: t('Si lo dejas vacío usamos el precio de mercado'),
+      visible: (v) => v.destino === 'venta',
+    },
     { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
   ];
 
@@ -32,13 +53,37 @@ export default function Cosechas() {
   const actual = temporadaActual(datos.temporadas, hoy());
   const cosechadas = datos.siembras.filter((s) => datos.cosechas.some((c) => c.siembraId === s.id));
   const filtros = [
-    { clave: 'verdura', titulo: t('Verdura'), opciones: cultivosDe(cosechadas), aplica: (c, id) => siembra(c) && claveCultivo(siembra(c).cultivo) === id },
-    { clave: 'parcela', titulo: t('Parcela'), opciones: datos.parcelas.map((p) => ({ id: p.id, texto: p.nombre })), aplica: (c, id) => siembra(c) && siembra(c).parcelaId === id },
-    { clave: 'temporada', titulo: t('Temporada'), opciones: temporadas.map((x) => ({ id: x.id, texto: x.nombre })), defecto: actual ? actual.id : 'todas', aplica: (c, id) => siembra(c) && siembra(c).temporadaId === id },
+    {
+      clave: 'verdura',
+      titulo: t('Verdura'),
+      opciones: cultivosDe(cosechadas),
+      aplica: (c, id) => siembra(c) && claveCultivo(siembra(c).cultivo) === id,
+    },
+    {
+      clave: 'parcela',
+      titulo: t('Parcela'),
+      opciones: datos.parcelas.map((p) => ({ id: p.id, texto: p.nombre })),
+      aplica: (c, id) => siembra(c) && siembra(c).parcelaId === id,
+    },
+    {
+      clave: 'temporada',
+      titulo: t('Temporada'),
+      opciones: temporadas.map((x) => ({ id: x.id, texto: x.nombre })),
+      defecto: actual ? actual.id : 'todas',
+      aplica: (c, id) => siembra(c) && siembra(c).temporadaId === id,
+    },
   ];
   function resumen(lista) {
     const kilos = lista.reduce((a, c) => a + (Number(c.kilos) || 0), 0);
-    return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + numero(kilos) + ' ' + t('kg en total');
+    return (
+      lista.length +
+      ' ' +
+      t(lista.length === 1 ? 'cosecha' : 'cosechas') +
+      ' - ' +
+      numero(kilos) +
+      ' ' +
+      t('kg en total')
+    );
   }
 
   return (
@@ -54,12 +99,25 @@ export default function Cosechas() {
       resumen={resumen}
       validar={(v) => {
         const s = siembra(v);
-        return s && v.fecha < s.fecha ? t('La cosecha no puede ser anterior a la siembra') + ' (' + verFecha(s.fecha) + ')' : null;
+        return s && v.fecha < s.fecha
+          ? t('La cosecha no puede ser anterior a la siembra') + ' (' + verFecha(s.fecha) + ')'
+          : null;
       }}
       items={ordenarPorFecha(datos.cosechas)}
       renderTitulo={(c) => (siembra(c) ? siembra(c).cultivo : t('Siembra borrada')) + ' - ' + numero(c.kilos) + ' kg'}
-      renderTexto={(c) => [(siembra(c) ? nombrePor(datos.parcelas, siembra(c).parcelaId) + ' - ' : '') + verFecha(c.fecha)]}
-      renderDato={(c) => (c.destino === 'venta' ? { texto: t('Venta') + (c.precioVenta !== undefined && c.precioVenta !== '' ? ' ' + numero(c.precioVenta, 2) + ' EUR/kg' : ''), color: colores.verde } : { texto: t('Consumo propio'), color: colores.gris })}
+      renderTexto={(c) => [
+        (siembra(c) ? nombrePor(datos.parcelas, siembra(c).parcelaId) + ' - ' : '') + verFecha(c.fecha),
+      ]}
+      renderDato={(c) =>
+        c.destino === 'venta'
+          ? {
+              texto:
+                t('Venta') +
+                (c.precioVenta !== undefined && c.precioVenta !== '' ? ' ' + numero(c.precioVenta, 2) + ' EUR/kg' : ''),
+              color: colores.verde,
+            }
+          : { texto: t('Consumo propio'), color: colores.gris }
+      }
     />
   );
 }

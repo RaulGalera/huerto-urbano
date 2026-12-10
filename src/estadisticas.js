@@ -36,7 +36,8 @@ export function comparar(antes, ahora) {
   return METRICAS.map((m) => {
     const pct = cambio(antes[m.clave], ahora[m.clave]);
     let tono = 'igual';
-    if (pct === null && ahora[m.clave] !== antes[m.clave]) tono = ahora[m.clave] > antes[m.clave] === m.subeEsBueno ? 'bien' : 'mal';
+    if (pct === null && ahora[m.clave] !== antes[m.clave])
+      tono = ahora[m.clave] > antes[m.clave] === m.subeEsBueno ? 'bien' : 'mal';
     else if (pct !== null && Math.abs(pct) >= 0.5) tono = pct > 0 === m.subeEsBueno ? 'bien' : 'mal';
     return { ...m, antes: antes[m.clave], ahora: ahora[m.clave], pct, tono };
   });
