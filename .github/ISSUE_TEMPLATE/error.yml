@@ -1,0 +1,51 @@
+name: Error
+description: Algo no funciona como debería
+title: "fix: "
+labels: [bug]
+body:
+  - type: textarea
+    id: que-pasa
+    attributes:
+      label: Qué pasa
+      description: Describe el error en pocas líneas.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abrir Parcelas
+        2. Pulsar Nueva parcela
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué debería pasar
+    validations:
+      required: true
+  - type: dropdown
+    id: plataforma
+    attributes:
+      label: Plataforma
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - Web
+        - Windows
+        - API (backend)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de la app
+      placeholder: v1.3.0
+  - type: textarea
+    id: capturas
+    attributes:
+      label: Capturas o registros
+      description: Opcional. No pegues contraseñas, tokens ni datos personales.

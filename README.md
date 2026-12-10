@@ -407,3 +407,4 @@ Pendiente
 - Un commit por cada mejora, con mensaje corto en español y formato `tipo(ámbito): descripción` (`feat`, `fix`, `docs`, `refactor`...).
 - Antes de subir: `npm test` tiene que pasar entero, y `npm run e2e` si se tocan pantallas.
 - Los cambios de cada versión se apuntan en [CHANGELOG.md](CHANGELOG.md).
+- Cómo trabajar con ramas, issues y pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
