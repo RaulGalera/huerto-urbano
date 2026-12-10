@@ -10,13 +10,6 @@ export function nombrePor(lista, id, campo = 'nombre') {
   return x ? x[campo] : t('Sin asignar');
 }
 
-export function diasDesde(fecha) {
-  if (!fecha) return null;
-  const a = new Date(fecha + 'T00:00:00');
-  const b = new Date(fechaLocal() + 'T00:00:00');
-  return Math.round((b - a) / 86400000);
-}
-
 export function ordenarPorFecha(lista, campo = 'fecha') {
   return [...lista].sort((a, b) => String(b[campo]).localeCompare(String(a[campo])));
 }
@@ -44,11 +37,6 @@ export function numero(n, decimales = 1) {
 
 export function textoSiembra(s, parcelas) {
   return s.cultivo + ' - ' + nombrePor(parcelas, s.parcelaId);
-}
-
-export function ultimoRiego(riegos, parcelaId) {
-  const r = ordenarPorFecha(riegos.filter((x) => x.parcelaId === parcelaId))[0];
-  return r ? diasDesde(r.fecha) : null;
 }
 
 export function temporadaActual(temporadas, hoy) {
