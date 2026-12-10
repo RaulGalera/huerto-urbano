@@ -21,6 +21,8 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,7 +31,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --omit=dev --audit-level=high
-      - run: npm test -- --ci
+      - run: npm test -- --ci --coverage --coverageReporters=json-summary --coverageReporters=text-summary
+      - name: Publicar insignia de cobertura
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/insignia-cobertura.js coverage/coverage-summary.json > "$RUNNER_TEMP/cobertura.json"
+          cat "$RUNNER_TEMP/cobertura.json"
+          mkdir "$RUNNER_TEMP/insignias" && cd "$RUNNER_TEMP/insignias"
+          git init -q -b badges
+          cp "$RUNNER_TEMP/cobertura.json" .
+          git add cobertura.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "ci: actualizar insignia de cobertura"
+          git push -fq "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
 
   backend:
     runs-on: ubuntu-latest
