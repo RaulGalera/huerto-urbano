@@ -292,7 +292,7 @@ La lógica que se puede probar (cálculos, fechas, tiempo, claves, copia) está 
 Usuario     id, usuario, nombre, clave, sal, v, rol (admin | usuario), idioma, tema, texto, avisos, bienvenida, creado, legal
 Temporada   id, nombre, inicio, fin
 Parcela     id, nombre, metros, ubicacion, aireLibre (si | no), caudal, regadera, goteros, litrosGotero,
-            goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, notas
+            goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, impuestos, notas
 Siembra     id, cultivo, parcelaId, temporadaId, fecha, cantidad, notas
 Riego       id, parcelaId, fecha, metodo, minutos, regaderas, litros, auto (si | no)
 Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, notas
@@ -309,12 +309,12 @@ beneficio = ventas (kilos vendidos x precio de venta)
           + ahorro (kilos de consumo propio x precio de mercado)
           - litros / 1000 x precio del agua
           - gastos de las parcelas usadas en la temporada
-          - impuestos (porcentaje sobre lo que se gana con las ventas)
+          - impuestos (porcentaje de cada parcela sobre lo que se gana con sus ventas)
 ```
 
 Los litros de cada riego salen de los minutos x caudal de la manguera (12 L/min si no se pone), de las regaderas x litros de la regadera (10 L) o de los minutos de goteo x goteros x litros por hora de cada gotero (2 L/h). Si se escriben los litros a mano, mandan esos.
 
-Los gastos de la parcela se reparten según cada cuánto se pagan: por temporada cuentan enteros, al mes o al año se prorratean por los días de la temporada y el pago único cuenta en la temporada en la que cae su fecha. Para los impuestos, a las ventas se les resta la parte de agua y gastos que les toca según lo que pesan en los ingresos.
+Los gastos de la parcela se reparten según cada cuánto se pagan: por temporada cuentan enteros, al mes o al año se prorratean por los días de la temporada y el pago único cuenta en la temporada en la que cae su fecha. Cada parcela puede tener su porcentaje de impuestos (por ejemplo, una parcela catastral sí paga y unas macetas en la terraza no); si se deja vacío se usa el general que pone el admin. Para los impuestos, a las ventas de la parcela se les resta la parte de agua y gastos que les toca según lo que pesan en los ingresos.
 
 Cada cuántos días toca regar depende del cultivo que más agua pide en la parcela (2 días los de mucha agua como el tomate, 3 los normales y 5 los de poca como el ajo), con un día menos en verano y uno o dos más en primavera, otoño e invierno. Una parcela sin nada sembrado no avisa.
 

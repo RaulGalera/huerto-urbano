@@ -134,7 +134,7 @@ export default function Resumen({ onPerfil, onIr }) {
           <Linea texto={t('Agua') + ' (' + numero(cuentas.litros, 0) + ' L)'} valor={euros(-cuentas.agua)} color={colores.rojo} />
           <Linea texto={t('Gastos de las parcelas')} valor={euros(-cuentas.gastos)} color={colores.rojo} />
           {cuentas.impuestos > 0 ? (
-            <Linea texto={t('Impuestos sobre las ventas') + ' (' + numero(config.impuestos, 0) + '%)'} valor={euros(-cuentas.impuestos)} color={colores.rojo} />
+            <Linea texto={t('Impuestos sobre las ventas')} valor={euros(-cuentas.impuestos)} color={colores.rojo} />
           ) : null}
           <View style={{ height: 1, backgroundColor: colores.borde, marginTop: 10 }} />
           <Linea texto={t('Beneficio')} valor={euros(cuentas.beneficio)} color={cuentas.beneficio >= 0 ? colores.verde : colores.rojo} negrita />

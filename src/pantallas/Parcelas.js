@@ -70,6 +70,7 @@ export default function Parcelas() {
       ],
     },
     { clave: 'gastosFecha', etiqueta: t('Fecha del pago'), tipo: 'fecha', obligatorio: true, visible: (v) => String(v.gastos || '').trim() !== '' && v.gastosCada === 'unico' },
+    { clave: 'impuestos', etiqueta: t('Impuestos sobre las ventas (%)'), tipo: 'numero', ejemplo: t('Vacío: el general de la app. 0 si no paga') },
     { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
   ];
 

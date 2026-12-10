@@ -63,7 +63,7 @@ test('las ventas usan su precio y pagan impuestos por su parte de costes', () =>
   const r = calcularBeneficio(datos, { ...config, impuestos: 20 }, temporada);
   expect(r.ventas).toBeCloseTo(30);
   expect(r.ahorro).toBeCloseTo(6);
-  expect(r.impuestos).toBeCloseTo(((30 - (17 * 30) / 36) * 20) / 100);
+  expect(r.impuestos).toBeCloseTo(((30 - 11) * 20) / 100);
 });
 
 test('venta sin precio usa el de mercado', () => {
@@ -107,4 +107,17 @@ test('sin temporada devuelve todo a cero', () => {
 test('formatea euros con coma', () => {
   expect(euros(12.5)).toBe('12,50 EUR');
   expect(euros(-3)).toBe('-3,00 EUR');
+});
+
+test('cada parcela puede tener su porcentaje de impuestos', () => {
+  const datos = datosBase();
+  datos.cosechas = datos.cosechas.map((c) => ({ ...c, destino: 'venta' }));
+  datos.cosechas[1].kilos = 20;
+  datos.parcelas[0].impuestos = 0;
+  datos.parcelas[1].impuestos = 10;
+  const r = calcularBeneficio(datos, { ...config, impuestos: 20 }, temporada);
+  expect(r.porParcela[0].impuestos).toBe(0);
+  expect(r.porParcela[1].impuestos).toBeCloseTo(((30 - 6) * 10) / 100);
+  expect(r.impuestos).toBeCloseTo(2.4);
+  expect(r.beneficio).toBeCloseTo(50 - 2 - 15 - 2.4);
 });

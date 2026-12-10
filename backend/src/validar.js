@@ -19,6 +19,7 @@ const ESQUEMAS = {
     gastos: ['numero'],
     gastosCada: ['opcion', false, ['temporada', 'mes', 'anio', 'unico']],
     gastosFecha: ['fecha'],
+    impuestos: ['numero'],
     notas: ['largo'],
   },
   siembras: { cultivo: ['texto', true], parcelaId: ['id', true], temporadaId: ['id', true], fecha: ['fecha', true], cantidad: ['numero'], notas: ['largo'] },

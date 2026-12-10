@@ -13,7 +13,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Cambiado
 
 - El aviso de "toca regar" ya no es siempre a los 3 días. Depende de lo que piden los cultivos de la parcela y de la época del año, y no avisa de parcelas sin nada sembrado ni con goteo automático.
-- El balance separa las ventas del ahorro por consumo propio (a precio de mercado). Los impuestos solo se aplican a lo que se gana vendiendo.
+- El balance separa las ventas del ahorro por consumo propio (a precio de mercado). Los impuestos solo se aplican a lo que se gana vendiendo, y cada parcela puede tener su propio porcentaje (si se deja vacío, se usa el general).
 - Los gastos de la parcela se pueden pagar por temporada, al mes, al año o en un pago único, y la app reparte a cada temporada la parte que le toca según sus días.
 - Las cosechas de antes cuentan como consumo propio.
 - El servidor acepta los campos nuevos y calcula los litros en las estadísticas del admin. Hay que volver a desplegar el backend.

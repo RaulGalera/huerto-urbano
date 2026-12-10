@@ -59,7 +59,11 @@ export function calcularBeneficio(datos, config, temporada) {
       const agua = (litros / 1000) * num(config.precioAgua);
       const gastos = gastosEnTemporada(p, temporada);
       const ingresos = ventas + ahorro;
-      return { parcela: p, ingresos, ventas, ahorro, litros, agua, gastos, beneficio: ingresos - agua - gastos };
+      const costesVenta = ingresos > 0 ? ((agua + gastos) * ventas) / ingresos : 0;
+      const base = ventas - costesVenta;
+      const porcentaje = p.impuestos !== undefined && p.impuestos !== '' ? num(p.impuestos) : num(config.impuestos);
+      const impuestos = base > 0 ? (base * porcentaje) / 100 : 0;
+      return { parcela: p, ingresos, ventas, ahorro, litros, agua, gastos, impuestos, beneficio: ingresos - agua - gastos - impuestos };
     });
 
   const sumar = (campo) => porParcela.reduce((a, x) => a + x[campo], 0);
@@ -70,9 +74,7 @@ export function calcularBeneficio(datos, config, temporada) {
   const litros = sumar('litros');
   const gastos = sumar('gastos');
   const bruto = ingresos - agua - gastos;
-  const costesVenta = ingresos > 0 ? ((agua + gastos) * ventas) / ingresos : 0;
-  const baseImpuestos = ventas - costesVenta;
-  const impuestos = baseImpuestos > 0 ? (baseImpuestos * num(config.impuestos)) / 100 : 0;
+  const impuestos = sumar('impuestos');
 
   return { ingresos, ventas, ahorro, agua, litros, gastos, impuestos, bruto, beneficio: bruto - impuestos, porParcela, sinPrecio: [...sinPrecio] };
 }

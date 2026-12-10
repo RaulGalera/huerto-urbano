@@ -221,5 +221,5 @@ test('los campos nuevos de cosechas y parcelas se validan', async () => {
   assert.equal((await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 2, destino: 'venta', precioVenta: 3 })).estado, 201);
   assert.equal((await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 2, destino: 'regalo' })).estado, 400);
   assert.equal((await pedir('POST', '/parcelas', { nombre: 'Uno', gastos: 5, gastosCada: 'semana' })).estado, 400);
-  assert.equal((await pedir('POST', '/parcelas', { nombre: 'Uno', gastos: 5, gastosCada: 'unico', gastosFecha: '2026-02-01' })).estado, 201);
+  assert.equal((await pedir('POST', '/parcelas', { nombre: 'Uno', gastos: 5, gastosCada: 'unico', gastosFecha: '2026-02-01', impuestos: 21 })).estado, 201);
 });
