@@ -1,16 +1,30 @@
-# Huerto Urbano
+<p align="center">
+  <img src="assets/icon.png" width="110" alt="Icono de Huerto Urbano" />
+</p>
 
-App multiplataforma para gestionar un huerto urbano: parcelas, siembras, riegos y cosechas organizadas por temporadas, con previsión del tiempo, calendario de cultivos y cálculo del beneficio de cada temporada.
+<h1 align="center">Huerto Urbano</h1>
 
-Proyecto final de 2 DAM. Hecha con React Native y Expo: un solo código para Android, iOS y web (escritorio desde el navegador).
+<p align="center">
+  Parcelas, siembras, riegos y cosechas de tu huerto, organizadas por temporadas y con el beneficio de cada una.
+</p>
 
-Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apuntarlo todo en una libreta o no apuntarlo: cuándo riega, qué plantó en cada bancal la temporada pasada o si de verdad le sale a cuenta. Huerto Urbano junta todo eso en el móvil, avisa cuando toca regar (y no avisa si ya ha llovido), da consejos al sembrar y calcula cuanto has ganado con precios reales de mercado.
+<p align="center">
+  <a href="https://github.com/RaulGalera/huerto-urbano/actions/workflows/tests.yml"><img src="https://github.com/RaulGalera/huerto-urbano/actions/workflows/tests.yml/badge.svg" alt="Tests" /></a>
+  <a href="https://github.com/RaulGalera/huerto-urbano/releases/latest"><img src="https://img.shields.io/github/v/release/RaulGalera/huerto-urbano?color=2E7D32&label=versi%C3%B3n" alt="Última versión" /></a>
+  <img src="https://img.shields.io/badge/Expo_SDK-58-000020" alt="Expo SDK 58" />
+  <img src="https://img.shields.io/badge/React_Native-0.88-61DAFB" alt="React Native 0.88" />
+  <img src="https://img.shields.io/badge/plataformas-Android_|_iOS_|_Web_|_Windows-2E7D32" alt="Plataformas" />
+  <img src="https://img.shields.io/badge/idiomas-ES_|_EN-informational" alt="Idiomas" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-lightgrey" alt="Licencia MIT" /></a>
+</p>
 
-[![Tests](https://github.com/RaulGalera/huerto-urbano/actions/workflows/tests.yml/badge.svg)](https://github.com/RaulGalera/huerto-urbano/actions/workflows/tests.yml)
-![Expo SDK](https://img.shields.io/badge/Expo_SDK-58-000020)
-![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB)
-![Plataformas](https://img.shields.io/badge/plataformas-Android_|_iOS_|_Web-2E7D32)
-![Idiomas](https://img.shields.io/badge/idiomas-ES_|_EN-informational)
+<p align="center">
+  <a href="https://github.com/RaulGalera/huerto-urbano/releases/latest"><b>Descargar APK o instalador de Windows</b></a>
+  ·
+  <a href="#prueba-rápida">Prueba rápida</a>
+  ·
+  <a href="#capturas">Capturas</a>
+</p>
 
 <p align="center">
   <img src="docs/capturas/inicio.png" width="230" alt="Pantalla de inicio" />
@@ -18,8 +32,15 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
   <img src="docs/capturas/oscuro.png" width="230" alt="Modo oscuro" />
 </p>
 
+## Qué es
+
+Proyecto final de 2 DAM. Hecha con React Native y Expo: un solo código para Android, iOS, web y un programa de escritorio para Windows.
+
+Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apuntarlo todo en una libreta o no apuntarlo: cuándo riega, qué plantó en cada bancal la temporada pasada o si de verdad le sale a cuenta. Huerto Urbano junta todo eso en el móvil, avisa cuando toca regar (y no avisa si ya ha llovido), da consejos al sembrar y calcula cuánto has ganado con precios reales de mercado.
+
 ## Índice
 
+- [Qué es](#qué-es)
 - [Prueba rápida](#prueba-rápida)
 - [Funcionalidades](#funcionalidades)
 - [Capturas](#capturas)
@@ -93,6 +114,15 @@ Modo admin
 | **Agua por parcela y coste** | **Precios reales con su fuente** | **Tamaño del texto** |
 | <img src="docs/capturas/agua.png" width="220" alt="Gráfica de agua por parcela" /> | <img src="docs/capturas/precios.png" width="220" alt="Precios de mercado con fuente y fecha" /> | <img src="docs/capturas/texto.png" width="220" alt="Opción de tamaño del texto" /> |
 
+Versión de PC (pantallas de 1000 px o más): menú lateral, inicio en dos columnas y listas en cuadrícula.
+
+<p align="center">
+  <img src="docs/capturas/escritorio.png" width="800" alt="Inicio en la versión de PC" />
+</p>
+<p align="center">
+  <img src="docs/capturas/escritorio-parcelas.png" width="800" alt="Parcelas en la versión de PC" />
+</p>
+
 ## Fuentes de datos
 
 | Dato | Fuente | Cómo se usa |
@@ -163,7 +193,7 @@ npm test
 
 GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`).
 
-132 tests en `__tests__/` (78 % de las líneas) que cubren: cuentas locales (contraseñas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicación redondeada, calendario, pantallas (bienvenida, gráficas, filtros, comparación con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, cálculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y previsión combinada, contraseñas con sal, SHA-256, descargar mis datos, buscador, filtros, gráficas de kilos y de agua, datos de ejemplo, rotación y plantas amigas, lluvia como riego y accesibilidad (contraste de colores, tamaño del texto y botones con rol para lectores de pantalla).
+145 tests en `__tests__/` (79 % de las líneas) que cubren: cuentas locales (contraseñas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicación redondeada, calendario, pantallas (bienvenida, gráficas, filtros, comparación con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, cálculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y previsión combinada, contraseñas con sal, SHA-256, descargar mis datos, buscador, filtros, gráficas de kilos y de agua, datos de ejemplo, rotación y plantas amigas, lluvia como riego y accesibilidad (contraste de colores, tamaño del texto y botones con rol para lectores de pantalla).
 
 ### Pruebas de principio a fin
 
@@ -374,6 +404,6 @@ Pendiente
 ## Convenciones del proyecto
 
 - Código en español y sin comentarios. Los nombres de variables, funciones, archivos y claves van sin acentos; los textos que ve el usuario sí llevan tildes y eñes.
-- Un commit por cada mejora, con mensaje corto en español.
+- Un commit por cada mejora, con mensaje corto en español y formato `tipo(ámbito): descripción` (`feat`, `fix`, `docs`, `refactor`...).
 - Antes de subir: `npm test` tiene que pasar entero, y `npm run e2e` si se tocan pantallas.
 - Los cambios de cada versión se apuntan en [CHANGELOG.md](CHANGELOG.md).
