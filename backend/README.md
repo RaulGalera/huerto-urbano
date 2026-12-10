@@ -86,6 +86,8 @@ aws cognito-idp admin-add-user-to-group --user-pool-id <UserPoolId> --username <
 
 7. Para borrarlo todo y no gastar saldo: `sam delete --stack-name huerto-api`.
 
+Para montarlo todo de nuevo en un lab nuevo (stack, admin, Telegram, panel y URL de la app) mira [docs/redesplegar-desde-cero.md](../docs/redesplegar-desde-cero.md).
+
 Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app solo lleva la URL de la API y los ids de Cognito.
 
 ## Seguridad
@@ -103,6 +105,7 @@ Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app sol
 
 - Contraseñas en Cognito, nunca en la tabla.
 - Tabla cifrada y todo por HTTPS.
+- Copia continua de la tabla (point-in-time recovery): se puede volver a cualquier momento de los últimos 35 días.
 - Borrar la cuenta borra los datos y la cuenta de Cognito.
 - Exportar con `GET /yo/datos`.
 - Logs sin datos personales y que se borran a los 90 días.
