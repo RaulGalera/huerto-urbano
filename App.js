@@ -51,7 +51,7 @@ function Contenido({ perfil, setPerfil }) {
 
   const extras = (
     <>
-      {perfil ? <Perfil onCerrar={() => setPerfil(false)} /> : null}
+      {perfil && !escritorio ? <Perfil onCerrar={() => setPerfil(false)} /> : null}
       {usuario && !usuario.bienvenida ? <Bienvenida onFin={() => marcarBienvenida(usuario.id)} /> : null}
     </>
   );
@@ -65,13 +65,16 @@ function Contenido({ perfil, setPerfil }) {
             <Text style={{ fontSize: tam(18), fontWeight: '700', color: colores.texto }}>Huerto Urbano</Text>
           </View>
           {pestanas.map((p) => {
-            const activo = p.clave === actual;
+            const activo = !perfil && p.clave === actual;
             return (
               <Pressable
                 accessibilityRole="tab"
                 aria-selected={activo}
                 key={p.clave}
-                onPress={() => setActual(p.clave)}
+                onPress={() => {
+                  setPerfil(false);
+                  setActual(p.clave);
+                }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, marginBottom: 4, backgroundColor: activo ? colores.verdeClaro : 'transparent' }}
               >
                 <Ionicons name={activo ? p.icono : p.icono + '-outline'} size={20} color={activo ? colores.verde : colores.gris} />
@@ -82,16 +85,17 @@ function Contenido({ perfil, setPerfil }) {
           <View style={{ flex: 1 }} />
           <Pressable
             accessibilityRole="button"
+            aria-selected={perfil}
             onPress={() => setPerfil(true)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, marginBottom: 16 }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, marginBottom: 16, backgroundColor: perfil ? colores.verdeClaro : 'transparent' }}
           >
-            <Ionicons name="person-circle-outline" size={22} color={colores.gris} />
-            <Text style={{ fontSize: tam(15), color: colores.texto }}>{t('Mi cuenta')}</Text>
+            <Ionicons name={perfil ? 'person-circle' : 'person-circle-outline'} size={22} color={perfil ? colores.verde : colores.gris} />
+            <Text style={{ fontSize: tam(15), fontWeight: perfil ? '700' : '400', color: perfil ? colores.verde : colores.texto }}>{t('Mi cuenta')}</Text>
           </Pressable>
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flex: 1, width: '100%', maxWidth: 1600, alignSelf: 'center', paddingHorizontal: 16 }}>
-            <Pantalla onPerfil={() => setPerfil(true)} onIr={setActual} />
+            {perfil ? <Perfil incrustado onCerrar={() => setPerfil(false)} /> : <Pantalla onPerfil={() => setPerfil(true)} onIr={setActual} />}
           </View>
         </View>
         {extras}

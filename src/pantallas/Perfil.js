@@ -15,7 +15,7 @@ import { HORA_AVISO, pedirPermiso, probarAviso, programarAvisos } from '../aviso
 import { fechaLocal } from '../util';
 import { compartirTexto } from '../archivos';
 
-export default function Perfil({ onCerrar }) {
+export default function Perfil({ onCerrar, incrustado }) {
   const { usuario, esAdmin, salir, cambiarContrasena, cambiarIdioma, cambiarTema, cambiarTexto, cambiarAvisos, cambiarNombre, borrarMiCuenta } = useCuenta();
   const [nombre, setNombre] = useState(usuario.nombre);
   const [avisoNombre, setAvisoNombre] = useState(null);
@@ -134,184 +134,191 @@ export default function Perfil({ onCerrar }) {
     }
   }
 
-  return (
-    <Modal visible animationType="none" onRequestClose={onCerrar}>
-      <ScrollView style={{ flex: 1, backgroundColor: colores.fondo }} contentContainerStyle={{ width: '100%', maxWidth: 900, alignSelf: 'center', padding: 16, paddingTop: 48, paddingBottom: 40 }}>
+  const contenido = (
+    <ScrollView style={{ flex: 1, backgroundColor: colores.fondo }} contentContainerStyle={{ width: '100%', maxWidth: 900, alignSelf: 'center', padding: 16, paddingTop: incrustado ? 24 : 48, paddingBottom: 40 }}>
+      {incrustado ? null : (
         <Pressable accessibilityRole="button" onPress={onCerrar} hitSlop={10} style={[estilos.fila, { marginBottom: 8, alignSelf: 'flex-start' }]}>
           <Ionicons name="chevron-back" size={18} color={colores.verde} />
           <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
         </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header">{t('Mi cuenta')}</Text>
+      )}
+      <Text style={estilos.titulo} accessibilityRole="header">{t('Mi cuenta')}</Text>
 
-        <View style={[estilos.tarjeta, estilos.fila, { gap: 12 }]}>
-          <Ionicons name="person-circle" size={48} color={colores.verde} />
-          <View style={{ flex: 1 }}>
-            <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{usuario.nombre}</Text>
-            <Text style={estilos.tarjetaTexto}>@{usuario.usuario} - {t(esAdmin ? 'Administrador' : 'Usuario')}</Text>
-          </View>
+      <View style={[estilos.tarjeta, estilos.fila, { gap: 12 }]}>
+        <Ionicons name="person-circle" size={48} color={colores.verde} />
+        <View style={{ flex: 1 }}>
+          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{usuario.nombre}</Text>
+          <Text style={estilos.tarjetaTexto}>@{usuario.usuario} - {t(esAdmin ? 'Administrador' : 'Usuario')}</Text>
         </View>
+      </View>
 
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Mis datos')}</Text>
-          <Text style={estilos.etiqueta}>{t('Nombre')}</Text>
-          <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} accessibilityLabel={t('Nombre')} />
-          {avisoNombre ? <Text style={{ color: avisoNombre.color, marginTop: 8 }}>{avisoNombre.texto}</Text> : null}
-          <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 12 }]} onPress={guardarNombre}>
-            <Text style={estilos.botonSecundarioTexto}>{t('Guardar nombre')}</Text>
-          </Pressable>
-        </View>
-
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Idioma de la app')}</Text>
-          <View style={{ marginTop: 10 }}>
-            <Chips opciones={IDIOMAS} valor={usuario.idioma || 'es'} onCambiar={(i) => cambiarIdioma(usuario.id, i)} abajo={0} />
-          </View>
-        </View>
-
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Apariencia')}</Text>
-          <View style={{ marginTop: 10 }}>
-            <Chips
-              opciones={[
-                { id: 'sistema', texto: t('Como el sistema') },
-                { id: 'claro', texto: t('Claro') },
-                { id: 'oscuro', texto: t('Oscuro') },
-              ]}
-              valor={usuario.tema || 'sistema'}
-              onCambiar={(v) => cambiarTema(usuario.id, v)}
-              abajo={0}
-            />
-          </View>
-        </View>
-
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Tamaño del texto')}</Text>
-          <Text style={estilos.tarjetaTexto}>{t('Agranda las letras de toda la app.')}</Text>
-          <View style={{ marginTop: 10 }}>
-            <Chips
-              opciones={[
-                { id: 'normal', texto: t('Normal') },
-                { id: 'grande', texto: t('Grande') },
-                { id: 'enorme', texto: t('Muy grande') },
-              ]}
-              valor={usuario.texto || 'normal'}
-              onCambiar={(v) => cambiarTexto(usuario.id, v)}
-              abajo={0}
-            />
-          </View>
-        </View>
-
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Avisos de riego')}</Text>
-          <Text style={estilos.tarjetaTexto}>
-            {Platform.OS === 'web'
-              ? t('Los avisos solo funcionan en el móvil.')
-              : t('Te avisamos a las') + ' ' + HORA_AVISO + ':00 ' + t('si una parcela lleva más días sin regar de lo que piden sus cultivos en esta época del año.')}
-          </Text>
-          {Platform.OS === 'web' ? null : (
-            <View style={{ marginTop: 10 }}>
-              <Chips
-                opciones={[
-                  { id: 'no', texto: t('Desactivados') },
-                  { id: 'si', texto: t('Activados') },
-                ]}
-                valor={usuario.avisos ? 'si' : 'no'}
-                onCambiar={cambiarRiego}
-                abajo={0}
-              />
-              {usuario.avisos ? (
-                <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 12 }]} onPress={probarRiego}>
-                  <Text style={estilos.botonSecundarioTexto}>{t('Probar aviso')}</Text>
-                </Pressable>
-              ) : null}
-              {avisoRiego ? <Text style={[estilos.tarjetaTexto, { marginTop: 10 }]}>{avisoRiego}</Text> : null}
-            </View>
-          )}
-        </View>
-
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Cambiar contraseña')}</Text>
-          <Text style={estilos.etiqueta}>{t('Contraseña actual')}</Text>
-          <TextInput accessibilityLabel={t('Contraseña actual')} style={estilos.input} value={actual} onChangeText={setActual} secureTextEntry autoCapitalize="none" />
-          <Text style={estilos.etiqueta}>{t('Contraseña nueva')}</Text>
-          <TextInput accessibilityLabel={t('Contraseña nueva')} style={estilos.input} value={nueva} onChangeText={setNueva} secureTextEntry autoCapitalize="none" />
-          {mensaje ? <Text style={{ color: mensaje.color, marginTop: 10 }}>{mensaje.texto}</Text> : null}
-          <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 14 }]} onPress={guardarContrasena}>
-            <Text style={estilos.botonSecundarioTexto}>{t('Guardar contraseña')}</Text>
-          </Pressable>
-        </View>
-
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Ubicación del huerto')}</Text>
-          <Text style={estilos.tarjetaTexto}>
-            {t('Se usa para el tiempo y la lluvia. Ahora:')} {ciudad ? ciudad.nombre + (ciudad.gps ? ' (GPS)' : '') : CIUDAD_POR_DEFECTO.nombre + ' ' + t('(por defecto)')}
-          </Text>
-          <View style={[estilos.fila, { gap: 8, marginTop: 10 }]}>
-            <TextInput
-              style={[estilos.input, { flex: 1 }]}
-              value={busqueda}
-              onChangeText={setBusqueda}
-              onSubmitEditing={buscar}
-              accessibilityLabel={t('Ubicación del huerto')}
-              placeholder={t('Ej: Valencia')}
-              placeholderTextColor={colores.gris}
-            />
-            <Pressable style={[estilos.boton, { paddingHorizontal: 14, height: 44 }]} onPress={buscar} accessibilityRole="button" accessibilityLabel={t('Buscar')}>
-              <Ionicons name="search" size={20} color={colores.blanco} />
-            </Pressable>
-          </View>
-          <Pressable accessibilityRole="button" style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={usarGps}>
-            <Ionicons name="navigate-outline" size={18} color={colores.verde} />
-            <Text style={estilos.botonSecundarioTexto}>{t('Usar mi ubicación (GPS)')}</Text>
-          </Pressable>
-          {avisoCiudad ? <Text style={[estilos.tarjetaTexto, { marginTop: 8 }]}>{avisoCiudad}</Text> : null}
-          {resultados.map((c) => (
-            <Pressable accessibilityRole="button"
-              key={c.latitud + ',' + c.longitud}
-              style={[estilos.fila, { gap: 8, paddingVertical: 10 }]}
-              onPress={() => {
-                guardarAjustes({ ciudad: { nombre: c.nombre, latitud: c.latitud, longitud: c.longitud } });
-                setResultados([]);
-                setBusqueda('');
-                setAvisoCiudad(t('Ubicación guardada:') + ' ' + c.nombre);
-              }}
-            >
-              <Ionicons name="location-outline" size={18} color={colores.verde} />
-              <Text style={{ color: colores.texto }}>
-                {c.nombre} <Text style={{ color: colores.gris }}>{c.detalle}</Text>
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Privacidad')}</Text>
-          <Pressable style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={() => setVerLegal(true)} accessibilityRole="button">
-            <Ionicons name="shield-checkmark-outline" size={18} color={colores.verde} />
-            <Text style={estilos.botonSecundarioTexto}>{t('Privacidad y aviso legal')}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={exportar}>
-            <Ionicons name="download-outline" size={18} color={colores.verde} />
-            <Text style={estilos.botonSecundarioTexto}>{t('Exportar mis datos')}</Text>
-          </Pressable>
-          {avisoCopia ? <Text style={{ color: avisoCopia.color, marginTop: 8 }}>{avisoCopia.texto}</Text> : null}
-          <Text style={[estilos.etiqueta, { marginTop: 16 }]}>{t('Para borrar tu cuenta escribe tu contraseña')}</Text>
-          <TextInput style={estilos.input} value={claveBorrar} onChangeText={setClaveBorrar} secureTextEntry autoCapitalize="none" accessibilityLabel={t('Contraseña')} />
-          {avisoBorrar ? <Text style={{ color: colores.rojo, marginTop: 8 }}>{avisoBorrar}</Text> : null}
-          <Pressable style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10, borderColor: colores.rojo }]} onPress={borrarCuenta} accessibilityRole="button">
-            <Ionicons name="trash-outline" size={18} color={colores.rojo} />
-            <Text style={[estilos.botonSecundarioTexto, { color: colores.rojo }]}>{t('Borrar mi cuenta')}</Text>
-          </Pressable>
-        </View>
-        {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
-
-        {esAdmin ? <Admin /> : null}
-
-        <Pressable accessibilityRole="button" style={[estilos.boton, estilos.fila, { gap: 8, backgroundColor: colores.rojo, marginTop: 10 }]} onPress={salirDeLaCuenta}>
-          <Ionicons name="log-out-outline" size={20} color={colores.blanco} />
-          <Text style={estilos.botonTexto}>{t('Cerrar sesión')}</Text>
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Mis datos')}</Text>
+        <Text style={estilos.etiqueta}>{t('Nombre')}</Text>
+        <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} accessibilityLabel={t('Nombre')} />
+        {avisoNombre ? <Text style={{ color: avisoNombre.color, marginTop: 8 }}>{avisoNombre.texto}</Text> : null}
+        <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 12 }]} onPress={guardarNombre}>
+          <Text style={estilos.botonSecundarioTexto}>{t('Guardar nombre')}</Text>
         </Pressable>
-      </ScrollView>
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Idioma de la app')}</Text>
+        <View style={{ marginTop: 10 }}>
+          <Chips opciones={IDIOMAS} valor={usuario.idioma || 'es'} onCambiar={(i) => cambiarIdioma(usuario.id, i)} abajo={0} />
+        </View>
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Apariencia')}</Text>
+        <View style={{ marginTop: 10 }}>
+          <Chips
+            opciones={[
+              { id: 'sistema', texto: t('Como el sistema') },
+              { id: 'claro', texto: t('Claro') },
+              { id: 'oscuro', texto: t('Oscuro') },
+            ]}
+            valor={usuario.tema || 'sistema'}
+            onCambiar={(v) => cambiarTema(usuario.id, v)}
+            abajo={0}
+          />
+        </View>
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Tamaño del texto')}</Text>
+        <Text style={estilos.tarjetaTexto}>{t('Agranda las letras de toda la app.')}</Text>
+        <View style={{ marginTop: 10 }}>
+          <Chips
+            opciones={[
+              { id: 'normal', texto: t('Normal') },
+              { id: 'grande', texto: t('Grande') },
+              { id: 'enorme', texto: t('Muy grande') },
+            ]}
+            valor={usuario.texto || 'normal'}
+            onCambiar={(v) => cambiarTexto(usuario.id, v)}
+            abajo={0}
+          />
+        </View>
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Avisos de riego')}</Text>
+        <Text style={estilos.tarjetaTexto}>
+          {Platform.OS === 'web'
+            ? t('Los avisos solo funcionan en el móvil.')
+            : t('Te avisamos a las') + ' ' + HORA_AVISO + ':00 ' + t('si una parcela lleva más días sin regar de lo que piden sus cultivos en esta época del año.')}
+        </Text>
+        {Platform.OS === 'web' ? null : (
+          <View style={{ marginTop: 10 }}>
+            <Chips
+              opciones={[
+                { id: 'no', texto: t('Desactivados') },
+                { id: 'si', texto: t('Activados') },
+              ]}
+              valor={usuario.avisos ? 'si' : 'no'}
+              onCambiar={cambiarRiego}
+              abajo={0}
+            />
+            {usuario.avisos ? (
+              <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 12 }]} onPress={probarRiego}>
+                <Text style={estilos.botonSecundarioTexto}>{t('Probar aviso')}</Text>
+              </Pressable>
+            ) : null}
+            {avisoRiego ? <Text style={[estilos.tarjetaTexto, { marginTop: 10 }]}>{avisoRiego}</Text> : null}
+          </View>
+        )}
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Cambiar contraseña')}</Text>
+        <Text style={estilos.etiqueta}>{t('Contraseña actual')}</Text>
+        <TextInput accessibilityLabel={t('Contraseña actual')} style={estilos.input} value={actual} onChangeText={setActual} secureTextEntry autoCapitalize="none" />
+        <Text style={estilos.etiqueta}>{t('Contraseña nueva')}</Text>
+        <TextInput accessibilityLabel={t('Contraseña nueva')} style={estilos.input} value={nueva} onChangeText={setNueva} secureTextEntry autoCapitalize="none" />
+        {mensaje ? <Text style={{ color: mensaje.color, marginTop: 10 }}>{mensaje.texto}</Text> : null}
+        <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 14 }]} onPress={guardarContrasena}>
+          <Text style={estilos.botonSecundarioTexto}>{t('Guardar contraseña')}</Text>
+        </Pressable>
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Ubicación del huerto')}</Text>
+        <Text style={estilos.tarjetaTexto}>
+          {t('Se usa para el tiempo y la lluvia. Ahora:')} {ciudad ? ciudad.nombre + (ciudad.gps ? ' (GPS)' : '') : CIUDAD_POR_DEFECTO.nombre + ' ' + t('(por defecto)')}
+        </Text>
+        <View style={[estilos.fila, { gap: 8, marginTop: 10 }]}>
+          <TextInput
+            style={[estilos.input, { flex: 1 }]}
+            value={busqueda}
+            onChangeText={setBusqueda}
+            onSubmitEditing={buscar}
+            accessibilityLabel={t('Ubicación del huerto')}
+            placeholder={t('Ej: Valencia')}
+            placeholderTextColor={colores.gris}
+          />
+          <Pressable style={[estilos.boton, { paddingHorizontal: 14, height: 44 }]} onPress={buscar} accessibilityRole="button" accessibilityLabel={t('Buscar')}>
+            <Ionicons name="search" size={20} color={colores.blanco} />
+          </Pressable>
+        </View>
+        <Pressable accessibilityRole="button" style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={usarGps}>
+          <Ionicons name="navigate-outline" size={18} color={colores.verde} />
+          <Text style={estilos.botonSecundarioTexto}>{t('Usar mi ubicación (GPS)')}</Text>
+        </Pressable>
+        {avisoCiudad ? <Text style={[estilos.tarjetaTexto, { marginTop: 8 }]}>{avisoCiudad}</Text> : null}
+        {resultados.map((c) => (
+          <Pressable accessibilityRole="button"
+            key={c.latitud + ',' + c.longitud}
+            style={[estilos.fila, { gap: 8, paddingVertical: 10 }]}
+            onPress={() => {
+              guardarAjustes({ ciudad: { nombre: c.nombre, latitud: c.latitud, longitud: c.longitud } });
+              setResultados([]);
+              setBusqueda('');
+              setAvisoCiudad(t('Ubicación guardada:') + ' ' + c.nombre);
+            }}
+          >
+            <Ionicons name="location-outline" size={18} color={colores.verde} />
+            <Text style={{ color: colores.texto }}>
+              {c.nombre} <Text style={{ color: colores.gris }}>{c.detalle}</Text>
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{t('Privacidad')}</Text>
+        <Pressable style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={() => setVerLegal(true)} accessibilityRole="button">
+          <Ionicons name="shield-checkmark-outline" size={18} color={colores.verde} />
+          <Text style={estilos.botonSecundarioTexto}>{t('Privacidad y aviso legal')}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]} onPress={exportar}>
+          <Ionicons name="download-outline" size={18} color={colores.verde} />
+          <Text style={estilos.botonSecundarioTexto}>{t('Exportar mis datos')}</Text>
+        </Pressable>
+        {avisoCopia ? <Text style={{ color: avisoCopia.color, marginTop: 8 }}>{avisoCopia.texto}</Text> : null}
+        <Text style={[estilos.etiqueta, { marginTop: 16 }]}>{t('Para borrar tu cuenta escribe tu contraseña')}</Text>
+        <TextInput style={estilos.input} value={claveBorrar} onChangeText={setClaveBorrar} secureTextEntry autoCapitalize="none" accessibilityLabel={t('Contraseña')} />
+        {avisoBorrar ? <Text style={{ color: colores.rojo, marginTop: 8 }}>{avisoBorrar}</Text> : null}
+        <Pressable style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10, borderColor: colores.rojo }]} onPress={borrarCuenta} accessibilityRole="button">
+          <Ionicons name="trash-outline" size={18} color={colores.rojo} />
+          <Text style={[estilos.botonSecundarioTexto, { color: colores.rojo }]}>{t('Borrar mi cuenta')}</Text>
+        </Pressable>
+      </View>
+      {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
+
+      {esAdmin ? <Admin /> : null}
+
+      <Pressable accessibilityRole="button" style={[estilos.boton, estilos.fila, { gap: 8, backgroundColor: colores.rojo, marginTop: 10 }]} onPress={salirDeLaCuenta}>
+        <Ionicons name="log-out-outline" size={20} color={colores.blanco} />
+        <Text style={estilos.botonTexto}>{t('Cerrar sesión')}</Text>
+      </Pressable>
+    </ScrollView>
+  );
+
+  if (incrustado) return contenido;
+  return (
+    <Modal visible animationType="none" onRequestClose={onCerrar}>
+      {contenido}
     </Modal>
   );
 }

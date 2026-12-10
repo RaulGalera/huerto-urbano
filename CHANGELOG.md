@@ -17,6 +17,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Los gastos de la parcela se pueden pagar por temporada, al mes, al año o en un pago único, y la app reparte a cada temporada la parte que le toca según sus días.
 - Las cosechas de antes cuentan como consumo propio.
 - El servidor acepta los campos nuevos y calcula los litros en las estadísticas del admin. Hay que volver a desplegar el backend.
+- En la versión de PC, Mi cuenta se abre dentro de la ventana con el menú lateral a la vista y marcado, en vez de tapar toda la pantalla.
 
 ## [1.3.0] - 2026-12-10
 
