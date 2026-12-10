@@ -23,7 +23,8 @@ export function ultimaAgua(datos, parcela, fecha) {
   if (leCaeLaLluvia(parcela)) {
     const lluvias = (datos.ajustes && datos.ajustes.lluvias) || {};
     Object.keys(lluvias).forEach((f) => {
-      if (lluvias[f] >= LLUVIA_COMO_RIEGO && f <= fecha && (!mejor || f > mejor.fecha)) mejor = { fecha: f, lluvia: true, mm: lluvias[f] };
+      if (lluvias[f] >= LLUVIA_COMO_RIEGO && f <= fecha && (!mejor || f > mejor.fecha))
+        mejor = { fecha: f, lluvia: true, mm: lluvias[f] };
     });
   }
   return mejor ? { ...mejor, dias: diasEntre(mejor.fecha, fecha) } : null;
@@ -34,15 +35,25 @@ export function sinRegar(datos, fecha) {
     .filter((p) => !tieneGoteoAuto(p))
     .map((p) => {
       const u = ultimaAgua(datos, p, fecha);
-      return { parcela: p, dias: u ? u.dias : null, lluvia: u ? u.lluvia : false, cada: diasParaRegar(datos, p, fecha) };
+      return {
+        parcela: p,
+        dias: u ? u.dias : null,
+        lluvia: u ? u.lluvia : false,
+        cada: diasParaRegar(datos, p, fecha),
+      };
     })
     .filter((a) => a.cada !== null && (a.dias === null || a.dias >= a.cada));
 }
 
 export function textoAviso(lista) {
-  const titulo = lista.length === 1 ? t('Toca regar') + ': ' + lista[0].parcela.nombre : t('Toca regar') + ': ' + lista.length + ' ' + t('parcelas');
+  const titulo =
+    lista.length === 1
+      ? t('Toca regar') + ': ' + lista[0].parcela.nombre
+      : t('Toca regar') + ': ' + lista.length + ' ' + t('parcelas');
   const cuerpo = lista
-    .map((a) => a.parcela.nombre + ' (' + (a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')) + ')')
+    .map(
+      (a) => a.parcela.nombre + ' (' + (a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')) + ')',
+    )
     .join(', ');
   return { titulo, cuerpo };
 }
@@ -62,7 +73,12 @@ function modulo() {
   if (Platform.OS === 'web') return null;
   const N = require('expo-notifications');
   N.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
   });
   return N;
 }
@@ -91,7 +107,9 @@ export async function programarAvisos(datos, activo) {
   if (!N) return 0;
   const previos = await N.getAllScheduledNotificationsAsync();
   await Promise.all(
-    previos.filter((p) => String(p.identifier).startsWith(PREFIJO)).map((p) => N.cancelScheduledNotificationAsync(p.identifier))
+    previos
+      .filter((p) => String(p.identifier).startsWith(PREFIJO))
+      .map((p) => N.cancelScheduledNotificationAsync(p.identifier)),
   );
   if (!activo) return 0;
   const permiso = await N.getPermissionsAsync();
@@ -112,7 +130,9 @@ export async function probarAviso(datos) {
   const N = modulo();
   if (!N) return false;
   const lista = sinRegar(datos, fechaLocal(new Date()));
-  const texto = lista.length ? textoAviso(lista) : { titulo: t('Avisos de riego'), cuerpo: t('Todas tus parcelas están regadas.') };
+  const texto = lista.length
+    ? textoAviso(lista)
+    : { titulo: t('Avisos de riego'), cuerpo: t('Todas tus parcelas están regadas.') };
   await prepararCanal(N);
   await N.scheduleNotificationAsync({
     content: { title: texto.titulo, body: texto.cuerpo },

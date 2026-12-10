@@ -23,13 +23,20 @@ export const nubeApp = crearNube({
 export function mezclarConfig(guardada) {
   const precios = { ...(guardada.precios || configInicial.precios) };
   const viejos = guardada.versionPrecios !== VERSION_PRECIOS;
-  return { ...configInicial, ...guardada, precios: viejos ? actualizarPrecios(precios) : precios, versionPrecios: VERSION_PRECIOS };
+  return {
+    ...configInicial,
+    ...guardada,
+    precios: viejos ? actualizarPrecios(precios) : precios,
+    versionPrecios: VERSION_PRECIOS,
+  };
 }
 
 export function validarRegistro(nombre, usuario, contrasena, acepta) {
   if (!nombre.trim() || !usuario.trim() || !contrasena) return 'Rellena todos los campos';
-  if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(usuario.trim())) return 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
-  if (contrasena.length < 8 || !/[0-9]/.test(contrasena)) return 'La contraseña debe tener al menos 8 caracteres y un número';
+  if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(usuario.trim()))
+    return 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
+  if (contrasena.length < 8 || !/[0-9]/.test(contrasena))
+    return 'La contraseña debe tener al menos 8 caracteres y un número';
   if (!acepta.edad) return 'Tienes que tener 14 años o más para registrarte';
   if (!acepta.privacidad) return 'Tienes que aceptar la política de privacidad y las condiciones de uso';
   return null;
@@ -88,7 +95,10 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
 
   useEffect(() => {
     if (!esAdmin) return;
-    nube.api('GET', '/usuarios').then(setLista).catch(() => {});
+    nube
+      .api('GET', '/usuarios')
+      .then(setLista)
+      .catch(() => {});
   }, [esAdmin, usuario && usuario.id]);
 
   async function intentar(fn) {
@@ -113,7 +123,11 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
     return intentar(async () => {
       await nube.registrar(nombreUsuario, contrasena, nombre);
       const ahora = new Date().toISOString();
-      await nube.api('PATCH', '/yo', { nombre: nombre.trim(), idioma, legal: { version: VERSION_LEGAL, fecha: ahora } });
+      await nube.api('PATCH', '/yo', {
+        nombre: nombre.trim(),
+        idioma,
+        legal: { version: VERSION_LEGAL, fecha: ahora },
+      });
       await cargar();
     });
   }
@@ -135,7 +149,8 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
   }
 
   function cambiarContrasena(id, actual, nueva) {
-    if (nueva.length < 8 || !/[0-9]/.test(nueva)) return Promise.resolve('La contraseña nueva debe tener al menos 8 caracteres y un número');
+    if (nueva.length < 8 || !/[0-9]/.test(nueva))
+      return Promise.resolve('La contraseña nueva debe tener al menos 8 caracteres y un número');
     return intentar(() => nube.cambiarContrasena(actual, nueva));
   }
 

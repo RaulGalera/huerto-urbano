@@ -35,7 +35,12 @@ export function crearEntorno() {
     };
     const r = await responder(evento, deps);
     const html = r.headers && String(r.headers['content-type']).startsWith('text/html');
-    return { estado: r.statusCode, cabeceras: r.headers || {}, datos: r.body && !html ? JSON.parse(r.body) : undefined, html: html ? r.body : undefined };
+    return {
+      estado: r.statusCode,
+      cabeceras: r.headers || {},
+      datos: r.body && !html ? JSON.parse(r.body) : undefined,
+      html: html ? r.body : undefined,
+    };
   }
 
   return { almacen, borrados, roles, pedir };

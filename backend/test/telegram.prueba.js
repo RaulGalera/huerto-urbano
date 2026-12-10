@@ -7,7 +7,7 @@ const alarma = JSON.stringify({
   AlarmDescription: 'La Lambda de la API ha fallado',
   NewStateValue: 'ALARM',
   NewStateReason: 'Threshold Crossed',
-  StateChangeTime: '2026-12-03T10:00:00.000+0000'
+  StateChangeTime: '2026-12-03T10:00:00.000+0000',
 });
 
 function falsoEnvio(ok = true) {
@@ -55,6 +55,6 @@ test('si Telegram falla la Lambda falla y no muestra el token', async () => {
   const { enviar } = falsoEnvio(false);
   await assert.rejects(
     crearHandler(enviar, entorno)({ Records: [{ Sns: { Message: 'hola' } }] }),
-    (e) => e.message === 'Telegram respondio 401' && !e.message.includes('abc')
+    (e) => e.message === 'Telegram respondio 401' && !e.message.includes('abc'),
   );
 });

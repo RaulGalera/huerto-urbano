@@ -26,7 +26,9 @@ function Seccion({ icono, titulo, aviso, children }) {
     <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { gap: 8, marginBottom: 6 }]}>
         <Ionicons name={icono} size={20} color={colores.naranja} />
-        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">{titulo}</Text>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
+          {titulo}
+        </Text>
       </View>
       {children}
       {aviso ? <Text style={{ color: aviso.color, marginTop: 12 }}>{aviso.texto}</Text> : null}
@@ -56,7 +58,9 @@ function aNumero(texto) {
 export default function Admin() {
   const { usuarios, usuario, config, guardarConfig, cambiarRol, borrarUsuario, nube } = useCuenta();
   const { datos, reemplazar } = useDatos();
-  const [precios, setPrecios] = useState(() => Object.entries(config.precios).map(([k, v]) => ({ cultivo: k, precio: aTexto(v) })));
+  const [precios, setPrecios] = useState(() =>
+    Object.entries(config.precios).map(([k, v]) => ({ cultivo: k, precio: aTexto(v) })),
+  );
   const [agua, setAgua] = useState(aTexto(config.precioAgua));
   const [impuestos, setImpuestos] = useState(aTexto(config.impuestos));
   const [nuevoCultivo, setNuevoCultivo] = useState('');
@@ -81,7 +85,13 @@ export default function Admin() {
       const suma = (campo) => todos.reduce((a, d) => a + d[campo].length, 0);
       const kilos = todos.reduce((a, d) => a + d.cosechas.reduce((b, c) => b + (Number(c.kilos) || 0), 0), 0);
       const litros = todos.reduce((a, d) => a + sumaLitros(d.riegos, d.parcelas), 0);
-      setStats({ parcelas: suma('parcelas'), siembras: suma('siembras'), kilos, litros, porUsuario: todos.map((d) => d.parcelas.length) });
+      setStats({
+        parcelas: suma('parcelas'),
+        siembras: suma('siembras'),
+        kilos,
+        litros,
+        porUsuario: todos.map((d) => d.parcelas.length),
+      });
     });
     return () => {
       vivo = false;
@@ -132,17 +142,29 @@ export default function Admin() {
     <View style={{ marginTop: 6 }}>
       <View style={[estilos.fila, { gap: 8, marginBottom: 12, marginTop: 6 }]}>
         <Ionicons name="construct" size={22} color={colores.naranja} />
-        <Text style={[estilos.titulo, { marginBottom: 0, fontSize: tam(20) }]} accessibilityRole="header">{t('Modo admin')}</Text>
+        <Text style={[estilos.titulo, { marginBottom: 0, fontSize: tam(20) }]} accessibilityRole="header">
+          {t('Modo admin')}
+        </Text>
       </View>
 
       <Seccion icono="stats-chart" titulo={t('Estadísticas de la app')}>
         {stats ? (
           <>
-            <Text style={estilos.tarjetaTexto}>{t('Usuarios registrados:')} {usuarios.length}</Text>
-            <Text style={estilos.tarjetaTexto}>{t('Parcelas en total:')} {stats.parcelas}</Text>
-            <Text style={estilos.tarjetaTexto}>{t('Siembras en total:')} {stats.siembras}</Text>
-            <Text style={estilos.tarjetaTexto}>{t('Kilos cosechados entre todos:')} {numero(stats.kilos)} kg</Text>
-            <Text style={estilos.tarjetaTexto}>{t('Agua usada entre todos:')} {numero(stats.litros, 0)} L</Text>
+            <Text style={estilos.tarjetaTexto}>
+              {t('Usuarios registrados:')} {usuarios.length}
+            </Text>
+            <Text style={estilos.tarjetaTexto}>
+              {t('Parcelas en total:')} {stats.parcelas}
+            </Text>
+            <Text style={estilos.tarjetaTexto}>
+              {t('Siembras en total:')} {stats.siembras}
+            </Text>
+            <Text style={estilos.tarjetaTexto}>
+              {t('Kilos cosechados entre todos:')} {numero(stats.kilos)} kg
+            </Text>
+            <Text style={estilos.tarjetaTexto}>
+              {t('Agua usada entre todos:')} {numero(stats.litros, 0)} L
+            </Text>
           </>
         ) : (
           <Text style={estilos.tarjetaTexto}>{t('Cargando...')}</Text>
@@ -150,8 +172,14 @@ export default function Admin() {
       </Seccion>
 
       <Seccion icono="pricetags" titulo={t('Precios de mercado (EUR/kg)')} aviso={aviso('precios')}>
-        <Text style={[estilos.tarjetaTexto, { marginBottom: 8 }]}>{t('Se usan para calcular el beneficio de todos los usuarios.')}</Text>
-        <Text style={[estilos.tarjetaTexto, { marginBottom: 8 }]}>{t('Son precios oficiales: el mayorista de Mercamadrid y el de origen del Ministerio de Agricultura. Debajo de cada uno sale su fuente y su fecha. Los marcados como aproximado no salen en esas fuentes.')}</Text>
+        <Text style={[estilos.tarjetaTexto, { marginBottom: 8 }]}>
+          {t('Se usan para calcular el beneficio de todos los usuarios.')}
+        </Text>
+        <Text style={[estilos.tarjetaTexto, { marginBottom: 8 }]}>
+          {t(
+            'Son precios oficiales: el mayorista de Mercamadrid y el de origen del Ministerio de Agricultura. Debajo de cada uno sale su fuente y su fecha. Los marcados como aproximado no salen en esas fuentes.',
+          )}
+        </Text>
         {precios
           .slice()
           .sort((a, b) => a.cultivo.localeCompare(b.cultivo))
@@ -159,32 +187,73 @@ export default function Admin() {
             <View key={p.cultivo} style={[estilos.fila, { gap: 8, marginTop: 6 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ textTransform: 'capitalize', color: colores.texto }}>{nombreCultivo(p.cultivo)}</Text>
-                {textoOrigen(p.cultivo, p.precio) ? <Text style={{ fontSize: tam(12), color: colores.gris }}>{textoOrigen(p.cultivo, p.precio)}</Text> : null}
+                {textoOrigen(p.cultivo, p.precio) ? (
+                  <Text style={{ fontSize: tam(12), color: colores.gris }}>{textoOrigen(p.cultivo, p.precio)}</Text>
+                ) : null}
               </View>
               <TextInput
                 accessibilityLabel={t('Precio') + ' ' + nombreCultivo(p.cultivo)}
                 style={[estilos.input, { width: 90, height: 38, textAlign: 'right' }]}
                 value={p.precio}
                 keyboardType="decimal-pad"
-                onChangeText={(v) => setPrecios(precios.map((x) => (x.cultivo === p.cultivo ? { ...x, precio: v } : x)))}
+                onChangeText={(v) =>
+                  setPrecios(precios.map((x) => (x.cultivo === p.cultivo ? { ...x, precio: v } : x)))
+                }
               />
-              <Pressable hitSlop={8} onPress={() => setPrecios(precios.filter((x) => x.cultivo !== p.cultivo))} accessibilityRole="button" accessibilityLabel={t('Quitar') + ' ' + nombreCultivo(p.cultivo)}>
+              <Pressable
+                hitSlop={8}
+                onPress={() => setPrecios(precios.filter((x) => x.cultivo !== p.cultivo))}
+                accessibilityRole="button"
+                accessibilityLabel={t('Quitar') + ' ' + nombreCultivo(p.cultivo)}
+              >
                 <Ionicons name="close-circle-outline" size={22} color={colores.rojo} />
               </Pressable>
             </View>
           ))}
         <View style={[estilos.fila, { gap: 8, marginTop: 12 }]}>
-          <TextInput accessibilityLabel={t('Nuevo cultivo')} style={[estilos.input, { flex: 1, height: 38 }]} value={nuevoCultivo} onChangeText={setNuevoCultivo} placeholder={t('Nuevo cultivo')} placeholderTextColor={colores.gris} />
-          <TextInput accessibilityLabel="EUR/kg" style={[estilos.input, { width: 90, height: 38, textAlign: 'right' }]} value={nuevoPrecio} onChangeText={setNuevoPrecio} placeholder="EUR/kg" placeholderTextColor={colores.gris} keyboardType="decimal-pad" />
-          <Pressable hitSlop={8} onPress={anadirCultivo} accessibilityRole="button" accessibilityLabel={t('Añadir cultivo')}>
+          <TextInput
+            accessibilityLabel={t('Nuevo cultivo')}
+            style={[estilos.input, { flex: 1, height: 38 }]}
+            value={nuevoCultivo}
+            onChangeText={setNuevoCultivo}
+            placeholder={t('Nuevo cultivo')}
+            placeholderTextColor={colores.gris}
+          />
+          <TextInput
+            accessibilityLabel="EUR/kg"
+            style={[estilos.input, { width: 90, height: 38, textAlign: 'right' }]}
+            value={nuevoPrecio}
+            onChangeText={setNuevoPrecio}
+            placeholder="EUR/kg"
+            placeholderTextColor={colores.gris}
+            keyboardType="decimal-pad"
+          />
+          <Pressable
+            hitSlop={8}
+            onPress={anadirCultivo}
+            accessibilityRole="button"
+            accessibilityLabel={t('Añadir cultivo')}
+          >
             <Ionicons name="add-circle" size={26} color={colores.verde} />
           </Pressable>
         </View>
 
         <Text style={estilos.etiqueta}>{t('Precio del agua (EUR por m3)')}</Text>
-        <TextInput accessibilityLabel={t('Precio del agua (EUR por m3)')} style={estilos.input} value={agua} onChangeText={setAgua} keyboardType="decimal-pad" />
+        <TextInput
+          accessibilityLabel={t('Precio del agua (EUR por m3)')}
+          style={estilos.input}
+          value={agua}
+          onChangeText={setAgua}
+          keyboardType="decimal-pad"
+        />
         <Text style={estilos.etiqueta}>{t('Impuestos sobre el beneficio (%)')}</Text>
-        <TextInput accessibilityLabel={t('Impuestos sobre el beneficio (%)')} style={estilos.input} value={impuestos} onChangeText={setImpuestos} keyboardType="decimal-pad" />
+        <TextInput
+          accessibilityLabel={t('Impuestos sobre el beneficio (%)')}
+          style={estilos.input}
+          value={impuestos}
+          onChangeText={setImpuestos}
+          keyboardType="decimal-pad"
+        />
 
         <Pressable accessibilityRole="button" style={[estilos.boton, { marginTop: 16 }]} onPress={guardarPrecios}>
           <Text style={estilos.botonTexto}>{t('Guardar precios')}</Text>
@@ -202,18 +271,28 @@ export default function Admin() {
                 {u.nombre} {u.id === usuario.id ? t('(tú)') : ''}
               </Text>
               <Text style={estilos.tarjetaTexto}>
-                @{u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} - {stats ? stats.porUsuario[i] : 0} {t('parcelas')}
+                @{u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} - {stats ? stats.porUsuario[i] : 0}{' '}
+                {t('parcelas')}
               </Text>
             </View>
             {u.rol === 'admin' && admins === 1 ? null : (
-              <Pressable accessibilityRole="button"
-                style={{ borderWidth: 1, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 }}
+              <Pressable
+                accessibilityRole="button"
+                style={{
+                  borderWidth: 1,
+                  borderColor: colores.borde,
+                  borderRadius: 14,
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                }}
                 onPress={async () => {
                   const error = await cambiarRol(u.id, u.rol === 'admin' ? 'usuario' : 'admin');
                   avisar('usuarios', t(error || 'Rol cambiado'), !!error);
                 }}
               >
-                <Text style={{ fontSize: tam(12), color: colores.texto }}>{t(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin')}</Text>
+                <Text style={{ fontSize: tam(12), color: colores.texto }}>
+                  {t(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin')}
+                </Text>
               </Pressable>
             )}
             {u.id !== usuario.id ? (
@@ -237,9 +316,12 @@ export default function Admin() {
 
       <Seccion icono="flask" titulo={t('Herramientas')} aviso={aviso('herramientas')}>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 12 }]}>
-          {t('Carga un huerto de ejemplo con temporadas, parcelas, siembras, riegos y cosechas. Viene bien para enseñar la app.')}
+          {t(
+            'Carga un huerto de ejemplo con temporadas, parcelas, siembras, riegos y cosechas. Viene bien para enseñar la app.',
+          )}
         </Text>
-        <Pressable accessibilityRole="button"
+        <Pressable
+          accessibilityRole="button"
           style={[estilos.botonSecundario, estilos.fila, { gap: 8 }]}
           onPress={() =>
             confirmar(t('Se sustituirán tus datos por los de ejemplo. ¿Continuar?'), () => {
@@ -251,7 +333,8 @@ export default function Admin() {
           <Ionicons name="sparkles-outline" size={18} color={colores.texto} />
           <Text style={estilos.botonSecundarioTexto}>{t('Cargar datos de ejemplo')}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button"
+        <Pressable
+          accessibilityRole="button"
           style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]}
           onPress={() =>
             confirmar(t('Se borrarán todos tus datos. ¿Continuar?'), () => {

@@ -16,9 +16,13 @@ const es = [
       'Ubicación: solo se pide cuando pulsas el botón de GPS. Se usa para pedir el tiempo a Open-Meteo, que recibe las coordenadas aproximadas pero no tu nombre. Puedes quitar el permiso en los ajustes del móvil cuando quieras.',
       'Dónde se guardan: en tu dispositivo y, cuando la app use su servidor, en Amazon Web Services (AWS) dentro de la Unión Europea, región de España (eu-south-2). AWS actúa como encargado del tratamiento con su contrato de protección de datos (DPA). La conexión va cifrada (HTTPS) y los datos se guardan cifrados.',
       'Cuánto tiempo: mientras tengas la cuenta. Si la borras, se borran tus datos en el momento, también del servidor. No guardamos copias de seguridad.',
-      'Tus derechos: puedes ver y corregir tus datos (Mi cuenta), descargarlos (Exportar mis datos), borrar la cuenta (Borrar mi cuenta) y oponerte o limitar el tratamiento escribiendo a ' + RESPONSABLE.email + '. Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).',
+      'Tus derechos: puedes ver y corregir tus datos (Mi cuenta), descargarlos (Exportar mis datos), borrar la cuenta (Borrar mi cuenta) y oponerte o limitar el tratamiento escribiendo a ' +
+        RESPONSABLE.email +
+        '. Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).',
       'Menores: hay que tener 14 años o más. Si tienes menos, tienen que registrarte tus padres o tutores.',
-      'Borrado sin la app: escribe a ' + RESPONSABLE.email + ' con el asunto Borrar cuenta y la borramos en menos de un mes.',
+      'Borrado sin la app: escribe a ' +
+        RESPONSABLE.email +
+        ' con el asunto Borrar cuenta y la borramos en menos de un mes.',
     ],
   },
   {
@@ -56,9 +60,13 @@ const en = [
       'Location: only requested when you tap the GPS button. It is used to ask Open-Meteo for the weather, which receives approximate coordinates but not your name. You can remove the permission in your phone settings at any time.',
       'Where it is stored: on your device and, when the app uses its server, on Amazon Web Services (AWS) inside the European Union, Spain region (eu-south-2). AWS acts as data processor under its data processing addendum (DPA). The connection is encrypted (HTTPS) and data is stored encrypted.',
       'How long: while you keep your account. If you delete it, your data is deleted at once, on the server too. We do not keep backups.',
-      'Your rights: you can see and fix your data (My account), download it (Export my data), delete the account (Delete my account) and object or limit processing by writing to ' + RESPONSABLE.email + '. You can complain to the Spanish Data Protection Agency (www.aepd.es).',
+      'Your rights: you can see and fix your data (My account), download it (Export my data), delete the account (Delete my account) and object or limit processing by writing to ' +
+        RESPONSABLE.email +
+        '. You can complain to the Spanish Data Protection Agency (www.aepd.es).',
       'Minors: you must be 14 or older. If you are younger, your parents or guardians must sign you up.',
-      'Delete without the app: write to ' + RESPONSABLE.email + ' with the subject Delete account and we will delete it within one month.',
+      'Delete without the app: write to ' +
+        RESPONSABLE.email +
+        ' with the subject Delete account and we will delete it within one month.',
     ],
   },
   {

@@ -48,7 +48,10 @@ async function llamar(pedir, url, opciones) {
 async function cognito(accion, cuerpo, { config, pedir }, errores = {}) {
   const { r, datos } = await llamar(pedir, 'https://cognito-idp.' + config.region + '.amazonaws.com/', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-amz-json-1.1', 'X-Amz-Target': 'AWSCognitoIdentityProviderService.' + accion },
+    headers: {
+      'Content-Type': 'application/x-amz-json-1.1',
+      'X-Amz-Target': 'AWSCognitoIdentityProviderService.' + accion,
+    },
     body: JSON.stringify(accion === 'ChangePassword' ? cuerpo : { ClientId: config.cliente, ...cuerpo }),
   });
   if (!r.ok) {
@@ -67,24 +70,42 @@ function sesionDe(resultado, ahora, refresco) {
   };
 }
 
-export function crearNube({ config = NUBE, pedir = (u, o) => fetch(u, o), leerSesion, guardarSesion, ahora = () => Date.now() }) {
+export function crearNube({
+  config = NUBE,
+  pedir = (u, o) => fetch(u, o),
+  leerSesion,
+  guardarSesion,
+  ahora = () => Date.now(),
+}) {
   const deps = { config, pedir };
 
   async function entrar(usuario, contrasena) {
-    const d = await cognito('InitiateAuth', { AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: usuario.trim(), PASSWORD: contrasena } }, deps);
+    const d = await cognito(
+      'InitiateAuth',
+      { AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: usuario.trim(), PASSWORD: contrasena } },
+      deps,
+    );
     const sesion = sesionDe(d.AuthenticationResult, ahora());
     await guardarSesion(sesion);
     return sesion;
   }
 
   async function registrar(usuario, contrasena, nombre) {
-    await cognito('SignUp', { Username: usuario.trim(), Password: contrasena, UserAttributes: [{ Name: 'name', Value: nombre.trim() }] }, deps);
+    await cognito(
+      'SignUp',
+      { Username: usuario.trim(), Password: contrasena, UserAttributes: [{ Name: 'name', Value: nombre.trim() }] },
+      deps,
+    );
     return entrar(usuario, contrasena);
   }
 
   async function refrescar(sesion) {
     try {
-      const d = await cognito('InitiateAuth', { AuthFlow: 'REFRESH_TOKEN_AUTH', AuthParameters: { REFRESH_TOKEN: sesion.refresco } }, deps);
+      const d = await cognito(
+        'InitiateAuth',
+        { AuthFlow: 'REFRESH_TOKEN_AUTH', AuthParameters: { REFRESH_TOKEN: sesion.refresco } },
+        deps,
+      );
       const nueva = sesionDe(d.AuthenticationResult, ahora(), sesion.refresco);
       await guardarSesion(nueva);
       return nueva;
@@ -98,17 +119,27 @@ export function crearNube({ config = NUBE, pedir = (u, o) => fetch(u, o), leerSe
   }
 
   async function comprobar(usuario, contrasena) {
-    await cognito('InitiateAuth', { AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: usuario, PASSWORD: contrasena } }, deps, { NotAuthorizedException: 'La contraseña actual no es correcta' });
+    await cognito(
+      'InitiateAuth',
+      { AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: usuario, PASSWORD: contrasena } },
+      deps,
+      { NotAuthorizedException: 'La contraseña actual no es correcta' },
+    );
   }
 
   async function cambiarContrasena(actual, nueva) {
     let sesion = await leerSesion();
     if (!sesion) throw new ErrorNube('Tienes que iniciar sesión', 401);
     if (sesion.caduca - MARGEN < ahora()) sesion = await refrescar(sesion);
-    await cognito('ChangePassword', { AccessToken: sesion.acceso, PreviousPassword: actual, ProposedPassword: nueva }, deps, {
-      NotAuthorizedException: 'La contraseña actual no es correcta',
-      InvalidPasswordException: 'La contraseña nueva debe tener al menos 8 caracteres y un número',
-    });
+    await cognito(
+      'ChangePassword',
+      { AccessToken: sesion.acceso, PreviousPassword: actual, ProposedPassword: nueva },
+      deps,
+      {
+        NotAuthorizedException: 'La contraseña actual no es correcta',
+        InvalidPasswordException: 'La contraseña nueva debe tener al menos 8 caracteres y un número',
+      },
+    );
   }
 
   async function salir() {

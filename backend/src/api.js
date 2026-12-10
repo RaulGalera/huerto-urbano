@@ -1,7 +1,15 @@
 import { litrosDe } from './litros.js';
 import { Fallo } from './fallo.js';
 import { paginaBorrar } from './pagina-borrar.js';
-import { TIPOS, esId, validarAjustes, validarConfig, validarElemento, validarImportacion, validarPerfil } from './validar.js';
+import {
+  TIPOS,
+  esId,
+  validarAjustes,
+  validarConfig,
+  validarElemento,
+  validarImportacion,
+  validarPerfil,
+} from './validar.js';
 
 const CONFIG = 'CONFIG';
 const MAX_CUERPO = 1000000;
@@ -10,11 +18,19 @@ function pkDe(sub) {
   return 'U#' + sub;
 }
 
-const SEGURIDAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store' };
+const SEGURIDAD = {
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'cache-control': 'no-store',
+};
 
 function respuesta(estado, cuerpo) {
   if (cuerpo === undefined) return { statusCode: estado, headers: { ...SEGURIDAD } };
-  return { statusCode: estado, headers: { ...SEGURIDAD, 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) };
+  return {
+    statusCode: estado,
+    headers: { ...SEGURIDAD, 'content-type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  };
 }
 
 function trozos(ruta) {
@@ -60,15 +76,29 @@ function leerCuerpo(evento) {
 function gruposDe(claims) {
   const g = claims['cognito:groups'];
   if (Array.isArray(g)) return g;
-  if (typeof g === 'string') return g.replace(/[[\]]/g, '').split(/[\s,]+/).filter(Boolean);
+  if (typeof g === 'string')
+    return g
+      .replace(/[[\]]/g, '')
+      .split(/[\s,]+/)
+      .filter(Boolean);
   return [];
 }
 
 function quienEs(evento) {
-  const claims = evento.requestContext && evento.requestContext.authorizer && evento.requestContext.authorizer.jwt && evento.requestContext.authorizer.jwt.claims;
+  const claims =
+    evento.requestContext &&
+    evento.requestContext.authorizer &&
+    evento.requestContext.authorizer.jwt &&
+    evento.requestContext.authorizer.jwt.claims;
   if (!claims || !claims.sub) throw new Fallo(401, 'Falta iniciar sesión');
   const usuario = claims['cognito:username'] || claims.username || claims.sub;
-  return { sub: claims.sub, pk: pkDe(claims.sub), usuario, nombre: claims.name, admin: gruposDe(claims).includes('admin') };
+  return {
+    sub: claims.sub,
+    pk: pkDe(claims.sub),
+    usuario,
+    nombre: claims.name,
+    admin: gruposDe(claims).includes('admin'),
+  };
 }
 
 function soloAdmin(yo) {
@@ -107,7 +137,9 @@ async function perfilDe(yo, almacen, ahora) {
   const guardado = await almacen.leer(yo.pk, 'PERFIL');
   const rol = yo.admin ? 'admin' : 'usuario';
   if (guardado && guardado.rol === rol) return guardado;
-  const perfil = guardado ? { ...guardado, rol } : { usuario: yo.usuario, nombre: yo.nombre || yo.usuario, rol, creado: ahora() };
+  const perfil = guardado
+    ? { ...guardado, rol }
+    : { usuario: yo.usuario, nombre: yo.nombre || yo.usuario, rol, creado: ahora() };
   await almacen.escribir(yo.pk, 'PERFIL', perfil);
   return perfil;
 }
@@ -119,7 +151,10 @@ async function quedaOtroAdmin(almacen, pk) {
 
 async function borrarTodo(almacen, pk) {
   const filas = await almacen.leerTodo(pk);
-  await almacen.borrarVarios(pk, filas.map((f) => f.sk));
+  await almacen.borrarVarios(
+    pk,
+    filas.map((f) => f.sk),
+  );
 }
 
 async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
@@ -132,7 +167,10 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
         ...SEGURIDAD,
         'content-type': 'text/html; charset=utf-8',
         'x-frame-options': 'DENY',
-        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://cognito-idp." + cognito.region + ".amazonaws.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        'content-security-policy':
+          "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://cognito-idp." +
+          cognito.region +
+          ".amazonaws.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       },
       body: paginaBorrar(cognito),
     };
@@ -152,7 +190,8 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
       return respuesta(200, { id: yo.sub, ...perfil });
     }
     if (metodo === 'DELETE') {
-      if (yo.admin && !(await quedaOtroAdmin(almacen, yo.pk))) throw new Fallo(409, 'Tiene que quedar al menos un administrador');
+      if (yo.admin && !(await quedaOtroAdmin(almacen, yo.pk)))
+        throw new Fallo(409, 'Tiene que quedar al menos un administrador');
       await borrarTodo(almacen, yo.pk);
       await cuentas.borrar(yo.usuario);
       return respuesta(204);
@@ -172,7 +211,10 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
   if (a === 'importar' && !b && metodo === 'POST') {
     const { elementos, ajustes } = validarImportacion(cuerpo());
     const antes = (await almacen.leerTodo(yo.pk)).filter((f) => f.sk !== 'PERFIL' && (ajustes || f.sk !== 'AJUSTES'));
-    await almacen.borrarVarios(yo.pk, antes.map((f) => f.sk));
+    await almacen.borrarVarios(
+      yo.pk,
+      antes.map((f) => f.sk),
+    );
     const filas = elementos.map((e) => ({ sk: e.tipo + '#' + e.id, datos: e.datos }));
     if (ajustes) filas.push({ sk: 'AJUSTES', datos: ajustes });
     await almacen.escribirVarios(yo.pk, filas);
@@ -198,7 +240,10 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
     soloAdmin(yo);
     if (!b && metodo === 'GET') {
       const perfiles = await almacen.leerPerfiles();
-      return respuesta(200, perfiles.map((p) => ({ id: p.pk.slice(2), ...p.datos })));
+      return respuesta(
+        200,
+        perfiles.map((p) => ({ id: p.pk.slice(2), ...p.datos })),
+      );
     }
     if (b) {
       const pk = pkDe(b);
@@ -225,7 +270,10 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
   if (TIPOS.includes(a) && !c) {
     if (!b && metodo === 'GET') {
       const filas = await almacen.leerTodo(yo.pk);
-      return respuesta(200, filas.filter((f) => f.sk.startsWith(a + '#')).map((f) => f.datos));
+      return respuesta(
+        200,
+        filas.filter((f) => f.sk.startsWith(a + '#')).map((f) => f.datos),
+      );
     }
     if (!b && metodo === 'POST') {
       const datos = cuerpo();
@@ -241,7 +289,8 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
     if (b && metodo === 'PUT') {
       if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
       const datos = cuerpo();
-      if (datos && datos.id !== undefined && datos.id !== b) throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
+      if (datos && datos.id !== undefined && datos.id !== b)
+        throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
       const elemento = { id: b, ...validarElemento(a, datos) };
       await almacen.escribir(yo.pk, a + '#' + b, elemento);
       return respuesta(200, elemento);

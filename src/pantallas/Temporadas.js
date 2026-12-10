@@ -12,9 +12,19 @@ export default function Temporadas() {
 
   function balance(tem) {
     const ids = datos.siembras.filter((s) => s.temporadaId === tem.id).map((s) => s.id);
-    const kilos = datos.cosechas.filter((c) => ids.includes(c.siembraId)).reduce((a, c) => a + (Number(c.kilos) || 0), 0);
+    const kilos = datos.cosechas
+      .filter((c) => ids.includes(c.siembraId))
+      .reduce((a, c) => a + (Number(c.kilos) || 0), 0);
     if (!ids.length) return null;
-    return ids.length + ' ' + t(ids.length === 1 ? 'siembra' : 'siembras') + ' - ' + numero(kilos) + ' kg - ' + euros(calcularBeneficio(datos, config, tem).beneficio);
+    return (
+      ids.length +
+      ' ' +
+      t(ids.length === 1 ? 'siembra' : 'siembras') +
+      ' - ' +
+      numero(kilos) +
+      ' kg - ' +
+      euros(calcularBeneficio(datos, config, tem).beneficio)
+    );
   }
   const f = hoy();
   const campos = [

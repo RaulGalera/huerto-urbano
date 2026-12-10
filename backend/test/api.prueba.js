@@ -14,8 +14,20 @@ test('el perfil se crea la primera vez y se puede cambiar', async () => {
   const { pedir } = crearEntorno();
   const r = await pedir('GET', '/yo');
   assert.equal(r.estado, 200);
-  assert.deepEqual(r.datos, { id: 'ana', usuario: 'ana', nombre: 'ana', rol: 'usuario', creado: '2026-12-01T10:00:00.000Z' });
-  const c = await pedir('PATCH', '/yo', { nombre: ' Ana ', idioma: 'en', tema: 'oscuro', texto: 'grande', avisos: true });
+  assert.deepEqual(r.datos, {
+    id: 'ana',
+    usuario: 'ana',
+    nombre: 'ana',
+    rol: 'usuario',
+    creado: '2026-12-01T10:00:00.000Z',
+  });
+  const c = await pedir('PATCH', '/yo', {
+    nombre: ' Ana ',
+    idioma: 'en',
+    tema: 'oscuro',
+    texto: 'grande',
+    avisos: true,
+  });
   assert.equal(c.estado, 200);
   assert.equal(c.datos.nombre, 'Ana');
   assert.equal(c.datos.idioma, 'en');
@@ -69,18 +81,42 @@ test('borrar una parcela borra sus siembras, riegos y cosechas', async () => {
   await pedir('POST', '/temporadas', { id: 't1', nombre: 'Primavera', inicio: '2026-03-01', fin: '2026-06-30' });
   await pedir('POST', '/parcelas', { id: 'p1', nombre: 'Uno' });
   await pedir('POST', '/parcelas', { id: 'p2', nombre: 'Dos' });
-  await pedir('POST', '/siembras', { id: 's1', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-03-10' });
-  await pedir('POST', '/siembras', { id: 's2', cultivo: 'Lechuga', parcelaId: 'p2', temporadaId: 't1', fecha: '2026-03-10' });
+  await pedir('POST', '/siembras', {
+    id: 's1',
+    cultivo: 'Tomate',
+    parcelaId: 'p1',
+    temporadaId: 't1',
+    fecha: '2026-03-10',
+  });
+  await pedir('POST', '/siembras', {
+    id: 's2',
+    cultivo: 'Lechuga',
+    parcelaId: 'p2',
+    temporadaId: 't1',
+    fecha: '2026-03-10',
+  });
   await pedir('POST', '/riegos', { id: 'r1', parcelaId: 'p1', fecha: '2026-03-11', litros: 5 });
   await pedir('POST', '/riegos', { id: 'r2', parcelaId: 'p2', fecha: '2026-03-11', litros: 5 });
   await pedir('POST', '/cosechas', { id: 'c1', siembraId: 's1', fecha: '2026-05-01', kilos: 2 });
   await pedir('POST', '/cosechas', { id: 'c2', siembraId: 's2', fecha: '2026-05-01', kilos: 1 });
   await pedir('DELETE', '/parcelas/p1');
   const d = (await pedir('GET', '/yo/datos')).datos;
-  assert.deepEqual(d.parcelas.map((x) => x.id), ['p2']);
-  assert.deepEqual(d.siembras.map((x) => x.id), ['s2']);
-  assert.deepEqual(d.riegos.map((x) => x.id), ['r2']);
-  assert.deepEqual(d.cosechas.map((x) => x.id), ['c2']);
+  assert.deepEqual(
+    d.parcelas.map((x) => x.id),
+    ['p2'],
+  );
+  assert.deepEqual(
+    d.siembras.map((x) => x.id),
+    ['s2'],
+  );
+  assert.deepEqual(
+    d.riegos.map((x) => x.id),
+    ['r2'],
+  );
+  assert.deepEqual(
+    d.cosechas.map((x) => x.id),
+    ['c2'],
+  );
   await pedir('DELETE', '/temporadas/t1');
   const d2 = (await pedir('GET', '/yo/datos')).datos;
   assert.equal(d2.siembras.length, 0);
@@ -94,7 +130,9 @@ test('importar sustituye los datos y exportar los devuelve', async () => {
   const local = {
     temporadas: [{ id: 't1', nombre: 'Primavera', inicio: '2026-03-01', fin: '2026-06-30' }],
     parcelas: [{ id: 'p1', nombre: 'Uno', metros: 2, notas: '' }],
-    siembras: [{ id: 's1', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-03-10', cantidad: 4, notas: '' }],
+    siembras: [
+      { id: 's1', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-03-10', cantidad: 4, notas: '' },
+    ],
     riegos: [{ id: 'r1', parcelaId: 'p1', fecha: '2026-03-11', litros: 5, metodo: 'Goteo' }],
     cosechas: [{ id: 'c1', siembraId: 's1', fecha: '2026-05-01', kilos: 2.5, notas: '' }],
     ajustes: { ciudad: { nombre: 'Madrid', latitud: 40.4, longitud: -3.7 }, lluvias: { '2026-11-30': 6 } },
@@ -113,7 +151,17 @@ test('importar rechaza datos malos sin tocar nada', async () => {
   const { pedir } = crearEntorno();
   await pedir('POST', '/parcelas', { id: 'p0', nombre: 'Cero' });
   assert.equal((await pedir('POST', '/importar', { parcelas: [{ nombre: 'Sin id' }] })).estado, 400);
-  assert.equal((await pedir('POST', '/importar', { parcelas: [{ id: 'a', nombre: 'A' }, { id: 'a', nombre: 'B' }] })).estado, 400);
+  assert.equal(
+    (
+      await pedir('POST', '/importar', {
+        parcelas: [
+          { id: 'a', nombre: 'A' },
+          { id: 'a', nombre: 'B' },
+        ],
+      })
+    ).estado,
+    400,
+  );
   assert.equal((await pedir('POST', '/importar', { otra: [] })).estado, 400);
   assert.equal((await pedir('GET', '/parcelas')).datos.length, 1);
 });
@@ -130,9 +178,16 @@ test('la configuracion la cambia solo el admin', async () => {
   const { pedir } = crearEntorno();
   const config = { precioAgua: 2, impuestos: 0, precios: { tomate: 2.2 }, versionPrecios: 2 };
   assert.equal((await pedir('PUT', '/config', config)).estado, 403);
-  assert.equal((await pedir('PUT', '/config', config, { sub: 'jefe', usuario: 'jefe', grupos: '[admin]' })).estado, 200);
+  assert.equal(
+    (await pedir('PUT', '/config', config, { sub: 'jefe', usuario: 'jefe', grupos: '[admin]' })).estado,
+    200,
+  );
   assert.deepEqual((await pedir('GET', '/config')).datos, config);
-  assert.equal((await pedir('PUT', '/config', { precios: { tomate: -1 } }, { sub: 'jefe', usuario: 'jefe', grupos: ['admin'] })).estado, 400);
+  assert.equal(
+    (await pedir('PUT', '/config', { precios: { tomate: -1 } }, { sub: 'jefe', usuario: 'jefe', grupos: ['admin'] }))
+      .estado,
+    400,
+  );
 });
 
 test('el admin lista usuarios, cambia roles y borra', async () => {
@@ -202,15 +257,40 @@ test('las estadisticas suman los datos de todos y son solo para el admin', async
   await pedir('POST', '/parcelas', { id: 'p2', nombre: 'Dos' }, admin);
   assert.equal((await pedir('GET', '/estadisticas')).estado, 403);
   const r = await pedir('GET', '/estadisticas', undefined, admin);
-  assert.deepEqual(r.datos, { usuarios: 2, parcelas: 2, siembras: 0, kilos: 2.5, litros: 5, porUsuario: { ana: 1, jefe: 1 } });
+  assert.deepEqual(r.datos, {
+    usuarios: 2,
+    parcelas: 2,
+    siembras: 0,
+    kilos: 2.5,
+    litros: 5,
+    porUsuario: { ana: 1, jefe: 1 },
+  });
 });
 
 test('las estadisticas calculan los litros con los minutos y la parcela', async () => {
   const { pedir } = crearEntorno();
   const admin = { sub: 'jefe', usuario: 'jefe', grupos: ['admin'] };
-  await pedir('POST', '/parcelas', { id: 'p1', nombre: 'Uno', caudal: 10, goteros: 6, litrosGotero: 2, goteoAuto: 'si', goteoMinutos: 30, goteoDesde: '2026-03-01', gastos: 20, gastosCada: 'anio' });
+  await pedir('POST', '/parcelas', {
+    id: 'p1',
+    nombre: 'Uno',
+    caudal: 10,
+    goteros: 6,
+    litrosGotero: 2,
+    goteoAuto: 'si',
+    goteoMinutos: 30,
+    goteoDesde: '2026-03-01',
+    gastos: 20,
+    gastosCada: 'anio',
+  });
   await pedir('POST', '/riegos', { id: 'r1', parcelaId: 'p1', fecha: '2026-03-11', metodo: 'Manguera', minutos: 4 });
-  await pedir('POST', '/riegos', { id: 'r2', parcelaId: 'p1', fecha: '2026-03-12', metodo: 'Goteo', minutos: 30, auto: 'si' });
+  await pedir('POST', '/riegos', {
+    id: 'r2',
+    parcelaId: 'p1',
+    fecha: '2026-03-12',
+    metodo: 'Goteo',
+    minutos: 30,
+    auto: 'si',
+  });
   await pedir('POST', '/riegos', { id: 'r3', parcelaId: 'p1', fecha: '2026-03-13', metodo: 'Regadera', regaderas: 2 });
   const r = await pedir('GET', '/estadisticas', undefined, admin);
   assert.equal(r.datos.litros, 40 + 6 + 20);
@@ -218,8 +298,33 @@ test('las estadisticas calculan los litros con los minutos y la parcela', async 
 
 test('los campos nuevos de cosechas y parcelas se validan', async () => {
   const { pedir } = crearEntorno();
-  assert.equal((await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 2, destino: 'venta', precioVenta: 3 })).estado, 201);
-  assert.equal((await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 2, destino: 'regalo' })).estado, 400);
+  assert.equal(
+    (
+      await pedir('POST', '/cosechas', {
+        siembraId: 's1',
+        fecha: '2026-05-01',
+        kilos: 2,
+        destino: 'venta',
+        precioVenta: 3,
+      })
+    ).estado,
+    201,
+  );
+  assert.equal(
+    (await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 2, destino: 'regalo' })).estado,
+    400,
+  );
   assert.equal((await pedir('POST', '/parcelas', { nombre: 'Uno', gastos: 5, gastosCada: 'semana' })).estado, 400);
-  assert.equal((await pedir('POST', '/parcelas', { nombre: 'Uno', gastos: 5, gastosCada: 'unico', gastosFecha: '2026-02-01', impuestos: 21 })).estado, 201);
+  assert.equal(
+    (
+      await pedir('POST', '/parcelas', {
+        nombre: 'Uno',
+        gastos: 5,
+        gastosCada: 'unico',
+        gastosFecha: '2026-02-01',
+        impuestos: 21,
+      })
+    ).estado,
+    201,
+  );
 });

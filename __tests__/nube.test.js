@@ -36,7 +36,11 @@ test('entrar guarda la sesion y la API lleva el token', async () => {
   const m = montar([respuesta(200, tokens), respuesta(200, [{ id: 'p1' }])]);
   await m.nube.entrar(' ana ', 'clave123');
   expect(m.llamadas[0].headers['X-Amz-Target']).toBe('AWSCognitoIdentityProviderService.InitiateAuth');
-  expect(m.llamadas[0].body).toEqual({ ClientId: 'c1', AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: 'ana', PASSWORD: 'clave123' } });
+  expect(m.llamadas[0].body).toEqual({
+    ClientId: 'c1',
+    AuthFlow: 'USER_PASSWORD_AUTH',
+    AuthParameters: { USERNAME: 'ana', PASSWORD: 'clave123' },
+  });
   expect(m.sesion()).toEqual({ token: 'id1', acceso: 'a1', refresco: 'r1', caduca: 1000000 + 3600000 });
   expect(await m.nube.api('GET', '/parcelas')).toEqual([{ id: 'p1' }]);
   expect(m.llamadas[1].url).toBe('https://api.ejemplo/parcelas');
@@ -44,7 +48,10 @@ test('entrar guarda la sesion y la API lleva el token', async () => {
 });
 
 test('traduce los errores de Cognito', async () => {
-  const m = montar([respuesta(400, { __type: 'NotAuthorizedException' }), respuesta(400, { __type: 'UsernameExistsException' })]);
+  const m = montar([
+    respuesta(400, { __type: 'NotAuthorizedException' }),
+    respuesta(400, { __type: 'UsernameExistsException' }),
+  ]);
   await expect(m.nube.entrar('ana', 'mal')).rejects.toThrow('Usuario o contraseña incorrectos');
   await expect(m.nube.registrar('ana', 'clave123', 'Ana')).rejects.toThrow('Ese usuario ya existe');
 });
@@ -57,7 +64,10 @@ test('registrar crea la cuenta y entra', async () => {
 });
 
 test('renueva el token si esta a punto de caducar', async () => {
-  const m = montar([respuesta(200, { AuthenticationResult: { IdToken: 'id2', ExpiresIn: 3600 } }), respuesta(200, {})], { token: 'id1', refresco: 'r1', caduca: 1000000 + 30000 });
+  const m = montar(
+    [respuesta(200, { AuthenticationResult: { IdToken: 'id2', ExpiresIn: 3600 } }), respuesta(200, {})],
+    { token: 'id1', refresco: 'r1', caduca: 1000000 + 30000 },
+  );
   await m.nube.api('PUT', '/ajustes', { a: 1 });
   expect(m.llamadas[0].body.AuthFlow).toBe('REFRESH_TOKEN_AUTH');
   expect(m.llamadas[1].headers.Authorization).toBe('id2');
@@ -66,7 +76,10 @@ test('renueva el token si esta a punto de caducar', async () => {
 });
 
 test('si la API dice 401 renueva y repite una vez', async () => {
-  const m = montar([respuesta(401, {}), respuesta(200, { AuthenticationResult: { IdToken: 'id2', ExpiresIn: 3600 } }), respuesta(204)], { token: 'id1', refresco: 'r1', caduca: 9e12 });
+  const m = montar(
+    [respuesta(401, {}), respuesta(200, { AuthenticationResult: { IdToken: 'id2', ExpiresIn: 3600 } }), respuesta(204)],
+    { token: 'id1', refresco: 'r1', caduca: 9e12 },
+  );
   expect(await m.nube.api('DELETE', '/parcelas/p1')).toBe(null);
   expect(m.llamadas).toHaveLength(3);
 });
@@ -78,7 +91,11 @@ test('si el refresco ya no vale cierra la sesion', async () => {
 });
 
 test('errores de la API y sin conexion', async () => {
-  const m = montar([respuesta(400, { error: 'Falta nombre' }), new Error('red')], { token: 'id1', refresco: 'r1', caduca: 9e12 });
+  const m = montar([respuesta(400, { error: 'Falta nombre' }), new Error('red')], {
+    token: 'id1',
+    refresco: 'r1',
+    caduca: 9e12,
+  });
   await expect(m.nube.api('POST', '/parcelas', {})).rejects.toThrow('Falta nombre');
   await expect(m.nube.api('GET', '/yo')).rejects.toThrow('No hay conexión con el servidor');
 });
@@ -97,11 +114,20 @@ test('salir borra la sesion aunque falle la red', async () => {
 });
 
 test('cambiar la contrasena usa el token de acceso y no manda el cliente', async () => {
-  const m = montar([respuesta(400, { __type: 'NotAuthorizedException' }), respuesta(200, {})], { token: 'id1', acceso: 'a1', refresco: 'r1', caduca: 9e12 });
+  const m = montar([respuesta(400, { __type: 'NotAuthorizedException' }), respuesta(200, {})], {
+    token: 'id1',
+    acceso: 'a1',
+    refresco: 'r1',
+    caduca: 9e12,
+  });
   await expect(m.nube.cambiarContrasena('mal', 'nueva1234')).rejects.toThrow('La contraseña actual no es correcta');
   await m.nube.cambiarContrasena('bien1234', 'nueva1234');
   expect(m.llamadas[1].headers['X-Amz-Target']).toBe('AWSCognitoIdentityProviderService.ChangePassword');
-  expect(m.llamadas[1].body).toEqual({ AccessToken: 'a1', PreviousPassword: 'bien1234', ProposedPassword: 'nueva1234' });
+  expect(m.llamadas[1].body).toEqual({
+    AccessToken: 'a1',
+    PreviousPassword: 'bien1234',
+    ProposedPassword: 'nueva1234',
+  });
 });
 
 test('comprobar la contrasena', async () => {

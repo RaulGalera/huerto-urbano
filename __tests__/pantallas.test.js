@@ -26,7 +26,9 @@ jest.mock('expo-notifications', () => ({
   requestPermissionsAsync: jest.fn(async () => ({ granted: true })),
   scheduleNotificationAsync: jest.fn(),
 }));
-jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 
 const datos = {
   temporadas: [{ id: 't1', nombre: 'Primavera', inicio: '2026-03-01', fin: '2026-06-30' }],
@@ -79,7 +81,16 @@ describe('Gráficas', () => {
 
 test('Chips avisa de la opcion pulsada', async () => {
   const onCambiar = jest.fn();
-  await render(<Chips opciones={[{ id: 'a', texto: 'Uno' }, { id: 'b', texto: 'Dos' }]} valor="a" onCambiar={onCambiar} />);
+  await render(
+    <Chips
+      opciones={[
+        { id: 'a', texto: 'Uno' },
+        { id: 'b', texto: 'Dos' },
+      ]}
+      valor="a"
+      onCambiar={onCambiar}
+    />,
+  );
   await fireEvent.press(screen.getByText('Dos'));
   expect(onCambiar).toHaveBeenCalledWith('b');
 });
@@ -94,13 +105,31 @@ test('Casilla cambia de estado', async () => {
 });
 
 describe('Filtros', () => {
-  const filtros = [{ clave: 'parcela', titulo: 'Parcela', opciones: [{ id: 'p1', texto: 'Bancal 1' }, { id: 'p2', texto: 'Bancal 2' }] }];
+  const filtros = [
+    {
+      clave: 'parcela',
+      titulo: 'Parcela',
+      opciones: [
+        { id: 'p1', texto: 'Bancal 1' },
+        { id: 'p2', texto: 'Bancal 2' },
+      ],
+    },
+  ];
 
   test('el panel cambia, limpia y cierra', async () => {
     const onCambiar = jest.fn();
     const onLimpiar = jest.fn();
     const onCerrar = jest.fn();
-    await render(<PanelFiltros filtros={filtros} valores={{ parcela: 'todas' }} total={3} onCambiar={onCambiar} onLimpiar={onLimpiar} onCerrar={onCerrar} />);
+    await render(
+      <PanelFiltros
+        filtros={filtros}
+        valores={{ parcela: 'todas' }}
+        total={3}
+        onCambiar={onCambiar}
+        onLimpiar={onLimpiar}
+        onCerrar={onCerrar}
+      />,
+    );
     await fireEvent.press(screen.getByText('Bancal 2'));
     expect(onCambiar).toHaveBeenCalledWith('parcela', 'p2');
     await fireEvent.press(screen.getByText('Limpiar'));
@@ -121,7 +150,10 @@ test('el resumen compara la temporada con la anterior', async () => {
   const dos = {
     ...datos,
     temporadas: [...datos.temporadas, { id: 't2', nombre: 'Otono', inicio: '2026-09-01', fin: '2026-12-31' }],
-    siembras: [...datos.siembras, { id: 's2', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't2', fecha: '2026-09-10' }],
+    siembras: [
+      ...datos.siembras,
+      { id: 's2', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't2', fecha: '2026-09-10' },
+    ],
     cosechas: [...datos.cosechas, { id: 'c2', siembraId: 's2', fecha: '2026-11-01', kilos: '6' }],
   };
   const otono = dos.temporadas.find((x) => x.id === 't2');
@@ -154,7 +186,11 @@ describe('Login', () => {
   }
 
   test('no deja entrar con una contrasena mala', async () => {
-    await render(<CuentaProvider><Prueba /></CuentaProvider>);
+    await render(
+      <CuentaProvider>
+        <Prueba />
+      </CuentaProvider>,
+    );
     await screen.findByText('Entrar');
     await escribir('Usuario', 'admin');
     await escribir('Contraseña', 'mala123');
@@ -163,7 +199,11 @@ describe('Login', () => {
   });
 
   test('el admin inicial puede entrar', async () => {
-    await render(<CuentaProvider><Prueba /></CuentaProvider>);
+    await render(
+      <CuentaProvider>
+        <Prueba />
+      </CuentaProvider>,
+    );
     await screen.findByText('Entrar');
     await escribir('Usuario', 'admin');
     await escribir('Contraseña', 'admin123');
@@ -172,7 +212,11 @@ describe('Login', () => {
   });
 
   test('se entra pulsando Intro en la contrasena', async () => {
-    await render(<CuentaProvider><Prueba /></CuentaProvider>);
+    await render(
+      <CuentaProvider>
+        <Prueba />
+      </CuentaProvider>,
+    );
     await screen.findByText('Entrar');
     await escribir('Usuario', 'admin');
     await escribir('Contraseña', 'admin123');
@@ -181,7 +225,11 @@ describe('Login', () => {
   });
 
   test('el registro pide la edad y aceptar la privacidad', async () => {
-    await render(<CuentaProvider><Prueba /></CuentaProvider>);
+    await render(
+      <CuentaProvider>
+        <Prueba />
+      </CuentaProvider>,
+    );
     await fireEvent.press(await screen.findByText('No tengo cuenta, quiero registrarme'));
     await escribir('Nombre', 'Ana');
     await escribir('Usuario', 'ana');
@@ -211,7 +259,11 @@ describe('Avisos de riego en Mi cuenta', () => {
   }
 
   test('se activan pidiendo permiso y se puede probar un aviso', async () => {
-    await render(<CuentaProvider><Prueba /></CuentaProvider>);
+    await render(
+      <CuentaProvider>
+        <Prueba />
+      </CuentaProvider>,
+    );
     await screen.findByText('Entrar');
     await fireEvent.changeText(screen.getByLabelText('Usuario'), 'admin');
     await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'admin123');
@@ -228,7 +280,16 @@ describe('Avisos de riego en Mi cuenta', () => {
 
 test('Formulario muestra los consejos segun lo que se escribe', async () => {
   const ayuda = (v) => (v.cultivo === 'Tomate' ? [{ tono: 'mal', texto: 'Se lleva mal con Patata' }] : []);
-  await render(<Formulario titulo="Nueva siembra" campos={[{ clave: 'cultivo', etiqueta: 'Cultivo', tipo: 'texto' }]} inicial={{ cultivo: '' }} ayuda={ayuda} onGuardar={() => {}} onCerrar={() => {}} />);
+  await render(
+    <Formulario
+      titulo="Nueva siembra"
+      campos={[{ clave: 'cultivo', etiqueta: 'Cultivo', tipo: 'texto' }]}
+      inicial={{ cultivo: '' }}
+      ayuda={ayuda}
+      onGuardar={() => {}}
+      onCerrar={() => {}}
+    />,
+  );
   expect(screen.queryByText('Se lleva mal con Patata')).toBeNull();
   await fireEvent.changeText(screen.getByDisplayValue(''), 'Tomate');
   expect(screen.getByText('Se lleva mal con Patata')).toBeTruthy();
@@ -241,7 +302,16 @@ test('Formulario no guarda si la validacion falla', async () => {
     { clave: 'fin', etiqueta: 'Fin', tipo: 'fecha', desde: 'inicio' },
   ];
   const validar = (v) => (v.fin < v.inicio ? 'Fin antes de inicio' : null);
-  await render(<Formulario titulo="Temporada" campos={campos} inicial={{ inicio: '2026-12-10', fin: '2026-12-05' }} validar={validar} onGuardar={onGuardar} onCerrar={() => {}} />);
+  await render(
+    <Formulario
+      titulo="Temporada"
+      campos={campos}
+      inicial={{ inicio: '2026-12-10', fin: '2026-12-05' }}
+      validar={validar}
+      onGuardar={onGuardar}
+      onCerrar={() => {}}
+    />,
+  );
   await fireEvent.press(screen.getByText('Guardar'));
   expect(screen.getByText('Fin antes de inicio')).toBeTruthy();
   expect(onGuardar).not.toHaveBeenCalled();
@@ -253,7 +323,16 @@ test('Formulario guarda las fechas en formato ISO si la validacion pasa', async 
     { clave: 'inicio', etiqueta: 'Inicio', tipo: 'fecha' },
     { clave: 'fin', etiqueta: 'Fin', tipo: 'fecha' },
   ];
-  await render(<Formulario titulo="Temporada" campos={campos} inicial={{ inicio: '2026-12-01', fin: '2026-12-05' }} validar={(v) => (v.fin < v.inicio ? 'mal' : null)} onGuardar={onGuardar} onCerrar={() => {}} />);
+  await render(
+    <Formulario
+      titulo="Temporada"
+      campos={campos}
+      inicial={{ inicio: '2026-12-01', fin: '2026-12-05' }}
+      validar={(v) => (v.fin < v.inicio ? 'mal' : null)}
+      onGuardar={onGuardar}
+      onCerrar={() => {}}
+    />,
+  );
   await fireEvent.press(screen.getByText('Guardar'));
   expect(onGuardar).toHaveBeenCalledWith({ inicio: '2026-12-01', fin: '2026-12-05' });
 });
