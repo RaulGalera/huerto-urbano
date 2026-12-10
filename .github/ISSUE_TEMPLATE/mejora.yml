@@ -1,0 +1,37 @@
+name: Mejora
+description: Propuesta de una función nueva o un cambio
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: Para quién es y por qué hace falta.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: Cómo debería funcionar.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      placeholder: |
+        - [ ] ...
+        - [ ] Tests nuevos o actualizados
+  - type: dropdown
+    id: parte
+    attributes:
+      label: Parte del proyecto
+      multiple: true
+      options:
+        - App
+        - API (backend)
+        - Escritorio
+        - Documentación
+        - CI
