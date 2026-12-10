@@ -43,6 +43,9 @@ export function crearDatosEjemplo(hoy) {
     [cebolla, -120, 6.5], [habas, -130, 4],
   ].map(([s, d, kilos]) => ({ id: id(), siembraId: s.id, fecha: dia(hoy, d), kilos, notas: '' }));
 
+  Object.assign(cosechas[1], { destino: 'venta', precioVenta: 2.5 });
+  Object.assign(parcelas[0], { goteros: 12, litrosGotero: 2 });
+
   const riegos = [];
   const plan = [
     [b1, 2, 10, 'Goteo', 0],

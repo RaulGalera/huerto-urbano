@@ -2,6 +2,22 @@
 
 Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
+## [Sin publicar]
+
+### Añadido
+
+- Ya no hace falta saber los litros de un riego. Con manguera se ponen los minutos que estuvo abierta, con regadera cuántas regaderas y con goteo los minutos, y la app calcula los litros con los datos de la parcela (caudal de la manguera, litros de la regadera, número de goteros y litros por hora). Si sabes los litros exactos los puedes seguir escribiendo.
+- Goteo automático: si una parcela tiene programador, se ponen los minutos de goteo al día y el riego se apunta solo cada día.
+- Cada cosecha puede ser para consumo propio o para venta, con su precio de venta.
+
+### Cambiado
+
+- El aviso de "toca regar" ya no es siempre a los 3 días. Depende de lo que piden los cultivos de la parcela y de la época del año, y no avisa de parcelas sin nada sembrado ni con goteo automático.
+- El balance separa las ventas del ahorro por consumo propio (a precio de mercado). Los impuestos solo se aplican a lo que se gana vendiendo.
+- Los gastos de la parcela se pueden pagar por temporada, al mes, al año o en un pago único, y la app reparte a cada temporada la parte que le toca según sus días.
+- Las cosechas de antes cuentan como consumo propio.
+- El servidor acepta los campos nuevos y calcula los litros en las estadísticas del admin. Hay que volver a desplegar el backend.
+
 ## [1.3.0] - 2026-12-10
 
 ### Cambiado

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { nombrePor, numero, ordenarPorFecha, temporadaActual } from '../util';
-import { DIAS_AVISO_RIEGO, sinRegar } from '../avisos';
+import { sinRegar } from '../avisos';
 import { useCuenta } from '../cuenta';
 import { calcularBeneficio, euros } from '../calculos';
 import Tiempo from '../componentes/Tiempo';
@@ -129,11 +129,12 @@ export default function Resumen({ onPerfil, onIr }) {
               <Text style={{ color: colores.verde, fontSize: tam(13), fontWeight: '600' }}>PDF</Text>
             </Pressable>
           </View>
-          <Linea texto={t('Venta a precio de mercado')} valor={euros(cuentas.ingresos)} color={colores.verde} />
+          {cuentas.ventas > 0 ? <Linea texto={t('Ventas')} valor={euros(cuentas.ventas)} color={colores.verde} /> : null}
+          <Linea texto={t('Ahorro por consumo propio (precio de mercado)')} valor={euros(cuentas.ahorro)} color={colores.verde} />
           <Linea texto={t('Agua') + ' (' + numero(cuentas.litros, 0) + ' L)'} valor={euros(-cuentas.agua)} color={colores.rojo} />
           <Linea texto={t('Gastos de las parcelas')} valor={euros(-cuentas.gastos)} color={colores.rojo} />
           {cuentas.impuestos > 0 ? (
-            <Linea texto={t('Impuestos') + ' (' + numero(config.impuestos, 0) + '%)'} valor={euros(-cuentas.impuestos)} color={colores.rojo} />
+            <Linea texto={t('Impuestos sobre las ventas') + ' (' + numero(config.impuestos, 0) + '%)'} valor={euros(-cuentas.impuestos)} color={colores.rojo} />
           ) : null}
           <View style={{ height: 1, backgroundColor: colores.borde, marginTop: 10 }} />
           <Linea texto={t('Beneficio')} valor={euros(cuentas.beneficio)} color={cuentas.beneficio >= 0 ? colores.verde : colores.rojo} negrita />
@@ -203,12 +204,12 @@ export default function Resumen({ onPerfil, onIr }) {
           <Ionicons name="alert-circle" size={22} color={colores.rojo} style={{ marginRight: 12 }} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: colores.rojo, fontWeight: '600', fontSize: tam(14), marginBottom: 6 }}>
-              {t('Parcelas sin regar')} ({DIAS_AVISO_RIEGO} {t('días o más')})
+              {t('Toca regar')}
             </Text>
             {avisos.map((a) => (
               <View key={a.parcela.id} style={[estilos.fila, { justifyContent: 'space-between', marginTop: 6 }]}>
                 <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
-                  {a.parcela.nombre} - {a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')}
+                  {a.parcela.nombre} - {a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')} ({t('pide agua cada')} {a.cada} {t(a.cada === 1 ? 'día' : 'días')})
                 </Text>
                 <Pressable accessibilityRole="button"
                   onPress={() => guardar('riegos', { parcelaId: a.parcela.id, fecha: hoy(), litros: '', metodo: 'Manguera' })}

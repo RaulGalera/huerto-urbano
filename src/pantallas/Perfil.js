@@ -11,7 +11,7 @@ import { exportarCopia } from '../copia';
 import { IDIOMAS, t } from '../idioma';
 import Chips from '../componentes/Chips';
 import Legal from './Legal';
-import { DIAS_AVISO_RIEGO, HORA_AVISO, pedirPermiso, probarAviso, programarAvisos } from '../avisos';
+import { HORA_AVISO, pedirPermiso, probarAviso, programarAvisos } from '../avisos';
 import { fechaLocal } from '../util';
 import { compartirTexto } from '../archivos';
 
@@ -206,7 +206,7 @@ export default function Perfil({ onCerrar }) {
           <Text style={estilos.tarjetaTexto}>
             {Platform.OS === 'web'
               ? t('Los avisos solo funcionan en el móvil.')
-              : t('Te avisamos a las') + ' ' + HORA_AVISO + ':00 ' + t('si una parcela lleva') + ' ' + DIAS_AVISO_RIEGO + ' ' + t('días o más sin regar.')}
+              : t('Te avisamos a las') + ' ' + HORA_AVISO + ':00 ' + t('si una parcela lleva más días sin regar de lo que piden sus cultivos en esta época del año.')}
           </Text>
           {Platform.OS === 'web' ? null : (
             <View style={{ marginTop: 10 }}>

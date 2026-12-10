@@ -204,3 +204,22 @@ test('las estadisticas suman los datos de todos y son solo para el admin', async
   const r = await pedir('GET', '/estadisticas', undefined, admin);
   assert.deepEqual(r.datos, { usuarios: 2, parcelas: 2, siembras: 0, kilos: 2.5, litros: 5, porUsuario: { ana: 1, jefe: 1 } });
 });
+
+test('las estadisticas calculan los litros con los minutos y la parcela', async () => {
+  const { pedir } = crearEntorno();
+  const admin = { sub: 'jefe', usuario: 'jefe', grupos: ['admin'] };
+  await pedir('POST', '/parcelas', { id: 'p1', nombre: 'Uno', caudal: 10, goteros: 6, litrosGotero: 2, goteoAuto: 'si', goteoMinutos: 30, goteoDesde: '2026-03-01', gastos: 20, gastosCada: 'anio' });
+  await pedir('POST', '/riegos', { id: 'r1', parcelaId: 'p1', fecha: '2026-03-11', metodo: 'Manguera', minutos: 4 });
+  await pedir('POST', '/riegos', { id: 'r2', parcelaId: 'p1', fecha: '2026-03-12', metodo: 'Goteo', minutos: 30, auto: 'si' });
+  await pedir('POST', '/riegos', { id: 'r3', parcelaId: 'p1', fecha: '2026-03-13', metodo: 'Regadera', regaderas: 2 });
+  const r = await pedir('GET', '/estadisticas', undefined, admin);
+  assert.equal(r.datos.litros, 40 + 6 + 20);
+});
+
+test('los campos nuevos de cosechas y parcelas se validan', async () => {
+  const { pedir } = crearEntorno();
+  assert.equal((await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 2, destino: 'venta', precioVenta: 3 })).estado, 201);
+  assert.equal((await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 2, destino: 'regalo' })).estado, 400);
+  assert.equal((await pedir('POST', '/parcelas', { nombre: 'Uno', gastos: 5, gastosCada: 'semana' })).estado, 400);
+  assert.equal((await pedir('POST', '/parcelas', { nombre: 'Uno', gastos: 5, gastosCada: 'unico', gastosFecha: '2026-02-01' })).estado, 201);
+});

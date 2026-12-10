@@ -49,16 +49,17 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
 Gestión del huerto
 
 - Temporadas con fecha de inicio y fin. Cada temporada muestra sus siembras, kilos y beneficio.
-- Parcelas con superficie, ubicación, gastos por temporada y estado del riego.
+- Parcelas con superficie, ubicación, gastos (por temporada, al mes, al año o pago único), caudal de la manguera, litros de la regadera, goteros y estado del riego.
+- Goteo automático: si la parcela tiene programador, el riego de cada día se apunta solo con los minutos de goteo.
 - Siembras con cultivo, parcela, temporada, fecha y cantidad. Fecha de cosecha estimada según el cultivo.
 - Al sembrar avisa de la rotación de cultivos (si en esa parcela hubo la misma familia la temporada anterior) y de las plantas amigas y enemigas que ya hay en la parcela.
-- Riegos con litros y método (manguera, regadera o goteo). Si llueve 5 mm o más cuenta como riego en las parcelas al aire libre.
-- Cosechas con kilos por siembra.
+- Riegos con método (manguera, regadera o goteo). No hace falta saber los litros: se ponen los minutos de manguera o goteo o el número de regaderas y la app los calcula con los datos de la parcela. Si llueve 5 mm o más cuenta como riego en las parcelas al aire libre.
+- Cosechas con kilos por siembra, para consumo propio o para venta (con su precio de venta).
 - Buscador en todas las listas (sin distinguir mayúsculas ni tildes) y panel de filtros combinables por temporada, parcela, verdura y método de riego, con los filtros activos visibles y fáciles de quitar.
 
 Pantalla de inicio
 
-- Aviso de parcelas sin regar desde hace 3 días o más, con botón "Regar hoy".
+- Aviso de las parcelas que toca regar según lo que piden sus cultivos y la época del año, con botón "Regar hoy".
 - Tiempo de los próximos 3 días con Open-Meteo y consejo de riego (lluvia, calor o helada).
 - Calendario del huerto: siembras listas para cosechar, próximas cosechas y qué sembrar este mes.
 - Gráficas: kilos por cultivo y por mes, agua por parcela (con litros por m2) y por mes, con el total y lo que cuesta el agua, y beneficio por temporada.
@@ -72,7 +73,7 @@ Cuentas
 - Idioma elegible al registrarse (español por defecto o inglés) y cambiable después.
 - Modo oscuro: como el móvil, claro u oscuro.
 - Tamaño del texto: normal, grande o muy grande, para toda la app.
-- Avisos de riego en el móvil: si una parcela lleva 3 días o más sin regar te llega una notificación a las 9:00. Se activan en Mi cuenta y tienen un botón para probarlos.
+- Avisos de riego en el móvil: si una parcela lleva más días sin regar de lo que piden sus cultivos te llega una notificación a las 9:00. Se activan en Mi cuenta y tienen un botón para probarlos.
 - Mi cuenta: cambiar nombre, contraseña, idioma, apariencia, tamaño del texto, avisos y ubicación, privacidad, descargar mis datos en JSON y borrar la cuenta.
 
 Modo admin
@@ -220,6 +221,7 @@ src/
   claves.js               Contraseñas con sal y migración de las antiguas
   sha256.js               SHA-256 en JavaScript para las contraseñas
   calculos.js             Beneficio por temporada y por parcela
+  riego.js                Litros de cada riego, goteo automático y días para regar
   estadisticas.js         Resumen y comparación de temporadas
   graficas.js             Datos de las gráficas del inicio
   informe.js              HTML del balance para el PDF
@@ -289,10 +291,11 @@ La lógica que se puede probar (cálculos, fechas, tiempo, claves, copia) está 
 ```
 Usuario     id, usuario, nombre, clave, sal, v, rol (admin | usuario), idioma, tema, texto, avisos, bienvenida, creado, legal
 Temporada   id, nombre, inicio, fin
-Parcela     id, nombre, metros, ubicacion, aireLibre (si | no), gastos, notas
+Parcela     id, nombre, metros, ubicacion, aireLibre (si | no), caudal, regadera, goteros, litrosGotero,
+            goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, notas
 Siembra     id, cultivo, parcelaId, temporadaId, fecha, cantidad, notas
-Riego       id, parcelaId, fecha, litros, metodo
-Cosecha     id, siembraId, fecha, kilos, notas
+Riego       id, parcelaId, fecha, metodo, minutos, regaderas, litros, auto (si | no)
+Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, notas
 Ajustes     ciudad (nombre, latitud, longitud), lluvias (mm por día, últimos 30 días)
 Config      precios (EUR/kg por cultivo), versionPrecios, precioAgua (EUR/m3), impuestos (%)
 ```
@@ -302,11 +305,18 @@ Las fechas se guardan en ISO (AAAA-MM-DD) y se muestran como DD/MM/AAAA. Al borr
 ## Cálculo del beneficio
 
 ```
-beneficio = kilos x precio de mercado
+beneficio = ventas (kilos vendidos x precio de venta)
+          + ahorro (kilos de consumo propio x precio de mercado)
           - litros / 1000 x precio del agua
           - gastos de las parcelas usadas en la temporada
-          - impuestos (porcentaje sobre el beneficio positivo)
+          - impuestos (porcentaje sobre lo que se gana con las ventas)
 ```
+
+Los litros de cada riego salen de los minutos x caudal de la manguera (12 L/min si no se pone), de las regaderas x litros de la regadera (10 L) o de los minutos de goteo x goteros x litros por hora de cada gotero (2 L/h). Si se escriben los litros a mano, mandan esos.
+
+Los gastos de la parcela se reparten según cada cuánto se pagan: por temporada cuentan enteros, al mes o al año se prorratean por los días de la temporada y el pago único cuenta en la temporada en la que cae su fecha. Para los impuestos, a las ventas se les resta la parte de agua y gastos que les toca según lo que pesan en los ingresos.
+
+Cada cuántos días toca regar depende del cultivo que más agua pide en la parcela (2 días los de mucha agua como el tomate, 3 los normales y 5 los de poca como el ajo), con un día menos en verano y uno o dos más en primavera, otoño e invierno. Una parcela sin nada sembrado no avisa.
 
 Está en `src/calculos.js`. Los precios de mercado son reales (ver [Fuentes de datos](#fuentes-de-datos)) y el administrador los puede cambiar. Si cambian los precios de la app, los que el admin no había tocado se actualizan solos.
 

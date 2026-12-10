@@ -1,29 +1,29 @@
 import { buscarEnCatalogo } from './precios';
 
 export const cultivos = {
-  tomate: { familia: 'solanáceas', dias: 80, meses: [2, 3, 4, 5] },
-  lechuga: { familia: 'compuestas', dias: 50, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
-  pimiento: { familia: 'solanáceas', dias: 90, meses: [2, 3, 4, 5] },
-  calabacin: { familia: 'cucurbitáceas', dias: 55, meses: [3, 4, 5, 6] },
-  cebolla: { familia: 'aliáceas', dias: 120, meses: [1, 2, 9, 10, 11] },
-  patata: { familia: 'solanáceas', dias: 100, meses: [2, 3, 4, 8] },
-  zanahoria: { familia: 'umbelíferas', dias: 75, meses: [2, 3, 4, 5, 6, 7, 8, 9] },
-  berenjena: { familia: 'solanáceas', dias: 95, meses: [3, 4, 5] },
-  pepino: { familia: 'cucurbitáceas', dias: 60, meses: [3, 4, 5, 6] },
-  'judia verde': { familia: 'leguminosas', dias: 60, meses: [4, 5, 6, 7] },
-  fresa: { familia: 'rosáceas', dias: 90, meses: [3, 4, 9, 10] },
-  espinaca: { familia: 'quenopodiáceas', dias: 45, meses: [2, 3, 9, 10, 11] },
-  acelga: { familia: 'quenopodiáceas', dias: 60, meses: [2, 3, 4, 5, 6, 7, 8, 9] },
-  ajo: { familia: 'aliáceas', dias: 180, meses: [10, 11, 12, 1] },
-  brocoli: { familia: 'crucíferas', dias: 85, meses: [6, 7, 8, 9] },
-  puerro: { familia: 'aliáceas', dias: 120, meses: [2, 3, 4, 8, 9] },
-  haba: { familia: 'leguminosas', dias: 120, meses: [10, 11, 12] },
-  guisante: { familia: 'leguminosas', dias: 70, meses: [10, 11, 12, 1, 2] },
-  rabano: { familia: 'crucíferas', dias: 30, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
-  melon: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5] },
-  sandia: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5] },
-  coliflor: { familia: 'crucíferas', dias: 100, meses: [6, 7, 8] },
-  calabaza: { familia: 'cucurbitáceas', dias: 110, meses: [3, 4, 5] },
+  tomate: { familia: 'solanáceas', dias: 80, meses: [2, 3, 4, 5], agua: 'alta' },
+  lechuga: { familia: 'compuestas', dias: 50, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], agua: 'alta' },
+  pimiento: { familia: 'solanáceas', dias: 90, meses: [2, 3, 4, 5], agua: 'alta' },
+  calabacin: { familia: 'cucurbitáceas', dias: 55, meses: [3, 4, 5, 6], agua: 'alta' },
+  cebolla: { familia: 'aliáceas', dias: 120, meses: [1, 2, 9, 10, 11], agua: 'baja' },
+  patata: { familia: 'solanáceas', dias: 100, meses: [2, 3, 4, 8], agua: 'media' },
+  zanahoria: { familia: 'umbelíferas', dias: 75, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'media' },
+  berenjena: { familia: 'solanáceas', dias: 95, meses: [3, 4, 5], agua: 'alta' },
+  pepino: { familia: 'cucurbitáceas', dias: 60, meses: [3, 4, 5, 6], agua: 'alta' },
+  'judia verde': { familia: 'leguminosas', dias: 60, meses: [4, 5, 6, 7], agua: 'alta' },
+  fresa: { familia: 'rosáceas', dias: 90, meses: [3, 4, 9, 10], agua: 'alta' },
+  espinaca: { familia: 'quenopodiáceas', dias: 45, meses: [2, 3, 9, 10, 11], agua: 'media' },
+  acelga: { familia: 'quenopodiáceas', dias: 60, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'media' },
+  ajo: { familia: 'aliáceas', dias: 180, meses: [10, 11, 12, 1], agua: 'baja' },
+  brocoli: { familia: 'crucíferas', dias: 85, meses: [6, 7, 8, 9], agua: 'alta' },
+  puerro: { familia: 'aliáceas', dias: 120, meses: [2, 3, 4, 8, 9], agua: 'media' },
+  haba: { familia: 'leguminosas', dias: 120, meses: [10, 11, 12], agua: 'baja' },
+  guisante: { familia: 'leguminosas', dias: 70, meses: [10, 11, 12, 1, 2], agua: 'baja' },
+  rabano: { familia: 'crucíferas', dias: 30, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], agua: 'media' },
+  melon: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5], agua: 'alta' },
+  sandia: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5], agua: 'alta' },
+  coliflor: { familia: 'crucíferas', dias: 100, meses: [6, 7, 8], agua: 'alta' },
+  calabaza: { familia: 'cucurbitáceas', dias: 110, meses: [3, 4, 5], agua: 'alta' },
 };
 
 const NOMBRES_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -36,7 +36,7 @@ export function infoCultivo(nombre) {
   return buscarEnCatalogo(cultivos, nombre);
 }
 
-function sumarDias(iso, dias) {
+export function sumarDias(iso, dias) {
   const d = new Date(iso + 'T00:00:00Z');
   d.setUTCDate(d.getUTCDate() + dias);
   return d.toISOString().slice(0, 10);

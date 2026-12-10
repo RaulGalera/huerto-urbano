@@ -1,3 +1,4 @@
+import { litrosDe } from './litros.js';
 import { Fallo } from './fallo.js';
 import { paginaBorrar } from './pagina-borrar.js';
 import { TIPOS, esId, validarAjustes, validarConfig, validarElemento, validarImportacion, validarPerfil } from './validar.js';
@@ -26,6 +27,8 @@ function trozos(ruta) {
 
 function estadisticas(filas) {
   const r = { usuarios: 0, parcelas: 0, siembras: 0, kilos: 0, litros: 0, porUsuario: {} };
+  const parcelas = {};
+  const riegos = [];
   filas.forEach((f) => {
     if (!f.pk.startsWith('U#')) return;
     const id = f.pk.slice(2);
@@ -36,8 +39,10 @@ function estadisticas(filas) {
     }
     if (f.sk.startsWith('siembras#')) r.siembras++;
     if (f.sk.startsWith('cosechas#')) r.kilos += Number(f.datos.kilos) || 0;
-    if (f.sk.startsWith('riegos#')) r.litros += Number(f.datos.litros) || 0;
+    if (f.sk.startsWith('parcelas#')) parcelas[f.pk + '#' + f.sk.slice(9)] = f.datos;
+    if (f.sk.startsWith('riegos#')) riegos.push(f);
   });
+  riegos.forEach((f) => (r.litros += litrosDe(f.datos, parcelas[f.pk + '#' + f.datos.parcelaId])));
   return r;
 }
 

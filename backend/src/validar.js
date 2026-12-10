@@ -4,10 +4,26 @@ export const TIPOS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas'
 
 const ESQUEMAS = {
   temporadas: { nombre: ['texto', true], inicio: ['fecha', true], fin: ['fecha'], notas: ['largo'] },
-  parcelas: { nombre: ['texto', true], metros: ['numero'], ubicacion: ['texto'], aireLibre: ['sino'], gastos: ['numero'], notas: ['largo'] },
+  parcelas: {
+    nombre: ['texto', true],
+    metros: ['numero'],
+    ubicacion: ['texto'],
+    aireLibre: ['sino'],
+    caudal: ['numero'],
+    regadera: ['numero'],
+    goteros: ['numero'],
+    litrosGotero: ['numero'],
+    goteoAuto: ['sino'],
+    goteoMinutos: ['numero'],
+    goteoDesde: ['fecha'],
+    gastos: ['numero'],
+    gastosCada: ['opcion', false, ['temporada', 'mes', 'anio', 'unico']],
+    gastosFecha: ['fecha'],
+    notas: ['largo'],
+  },
   siembras: { cultivo: ['texto', true], parcelaId: ['id', true], temporadaId: ['id', true], fecha: ['fecha', true], cantidad: ['numero'], notas: ['largo'] },
-  riegos: { parcelaId: ['id', true], fecha: ['fecha', true], litros: ['numero'], metodo: ['texto'], notas: ['largo'] },
-  cosechas: { siembraId: ['id', true], fecha: ['fecha', true], kilos: ['numero', true], notas: ['largo'] },
+  riegos: { parcelaId: ['id', true], fecha: ['fecha', true], litros: ['numero'], metodo: ['texto'], minutos: ['numero'], regaderas: ['numero'], auto: ['sino'], notas: ['largo'] },
+  cosechas: { siembraId: ['id', true], fecha: ['fecha', true], kilos: ['numero', true], destino: ['opcion', false, ['consumo', 'venta']], precioVenta: ['numero'], notas: ['largo'] },
 };
 
 const MAX_ELEMENTOS = 5000;
@@ -27,7 +43,11 @@ function vacio(v) {
   return v === undefined || v === null || v === '';
 }
 
-function valor(tipo, campo, v) {
+function valor(tipo, campo, v, opciones) {
+  if (tipo === 'opcion') {
+    if (!opciones.includes(v)) throw new Fallo(400, campo + ' tiene que ser ' + opciones.join(', '));
+    return v;
+  }
   if (tipo === 'texto' || tipo === 'largo') {
     if (typeof v !== 'string') throw new Fallo(400, campo + ' tiene que ser texto');
     const limpio = v.trim();
@@ -67,13 +87,13 @@ export function validarElemento(tipo, cuerpo) {
     if (!Object.hasOwn(esquema, campo)) throw new Fallo(400, 'Campo no permitido: ' + campo);
   });
   Object.keys(esquema).forEach((campo) => {
-    const [tipoCampo, obligatorio] = esquema[campo];
+    const [tipoCampo, obligatorio, opciones] = esquema[campo];
     const v = cuerpo[campo];
     if (vacio(v)) {
       if (obligatorio) throw new Fallo(400, 'Falta ' + campo);
       return;
     }
-    limpio[campo] = valor(tipoCampo, campo, v);
+    limpio[campo] = valor(tipoCampo, campo, v, opciones);
     if (obligatorio && limpio[campo] === '') throw new Fallo(400, 'Falta ' + campo);
   });
   return limpio;

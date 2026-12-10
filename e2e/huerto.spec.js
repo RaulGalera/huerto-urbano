@@ -26,10 +26,13 @@ test('un usuario nuevo crea una parcela y la riega', async ({ page }) => {
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Bancal de prueba')).toBeVisible();
 
-  await pestana(page, 'Inicio');
-  await page.getByRole('button', { name: /Regar hoy/ }).first().click();
   await pestana(page, 'Riegos');
+  await page.getByRole('button', { name: /Registrar riego/ }).click();
+  await page.getByLabel('Minutos que estuvo abierta').fill('20');
+  await expect(page.getByText('Calculado: 240 litros')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Bancal de prueba').first()).toBeVisible();
+  await expect(page.getByText(/20 min, 240 litros/)).toBeVisible();
 });
 
 test('la grafica de agua por mes muestra el total y el coste', async ({ page }) => {
@@ -60,4 +63,18 @@ test('se puede cambiar la app a ingles', async ({ page }) => {
   await page.getByLabel('Mi cuenta').click();
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'My account' })).toBeVisible();
+});
+
+test('el goteo automatico apunta el riego del dia solo', async ({ page }) => {
+  await registrar(page, 'Ana', 'ana', 'clave123');
+  await pestana(page, 'Parcelas');
+  await page.getByRole('button', { name: /Nueva parcela/ }).click();
+  await page.getByLabel('Nombre').fill('Bancal goteo');
+  await page.getByLabel('Número de goteros').fill('10');
+  await page.getByRole('button', { name: /se apunta solo/ }).click();
+  await page.getByLabel('Minutos de goteo al día').fill('30');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Goteo automático')).toBeVisible();
+  await pestana(page, 'Riegos');
+  await expect(page.getByText(/30 min, 10 litros - automático/)).toBeVisible();
 });

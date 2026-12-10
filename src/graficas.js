@@ -1,4 +1,5 @@
 import { calcularBeneficio } from './calculos';
+import { litrosDe } from './riego';
 
 export const MESES_CORTOS = {
   es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
@@ -43,7 +44,7 @@ export function aguaPorParcela(datos, temporada) {
   const riegos = riegosDe(datos, temporada);
   return datos.parcelas
     .map((p) => {
-      const valor = riegos.filter((r) => r.parcelaId === p.id).reduce((a, r) => a + (Number(r.litros) || 0), 0);
+      const valor = riegos.filter((r) => r.parcelaId === p.id).reduce((a, r) => a + litrosDe(r, datos.parcelas), 0);
       const metros = Number(String(p.metros || '').replace(',', '.')) || 0;
       return { nombre: p.nombre, valor, porMetro: metros > 0 ? valor / metros : null };
     })
@@ -56,7 +57,7 @@ export function aguaPorMes(datos, temporada) {
   riegosDe(datos, temporada).forEach((r) => {
     if (!r.fecha) return;
     const clave = r.fecha.slice(0, 7);
-    suma[clave] = (suma[clave] || 0) + (Number(r.litros) || 0);
+    suma[clave] = (suma[clave] || 0) + litrosDe(r, datos.parcelas);
   });
   return Object.keys(suma)
     .sort()
@@ -66,7 +67,7 @@ export function aguaPorMes(datos, temporada) {
 
 export function resumenAgua(datos, config, temporada) {
   const riegos = riegosDe(datos, temporada);
-  const litros = riegos.reduce((a, r) => a + (Number(r.litros) || 0), 0);
+  const litros = riegos.reduce((a, r) => a + litrosDe(r, datos.parcelas), 0);
   return { litros, riegos: riegos.length, coste: (litros / 1000) * (Number(config.precioAgua) || 0) };
 }
 

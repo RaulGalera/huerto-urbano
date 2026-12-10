@@ -74,7 +74,11 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
 
   function enviar() {
     const limpio = { ...valores };
-    for (const c of campos) {
+    const visibles = campos.filter((c) => !c.visible || c.visible(valores));
+    campos.forEach((c) => {
+      if (!visibles.some((x) => x.clave === c.clave)) delete limpio[c.clave];
+    });
+    for (const c of visibles) {
       const v = valores[c.clave];
       const vacio = v === undefined || v === null || String(v).trim() === '';
       if (c.obligatorio && vacio) {
@@ -125,7 +129,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
           <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
         </Pressable>
         <Text style={[estilos.titulo, { marginBottom: 4 }]} accessibilityRole="header">{titulo}</Text>
-        {campos.map((c) => (
+        {campos.filter((c) => !c.visible || c.visible(valores)).map((c) => (
           <View key={c.clave}>
             <Text style={estilos.etiqueta}>
               {c.etiqueta}
@@ -149,6 +153,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
                 multiline={c.tipo === 'largo'}
               />
             )}
+            {c.pista && c.pista(valores) ? <Text style={[estilos.tarjetaTexto, { marginTop: 6 }]}>{c.pista(valores)}</Text> : null}
             {c.ayudaAqui ? consejos : null}
           </View>
         ))}

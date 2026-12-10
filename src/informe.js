@@ -20,11 +20,12 @@ export function htmlBalance(datos, config, temporada, nombre, fecha) {
   const c = calcularBeneficio(datos, config, temporada);
   const kilos = kilosPorCultivo(datos, temporada);
   const lineas = [
-    fila(t('Venta a precio de mercado'), euros(c.ingresos)),
+    ...(c.ventas > 0 ? [fila(t('Ventas'), euros(c.ventas))] : []),
+    fila(t('Ahorro por consumo propio (precio de mercado)'), euros(c.ahorro)),
     fila(t('Agua') + ' (' + numero(c.litros, 0) + ' L)', euros(-c.agua)),
     fila(t('Gastos de las parcelas'), euros(-c.gastos)),
   ];
-  if (c.impuestos > 0) lineas.push(fila(t('Impuestos') + ' (' + numero(config.impuestos, 0) + '%)', euros(-c.impuestos)));
+  if (c.impuestos > 0) lineas.push(fila(t('Impuestos sobre las ventas') + ' (' + numero(config.impuestos, 0) + '%)', euros(-c.impuestos)));
   lineas.push(fila(t('Beneficio'), euros(c.beneficio), 'total'));
 
   const parcelas = c.porParcela.map((x) => fila(x.parcela.nombre, euros(x.beneficio))).join('');

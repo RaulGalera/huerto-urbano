@@ -15,52 +15,54 @@ import { planAvisos, programarAvisos, sinRegar, textoAviso, ultimaAgua } from '.
 import { fechaLocal } from '../src/util';
 
 const datos = {
+  temporadas: [{ id: 't', inicio: '2026-08-01', fin: '2026-12-31' }],
+  siembras: ['a', 'b', 'c'].map((p) => ({ id: 's' + p, parcelaId: p, temporadaId: 't', cultivo: 'Kiwano', fecha: '2026-08-15' })),
   parcelas: [
     { id: 'a', nombre: 'Bancal 1' },
     { id: 'b', nombre: 'Bancal 2' },
     { id: 'c', nombre: 'Maceta' },
   ],
   riegos: [
-    { id: 'r1', parcelaId: 'a', fecha: '2026-11-20' },
-    { id: 'r2', parcelaId: 'a', fecha: '2026-11-24' },
-    { id: 'r3', parcelaId: 'b', fecha: '2026-11-25' },
+    { id: 'r1', parcelaId: 'a', fecha: '2026-09-20' },
+    { id: 'r2', parcelaId: 'a', fecha: '2026-09-24' },
+    { id: 'r3', parcelaId: 'b', fecha: '2026-09-25' },
   ],
 };
 
 beforeEach(() => jest.clearAllMocks());
 
 test('sinRegar usa el ultimo riego hasta esa fecha', () => {
-  const lista = sinRegar(datos, '2026-11-27');
+  const lista = sinRegar(datos, '2026-09-27');
   expect(lista.map((a) => [a.parcela.id, a.dias])).toEqual([
     ['a', 3],
     ['c', null],
   ]);
-  expect(sinRegar(datos, '2026-11-22').map((a) => a.parcela.id)).toEqual(['b', 'c']);
+  expect(sinRegar(datos, '2026-09-22').map((a) => a.parcela.id)).toEqual(['b', 'c']);
 });
 
 test('textoAviso con una y varias parcelas', () => {
   const una = textoAviso([{ parcela: { nombre: 'Bancal 1' }, dias: 4 }]);
   expect(una.titulo).toBe('Toca regar: Bancal 1');
   expect(una.cuerpo).toBe('Bancal 1 (4 días sin riego)');
-  const varias = textoAviso(sinRegar(datos, '2026-11-27'));
+  const varias = textoAviso(sinRegar(datos, '2026-09-27'));
   expect(varias.titulo).toBe('Toca regar: 2 parcelas');
   expect(varias.cuerpo).toBe('Bancal 1 (3 días sin riego), Maceta (nunca regada)');
 });
 
 test('planAvisos programa a las 9 de los proximos dias', () => {
-  const ahora = new Date(2026, 10, 26, 10, 0, 0);
+  const ahora = new Date(2026, 8, 26, 10, 0, 0);
   const plan = planAvisos({ ...datos, parcelas: datos.parcelas.slice(0, 2) }, ahora);
-  expect(plan[0].id).toBe('riego-2026-11-27');
+  expect(plan[0].id).toBe('riego-2026-09-27');
   expect(plan[0].fecha.getHours()).toBe(9);
   expect(plan[0].titulo).toBe('Toca regar: Bancal 1');
   expect(plan[1].titulo).toBe('Toca regar: 2 parcelas');
   expect(plan.length).toBe(7);
-  expect(fechaLocal(plan[6].fecha)).toBe('2026-12-03');
+  expect(fechaLocal(plan[6].fecha)).toBe('2026-10-03');
 });
 
 test('planAvisos incluye hoy si aun no son las 9', () => {
-  const plan = planAvisos(datos, new Date(2026, 10, 26, 8, 0, 0));
-  expect(plan[0].id).toBe('riego-2026-11-26');
+  const plan = planAvisos(datos, new Date(2026, 8, 26, 8, 0, 0));
+  expect(plan[0].id).toBe('riego-2026-09-26');
 });
 
 test('programarAvisos cancela los anteriores y programa los nuevos', async () => {
@@ -80,14 +82,22 @@ test('programarAvisos desactivado solo cancela', async () => {
 
 test('la lluvia cuenta como riego solo en parcelas al aire libre', () => {
   const conLluvia = {
+    temporadas: datos.temporadas,
+    siembras: datos.siembras,
     parcelas: [
       { id: 'a', nombre: 'Bancal 1' },
       { id: 'b', nombre: 'Invernadero', aireLibre: 'no' },
     ],
-    riegos: [{ id: 'r1', parcelaId: 'b', fecha: '2026-11-20' }],
-    ajustes: { lluvias: { '2026-11-24': 8, '2026-11-25': 2 } },
+    riegos: [{ id: 'r1', parcelaId: 'b', fecha: '2026-09-20' }],
+    ajustes: { lluvias: { '2026-09-24': 8, '2026-09-25': 2 } },
   };
-  expect(ultimaAgua(conLluvia, conLluvia.parcelas[0], '2026-11-26')).toEqual({ fecha: '2026-11-24', lluvia: true, mm: 8, dias: 2 });
-  expect(ultimaAgua(conLluvia, conLluvia.parcelas[1], '2026-11-26')).toEqual({ fecha: '2026-11-20', lluvia: false, dias: 6 });
-  expect(sinRegar(conLluvia, '2026-11-26').map((a) => a.parcela.id)).toEqual(['b']);
+  expect(ultimaAgua(conLluvia, conLluvia.parcelas[0], '2026-09-26')).toEqual({ fecha: '2026-09-24', lluvia: true, mm: 8, dias: 2 });
+  expect(ultimaAgua(conLluvia, conLluvia.parcelas[1], '2026-09-26')).toEqual({ fecha: '2026-09-20', lluvia: false, dias: 6 });
+  expect(sinRegar(conLluvia, '2026-09-26').map((a) => a.parcela.id)).toEqual(['b']);
+});
+
+test('sinRegar no avisa de parcelas sin cultivos ni con goteo automatico', () => {
+  const otros = { ...datos, parcelas: [...datos.parcelas, { id: 'd', nombre: 'Vacia' }, { id: 'e', nombre: 'Goteo', goteoAuto: 'si', goteoDesde: '2026-09-01', goteoMinutos: 20 }] };
+  otros.siembras = [...datos.siembras, { id: 'se', parcelaId: 'e', temporadaId: 't', cultivo: 'Kiwano', fecha: '2026-08-15' }];
+  expect(sinRegar(otros, '2026-09-27').map((a) => a.parcela.id)).toEqual(['a', 'c']);
 });

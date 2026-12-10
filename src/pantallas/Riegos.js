@@ -3,6 +3,7 @@ import { hoy, useDatos } from '../datos';
 import { colores } from '../estilos';
 import { nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { t } from '../idioma';
+import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, sumaLitros } from '../riego';
 
 export default function Riegos() {
   const { datos } = useDatos();
@@ -22,14 +23,29 @@ export default function Riegos() {
     },
     { clave: 'metodo', titulo: t('Método'), opciones: ['Manguera', 'Regadera', 'Goteo'].map((m) => ({ id: m, texto: t(m) })), aplica: (r, id) => r.metodo === id },
   ];
+  function textoLitros(r) {
+    const detalle = r.minutos !== undefined && r.minutos !== '' ? numero(r.minutos, 0) + ' min' : r.regaderas !== undefined && r.regaderas !== '' ? numero(r.regaderas, 0) + ' ' + t(Number(r.regaderas) === 1 ? 'regadera' : 'regaderas') : '';
+    const litros = litrosDe(r, datos.parcelas);
+    const partes = [detalle, litros > 0 ? numero(litros, Number.isInteger(litros) ? 0 : 1) + ' ' + t('litros') : ''].filter(Boolean);
+    return partes.length ? ' - ' + partes.join(', ') : '';
+  }
   function resumen(lista) {
-    const litros = lista.reduce((a, r) => a + (Number(r.litros) || 0), 0);
+    const litros = sumaLitros(lista, datos.parcelas);
     return lista.length + ' ' + t(lista.length === 1 ? 'riego' : 'riegos') + ' - ' + numero(litros, 0) + ' ' + t('litros en total');
+  }
+  function pistaLitros(v) {
+    if (String(v.litros || '').trim() !== '') return '';
+    const parcela = datos.parcelas.find((p) => p.id === v.parcelaId);
+    const n = litrosCalculados(v, parcela);
+    if (n !== null) return t('Calculado') + ': ' + numero(n, 0) + ' ' + t('litros');
+    if (v.metodo === 'Goteo') return t('Pon los goteros en la parcela para calcular los litros.');
+    if (v.metodo === 'Manguera') return t('Calculamos los litros con el caudal de la parcela') + ' (' + numero((parcela && Number(parcela.caudal)) || CAUDAL_MANGUERA, 0) + ' L/min).';
+    if (v.metodo === 'Regadera') return t('Calculamos los litros con la regadera de la parcela') + ' (' + numero((parcela && Number(parcela.regadera)) || LITROS_REGADERA, 0) + ' L).';
+    return '';
   }
   const campos = [
     { clave: 'parcelaId', etiqueta: t('Parcela'), tipo: 'desplegable', obligatorio: true, opciones: datos.parcelas.map((p) => ({ valor: p.id, texto: p.nombre })) },
     { clave: 'fecha', etiqueta: t('Fecha'), tipo: 'fecha', obligatorio: true },
-    { clave: 'litros', etiqueta: t('Litros'), tipo: 'numero' },
     {
       clave: 'metodo',
       etiqueta: t('Método'),
@@ -40,6 +56,10 @@ export default function Riegos() {
         { valor: 'Goteo', texto: t('Goteo') },
       ],
     },
+    { clave: 'minutos', etiqueta: t('Minutos que estuvo abierta'), tipo: 'numero', ejemplo: t('Ej: 20'), visible: (v) => v.metodo === 'Manguera' },
+    { clave: 'minutos', etiqueta: t('Minutos de goteo'), tipo: 'numero', ejemplo: t('Ej: 30'), visible: (v) => v.metodo === 'Goteo' },
+    { clave: 'regaderas', etiqueta: t('Número de regaderas'), tipo: 'numero', ejemplo: t('Ej: 3'), visible: (v) => v.metodo === 'Regadera' },
+    { clave: 'litros', etiqueta: t('Litros (solo si los sabes)'), tipo: 'numero', pista: pistaLitros },
   ];
   return (
     <ListaEditable
@@ -51,10 +71,10 @@ export default function Riegos() {
       campos={campos}
       filtros={filtros}
       resumen={resumen}
-      nuevo={(f) => ({ parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined, fecha: hoy(), litros: '', metodo: 'Manguera' })}
+      nuevo={(f) => ({ parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined, fecha: hoy(), metodo: 'Manguera', minutos: '', litros: '' })}
       items={ordenarPorFecha(datos.riegos)}
       renderTitulo={(r) => nombrePor(datos.parcelas, r.parcelaId)}
-      renderTexto={(r) => [verFecha(r.fecha) + (r.litros !== '' && r.litros !== undefined ? ' - ' + numero(r.litros, Number.isInteger(r.litros) ? 0 : 1) + ' ' + t('litros') : '')]}
+      renderTexto={(r) => [verFecha(r.fecha) + textoLitros(r) + (r.auto === 'si' ? ' - ' + t('automático') : '')]}
       renderDato={(r) => (r.metodo ? { texto: t(r.metodo), color: colores.gris } : null)}
     />
   );

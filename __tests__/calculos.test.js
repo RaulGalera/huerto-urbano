@@ -1,4 +1,4 @@
-import { calcularBeneficio, euros } from '../src/calculos';
+import { calcularBeneficio, euros, gastosEnTemporada } from '../src/calculos';
 
 const temporada = { id: 't1', nombre: 'Primavera', inicio: '2026-03-01', fin: '2026-08-31' };
 
@@ -50,11 +50,44 @@ test('reparte el beneficio por parcela', () => {
   expect(p1.beneficio).toBeCloseTo(9);
 });
 
+test('sin destino la cosecha es consumo propio y no paga impuestos', () => {
+  const r = calcularBeneficio(datosBase(), { ...config, impuestos: 20 }, temporada);
+  expect(r.ahorro).toBeCloseTo(26);
+  expect(r.ventas).toBe(0);
+  expect(r.impuestos).toBe(0);
+});
+
+test('las ventas usan su precio y pagan impuestos por su parte de costes', () => {
+  const datos = datosBase();
+  datos.cosechas[0] = { ...datos.cosechas[0], destino: 'venta', precioVenta: 3 };
+  const r = calcularBeneficio(datos, { ...config, impuestos: 20 }, temporada);
+  expect(r.ventas).toBeCloseTo(30);
+  expect(r.ahorro).toBeCloseTo(6);
+  expect(r.impuestos).toBeCloseTo(((30 - (17 * 30) / 36) * 20) / 100);
+});
+
+test('venta sin precio usa el de mercado', () => {
+  const datos = datosBase();
+  datos.cosechas[0] = { ...datos.cosechas[0], destino: 'venta' };
+  expect(calcularBeneficio(datos, config, temporada).ventas).toBeCloseTo(20);
+});
+
+test('reparte los gastos segun cada cuanto se pagan', () => {
+  const tem = { inicio: '2026-01-01', fin: '2026-03-31' };
+  expect(gastosEnTemporada({ gastos: 50 }, tem)).toBe(50);
+  expect(gastosEnTemporada({ gastos: 365, gastosCada: 'anio' }, tem)).toBeCloseTo(90);
+  expect(gastosEnTemporada({ gastos: 10, gastosCada: 'mes' }, tem)).toBeCloseTo((10 * 90 * 12) / 365);
+  expect(gastosEnTemporada({ gastos: 80, gastosCada: 'unico', gastosFecha: '2026-02-10' }, tem)).toBe(80);
+  expect(gastosEnTemporada({ gastos: 80, gastosCada: 'unico', gastosFecha: '2026-05-10' }, tem)).toBe(0);
+  expect(gastosEnTemporada({}, tem)).toBe(0);
+});
+
 test('aplica impuestos solo si hay beneficio', () => {
   const conImpuestos = { ...config, impuestos: 20 };
-  expect(calcularBeneficio(datosBase(), conImpuestos, temporada).impuestos).toBeCloseTo(1.8);
+  const vende = (d) => ({ ...d, cosechas: d.cosechas.map((c) => ({ ...c, destino: 'venta' })) });
+  expect(calcularBeneficio(vende(datosBase()), conImpuestos, temporada).impuestos).toBeCloseTo(1.8);
   const caro = { ...conImpuestos, precios: { tomate: 0.1, lechuga: 0.1 } };
-  const r = calcularBeneficio(datosBase(), caro, temporada);
+  const r = calcularBeneficio(vende(datosBase()), caro, temporada);
   expect(r.impuestos).toBe(0);
   expect(r.beneficio).toBeLessThan(0);
 });

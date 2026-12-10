@@ -7,6 +7,7 @@ import { hoy, leerDatos, useDatos, vacio } from '../datos';
 import { crearDatosEjemplo } from '../ejemplo';
 import { nombreCultivo, normalizar, origenPrecio, preciosIniciales } from '../precios';
 import { numero, verFecha } from '../util';
+import { sumaLitros } from '../riego';
 import { t } from '../idioma';
 
 function confirmar(mensaje, accion) {
@@ -79,7 +80,7 @@ export default function Admin() {
       if (!vivo) return;
       const suma = (campo) => todos.reduce((a, d) => a + d[campo].length, 0);
       const kilos = todos.reduce((a, d) => a + d.cosechas.reduce((b, c) => b + (Number(c.kilos) || 0), 0), 0);
-      const litros = todos.reduce((a, d) => a + d.riegos.reduce((b, r) => b + (Number(r.litros) || 0), 0), 0);
+      const litros = todos.reduce((a, d) => a + sumaLitros(d.riegos, d.parcelas), 0);
       setStats({ parcelas: suma('parcelas'), siembras: suma('siembras'), kilos, litros, porUsuario: todos.map((d) => d.parcelas.length) });
     });
     return () => {

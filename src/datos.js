@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fechaLocal } from './util';
 import { juntarLluvias } from './tiempo';
 import { CuentaContext } from './contextoCuenta';
+import { riegosAutomaticos } from './riego';
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas'];
@@ -166,6 +167,11 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   useEffect(() => {
     if (cargado) AsyncStorage.setItem(claveDatos(usuarioId), JSON.stringify(datos));
   }, [datos, cargado, usuarioId]);
+
+  useEffect(() => {
+    if (!cargado) return;
+    riegosAutomaticos(datos, fechaLocal()).forEach((r) => guardar('riegos', r));
+  }, [cargado, datos.parcelas]);
 
   function guardarAjustes(cambios) {
     setDatos((d) => ({ ...d, ajustes: { ...d.ajustes, ...cambios } }));

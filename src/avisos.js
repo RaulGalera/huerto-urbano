@@ -2,8 +2,8 @@ import { Platform } from 'react-native';
 import { fechaLocal, ordenarPorFecha } from './util';
 import { LLUVIA_COMO_RIEGO } from './tiempo';
 import { t } from './idioma';
+import { diasParaRegar, tieneGoteoAuto } from './riego';
 
-export const DIAS_AVISO_RIEGO = 3;
 export const HORA_AVISO = 9;
 export const DIAS_PROGRAMADOS = 7;
 const PREFIJO = 'riego-';
@@ -31,11 +31,12 @@ export function ultimaAgua(datos, parcela, fecha) {
 
 export function sinRegar(datos, fecha) {
   return datos.parcelas
+    .filter((p) => !tieneGoteoAuto(p))
     .map((p) => {
       const u = ultimaAgua(datos, p, fecha);
-      return { parcela: p, dias: u ? u.dias : null, lluvia: u ? u.lluvia : false };
+      return { parcela: p, dias: u ? u.dias : null, lluvia: u ? u.lluvia : false, cada: diasParaRegar(datos, p, fecha) };
     })
-    .filter((a) => a.dias === null || a.dias >= DIAS_AVISO_RIEGO);
+    .filter((a) => a.cada !== null && (a.dias === null || a.dias >= a.cada));
 }
 
 export function textoAviso(lista) {
