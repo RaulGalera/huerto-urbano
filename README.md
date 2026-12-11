@@ -73,6 +73,7 @@ Gestión del huerto
 - Temporadas con fecha de inicio y fin. Cada temporada muestra sus siembras, kilos y beneficio.
 - Parcelas con superficie, ubicación, gastos (por temporada, al mes, al año o pago único), caudal de la manguera, litros de la regadera, goteros y estado del riego.
 - Goteo automático: si la parcela tiene programador, el riego de cada día se apunta solo con los minutos de goteo.
+- Sensores IoT opcionales con Tuya Cloud: humedad y temperatura de cada parcela, aviso de tierra seca, abrir la válvula desde la app y riego automático cuando la humedad baja del mínimo. Tiene modo demostración para probarlo sin hardware.
 - Siembras con cultivo, parcela, temporada, fecha y cantidad. Fecha de cosecha estimada según el cultivo.
 - Al sembrar avisa de la rotación de cultivos (si en esa parcela hubo la misma familia la temporada anterior) y de las plantas amigas y enemigas que ya hay en la parcela.
 - Riegos con método (manguera, regadera o goteo). No hace falta saber los litros: se ponen los minutos de manguera o goteo o el número de regaderas y la app los calcula con los datos de la parcela. Si llueve 5 mm o más cuenta como riego en las parcelas al aire libre.
@@ -398,6 +399,7 @@ Hecho
 - [x] API REST en AWS con login de Cognito, datos en DynamoDB, uso sin conexión y página web para borrar la cuenta.
 - [x] Panel y alarmas de CloudWatch con avisos por Telegram.
 - [x] Icono propio y pantalla de carga.
+- [x] Sensores de humedad y válvulas de riego con Tuya Cloud, riego automático y modo demostración.
 
 Pendiente
 

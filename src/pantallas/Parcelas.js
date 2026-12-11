@@ -1,6 +1,11 @@
+import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import ListaEditable from '../componentes/ListaEditable';
+import Sensores from './Sensores';
+import { estadoHumedad, HUMEDAD_MINIMA, minimoDe, textoLectura, useIot } from '../iot';
 import { hoy, useDatos } from '../datos';
-import { nivel } from '../estilos';
+import { colores, estilos, nivel, tam } from '../estilos';
 import { numero, temporadaActual } from '../util';
 import { ultimaAgua } from '../avisos';
 import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, tieneGoteoAuto } from '../riego';
@@ -26,6 +31,8 @@ export function estadoRiego(agua, cada = 3) {
 export default function Parcelas() {
   const { datos } = useDatos();
   const actual = temporadaActual(datos.temporadas, hoy());
+  const iot = useIot();
+  const [verSensores, setVerSensores] = useState(false);
 
   function cultivos(id) {
     if (!actual) return '';
@@ -121,44 +128,125 @@ export default function Parcelas() {
       tipo: 'numero',
       ejemplo: t('Vacío: el general de la app. 0 si no paga'),
     },
+    ...(iot.disponible
+      ? [
+          {
+            clave: 'sensor',
+            etiqueta: t('ID del sensor de humedad (Tuya)'),
+            tipo: 'texto',
+            ejemplo: t('Opcional. En el modo demostración, cualquier nombre'),
+          },
+          {
+            clave: 'valvula',
+            etiqueta: t('ID de la válvula de riego (Tuya)'),
+            tipo: 'texto',
+            ejemplo: t('Opcional'),
+          },
+          {
+            clave: 'humedadMin',
+            etiqueta: t('Humedad mínima de la tierra (%)'),
+            tipo: 'numero',
+            ejemplo: t('Si no lo sabes, usamos') + ' ' + HUMEDAD_MINIMA,
+            visible: (v) => Boolean(String(v.sensor || '').trim()),
+          },
+          {
+            clave: 'riegoMinutos',
+            etiqueta: t('Minutos que se abre la válvula'),
+            tipo: 'numero',
+            ejemplo: t('Si no lo sabes, usamos') + ' 10',
+            visible: (v) => Boolean(String(v.valvula || '').trim()),
+          },
+          {
+            clave: 'riegoAuto',
+            etiqueta: t('Regar solo cuando la tierra esté seca'),
+            tipo: 'chips',
+            defecto: 'no',
+            visible: (v) => Boolean(String(v.sensor || '').trim()) && Boolean(String(v.valvula || '').trim()),
+            opciones: [
+              { valor: 'no', texto: t('No, solo avisar') },
+              { valor: 'si', texto: t('Sí, abrir la válvula') },
+            ],
+          },
+        ]
+      : []),
     { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
   ];
 
+  function validarParcela(v) {
+    const ids = ['sensor', 'valvula'].filter((k) => String(v[k] || '').trim());
+    if (ids.some((k) => !/^[A-Za-z0-9_-]{1,64}$/.test(String(v[k]).trim())))
+      return t('El ID del dispositivo solo puede tener letras, números, - y _');
+    const h = Number(String(v.humedadMin || '').replace(',', '.'));
+    if (String(v.humedadMin || '').trim() && (isNaN(h) || h < 0 || h > 100))
+      return t('La humedad mínima tiene que estar entre 0 y 100');
+    const m = Number(String(v.riegoMinutos || '').replace(',', '.'));
+    if (String(v.riegoMinutos || '').trim() && (isNaN(m) || m < 1 || m > 120))
+      return t('Los minutos de riego tienen que estar entre 1 y 120');
+    return null;
+  }
+
+  function datoParcela(p) {
+    const lectura = iot.lecturas[p.id];
+    const humedad = lectura ? estadoHumedad(lectura, minimoDe(p)) : null;
+    if (humedad) return humedad;
+    return tieneGoteoAuto(p)
+      ? { texto: t('Goteo automático'), ...nivel('bien') }
+      : estadoRiego(ultimaAgua(datos, p, hoy()), diasParaRegar(datos, p, hoy()) || 3);
+  }
+
   return (
-    <ListaEditable
-      tipo="parcelas"
-      icono="grid"
-      titulo={t('Parcelas')}
-      textoNuevo={t('Nueva parcela')}
-      tituloEditar={t('Editar parcela')}
-      campos={campos}
-      nuevo={() => ({ nombre: '', metros: '', ubicacion: '', aireLibre: 'si', gastos: '', notas: '' })}
-      preparar={(v) => {
-        const p = { ...v };
-        if (p.goteoAuto === 'si') {
-          if (!p.goteoDesde) p.goteoDesde = hoy();
-        } else {
-          delete p.goteoDesde;
+    <>
+      <ListaEditable
+        tipo="parcelas"
+        icono="grid"
+        titulo={t('Parcelas')}
+        textoNuevo={t('Nueva parcela')}
+        tituloEditar={t('Editar parcela')}
+        campos={campos}
+        nuevo={() => ({ nombre: '', metros: '', ubicacion: '', aireLibre: 'si', gastos: '', notas: '' })}
+        validar={validarParcela}
+        accion={
+          iot.disponible ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setVerSensores(true)}
+              style={[estilos.fila, { gap: 6, paddingVertical: 6, paddingHorizontal: 10 }]}
+            >
+              <Ionicons name="hardware-chip-outline" size={20} color={colores.verde} />
+              <Text style={{ color: colores.verde, fontWeight: '600', fontSize: tam(14) }}>{t('Sensores')}</Text>
+            </Pressable>
+          ) : null
         }
-        return p;
-      }}
-      items={[...datos.parcelas].sort((a, b) => a.nombre.localeCompare(b.nombre))}
-      renderTitulo={(p) => p.nombre}
-      renderTexto={(p) => [
-        [
-          p.metros !== '' && p.metros !== undefined ? numero(p.metros, Number.isInteger(p.metros) ? 0 : 1) + ' m2' : '',
-          p.ubicacion,
-        ]
-          .filter(Boolean)
-          .join(' - '),
-        cultivos(p.id),
-      ]}
-      renderDato={(p) =>
-        tieneGoteoAuto(p)
-          ? { texto: t('Goteo automático'), ...nivel('bien') }
-          : estadoRiego(ultimaAgua(datos, p, hoy()), diasParaRegar(datos, p, hoy()) || 3)
-      }
-      avisoBorrar={t('Se borrarán también sus siembras, riegos y cosechas. ¿Continuar?')}
-    />
+        preparar={(v) => {
+          const p = { ...v };
+          ['sensor', 'valvula'].forEach((k) => {
+            if (typeof p[k] === 'string') p[k] = p[k].trim();
+          });
+          if (p.goteoAuto === 'si') {
+            if (!p.goteoDesde) p.goteoDesde = hoy();
+          } else {
+            delete p.goteoDesde;
+          }
+          return p;
+        }}
+        items={[...datos.parcelas].sort((a, b) => a.nombre.localeCompare(b.nombre))}
+        renderTitulo={(p) => p.nombre}
+        renderTexto={(p) => [
+          [
+            p.metros !== '' && p.metros !== undefined
+              ? numero(p.metros, Number.isInteger(p.metros) ? 0 : 1) + ' m2'
+              : '',
+            p.ubicacion,
+          ]
+            .filter(Boolean)
+            .join(' - '),
+          cultivos(p.id),
+          textoLectura(iot.lecturas[p.id]),
+        ]}
+        renderDato={datoParcela}
+        avisoBorrar={t('Se borrarán también sus siembras, riegos y cosechas. ¿Continuar?')}
+      />
+      {verSensores ? <Sensores iot={iot} onCerrar={() => setVerSensores(false)} /> : null}
+    </>
   );
 }

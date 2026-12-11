@@ -56,20 +56,23 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
       } while (desde);
       return filas;
     },
-    async leerPerfiles() {
-      const perfiles = [];
+    async leerConSk(sk) {
+      const filas = [];
       let desde;
       do {
         const r = await enviar('Scan', {
           TableName: tabla,
           FilterExpression: 'sk = :sk',
-          ExpressionAttributeValues: { ':sk': 'PERFIL' },
+          ExpressionAttributeValues: { ':sk': sk },
           ExclusiveStartKey: desde,
         });
-        (r.Items || []).forEach((f) => perfiles.push({ pk: f.pk, datos: f.datos }));
+        (r.Items || []).forEach((f) => filas.push({ pk: f.pk, datos: f.datos }));
         desde = r.LastEvaluatedKey;
       } while (desde);
-      return perfiles;
+      return filas;
+    },
+    async leerPerfiles() {
+      return this.leerConSk('PERFIL');
     },
   };
 }

@@ -20,6 +20,11 @@ Parameters:
     Default: ''
     NoEcho: true
     Description: Id del chat de Telegram que recibe las alarmas
+  ClaveIot:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Clave AES de 64 caracteres hexadecimales para cifrar las credenciales de Tuya. Vacio para permitir solo el modo demo
   LimitePorSegundo:
     Type: Number
     Default: 20
@@ -156,6 +161,7 @@ Resources:
           TABLA: !Ref Tabla
           USER_POOL_ID: !Ref Usuarios
           CLIENTE_ID: !Ref ClienteApp
+          CLAVE_IOT: !Ref ClaveIot
       Events:
         Todo:
           Type: HttpApi
@@ -189,6 +195,30 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       RetentionInDays: 90
+
+  LogsSensores:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 30
+
+  FuncionSensores:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/sensores.handler
+      Role: !Ref RolLambda
+      Timeout: 120
+      LoggingConfig:
+        LogGroup: !Ref LogsSensores
+      Environment:
+        Variables:
+          TABLA: !Ref Tabla
+          CLAVE_IOT: !Ref ClaveIot
+      Events:
+        Cada10Minutos:
+          Type: Schedule
+          Properties:
+            Schedule: rate(10 minutes)
 
   Avisos:
     Type: AWS::SNS::Topic
@@ -251,6 +281,25 @@ Resources:
           Value: !Ref FuncionAlta
       Statistic: Sum
       Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Avisos]
+      OKActions: [!Ref Avisos]
+
+  AlarmaErroresSensores:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-errores-sensores'
+      AlarmDescription: La Lambda que lee los sensores IoT ha fallado
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref FuncionSensores
+      Statistic: Sum
+      Period: 600
       EvaluationPeriods: 1
       Threshold: 1
       ComparisonOperator: GreaterThanOrEqualToThreshold
@@ -373,6 +422,7 @@ Resources:
                 "alarms": [
                   "${AlarmaErroresApi.Arn}",
                   "${AlarmaErroresAlta.Arn}",
+                  "${AlarmaErroresSensores.Arn}",
                   "${AlarmaLimiteApi.Arn}",
                   "${Alarma5xx.Arn}"
                 ]
