@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Alert, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colores, estilos, tam } from '../estilos';
@@ -69,7 +69,7 @@ export default function Admin() {
   const [stats, setStats] = useState(null);
   const admins = usuarios.filter((u) => u.rol === 'admin').length;
 
-  useEffect(() => {
+  const cargarStats = useEffectEvent((usuarios, datos) => {
     let vivo = true;
     if (nube) {
       nube
@@ -96,7 +96,9 @@ export default function Admin() {
     return () => {
       vivo = false;
     };
-  }, [usuarios, datos]);
+  });
+
+  useEffect(() => cargarStats(usuarios, datos), [usuarios, datos]);
 
   function avisar(seccion, texto, error) {
     setMensaje({ seccion, texto, color: error ? colores.rojo : colores.verde });

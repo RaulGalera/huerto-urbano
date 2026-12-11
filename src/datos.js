@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fechaLocal } from './util';
 import { juntarLluvias } from './tiempo';
@@ -132,45 +132,54 @@ export function DatosProvider({ usuarioId, migrar, children }) {
     setDatos(nuevos);
   }
 
-  useEffect(() => {
-    (async () => {
-      try {
-        let texto = await AsyncStorage.getItem(claveDatos(usuarioId));
-        if (!texto && migrar) {
-          texto = await AsyncStorage.getItem(CLAVE_ANTIGUA);
-          if (texto) await AsyncStorage.removeItem(CLAVE_ANTIGUA);
-        }
-        const locales = texto ? { ...vacio, ...JSON.parse(texto) } : null;
-        if (locales) setDatos(locales);
-        if (nube) {
-          ajustesEnviados.current = JSON.stringify((locales && locales.ajustes) || {});
-          try {
-            await traerDeLaNube(locales);
-          } catch (e) {
-            console.warn('No se pudieron traer los datos de la nube: ' + e.message);
-          }
-        }
-      } finally {
-        setCargado(true);
+  const cargarDatos = useEffectEvent(async () => {
+    try {
+      let texto = await AsyncStorage.getItem(claveDatos(usuarioId));
+      if (!texto && migrar) {
+        texto = await AsyncStorage.getItem(CLAVE_ANTIGUA);
+        if (texto) await AsyncStorage.removeItem(CLAVE_ANTIGUA);
       }
-    })();
-  }, [usuarioId, migrar]);
+      const locales = texto ? { ...vacio, ...JSON.parse(texto) } : null;
+      if (locales) setDatos(locales);
+      if (nube) {
+        ajustesEnviados.current = JSON.stringify((locales && locales.ajustes) || {});
+        try {
+          await traerDeLaNube(locales);
+        } catch (e) {
+          console.warn('No se pudieron traer los datos de la nube: ' + e.message);
+        }
+      }
+    } finally {
+      setCargado(true);
+    }
+  });
 
   useEffect(() => {
-    if (!cargado || !nube || ajustesEnviados.current === null) return;
-    const texto = JSON.stringify(datos.ajustes || {});
+    cargarDatos();
+  }, [usuarioId, migrar]);
+
+  const subirAjustes = useEffectEvent((ajustes) => {
+    if (!nube || ajustesEnviados.current === null) return;
+    const texto = JSON.stringify(ajustes || {});
     if (texto === ajustesEnviados.current) return;
     ajustesEnviados.current = texto;
-    enviar('PUT', '/ajustes', datos.ajustes || {});
+    enviar('PUT', '/ajustes', ajustes || {});
+  });
+
+  useEffect(() => {
+    if (cargado) subirAjustes(datos.ajustes);
   }, [datos.ajustes, cargado]);
 
   useEffect(() => {
     if (cargado) AsyncStorage.setItem(claveDatos(usuarioId), JSON.stringify(datos));
   }, [datos, cargado, usuarioId]);
 
-  useEffect(() => {
-    if (!cargado) return;
+  const regarAutomaticamente = useEffectEvent(() => {
     riegosAutomaticos(datos, fechaLocal()).forEach((r) => guardar('riegos', r));
+  });
+
+  useEffect(() => {
+    if (cargado) regarAutomaticamente();
   }, [cargado, datos.parcelas]);
 
   function guardarAjustes(cambios) {

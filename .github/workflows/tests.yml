@@ -16,7 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx eslint . --max-warnings 8
+      - run: npx eslint . --max-warnings 0
       - run: npx prettier --check .
 
   tests:
