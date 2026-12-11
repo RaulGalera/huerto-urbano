@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
 import { VERSION_LEGAL } from './legal';
@@ -81,25 +81,31 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
     }
   }
 
+  const iniciar = useEffectEvent(async () => {
+    try {
+      if (await nube.haySesion()) await cargar();
+    } finally {
+      setCargado(true);
+    }
+  });
+
   useEffect(() => {
-    (async () => {
-      try {
-        if (await nube.haySesion()) await cargar();
-      } finally {
-        setCargado(true);
-      }
-    })();
+    iniciar();
   }, []);
 
   const esAdmin = usuario ? usuario.rol === 'admin' : false;
+  const idUsuario = usuario ? usuario.id : null;
 
-  useEffect(() => {
-    if (!esAdmin) return;
+  const cargarLista = useEffectEvent(() => {
     nube
       .api('GET', '/usuarios')
       .then(setLista)
       .catch(() => {});
-  }, [esAdmin, usuario && usuario.id]);
+  });
+
+  useEffect(() => {
+    if (esAdmin) cargarLista();
+  }, [esAdmin, idUsuario]);
 
   async function intentar(fn) {
     try {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colores, estilos, tam } from '../estilos';
@@ -43,16 +43,21 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
   const cargar = useCallback(() => {
     setEstado({ cargando: true });
     obtenerTiempo(lugar.latitud, lugar.longitud)
-      .then((r) => {
-        setEstado({ tiempo: r });
-        if (onLluvias) onLluvias(r.lluvias);
-      })
+      .then((r) => setEstado({ tiempo: r }))
       .catch(() => setEstado({ error: true }));
   }, [lugar.latitud, lugar.longitud]);
 
   useEffect(() => {
     cargar();
   }, [cargar]);
+
+  const avisarLluvias = useEffectEvent((lluvias) => {
+    if (onLluvias) onLluvias(lluvias);
+  });
+
+  useEffect(() => {
+    if (estado.tiempo) avisarLluvias(estado.tiempo.lluvias);
+  }, [estado.tiempo]);
 
   const consejo = estado.tiempo ? consejoRiego(estado.tiempo.dias) : null;
   const lluvia = estado.tiempo ? lluviaReciente(estado.tiempo.lluvias) : null;
