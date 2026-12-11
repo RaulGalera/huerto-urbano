@@ -1,6 +1,7 @@
 import { litrosDe } from './litros.js';
 import { Fallo } from './fallo.js';
 import { paginaBorrar } from './pagina-borrar.js';
+import { cerrar, conectar, IOT, LECTURAS, leerTodo, regar, vista } from './iot.js';
 import {
   TIPOS,
   esId,
@@ -12,6 +13,7 @@ import {
 } from './validar.js';
 
 const CONFIG = 'CONFIG';
+const PROPIAS = ['PERFIL', IOT, LECTURAS];
 const MAX_CUERPO = 1000000;
 
 function pkDe(sub) {
@@ -157,7 +159,38 @@ async function borrarTodo(almacen, pk) {
   );
 }
 
-async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
+async function atenderIot(metodo, b, c, yo, cuerpo, deps) {
+  const { almacen, claveIot } = deps;
+  if (!b && metodo === 'GET') {
+    const conexion = await almacen.leer(yo.pk, IOT);
+    return respuesta(200, vista(conexion, conexion && (await almacen.leer(yo.pk, LECTURAS)), claveIot));
+  }
+  if (!b && metodo === 'PUT') {
+    const conexion = await conectar(cuerpo(), deps);
+    await almacen.escribir(yo.pk, IOT, conexion);
+    await almacen.borrar(yo.pk, LECTURAS);
+    return respuesta(200, vista(conexion, {}, claveIot));
+  }
+  if (!b && metodo === 'DELETE') {
+    await almacen.borrarVarios(yo.pk, [IOT, LECTURAS]);
+    return respuesta(204);
+  }
+  if (b === 'leer' && !c && metodo === 'POST') {
+    const { conexion, lecturas } = await leerTodo(yo.pk, deps);
+    return respuesta(200, vista(conexion, lecturas, claveIot));
+  }
+  if ((b === 'regar' || b === 'cerrar') && esId(c) && metodo === 'POST') {
+    if (b === 'cerrar') {
+      await cerrar(yo.pk, c, deps);
+      return respuesta(204);
+    }
+    return respuesta(200, { riego: await regar(yo.pk, c, cuerpo(), deps) });
+  }
+  throw new Fallo(404, 'Ruta no encontrada');
+}
+
+async function atender(evento, deps) {
+  const { almacen, cuentas, nuevoId, ahora, cognito } = deps;
   const metodo = evento.requestContext.http.method;
   if (metodo === 'OPTIONS') return respuesta(204);
   if (metodo === 'GET' && evento.rawPath === '/borrar-cuenta') {
@@ -178,8 +211,10 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
   const partes = trozos(evento.rawPath);
   const yo = quienEs(evento);
   const miPerfil = await perfilDe(yo, almacen, ahora);
-  const [a, b, c] = partes;
+  const [a, b, c, d] = partes;
   const cuerpo = () => leerCuerpo(evento);
+
+  if (a === 'iot' && !d) return atenderIot(metodo, b, c, yo, cuerpo, deps);
 
   if (a === 'yo' && !b) {
     if (metodo === 'GET') return respuesta(200, { id: yo.sub, ...miPerfil });
@@ -210,7 +245,9 @@ async function atender(evento, { almacen, cuentas, nuevoId, ahora, cognito }) {
 
   if (a === 'importar' && !b && metodo === 'POST') {
     const { elementos, ajustes } = validarImportacion(cuerpo());
-    const antes = (await almacen.leerTodo(yo.pk)).filter((f) => f.sk !== 'PERFIL' && (ajustes || f.sk !== 'AJUSTES'));
+    const antes = (await almacen.leerTodo(yo.pk)).filter(
+      (f) => !PROPIAS.includes(f.sk) && (ajustes || f.sk !== 'AJUSTES'),
+    );
     await almacen.borrarVarios(
       yo.pk,
       antes.map((f) => f.sk),

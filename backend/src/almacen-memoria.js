@@ -25,10 +25,11 @@ export function crearAlmacenMemoria() {
     async leerTodasLasFilas() {
       return [...filas.values()].map((f) => ({ pk: f.pk, sk: f.sk, datos: structuredClone(f.datos) }));
     },
+    async leerConSk(sk) {
+      return [...filas.values()].filter((f) => f.sk === sk).map((f) => ({ pk: f.pk, datos: structuredClone(f.datos) }));
+    },
     async leerPerfiles() {
-      return [...filas.values()]
-        .filter((f) => f.sk === 'PERFIL')
-        .map((f) => ({ pk: f.pk, datos: structuredClone(f.datos) }));
+      return this.leerConSk('PERFIL');
     },
   };
 }

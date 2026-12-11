@@ -1,7 +1,7 @@
 import { crearAlmacenMemoria } from '../src/almacen-memoria.js';
 import { responder } from '../src/api.js';
 
-export function crearEntorno() {
+export function crearEntorno(extra = {}) {
   const almacen = crearAlmacenMemoria();
   const borrados = [];
   const roles = [];
@@ -20,6 +20,7 @@ export function crearEntorno() {
     ahora: () => '2026-12-01T10:00:00.000Z',
     registrar: () => {},
     cognito: { region: 'us-east-1', cliente: 'cli1' },
+    ...extra,
   };
 
   async function pedir(metodo, ruta, cuerpo, { sub = 'ana', usuario = 'ana', grupos, base64 } = {}) {
@@ -43,5 +44,5 @@ export function crearEntorno() {
     };
   }
 
-  return { almacen, borrados, roles, pedir };
+  return { almacen, borrados, roles, pedir, deps };
 }

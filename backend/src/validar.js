@@ -20,6 +20,11 @@ const ESQUEMAS = {
     gastosCada: ['opcion', false, ['temporada', 'mes', 'anio', 'unico']],
     gastosFecha: ['fecha'],
     impuestos: ['numero'],
+    sensor: ['dispositivo'],
+    valvula: ['dispositivo'],
+    humedadMin: ['porcentaje'],
+    riegoMinutos: ['minutos'],
+    riegoAuto: ['sino'],
     notas: ['largo'],
   },
   siembras: {
@@ -89,6 +94,21 @@ function valor(tipo, campo, v, opciones) {
   }
   if (tipo === 'id') {
     if (!esId(v)) throw new Fallo(400, campo + ' no es un id válido');
+    return v;
+  }
+  if (tipo === 'dispositivo') {
+    if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(v.trim()))
+      throw new Fallo(400, campo + ' no es un id de dispositivo válido');
+    return v.trim();
+  }
+  if (tipo === 'porcentaje') {
+    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 100)
+      throw new Fallo(400, campo + ' tiene que estar entre 0 y 100');
+    return v;
+  }
+  if (tipo === 'minutos') {
+    if (typeof v !== 'number' || !isFinite(v) || v < 1 || v > 120)
+      throw new Fallo(400, campo + ' tiene que estar entre 1 y 120');
     return v;
   }
   if (tipo === 'sino') {

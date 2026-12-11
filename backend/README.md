@@ -11,6 +11,9 @@ API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway 
 - `src/alta.js`: confirma solo las cuentas nuevas, porque la app no pide email.
 - `src/pagina-borrar.js`: página web para borrar la cuenta.
 - `src/telegram.js`: manda las alarmas de CloudWatch a un bot de Telegram.
+- `src/iot.js`: sensores y válvulas de riego. `src/tuya.js` habla con Tuya Cloud (OpenAPI firmada con HMAC-SHA256) y `src/simulador.js` es el modo demostración sin hardware.
+- `src/sensores.js`: Lambda programada que cada 10 minutos lee los sensores, cierra las válvulas que han terminado y riega sola las parcelas que lo tienen activado.
+- `src/cifrado.js`: cifra con AES-256-GCM el Access Secret de Tuya antes de guardarlo.
 
 En DynamoDB hay una sola tabla. Cada fila tiene `pk` (el usuario, `U#<id>`) y `sk` (qué es: `PERFIL`, `AJUSTES` o `parcelas#<id>`, `siembras#<id>`...). Así cada usuario solo puede leer sus filas, porque el id sale siempre del token y nunca de lo que manda la app. La configuración del admin va en `pk = CONFIG`.
 
@@ -33,6 +36,26 @@ Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET 
 | GET | /estadisticas | Totales de toda la app (solo admin) |
 | GET | /usuarios | Lista de usuarios (solo admin) |
 | PATCH, DELETE | /usuarios/<id> | Cambiar el rol o borrar un usuario (solo admin) |
+| GET | /iot | Estado de la conexión de sensores y últimas lecturas (nunca devuelve el secreto) |
+| PUT | /iot | Conectar con Tuya Cloud (`region`, `accessId`, `accessSecret`) o activar el modo `demo` |
+| DELETE | /iot | Desconectar los sensores y borrar las lecturas |
+| POST | /iot/leer | Leer ahora todos los sensores |
+| POST | /iot/regar/<parcela> | Abrir la válvula de la parcela los minutos indicados y apuntar el riego |
+| POST | /iot/cerrar/<parcela> | Cerrar la válvula |
+
+## Sensores IoT (opcional)
+
+La app funciona igual sin sensores. Si el usuario tiene sensores de humedad de suelo o válvulas de riego en Tuya Smart o Smart Life (por ejemplo un ESP32 integrado en Tuya), puede conectarlos:
+
+1. En [platform.tuya.com](https://platform.tuya.com) se crea un proyecto Cloud, se vincula la cuenta de la app Smart Life o Tuya Smart y se copian el Access ID y el Access Secret.
+2. En la app, en Parcelas > Sensores, se elige el centro de datos y se pegan las dos claves. El servidor prueba la conexión antes de guardarla.
+3. En cada parcela se escribe el ID del sensor y de la válvula, la humedad mínima y si debe regar sola.
+
+El Access Secret se guarda cifrado con AES-256-GCM en DynamoDB. La clave de cifrado es el parámetro `ClaveIot` de la plantilla: `desplegar.sh` la genera la primera vez y la guarda en `~/.huerto-iot-clave` de CloudShell, nunca en el repositorio. Si la plantilla se despliega sin clave, solo funciona el modo demostración.
+
+Los códigos que entiende son los habituales de Tuya: `humidity`, `soil_humidity`, `va_humidity` para la humedad, `temp_current` o `va_temperature` para la temperatura y `switch_1` o `switch` para la válvula. Si la válvula tiene `countdown_1` se cierra sola a los minutos exactos; si no, la cierra la Lambda programada en su siguiente pasada.
+
+El modo demostración simula los sensores en el servidor: la humedad baja con las horas y sube al regar, así se puede enseñar todo sin hardware.
 
 ## Pruebas
 
