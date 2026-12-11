@@ -80,6 +80,7 @@ function Contenido({ perfil, setPerfil }) {
             return (
               <Pressable
                 accessibilityRole="tab"
+                accessibilityLabel={t(p.largo || p.texto)}
                 aria-selected={activo}
                 key={p.clave}
                 onPress={() => {
@@ -180,6 +181,7 @@ function Contenido({ perfil, setPerfil }) {
           return (
             <Pressable
               accessibilityRole="tab"
+              accessibilityLabel={t(p.largo || p.texto)}
               aria-selected={activo}
               key={p.clave}
               onPress={() => setActual(p.clave)}
@@ -191,6 +193,8 @@ function Contenido({ perfil, setPerfil }) {
                 color={activo ? colores.verde : colores.gris}
               />
               <Text
+                maxFontSizeMultiplier={1.3}
+                numberOfLines={1}
                 style={{
                   fontSize: tam(11),
                   marginTop: 3,

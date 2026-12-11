@@ -21,10 +21,19 @@ function Cambio({ fila }) {
   const sube = fila.ahora > fila.antes;
   const igual = fila.ahora === fila.antes || (fila.pct !== null && Math.abs(fila.pct) < 0.5);
   const texto = igual ? '=' : fila.pct === null ? t('nuevo') : (fila.pct > 0 ? '+' : '') + numero(fila.pct, 0) + '%';
+  const juicio = fila.tono === 'bien' ? 'mejor' : fila.tono === 'mal' ? 'peor' : 'igual';
   return (
     <View
-      style={[estilos.fila, { gap: 2, backgroundColor: fondo, borderRadius: 12, paddingHorizontal: 8, height: 24 }]}
+      accessible
+      accessibilityLabel={(igual ? '' : texto + ', ') + t(juicio)}
+      style={[
+        estilos.fila,
+        { gap: 2, backgroundColor: fondo, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3, minHeight: 24 },
+      ]}
     >
+      {fila.tono !== 'igual' ? (
+        <Ionicons name={fila.tono === 'bien' ? 'thumbs-up' : 'thumbs-down'} size={12} color={color} />
+      ) : null}
       {!igual ? <Ionicons name={sube ? 'arrow-up' : 'arrow-down'} size={12} color={color} /> : null}
       <Text style={{ color, fontSize: tam(12), fontWeight: '700' }}>{texto}</Text>
     </View>

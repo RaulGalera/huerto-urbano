@@ -74,10 +74,10 @@ export default function ListaEditable({
       </View>
       {verBarra ? (
         <View style={[estilos.fila, { gap: 8, marginBottom: 10 }]}>
-          <View style={[estilos.fila, estilos.input, { flex: 1, gap: 8, height: 44 }]}>
+          <View style={[estilos.fila, estilos.input, { flex: 1, gap: 8 }]}>
             <Ionicons name="search" size={18} color={colores.gris} />
             <TextInput
-              style={{ flex: 1, height: 40, fontSize: tam(15), color: colores.texto, outlineStyle: 'none' }}
+              style={{ flex: 1, minHeight: 40, fontSize: tam(15), color: colores.texto, outlineStyle: 'none' }}
               value={busqueda}
               onChangeText={setBusqueda}
               accessibilityLabel={t('Buscar')}
@@ -130,9 +130,12 @@ export default function ListaEditable({
               <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
                 <Text style={[estilos.tarjetaTitulo, { flex: 1 }]}>{renderTitulo(item)}</Text>
                 {dato ? (
-                  <Text style={{ fontSize: tam(11), fontWeight: '600', color: dato.color, marginLeft: 8 }}>
-                    {dato.texto}
-                  </Text>
+                  <View style={[estilos.fila, { gap: 4, marginLeft: 8, flexShrink: 1 }]}>
+                    {dato.icono ? <Ionicons name={dato.icono} size={14} color={dato.color} /> : null}
+                    <Text style={{ fontSize: tam(11), fontWeight: '600', color: dato.color, flexShrink: 1 }}>
+                      {dato.texto}
+                    </Text>
+                  </View>
                 ) : null}
               </View>
               {renderTexto(item)

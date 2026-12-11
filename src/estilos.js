@@ -8,6 +8,7 @@ export const paletas = {
     gris: '#5c6b5c',
     grisClaro: '#d9ddd2',
     borde: '#d5dccf',
+    bordeCampo: '#7d8a7d',
     rojo: '#c62828',
     rojoClaro: '#fdecea',
     naranja: '#b85400',
@@ -23,6 +24,7 @@ export const paletas = {
     gris: '#9aa89a',
     grisClaro: '#2c352c',
     borde: '#2f3a2f',
+    bordeCampo: '#707e70',
     rojo: '#ef7070',
     rojoClaro: '#3a1f1f',
     naranja: '#ffa040',
@@ -59,19 +61,21 @@ function crearEstilos() {
     tarjetaTexto: { fontSize: tam(12), color: colores.gris, marginTop: 6 },
     boton: {
       backgroundColor: colores.verde,
-      height: 48,
+      minHeight: 48,
+      paddingVertical: 10,
       borderRadius: 8,
       alignItems: 'center',
       justifyContent: 'center',
     },
     botonTexto: { color: colores.blanco, fontWeight: '600', fontSize: tam(15) },
     botonSecundario: {
-      height: 48,
+      minHeight: 48,
+      paddingVertical: 10,
       borderRadius: 8,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: colores.borde,
+      borderColor: colores.bordeCampo,
       backgroundColor: colores.superficie,
     },
     botonSecundarioTexto: { color: colores.texto, fontWeight: '600', fontSize: tam(15) },
@@ -79,7 +83,7 @@ function crearEstilos() {
     input: {
       backgroundColor: colores.superficie,
       borderWidth: 1,
-      borderColor: colores.borde,
+      borderColor: colores.bordeCampo,
       borderRadius: 8,
       minHeight: 44,
       paddingHorizontal: 12,
@@ -110,14 +114,21 @@ export function tema() {
 export function estiloChip(activo) {
   return {
     caja: {
-      height: 32,
+      minHeight: 32,
+      paddingVertical: 5,
       paddingHorizontal: 14,
       borderRadius: 16,
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: activo ? colores.verde : colores.borde,
+      borderColor: activo ? colores.verde : colores.bordeCampo,
       backgroundColor: activo ? colores.verde : colores.superficie,
     },
     texto: { fontSize: tam(13), fontWeight: activo ? '600' : '400', color: activo ? colores.blanco : colores.texto },
   };
+}
+
+export function nivel(n) {
+  if (n === 'bien') return { color: colores.verde, icono: 'checkmark-circle' };
+  if (n === 'aviso') return { color: colores.naranja, icono: 'time' };
+  return { color: colores.rojo, icono: 'alert-circle' };
 }

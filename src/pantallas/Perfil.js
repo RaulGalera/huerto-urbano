@@ -347,7 +347,7 @@ export default function Perfil({ onCerrar, incrustado }) {
             placeholderTextColor={colores.gris}
           />
           <Pressable
-            style={[estilos.boton, { paddingHorizontal: 14, height: 44 }]}
+            style={[estilos.boton, { paddingHorizontal: 14, minHeight: 44 }]}
             onPress={buscar}
             accessibilityRole="button"
             accessibilityLabel={t('Buscar')}

@@ -34,7 +34,8 @@ export function Pastillas({ filtros, valores, onQuitar }) {
               estilos.fila,
               {
                 gap: 4,
-                height: 28,
+                minHeight: 28,
+                paddingVertical: 3,
                 paddingLeft: 10,
                 paddingRight: 6,
                 borderRadius: 14,

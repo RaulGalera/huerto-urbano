@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { estilos, paletas, ponerTema, tam } from '../src/estilos';
+import { estiloChip, estilos, nivel, paletas, ponerTema, tam } from '../src/estilos';
 
 function luz(hex) {
   const c = [1, 3, 5]
@@ -24,8 +24,35 @@ test('el texto se ve bien sobre el fondo en los dos temas (WCAG AA)', () => {
       [p.blanco, p.verde],
       [p.rojo, p.superficie],
       [p.naranja, p.superficie],
+      [p.naranja, p.fondo],
+      [p.verde, p.verdeClaro],
+      [p.texto, p.verdeClaro],
+      [p.rojo, p.rojoClaro],
+      [p.blanco, p.rojo],
+      [p.blanco, p.naranja],
     ].forEach(([a, b]) => expect(contraste(a, b)).toBeGreaterThanOrEqual(4.5));
   });
+});
+
+test('los bordes de campos y botones se distinguen del fondo (3:1)', () => {
+  Object.values(paletas).forEach((p) => {
+    [p.superficie, p.fondo].forEach((f) => expect(contraste(p.bordeCampo, f)).toBeGreaterThanOrEqual(3));
+  });
+});
+
+test('botones y chips crecen con la letra grande del movil', () => {
+  [estilos.boton, estilos.botonSecundario, estilos.input, estiloChip(false).caja, estiloChip(true).caja].forEach(
+    (e) => {
+      expect(e.height).toBeUndefined();
+      expect(e.minHeight).toBeGreaterThanOrEqual(32);
+    },
+  );
+});
+
+test('cada estado lleva su icono y no solo su color', () => {
+  const iconos = ['bien', 'aviso', 'mal'].map((n) => nivel(n).icono);
+  expect(new Set(iconos).size).toBe(3);
+  iconos.forEach((i) => expect(i).toBeTruthy());
 });
 
 test('el tamano del texto se puede agrandar', () => {
@@ -64,4 +91,26 @@ test('todos los botones dicen al lector de pantalla que son botones', () => {
     }
   });
   expect(sinRol.filter((f) => f !== 'SelectorFecha.js')).toEqual([]);
+});
+
+test('los botones que solo tienen icono llevan nombre para el lector de pantalla', () => {
+  const raiz = path.join(__dirname, '..');
+  const sinNombre = [];
+  [path.join(raiz, 'App.js'), ...archivos(path.join(raiz, 'src'))].forEach((f) => {
+    const s = fs.readFileSync(f, 'utf8');
+    let i = s.indexOf('<Pressable');
+    while (i >= 0) {
+      let k = i;
+      let nivel = 0;
+      while (k < s.length && !(s[k] === '>' && nivel === 0)) {
+        if (s[k] === '{') nivel++;
+        if (s[k] === '}') nivel--;
+        k++;
+      }
+      const cuerpo = s.slice(k, s.indexOf('</Pressable>', k));
+      if (!s.slice(i, k).includes('accessibilityLabel') && !cuerpo.includes('<Text')) sinNombre.push(path.basename(f));
+      i = s.indexOf('<Pressable', k);
+    }
+  });
+  expect(sinNombre.filter((f) => f !== 'SelectorFecha.js')).toEqual([]);
 });

@@ -221,7 +221,11 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
             </View>
           ))}
         {campos.some((c) => c.ayudaAqui) ? null : consejos}
-        {error ? <Text style={{ color: colores.rojo, marginTop: 14 }}>{error}</Text> : null}
+        {error ? (
+          <Text accessibilityRole="alert" style={{ color: colores.rojo, marginTop: 14 }}>
+            {error}
+          </Text>
+        ) : null}
         <Pressable accessibilityRole="button" style={[estilos.boton, { marginTop: 30 }]} onPress={enviar}>
           <Text style={estilos.botonTexto}>{t('Guardar')}</Text>
         </Pressable>

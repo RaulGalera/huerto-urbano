@@ -3,7 +3,7 @@ import { hoy, useDatos } from '../datos';
 import { claveCultivo, cultivosDe, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { estadoSiembra } from '../cultivos';
 import { consejosSiembra } from '../consejos';
-import { colores } from '../estilos';
+import { nivel } from '../estilos';
 import { t } from '../idioma';
 
 export default function Siembras() {
@@ -58,11 +58,11 @@ export default function Siembras() {
   function estimacion(s) {
     const e = estadoSiembra(s, datos.cosechas, hoy());
     if (!e) return null;
-    if (e.lista) return { texto: t('Lista para cosechar'), color: colores.verde };
+    if (e.lista) return { texto: t('Lista para cosechar'), ...nivel('bien') };
     if (e.faltan > 0 && !e.cosechada)
       return {
         texto: t('Cosecha en') + ' ' + e.faltan + ' ' + t(e.faltan === 1 ? 'día' : 'días'),
-        color: colores.naranja,
+        ...nivel('aviso'),
       };
     return null;
   }
