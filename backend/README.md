@@ -67,6 +67,8 @@ Al terminar salen `UrlApi`, `UrlBorrarCuenta`, `UserPoolId` y `ClienteId`. No so
 
 Para actualizarla después de un cambio: `git pull`, `sam build` y el mismo `sam deploy`.
 
+Atajo: `bash desplegar.sh` hace el `git pull`, el `sam build` y el `sam deploy` con LabRole y los avisos de Telegram. La primera vez pide el token del bot y lo guarda en `~/.huerto-telegram-token` de CloudShell, fuera del repo.
+
 4. Para hacer admin a un usuario después de registrarlo:
 
 ```
