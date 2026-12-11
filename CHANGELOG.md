@@ -4,12 +4,15 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.4.0] - 2026-12-11
+
 ### Añadido
 
 - Ya no hace falta saber los litros de un riego. Con manguera se ponen los minutos que estuvo abierta, con regadera cuántas regaderas y con goteo los minutos, y la app calcula los litros con los datos de la parcela (caudal de la manguera, litros de la regadera, número de goteros y litros por hora). Si sabes los litros exactos los puedes seguir escribiendo.
 - Goteo automático: si una parcela tiene programador, se ponen los minutos de goteo al día y el riego se apunta solo cada día.
 - Cada cosecha puede ser para consumo propio o para venta, con su precio de venta.
 - Guía de cultivos para principiantes, desde la tarjeta "¿Empiezas en el huerto?" del inicio: consejos básicos (sol, riego, tierra, empezar con poco y rotar) y una ficha de cada cultivo con dificultad, meses de siembra, días hasta la cosecha, sol, agua, distancia entre plantas, hondo de maceta y un consejo. Se puede filtrar por fáciles o por lo que toca sembrar este mes, en español y en inglés.
+- Sensores opcionales de humedad y válvulas de riego por parcela con Tuya Cloud: la pantalla Sensores (en Parcelas) muestra las lecturas y el historial, deja regar o cerrar la válvula, y con una humedad mínima la parcela se riega sola. Hay un modo demostración que simula los sensores sin tener hardware. La clave de Tuya se guarda cifrada y hay que volver a desplegar el backend.
 
 ### Cambiado
 
