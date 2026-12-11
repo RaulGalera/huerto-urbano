@@ -17,6 +17,7 @@ import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
 import { useEscritorio } from '../ancho';
 import FilaChips from '../componentes/FilaChips';
+import Guia from './Guia';
 
 function Dato({ valor, texto }) {
   return (
@@ -45,6 +46,7 @@ export default function Resumen({ onPerfil, onIr }) {
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
   const actual = temporadaActual(temporadas, hoy());
   const [elegidaGuardada, setElegida] = useState(null);
+  const [guia, setGuia] = useState(false);
   const elegida = temporadas.some((x) => x.id === elegidaGuardada)
     ? elegidaGuardada
     : actual
@@ -324,6 +326,21 @@ export default function Resumen({ onPerfil, onIr }) {
         </View>
       ) : null}
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setGuia(true)}
+        style={[estilos.tarjeta, estilos.fila, { gap: 12, marginTop: 16, marginBottom: 0 }]}
+      >
+        <Ionicons name="book-outline" size={24} color={colores.verde} />
+        <View style={{ flex: 1 }}>
+          <Text style={estilos.tarjetaTitulo}>{t('¿Empiezas en el huerto?')}</Text>
+          <Text style={[estilos.tarjetaTexto, { marginTop: 2 }]}>
+            {t('Guía de cultivos')}: {t('Consejos para principiantes y una ficha de cada cultivo.')}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colores.verde} />
+      </Pressable>
+
       {escritorio ? (
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
           <View style={{ flex: 1 }}>{columnaIzquierda}</View>
@@ -335,6 +352,7 @@ export default function Resumen({ onPerfil, onIr }) {
           {columnaDerecha}
         </>
       )}
+      {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
     </ScrollView>
   );
 }
