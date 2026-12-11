@@ -1,25 +1,25 @@
 import ListaEditable from '../componentes/ListaEditable';
 import { hoy, useDatos } from '../datos';
-import { colores } from '../estilos';
+import { nivel } from '../estilos';
 import { numero, temporadaActual } from '../util';
 import { ultimaAgua } from '../avisos';
 import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, tieneGoteoAuto } from '../riego';
 import { t } from '../idioma';
 
 export function estadoRiego(agua, cada = 3) {
-  if (!agua) return { texto: t('Sin riegos'), color: colores.rojo };
+  if (!agua) return { texto: t('Sin riegos'), ...nivel('mal') };
   const dias = agua.dias;
   if (agua.lluvia && dias <= 2)
     return {
       texto: dias === 1 ? t('Llovió ayer') : t('Llovió hace') + ' ' + dias + ' ' + t('días'),
-      color: colores.verde,
+      ...nivel('bien'),
     };
-  if (dias <= 0) return { texto: t('Regada hoy'), color: colores.verde };
-  if (dias === 1) return { texto: t('Regada ayer'), color: dias < cada ? colores.verde : colores.naranja };
-  if (dias === 2) return { texto: t('Regada hace 2 días'), color: dias < cada ? colores.verde : colores.naranja };
+  if (dias <= 0) return { texto: t('Regada hoy'), ...nivel('bien') };
+  if (dias === 1) return { texto: t('Regada ayer'), ...nivel(dias < cada ? 'bien' : 'aviso') };
+  if (dias === 2) return { texto: t('Regada hace 2 días'), ...nivel(dias < cada ? 'bien' : 'aviso') };
   return {
     texto: dias + ' ' + t('días sin riego'),
-    color: dias < cada ? colores.verde : dias === cada ? colores.naranja : colores.rojo,
+    ...nivel(dias < cada ? 'bien' : dias === cada ? 'aviso' : 'mal'),
   };
 }
 
@@ -155,7 +155,7 @@ export default function Parcelas() {
       ]}
       renderDato={(p) =>
         tieneGoteoAuto(p)
-          ? { texto: t('Goteo automático'), color: colores.verde }
+          ? { texto: t('Goteo automático'), ...nivel('bien') }
           : estadoRiego(ultimaAgua(datos, p, hoy()), diasParaRegar(datos, p, hoy()) || 3)
       }
       avisoBorrar={t('Se borrarán también sus siembras, riegos y cosechas. ¿Continuar?')}

@@ -195,7 +195,7 @@ export default function Admin() {
               </View>
               <TextInput
                 accessibilityLabel={t('Precio') + ' ' + nombreCultivo(p.cultivo)}
-                style={[estilos.input, { width: 90, height: 38, textAlign: 'right' }]}
+                style={[estilos.input, { width: 90, minHeight: 38, textAlign: 'right' }]}
                 value={p.precio}
                 keyboardType="decimal-pad"
                 onChangeText={(v) =>
@@ -215,7 +215,7 @@ export default function Admin() {
         <View style={[estilos.fila, { gap: 8, marginTop: 12 }]}>
           <TextInput
             accessibilityLabel={t('Nuevo cultivo')}
-            style={[estilos.input, { flex: 1, height: 38 }]}
+            style={[estilos.input, { flex: 1, minHeight: 38 }]}
             value={nuevoCultivo}
             onChangeText={setNuevoCultivo}
             placeholder={t('Nuevo cultivo')}
@@ -223,7 +223,7 @@ export default function Admin() {
           />
           <TextInput
             accessibilityLabel="EUR/kg"
-            style={[estilos.input, { width: 90, height: 38, textAlign: 'right' }]}
+            style={[estilos.input, { width: 90, minHeight: 38, textAlign: 'right' }]}
             value={nuevoPrecio}
             onChangeText={setNuevoPrecio}
             placeholder="EUR/kg"

@@ -18,6 +18,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Las cosechas de antes cuentan como consumo propio.
 - El servidor acepta los campos nuevos y calcula los litros en las estadísticas del admin. Hay que volver a desplegar el backend.
 - En la versión de PC, Mi cuenta se abre dentro de la ventana con el menú lateral a la vista y marcado, en vez de tapar toda la pantalla.
+- Accesibilidad: los botones y pestañas tienen nombre para TalkBack y VoiceOver, los errores se anuncian al aparecer y la pestaña "Temp." se lee como "Temporadas".
+- Con la letra grande del móvil los botones, chips y campos crecen en vez de cortar el texto, y la barra de pestañas no se desborda.
+- Los bordes de campos, botones y chips tienen más contraste en el tema claro y en el oscuro.
+- Los estados ya no dependen solo del color: el riego de las parcelas y la cosecha de las siembras llevan un icono (bien, aviso o mal) y la comparación con la temporada anterior marca con un pulgar si ha ido mejor o peor.
 
 ## [1.3.0] - 2026-12-10
 

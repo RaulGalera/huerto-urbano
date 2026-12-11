@@ -141,7 +141,11 @@ export default function Login() {
           </View>
         ) : null}
 
-        {error ? <Text style={{ color: colores.rojo, marginTop: 14 }}>{t(error)}</Text> : null}
+        {error ? (
+          <Text accessibilityRole="alert" style={{ color: colores.rojo, marginTop: 14 }}>
+            {t(error)}
+          </Text>
+        ) : null}
 
         <Pressable
           accessibilityRole="button"
