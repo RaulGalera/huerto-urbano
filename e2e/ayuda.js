@@ -34,7 +34,13 @@ async function registrar(page, nombre, usuario, contrasena) {
 }
 
 async function pestana(page, nombre) {
-  await page.getByRole('tab', { name: nombre }).click();
+  const tab = page.getByRole('tab', { name: nombre });
+  if (await tab.count()) {
+    await tab.click();
+    return;
+  }
+  await page.getByRole('tab', { name: 'Más' }).click();
+  await page.getByRole('button', { name: nombre }).click();
 }
 
 module.exports = { preparar, entrar, registrar, pestana };

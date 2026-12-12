@@ -4,6 +4,18 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Añadido
+
+- Modo sencillo, pensado para personas mayores y para quien empieza. Es el modo por defecto: letra grande, botones más altos y solo cinco pestañas (Inicio, Riegos, Siembras, Cosechas y Más). Se cambia a modo completo desde Más o desde Mi cuenta. Hay que volver a desplegar el backend para que se guarde en la nube.
+- Inicio nuevo con cuatro botones grandes (Regar, Sembrar, Cosechar y Guía de cultivos), primeros pasos guiados para crear la parcela y la temporada, un aviso amable de riego con el botón "Ya he regado" y la lista de tus plantas.
+- Racha de días seguidos apuntando algo en el huerto, para animar a usar la app cada día.
+- Apartado Más con Parcelas, Temporadas, Estadísticas y dinero, Guía de cultivos y Mi cuenta.
+- Icono de color para cada cultivo en Siembras y Cosechas.
+
+### Cambiado
+
+- Tarjetas más redondeadas y con más espacio.
+
 ## [1.4.0] - 2026-12-11
 
 ### Añadido

@@ -1,0 +1,303 @@
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { colores, estilos, tam } from '../estilos';
+import { hoy, useDatos } from '../datos';
+import { useCuenta } from '../cuenta';
+import { sinRegar } from '../avisos';
+import { tieneGoteoAuto } from '../riego';
+import { estadoSiembra } from '../cultivos';
+import { nombrePor, temporadaActual } from '../util';
+import { calcularRacha, mensajeRacha } from '../racha';
+import { t } from '../idioma';
+import IconoCultivo from '../componentes/IconoCultivo';
+import Guia from './Guia';
+
+const AZUL = '#2f7fc1';
+
+function BotonGrande({ icono, texto, color, onPress }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={texto}
+      onPress={onPress}
+      style={({ pressed }) => [
+        estilos.tarjeta,
+        {
+          flexBasis: '47%',
+          flexGrow: 1,
+          alignItems: 'center',
+          paddingVertical: 22,
+          marginBottom: 0,
+          opacity: pressed ? 0.7 : 1,
+        },
+      ]}
+    >
+      <View
+        style={{
+          width: 64,
+          height: 64,
+          borderRadius: 32,
+          backgroundColor: color + '22',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <MaterialCommunityIcons name={icono} size={36} color={color} />
+      </View>
+      <Text style={{ marginTop: 10, fontSize: tam(18), fontWeight: '700', color: colores.texto, textAlign: 'center' }}>
+        {texto}
+      </Text>
+    </Pressable>
+  );
+}
+
+function PasoPendiente({ icono, titulo, texto, boton, onPress }) {
+  return (
+    <View style={[estilos.tarjeta, { borderColor: colores.verde, borderStyle: 'dashed' }]}>
+      <View style={[estilos.fila, { gap: 12 }]}>
+        <Ionicons name={icono} size={28} color={colores.verde} />
+        <View style={{ flex: 1 }}>
+          <Text style={estilos.tarjetaTitulo}>{titulo}</Text>
+          <Text style={[estilos.tarjetaTexto, { fontSize: tam(14) }]}>{texto}</Text>
+        </View>
+      </View>
+      <Pressable accessibilityRole="button" onPress={onPress} style={[estilos.boton, { marginTop: 14 }]}>
+        <Text style={estilos.botonTexto}>{boton}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function textoPlanta(e) {
+  if (!e) return t('Creciendo');
+  if (e.lista) return t('Lista para cosechar');
+  if (e.cosechada) return t('Ya cosechada');
+  return t('Cosecha en') + ' ' + e.faltan + ' ' + t(e.faltan === 1 ? 'día' : 'días');
+}
+
+export default function Inicio({ onPerfil, onIr }) {
+  const { datos, guardar } = useDatos();
+  const { usuario, esAdmin } = useCuenta();
+  const [regar, setRegar] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const [guia, setGuia] = useState(false);
+  const dia = hoy();
+  const racha = calcularRacha(datos, dia);
+  const sedientas = sinRegar(datos, dia);
+  const actual = temporadaActual(datos.temporadas, dia);
+  const plantas = datos.siembras
+    .filter((s) => (actual ? s.temporadaId === actual.id : true))
+    .map((s) => ({ s, e: estadoSiembra(s, datos.cosechas, dia) }))
+    .filter((x) => !x.e || !x.e.cosechada)
+    .sort((a, b) => (a.e ? a.e.faltan : 999) - (b.e ? b.e.faltan : 999))
+    .slice(0, 4);
+  const regables = datos.parcelas.filter((p) => !tieneGoteoAuto(p));
+
+  function apuntarRiego(parcela) {
+    guardar('riegos', { parcelaId: parcela.id, fecha: dia, litros: '', metodo: 'Manguera' });
+    setRegar(false);
+    setAviso(t('¡Apuntado! Has regado') + ' ' + parcela.nombre + '.');
+  }
+
+  function pulsarRegar() {
+    if (regables.length === 1) apuntarRiego(regables[0]);
+    else if (regables.length > 1) setRegar(true);
+    else onIr('riegos', true);
+  }
+
+  return (
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}
+    >
+      <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 18 }]}>
+        <View style={{ flex: 1 }}>
+          <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header">
+            {t('Mi huerto')}
+          </Text>
+          <Text style={[estilos.tarjetaTexto, { fontSize: tam(16) }]}>
+            {t('Hola,')} {usuario ? usuario.nombre : ''}
+          </Text>
+        </View>
+        <Pressable
+          onPress={onPerfil}
+          hitSlop={10}
+          style={[estilos.fila, { gap: 4 }]}
+          accessibilityRole="button"
+          accessibilityLabel={t('Mi cuenta')}
+        >
+          {esAdmin ? (
+            <View
+              style={{ backgroundColor: colores.naranja, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}
+            >
+              <Text style={{ color: colores.blanco, fontSize: tam(11), fontWeight: '700' }}>ADMIN</Text>
+            </View>
+          ) : null}
+          <Ionicons name="person-circle-outline" size={40} color={colores.verde} />
+        </Pressable>
+      </View>
+
+      {aviso ? (
+        <View
+          accessibilityLiveRegion="polite"
+          style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verdeClaro, borderWidth: 0 }]}
+        >
+          <Ionicons name="checkmark-circle" size={26} color={colores.verde} />
+          <Text style={{ flex: 1, fontSize: tam(16), color: colores.texto }}>{aviso}</Text>
+        </View>
+      ) : null}
+
+      {datos.parcelas.length === 0 ? (
+        <PasoPendiente
+          icono="grid-outline"
+          titulo={t('Primer paso: tu parcela')}
+          texto={t('Dinos dónde cultivas: un bancal, unas macetas o una mesa de cultivo.')}
+          boton={t('Crear mi parcela')}
+          onPress={() => onIr('parcelas', true)}
+        />
+      ) : datos.temporadas.length === 0 ? (
+        <PasoPendiente
+          icono="calendar-outline"
+          titulo={t('Segundo paso: la temporada')}
+          texto={t('Crea la temporada para poder apuntar lo que siembras.')}
+          boton={t('Crear la temporada')}
+          onPress={() => onIr('temporadas', true)}
+        />
+      ) : null}
+
+      {sedientas.length > 0 ? (
+        <View style={[estilos.tarjeta, { backgroundColor: AZUL + '14', borderColor: AZUL + '55' }]}>
+          <View style={[estilos.fila, { gap: 10 }]}>
+            <MaterialCommunityIcons name="watering-can" size={30} color={AZUL} />
+            <Text style={{ flex: 1, fontSize: tam(18), fontWeight: '700', color: colores.texto }}>
+              {t('Tus plantas tienen sed')}
+            </Text>
+          </View>
+          {sedientas.slice(0, 3).map((a) => (
+            <View key={a.parcela.id} style={[estilos.fila, { gap: 10, marginTop: 12 }]}>
+              <Text style={{ flex: 1, fontSize: tam(15), color: colores.texto }}>
+                {a.parcela.nombre}:{' '}
+                {a.dias === null ? t('todavía no la has regado') : a.dias + ' ' + t('días sin agua')}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('Ya he regado') + ' ' + a.parcela.nombre}
+                onPress={() => apuntarRiego(a.parcela)}
+                style={[estilos.boton, { minHeight: 48, paddingHorizontal: 16, backgroundColor: AZUL }]}
+              >
+                <Text style={[estilos.botonTexto, { color: '#ffffff' }]}>{t('Ya he regado')}</Text>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      ) : datos.siembras.length > 0 ? (
+        <View style={[estilos.tarjeta, estilos.fila, { gap: 10 }]}>
+          <MaterialCommunityIcons name="emoticon-happy-outline" size={28} color={colores.verde} />
+          <Text style={{ flex: 1, fontSize: tam(16), color: colores.texto }}>
+            {t('Tus plantas tienen agua. ¡Buen trabajo!')}
+          </Text>
+        </View>
+      ) : null}
+
+      <View style={[estilos.tarjeta, estilos.fila, { gap: 14 }]}>
+        <View
+          style={{
+            width: 60,
+            height: 60,
+            borderRadius: 30,
+            backgroundColor: '#f08a2422',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <MaterialCommunityIcons name="fire" size={34} color="#e8781a" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: tam(20), fontWeight: '700', color: colores.texto }}>
+            {racha.dias} {t(racha.dias === 1 ? 'día seguido' : 'días seguidos')}
+          </Text>
+          <Text style={[estilos.tarjetaTexto, { fontSize: tam(14), marginTop: 2 }]}>{t(mensajeRacha(racha))}</Text>
+        </View>
+      </View>
+
+      <Text style={[estilos.tarjetaTitulo, { fontSize: tam(18), marginTop: 8, marginBottom: 12 }]}>
+        {t('¿Qué quieres hacer?')}
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
+        <BotonGrande icono="watering-can" texto={t('Regar')} color={AZUL} onPress={pulsarRegar} />
+        <BotonGrande icono="sprout" texto={t('Sembrar')} color="#3f9a4a" onPress={() => onIr('siembras', true)} />
+        <BotonGrande icono="basket" texto={t('Cosechar')} color="#e8871e" onPress={() => onIr('cosechas', true)} />
+        <BotonGrande
+          icono="book-open-variant"
+          texto={t('Guía de cultivos')}
+          color="#8a5fb5"
+          onPress={() => setGuia(true)}
+        />
+      </View>
+
+      <Text style={[estilos.tarjetaTitulo, { fontSize: tam(18), marginBottom: 12 }]}>{t('Mis plantas')}</Text>
+      {plantas.length === 0 ? (
+        <Text style={[estilos.tarjetaTexto, { fontSize: tam(15), marginTop: 0 }]}>
+          {t('Pulsa Sembrar para apuntar tu primera planta.')}
+        </Text>
+      ) : (
+        plantas.map(({ s, e }) => (
+          <View key={s.id} style={[estilos.tarjeta, estilos.fila, { gap: 14 }]}>
+            <IconoCultivo cultivo={s.cultivo} tamano={48} />
+            <View style={{ flex: 1 }}>
+              <Text style={[estilos.tarjetaTitulo, { fontSize: tam(17) }]}>{s.cultivo}</Text>
+              <Text style={[estilos.tarjetaTexto, { fontSize: tam(14), marginTop: 2 }]}>
+                {nombrePor(datos.parcelas, s.parcelaId)} - {textoPlanta(e)}
+              </Text>
+            </View>
+            {e && e.lista ? <Ionicons name="checkmark-circle" size={26} color={colores.verde} /> : null}
+          </View>
+        ))
+      )}
+
+      {regar ? (
+        <Modal visible transparent animationType="fade" onRequestClose={() => setRegar(false)}>
+          <View style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 24 }}>
+            <View style={[estilos.tarjeta, { width: '100%', maxWidth: 440, alignSelf: 'center', padding: 22 }]}>
+              <Text style={[estilos.titulo, { fontSize: tam(22) }]} accessibilityRole="header">
+                {t('¿Qué parcela has regado?')}
+              </Text>
+              {regables.map((p) => (
+                <Pressable
+                  key={p.id}
+                  accessibilityRole="button"
+                  onPress={() => apuntarRiego(p)}
+                  style={[estilos.botonSecundario, estilos.fila, { gap: 10, marginBottom: 10, paddingHorizontal: 16 }]}
+                >
+                  <MaterialCommunityIcons name="water" size={24} color={AZUL} />
+                  <Text style={[estilos.botonSecundarioTexto, { flex: 1, fontSize: tam(17) }]}>{p.nombre}</Text>
+                </Pressable>
+              ))}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setRegar(false);
+                  onIr('riegos', true);
+                }}
+                style={{ paddingVertical: 12, alignItems: 'center' }}
+              >
+                <Text style={{ color: colores.verde, fontSize: tam(15), fontWeight: '600' }}>
+                  {t('Apuntar con más detalle')}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setRegar(false)}
+                style={[estilos.boton, { backgroundColor: colores.gris }]}
+              >
+                <Text style={estilos.botonTexto}>{t('Cancelar')}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
+      ) : null}
+      {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
+    </ScrollView>
+  );
+}

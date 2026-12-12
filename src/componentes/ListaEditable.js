@@ -40,9 +40,11 @@ export default function ListaEditable({
   ayuda,
   validar,
   preparar,
+  renderIcono,
+  abrirNuevo,
 }) {
   const { guardar, borrar } = useDatos();
-  const [editando, setEditando] = useState(null);
+  const [editando, setEditando] = useState(() => (abrirNuevo ? nuevo(valoresFiltros(filtros, {})) : null));
   const [busqueda, setBusqueda] = useState('');
   const [elegidos, setElegidos] = useState({});
   const [panel, setPanel] = useState(false);
@@ -121,12 +123,8 @@ export default function ListaEditable({
         }
         renderItem={({ item }) => {
           const dato = renderDato ? renderDato(item) : null;
-          const tarjeta = (
-            <Pressable
-              accessibilityRole="button"
-              style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]}
-              onPress={() => setEditando(item)}
-            >
+          const contenido = (
+            <>
               <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
                 <Text style={[estilos.tarjetaTitulo, { flex: 1 }]}>{renderTitulo(item)}</Text>
                 {dato ? (
@@ -145,6 +143,25 @@ export default function ListaEditable({
                     {linea}
                   </Text>
                 ))}
+            </>
+          );
+          const tarjeta = (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={[renderTitulo(item), dato && dato.texto, ...renderTexto(item)]
+                .filter(Boolean)
+                .join('. ')}
+              style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]}
+              onPress={() => setEditando(item)}
+            >
+              {renderIcono ? (
+                <View style={[estilos.fila, { gap: 14, alignItems: 'flex-start' }]}>
+                  {renderIcono(item)}
+                  <View style={{ flex: 1 }}>{contenido}</View>
+                </View>
+              ) : (
+                contenido
+              )}
             </Pressable>
           );
           if (columnas === 1) return tarjeta;

@@ -5,7 +5,7 @@ import { nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '.
 import { t } from '../idioma';
 import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, sumaLitros } from '../riego';
 
-export default function Riegos() {
+export default function Riegos({ abrirNuevo }) {
   const { datos } = useDatos();
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
   const actual = temporadaActual(datos.temporadas, hoy());
@@ -125,6 +125,7 @@ export default function Riegos() {
   ];
   return (
     <ListaEditable
+      abrirNuevo={abrirNuevo}
       tipo="riegos"
       icono="water"
       titulo={t('Riegos')}

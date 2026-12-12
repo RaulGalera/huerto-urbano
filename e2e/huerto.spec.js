@@ -41,6 +41,7 @@ test('la grafica de agua por mes muestra el total y el coste', async ({ page }) 
   page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
   await page.getByRole('button', { name: 'Volver' }).first().click();
+  await pestana(page, 'Estadísticas y dinero');
   await page.getByRole('button', { name: 'Agua por mes' }).click();
   await expect(page.getByText(/Coste del agua/)).toBeVisible();
   await page.getByRole('button', { name: 'Agua por parcela' }).click();
@@ -58,6 +59,25 @@ test('se puede agrandar el texto de la app', async ({ page }) => {
     .getByRole('heading', { name: 'Mi huerto' })
     .evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
   expect(despues).toBeGreaterThan(antes);
+});
+
+test('el inicio sencillo guia al usuario nuevo y apunta un riego', async ({ page }) => {
+  await registrar(page, 'Ana', 'ana', 'clave123');
+  await page.getByRole('button', { name: 'Crear mi parcela' }).click();
+  await page.getByLabel('Nombre').fill('Bancal fácil');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await pestana(page, 'Inicio');
+  await expect(page.getByText('Segundo paso: la temporada')).toBeVisible();
+  await page.getByRole('button', { name: 'Regar' }).click();
+  await expect(page.getByText('¡Apuntado! Has regado Bancal fácil.')).toBeVisible();
+  await expect(page.getByText('1 día seguido')).toBeVisible();
+});
+
+test('se puede pasar al modo completo', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await pestana(page, 'Cambiar a modo completo');
+  await expect(page.getByRole('tab', { name: 'Parcelas' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Temporadas' })).toBeVisible();
 });
 
 test('se puede cambiar la app a ingles', async ({ page }) => {

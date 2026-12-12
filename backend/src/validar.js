@@ -149,6 +149,7 @@ const PERFIL = {
   idioma: (v) => v === 'es' || v === 'en',
   tema: (v) => v === 'claro' || v === 'oscuro' || v === 'sistema',
   texto: (v) => v === 'normal' || v === 'grande' || v === 'enorme',
+  modo: (v) => v === 'sencillo' || v === 'completo',
   avisos: (v) => typeof v === 'boolean',
   bienvenida: (v) => typeof v === 'boolean',
   legal: (v) =>
