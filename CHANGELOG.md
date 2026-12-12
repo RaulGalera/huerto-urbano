@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.5.0] - 2026-12-12
+
 ### Añadido
 
 - Modo sencillo, pensado para personas mayores y para quien empieza. Es el modo por defecto: letra grande, botones más altos y solo cinco pestañas (Inicio, Riegos, Siembras, Cosechas y Más). Se cambia a modo completo desde Más o desde Mi cuenta. Hay que volver a desplegar el backend para que se guarde en la nube.
