@@ -15,18 +15,15 @@ import Siembras from './src/pantallas/Siembras';
 import Riegos from './src/pantallas/Riegos';
 import Cosechas from './src/pantallas/Cosechas';
 import Temporadas from './src/pantallas/Temporadas';
+import Inicio from './src/pantallas/Inicio';
+import Mas from './src/pantallas/Mas';
+import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, textoDe } from './src/modo';
 import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
 import { useEscritorio } from './src/ancho';
 
-const pestanas = [
-  { clave: 'resumen', texto: 'Inicio', icono: 'home', Pantalla: Resumen },
-  { clave: 'parcelas', texto: 'Parcelas', icono: 'grid', Pantalla: Parcelas },
-  { clave: 'siembras', texto: 'Siembras', icono: 'leaf', Pantalla: Siembras },
-  { clave: 'riegos', texto: 'Riegos', icono: 'water', Pantalla: Riegos },
-  { clave: 'cosechas', texto: 'Cosechas', icono: 'basket', Pantalla: Cosechas },
-  { clave: 'temporadas', texto: 'Temp.', largo: 'Temporadas', icono: 'calendar', Pantalla: Temporadas },
-];
+const PANTALLAS = { inicio: Inicio, resumen: Resumen, parcelas: Parcelas, siembras: Siembras, riegos: Riegos };
+Object.assign(PANTALLAS, { cosechas: Cosechas, temporadas: Temporadas, mas: Mas });
 
 function Contenido({ perfil, setPerfil }) {
   const { cargado, datos } = useDatos();
@@ -37,9 +34,40 @@ function Contenido({ perfil, setPerfil }) {
     if (!cargado || avisos === undefined) return;
     programarAvisos(datos, avisos).catch(() => {});
   }, [cargado, datos, avisos]);
-  const [actual, setActual] = useState('resumen');
+  const sencillo = esModoSencillo(usuario);
+  const pestanas = sencillo ? PESTANAS_SENCILLO : PESTANAS_COMPLETO;
+  const [actual, setActual] = useState(pestanas[0].clave);
+  const [abrir, setAbrir] = useState({ clave: null, vez: 0 });
   const { escritorio } = useEscritorio();
-  const { Pantalla } = pestanas.find((p) => p.clave === actual);
+  const Pantalla = PANTALLAS[actual];
+  const marcada = pestanaMarcada(pestanas, actual);
+
+  function ir(clave, nuevo) {
+    setActual(clave);
+    setAbrir((a) => ({ clave: nuevo ? clave : null, vez: a.vez + 1 }));
+  }
+
+  const pantalla = (
+    <View style={{ flex: 1 }}>
+      {marcada !== actual ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setActual('mas')}
+          hitSlop={10}
+          style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 16, paddingHorizontal: 16 }]}
+        >
+          <Ionicons name="chevron-back" size={22} color={colores.verde} />
+          <Text style={{ color: colores.verde, fontSize: tam(16), fontWeight: '600' }}>{t('Volver a Más')}</Text>
+        </Pressable>
+      ) : null}
+      <Pantalla
+        key={actual + abrir.vez}
+        abrirNuevo={abrir.clave === actual}
+        onPerfil={() => setPerfil(true)}
+        onIr={ir}
+      />
+    </View>
+  );
 
   if (!cargado) {
     return (
@@ -76,7 +104,7 @@ function Contenido({ perfil, setPerfil }) {
             <Text style={{ fontSize: tam(18), fontWeight: '700', color: colores.texto }}>Huerto Urbano</Text>
           </View>
           {pestanas.map((p) => {
-            const activo = !perfil && p.clave === actual;
+            const activo = !perfil && p.clave === marcada;
             return (
               <Pressable
                 accessibilityRole="tab"
@@ -149,11 +177,7 @@ function Contenido({ perfil, setPerfil }) {
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flex: 1, width: '100%', maxWidth: 1600, alignSelf: 'center', paddingHorizontal: 16 }}>
-            {perfil ? (
-              <Perfil incrustado onCerrar={() => setPerfil(false)} />
-            ) : (
-              <Pantalla onPerfil={() => setPerfil(true)} onIr={setActual} />
-            )}
+            {perfil ? <Perfil incrustado onCerrar={() => setPerfil(false)} /> : pantalla}
           </View>
         </View>
         {extras}
@@ -163,21 +187,19 @@ function Contenido({ perfil, setPerfil }) {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flex: 1 }}>
-        <Pantalla onPerfil={() => setPerfil(true)} onIr={setActual} />
-      </View>
+      {pantalla}
       <View
         style={{
           flexDirection: 'row',
           borderTopWidth: 1,
           borderColor: colores.borde,
           backgroundColor: colores.superficie,
-          paddingTop: 10,
-          paddingBottom: 12,
+          paddingTop: sencillo ? 12 : 10,
+          paddingBottom: sencillo ? 14 : 12,
         }}
       >
         {pestanas.map((p) => {
-          const activo = p.clave === actual;
+          const activo = p.clave === marcada;
           return (
             <Pressable
               accessibilityRole="tab"
@@ -189,14 +211,14 @@ function Contenido({ perfil, setPerfil }) {
             >
               <Ionicons
                 name={activo ? p.icono : p.icono + '-outline'}
-                size={22}
+                size={sencillo ? 28 : 22}
                 color={activo ? colores.verde : colores.gris}
               />
               <Text
                 maxFontSizeMultiplier={1.3}
                 numberOfLines={1}
                 style={{
-                  fontSize: tam(11),
+                  fontSize: sencillo ? 13 : tam(11),
                   marginTop: 3,
                   fontWeight: activo ? '700' : '400',
                   color: activo ? colores.verde : colores.gris,
@@ -226,7 +248,11 @@ function Sesion({ perfil, setPerfil }) {
   if (!usuario) return <Login />;
   return (
     <DatosProvider key={usuario.id} usuarioId={usuario.id} migrar={usuarios[0] && usuarios[0].id === usuario.id}>
-      <Contenido key={usuario.idioma || 'es'} perfil={perfil} setPerfil={setPerfil} />
+      <Contenido
+        key={(usuario.idioma || 'es') + (esModoSencillo(usuario) ? 's' : 'c')}
+        perfil={perfil}
+        setPerfil={setPerfil}
+      />
     </DatosProvider>
   );
 }
@@ -246,8 +272,9 @@ function Marco() {
     setPerfil(false);
   }, [id]);
   const actual = elegirTema(usuario && usuario.tema, sistema);
-  const texto = (usuario && usuario.texto) || 'normal';
-  ponerTema(actual, texto);
+  const texto = textoDe(usuario);
+  const sencillo = esModoSencillo(usuario);
+  ponerTema(actual, texto, sencillo);
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.documentElement.style.colorScheme = actual === 'oscuro' ? 'dark' : 'light';
@@ -255,7 +282,7 @@ function Marco() {
     }
   }, [actual]);
   return (
-    <SafeAreaView key={actual + texto} style={{ flex: 1, backgroundColor: colores.fondo }}>
+    <SafeAreaView key={actual + texto + sencillo} style={{ flex: 1, backgroundColor: colores.fondo }}>
       <View style={{ flex: 1, width: '100%', maxWidth: escritorio && usuario ? undefined : 900, alignSelf: 'center' }}>
         <Sesion perfil={perfil} setPerfil={setPerfil} />
       </View>

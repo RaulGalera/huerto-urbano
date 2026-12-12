@@ -28,7 +28,7 @@ export function estadoRiego(agua, cada = 3) {
   };
 }
 
-export default function Parcelas() {
+export default function Parcelas({ abrirNuevo }) {
   const { datos } = useDatos();
   const actual = temporadaActual(datos.temporadas, hoy());
   const iot = useIot();
@@ -197,6 +197,7 @@ export default function Parcelas() {
   return (
     <>
       <ListaEditable
+        abrirNuevo={abrirNuevo}
         tipo="parcelas"
         icono="grid"
         titulo={t('Parcelas')}

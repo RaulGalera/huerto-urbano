@@ -37,6 +37,7 @@ export const colores = { ...paletas.claro };
 
 let temaActual = 'claro';
 let escalaActual = 1;
+let sencilloActual = false;
 
 export const ESCALAS = { normal: 1, grande: 1.2, enorme: 1.4 };
 
@@ -45,15 +46,16 @@ export function tam(n) {
 }
 
 function crearEstilos() {
+  const alto = sencilloActual ? 58 : 48;
   return {
     pantalla: { flex: 1, paddingHorizontal: 16, paddingTop: 24 },
     titulo: { fontSize: tam(24), fontWeight: '700', color: colores.texto, marginBottom: 14 },
     tarjeta: {
       backgroundColor: colores.superficie,
-      borderRadius: 10,
-      paddingHorizontal: 14,
-      paddingVertical: 14,
-      marginBottom: 12,
+      borderRadius: 16,
+      paddingHorizontal: 16,
+      paddingVertical: 16,
+      marginBottom: 14,
       borderWidth: 1,
       borderColor: colores.borde,
     },
@@ -61,17 +63,17 @@ function crearEstilos() {
     tarjetaTexto: { fontSize: tam(12), color: colores.gris, marginTop: 6 },
     boton: {
       backgroundColor: colores.verde,
-      minHeight: 48,
+      minHeight: alto,
       paddingVertical: 10,
-      borderRadius: 8,
+      borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
     },
     botonTexto: { color: colores.blanco, fontWeight: '600', fontSize: tam(15) },
     botonSecundario: {
-      minHeight: 48,
+      minHeight: alto,
       paddingVertical: 10,
-      borderRadius: 8,
+      borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
@@ -97,14 +99,19 @@ function crearEstilos() {
 
 export const estilos = crearEstilos();
 
-export function ponerTema(nombre, texto) {
+export function ponerTema(nombre, texto, sencillo = false) {
   const t = paletas[nombre] ? nombre : 'claro';
   const e = ESCALAS[texto] || 1;
-  if (t === temaActual && e === escalaActual) return;
+  if (t === temaActual && e === escalaActual && sencillo === sencilloActual) return;
   temaActual = t;
   escalaActual = e;
+  sencilloActual = sencillo;
   Object.assign(colores, paletas[t]);
   Object.assign(estilos, crearEstilos());
+}
+
+export function esSencillo() {
+  return sencilloActual;
 }
 
 export function tema() {

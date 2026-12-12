@@ -1,4 +1,5 @@
 import ListaEditable from '../componentes/ListaEditable';
+import IconoCultivo from '../componentes/IconoCultivo';
 import { hoy, useDatos } from '../datos';
 import { claveCultivo, cultivosDe, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { estadoSiembra } from '../cultivos';
@@ -6,7 +7,7 @@ import { consejosSiembra } from '../consejos';
 import { nivel } from '../estilos';
 import { t } from '../idioma';
 
-export default function Siembras() {
+export default function Siembras({ abrirNuevo }) {
   const { datos } = useDatos();
   const actual = temporadaActual(datos.temporadas, hoy());
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
@@ -81,6 +82,8 @@ export default function Siembras() {
 
   return (
     <ListaEditable
+      abrirNuevo={abrirNuevo}
+      renderIcono={(s) => <IconoCultivo cultivo={s.cultivo} />}
       tipo="siembras"
       icono="leaf"
       titulo={t('Siembras')}

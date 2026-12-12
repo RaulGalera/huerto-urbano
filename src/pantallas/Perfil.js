@@ -14,6 +14,7 @@ import Legal from './Legal';
 import { HORA_AVISO, pedirPermiso, probarAviso, programarAvisos } from '../avisos';
 import { fechaLocal } from '../util';
 import { compartirTexto } from '../archivos';
+import { esModoSencillo, textoDe } from '../modo';
 
 export default function Perfil({ onCerrar, incrustado }) {
   const {
@@ -24,6 +25,7 @@ export default function Perfil({ onCerrar, incrustado }) {
     cambiarIdioma,
     cambiarTema,
     cambiarTexto,
+    cambiarModo,
     cambiarAvisos,
     cambiarNombre,
     borrarMiCuenta,
@@ -223,6 +225,26 @@ export default function Perfil({ onCerrar, incrustado }) {
 
       <View style={estilos.tarjeta}>
         <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
+          {t('Modo de la app')}
+        </Text>
+        <Text style={estilos.tarjetaTexto}>
+          {t('El modo sencillo enseña solo lo básico, con letras y botones grandes.')}
+        </Text>
+        <View style={{ marginTop: 10 }}>
+          <Chips
+            opciones={[
+              { id: 'sencillo', texto: t('Sencillo') },
+              { id: 'completo', texto: t('Completo') },
+            ]}
+            valor={esModoSencillo(usuario) ? 'sencillo' : 'completo'}
+            onCambiar={(v) => cambiarModo(usuario.id, v)}
+            abajo={0}
+          />
+        </View>
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
           {t('Apariencia')}
         </Text>
         <View style={{ marginTop: 10 }}>
@@ -251,7 +273,7 @@ export default function Perfil({ onCerrar, incrustado }) {
               { id: 'grande', texto: t('Grande') },
               { id: 'enorme', texto: t('Muy grande') },
             ]}
-            valor={usuario.texto || 'normal'}
+            valor={textoDe(usuario)}
             onCambiar={(v) => cambiarTexto(usuario.id, v)}
             abajo={0}
           />

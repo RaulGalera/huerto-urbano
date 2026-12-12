@@ -26,11 +26,14 @@ test('el perfil se crea la primera vez y se puede cambiar', async () => {
     idioma: 'en',
     tema: 'oscuro',
     texto: 'grande',
+    modo: 'completo',
     avisos: true,
   });
   assert.equal(c.estado, 200);
   assert.equal(c.datos.nombre, 'Ana');
   assert.equal(c.datos.idioma, 'en');
+  assert.equal(c.datos.modo, 'completo');
+  assert.equal((await pedir('PATCH', '/yo', { modo: 'raro' })).estado, 400);
   assert.equal((await pedir('PATCH', '/yo', { rol: 'admin' })).estado, 400);
   assert.equal((await pedir('PATCH', '/yo', { tema: 'azul' })).estado, 400);
 });

@@ -8,7 +8,7 @@ export const PASOS = [
   {
     icono: 'calendar',
     titulo: 'Crea una temporada',
-    texto: 'Empieza en la pestaña Temporadas con las fechas de la temporada y añade tus parcelas.',
+    texto: 'Añade tu parcela y la temporada. El inicio te guía paso a paso.',
   },
   {
     icono: 'leaf',
@@ -18,7 +18,7 @@ export const PASOS = [
   {
     icono: 'home',
     titulo: 'Mira el inicio',
-    texto: 'Ahí tienes los avisos de riego, el tiempo, las gráficas y el beneficio de la temporada.',
+    texto: 'Ahí ves si toca regar y tus días seguidos. Las gráficas y el dinero están en Más.',
   },
 ];
 
