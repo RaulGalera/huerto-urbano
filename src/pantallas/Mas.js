@@ -5,6 +5,7 @@ import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { t } from '../idioma';
 import Guia from './Guia';
+import Plano from './Plano';
 
 function Opcion({ icono, titulo, texto, onPress }) {
   return (
@@ -38,6 +39,7 @@ function Opcion({ icono, titulo, texto, onPress }) {
 export default function Mas({ onPerfil, onIr }) {
   const { usuario, cambiarModo } = useCuenta();
   const [guia, setGuia] = useState(false);
+  const [plano, setPlano] = useState(false);
 
   return (
     <ScrollView
@@ -52,6 +54,12 @@ export default function Mas({ onPerfil, onIr }) {
         titulo={t('Parcelas')}
         texto={t('Tus bancales y macetas, y los sensores si tienes.')}
         onPress={() => onIr('parcelas')}
+      />
+      <Opcion
+        icono="apps-outline"
+        titulo={t('Plano del huerto')}
+        texto={t('Dibuja dónde va cada planta y mira cuáles se llevan bien.')}
+        onPress={() => setPlano(true)}
       />
       <Opcion
         icono="calendar-outline"
@@ -84,6 +92,7 @@ export default function Mas({ onPerfil, onIr }) {
         onPress={() => cambiarModo(usuario.id, 'completo')}
       />
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
+      {plano ? <Plano onCerrar={() => setPlano(false)} /> : null}
     </ScrollView>
   );
 }
