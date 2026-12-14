@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.6.0] - 2026-12-14
+
 ### Añadido
 
 - Plano del huerto: una cuadrícula por parcela donde colocas cada cultivo. Avisa en rojo si pones juntas plantas que se llevan mal (por ejemplo tomate y patata) y sugiere buenas asociaciones para cada casilla. Está en Más (modo sencillo) y en Parcelas (modo completo), y se maneja con lector de pantalla y con teclado. Hay que volver a desplegar el backend para que el plano se guarde en la nube.
