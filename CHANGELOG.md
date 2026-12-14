@@ -14,6 +14,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - La versión web y la de PC se pueden usar enteras con el teclado y con lectores de pantalla, siguiendo WCAG 2.2 AA (EN 301 549): foco bien visible, enlace para saltar al contenido, Escape cierra ventanas, la barra espaciadora marca casillas, la página dice su idioma, los iconos no se leen y los errores se anuncian solos.
 
+### Corregido
+
+- Después de pulsar Cosechar (o Regar o Sembrar) en el inicio, al ir a otra pestaña y volver se abría otra vez el formulario para apuntar una nueva. Ahora la pestaña se abre con la lista normal.
+
 ### Quitado
 
 - La opción Exportar mis datos de Mi cuenta, que confundía a la gente. Quien quiera una copia de sus datos la puede pedir al correo de contacto, como explica la política de privacidad.

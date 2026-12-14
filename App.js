@@ -83,7 +83,7 @@ function Contenido({ perfil, setPerfil }) {
       {marcada !== actual ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => setActual('mas')}
+          onPress={() => ir('mas')}
           hitSlop={10}
           style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 16, paddingHorizontal: 16 }]}
         >
@@ -148,7 +148,7 @@ function Contenido({ perfil, setPerfil }) {
                   key={p.clave}
                   onPress={() => {
                     setPerfil(false);
-                    setActual(p.clave);
+                    ir(p.clave);
                   }}
                   style={{
                     flexDirection: 'row',
@@ -256,8 +256,8 @@ function Contenido({ perfil, setPerfil }) {
               accessibilityLabel={t(p.largo || p.texto)}
               aria-selected={activo}
               key={p.clave}
-              onPress={() => setActual(p.clave)}
-              {...conEspacio(() => setActual(p.clave))}
+              onPress={() => ir(p.clave)}
+              {...conEspacio(() => ir(p.clave))}
               style={{ flex: 1, alignItems: 'center' }}
             >
               <Ionicons
