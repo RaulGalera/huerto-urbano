@@ -25,6 +25,7 @@ const ESQUEMAS = {
     humedadMin: ['porcentaje'],
     riegoMinutos: ['minutos'],
     riegoAuto: ['sino'],
+    plano: ['plano'],
     notas: ['largo'],
   },
   siembras: {
@@ -56,6 +57,7 @@ const ESQUEMAS = {
 };
 
 const MAX_ELEMENTOS = 5000;
+const MAX_LADO_PLANO = 12;
 const MAX_AJUSTES = 20000;
 
 export function esId(v) {
@@ -111,6 +113,7 @@ function valor(tipo, campo, v, opciones) {
       throw new Fallo(400, campo + ' tiene que estar entre 1 y 120');
     return v;
   }
+  if (tipo === 'plano') return validarPlano(campo, v);
   if (tipo === 'sino') {
     if (v !== 'si' && v !== 'no') throw new Fallo(400, campo + ' tiene que ser si o no');
     return v;
@@ -120,6 +123,22 @@ function valor(tipo, campo, v, opciones) {
 
 function esObjeto(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+function esLado(n) {
+  return Number.isInteger(n) && n >= 1 && n <= MAX_LADO_PLANO;
+}
+
+function validarPlano(campo, v) {
+  const malo = new Fallo(400, campo + ' no es un plano válido');
+  if (!esObjeto(v) || Object.keys(v).some((k) => !['filas', 'columnas', 'celdas'].includes(k))) throw malo;
+  if (!esLado(v.filas) || !esLado(v.columnas)) throw malo;
+  if (!Array.isArray(v.celdas) || v.celdas.length !== v.filas * v.columnas) throw malo;
+  const celdas = v.celdas.map((c) => {
+    if (typeof c !== 'string' || c.trim().length > 40) throw malo;
+    return c.trim();
+  });
+  return { filas: v.filas, columnas: v.columnas, celdas };
 }
 
 export function validarElemento(tipo, cuerpo) {

@@ -331,3 +331,23 @@ test('los campos nuevos de cosechas y parcelas se validan', async () => {
     201,
   );
 });
+
+test('la parcela guarda su plano y se valida', async () => {
+  const { pedir } = crearEntorno();
+  const plano = { filas: 2, columnas: 2, celdas: ['tomate', ' lechuga ', '', 'cebolla'] };
+  const c = await pedir('POST', '/parcelas', { ...parcela, plano });
+  assert.equal(c.estado, 201);
+  assert.deepEqual(c.datos.plano, { filas: 2, columnas: 2, celdas: ['tomate', 'lechuga', '', 'cebolla'] });
+  const malos = [
+    { filas: 2, columnas: 2, celdas: ['tomate'] },
+    { filas: 0, columnas: 2, celdas: [] },
+    { filas: 13, columnas: 1, celdas: Array(13).fill('') },
+    { filas: 1, columnas: 1, celdas: [5] },
+    { filas: 1, columnas: 1, celdas: ['x'.repeat(41)] },
+    { filas: 1, columnas: 1, celdas: [''], extra: true },
+    'plano',
+  ];
+  for (const p of malos) assert.equal((await pedir('POST', '/parcelas', { ...parcela, plano: p })).estado, 400);
+  const i = await pedir('POST', '/importar', { parcelas: [{ id: 'p9', nombre: 'B', plano }] });
+  assert.equal(i.estado < 300, true);
+});
