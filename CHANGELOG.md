@@ -4,6 +4,15 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.6.1] - 2026-12-14
+
+### Seguridad
+
+- En el móvil la sesión de la nube se guarda cifrada en el almacén seguro del sistema (Keystore en Android). Quien ya tenía la sesión abierta no tiene que volver a entrar.
+- Las contraseñas nuevas tienen que tener al menos 10 caracteres y un número. Las cuentas que ya existen siguen entrando con su contraseña de siempre.
+- Cada usuario puede guardar como mucho 100 fotos y 5000 registros, para que nadie llene la nube. Hay que volver a desplegar el backend.
+- Los tests de GitHub solo tienen permiso de lectura. La insignia de cobertura se publica en un paso aparte.
+
 ## [1.6.0] - 2026-12-14
 
 ### Añadido
