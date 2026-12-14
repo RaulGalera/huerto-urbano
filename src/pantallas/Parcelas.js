@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ListaEditable from '../componentes/ListaEditable';
 import Sensores from './Sensores';
+import Plano from './Plano';
 import { estadoHumedad, HUMEDAD_MINIMA, minimoDe, textoLectura, useIot } from '../iot';
 import { hoy, useDatos } from '../datos';
 import { colores, estilos, nivel, tam } from '../estilos';
@@ -33,6 +34,7 @@ export default function Parcelas({ abrirNuevo }) {
   const actual = temporadaActual(datos.temporadas, hoy());
   const iot = useIot();
   const [verSensores, setVerSensores] = useState(false);
+  const [verPlano, setVerPlano] = useState(false);
 
   function cultivos(id) {
     if (!actual) return '';
@@ -207,16 +209,28 @@ export default function Parcelas({ abrirNuevo }) {
         nuevo={() => ({ nombre: '', metros: '', ubicacion: '', aireLibre: 'si', gastos: '', notas: '' })}
         validar={validarParcela}
         accion={
-          iot.disponible ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setVerSensores(true)}
-              style={[estilos.fila, { gap: 6, paddingVertical: 6, paddingHorizontal: 10 }]}
-            >
-              <Ionicons name="hardware-chip-outline" size={20} color={colores.verde} />
-              <Text style={{ color: colores.verde, fontWeight: '600', fontSize: tam(14) }}>{t('Sensores')}</Text>
-            </Pressable>
-          ) : null
+          <View style={[estilos.fila, { gap: 4 }]}>
+            {datos.parcelas.length ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setVerPlano(true)}
+                style={[estilos.fila, { gap: 6, paddingVertical: 6, paddingHorizontal: 10, minHeight: 44 }]}
+              >
+                <Ionicons name="apps-outline" size={20} color={colores.verde} />
+                <Text style={{ color: colores.verde, fontWeight: '600', fontSize: tam(14) }}>{t('Plano')}</Text>
+              </Pressable>
+            ) : null}
+            {iot.disponible ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setVerSensores(true)}
+                style={[estilos.fila, { gap: 6, paddingVertical: 6, paddingHorizontal: 10 }]}
+              >
+                <Ionicons name="hardware-chip-outline" size={20} color={colores.verde} />
+                <Text style={{ color: colores.verde, fontWeight: '600', fontSize: tam(14) }}>{t('Sensores')}</Text>
+              </Pressable>
+            ) : null}
+          </View>
         }
         preparar={(v) => {
           const p = { ...v };
@@ -248,6 +262,7 @@ export default function Parcelas({ abrirNuevo }) {
         avisoBorrar={t('Se borrarán también sus siembras, riegos y cosechas. ¿Continuar?')}
       />
       {verSensores ? <Sensores iot={iot} onCerrar={() => setVerSensores(false)} /> : null}
+      {verPlano ? <Plano onCerrar={() => setVerPlano(false)} /> : null}
     </>
   );
 }

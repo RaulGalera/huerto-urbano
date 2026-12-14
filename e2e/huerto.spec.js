@@ -100,3 +100,20 @@ test('el goteo automatico apunta el riego del dia solo', async ({ page }) => {
   await pestana(page, 'Riegos');
   await expect(page.getByText(/30 min, 10 litros - automático/)).toBeVisible();
 });
+
+test('el plano del huerto avisa de las plantas que se llevan mal', async ({ page }) => {
+  await registrar(page, 'Eva', 'eva', 'clave123');
+  await pestana(page, 'Parcelas');
+  await page.getByRole('button', { name: /Nueva parcela/ }).click();
+  await page.getByLabel('Nombre').fill('Bancal plano');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await pestana(page, 'Más');
+  await page.getByRole('button', { name: 'Plano del huerto' }).click();
+  await page.getByRole('button', { name: 'Fila 1, columna 1. vacía' }).click();
+  await page.getByRole('button', { name: 'tomate', exact: true }).click();
+  await page.getByRole('button', { name: /^Fila 1, columna 1\. tomate/ }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('button', { name: 'Fila 1, columna 2. vacía' })).toBeFocused();
+  await page.getByRole('button', { name: 'patata. Se lleva mal aquí' }).click();
+  await expect(page.getByText(/están juntos y se llevan mal/)).toBeVisible();
+});
