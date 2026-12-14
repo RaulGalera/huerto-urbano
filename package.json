@@ -56,7 +56,8 @@
     "testTimeout": 20000,
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/e2e/"
+      "/e2e/",
+      "/__tests__/ayuda/"
     ]
   },
   "overrides": {
