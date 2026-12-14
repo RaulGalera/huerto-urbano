@@ -10,7 +10,7 @@ const ERRORES = {
   NotAuthorizedException: 'Usuario o contraseña incorrectos',
   UserNotFoundException: 'Usuario o contraseña incorrectos',
   UsernameExistsException: 'Ese usuario ya existe',
-  InvalidPasswordException: 'La contraseña debe tener al menos 8 caracteres y un número',
+  InvalidPasswordException: 'La contraseña debe tener al menos 10 caracteres y un número',
   InvalidParameterException: 'Revisa los datos del formulario',
   TooManyRequestsException: 'Demasiados intentos, prueba más tarde',
   LimitExceededException: 'Demasiados intentos, prueba más tarde',
@@ -137,7 +137,7 @@ export function crearNube({
       deps,
       {
         NotAuthorizedException: 'La contraseña actual no es correcta',
-        InvalidPasswordException: 'La contraseña nueva debe tener al menos 8 caracteres y un número',
+        InvalidPasswordException: 'La contraseña nueva debe tener al menos 10 caracteres y un número',
       },
     );
   }

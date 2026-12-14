@@ -120,13 +120,13 @@ test('cambiar la contrasena usa el token de acceso y no manda el cliente', async
     refresco: 'r1',
     caduca: 9e12,
   });
-  await expect(m.nube.cambiarContrasena('mal', 'nueva1234')).rejects.toThrow('La contraseña actual no es correcta');
-  await m.nube.cambiarContrasena('bien1234', 'nueva1234');
+  await expect(m.nube.cambiarContrasena('mal', 'nueva12345')).rejects.toThrow('La contraseña actual no es correcta');
+  await m.nube.cambiarContrasena('bien123456', 'nueva12345');
   expect(m.llamadas[1].headers['X-Amz-Target']).toBe('AWSCognitoIdentityProviderService.ChangePassword');
   expect(m.llamadas[1].body).toEqual({
     AccessToken: 'a1',
-    PreviousPassword: 'bien1234',
-    ProposedPassword: 'nueva1234',
+    PreviousPassword: 'bien123456',
+    ProposedPassword: 'nueva12345',
   });
 });
 

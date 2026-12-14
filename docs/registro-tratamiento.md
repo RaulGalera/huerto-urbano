@@ -78,7 +78,7 @@ En el AWS Academy Learner Lab del curso la API está en us-east-1 (Estados Unido
 
 ## Medidas de seguridad
 
-Todo va por HTTPS. DynamoDB tiene el cifrado en reposo activado. Las contraseñas las gestiona Cognito (mínimo 8 caracteres y un número). Cada petición lleva un token JWT que caduca en 1 hora y la API saca el usuario del token, así que nadie puede leer datos de otro. Las rutas de admin comprueban el grupo admin. La API valida cada campo y limita el tamaño de lo que se guarda. No hay claves en el repositorio. Los logs no llevan datos personales y se borran a los 90 días.
+Todo va por HTTPS. DynamoDB tiene el cifrado en reposo activado. Las contraseñas las gestiona Cognito (mínimo 10 caracteres y un número). Cada petición lleva un token JWT que caduca en 1 hora y la API saca el usuario del token, así que nadie puede leer datos de otro. Las rutas de admin comprueban el grupo admin. La API valida cada campo y limita el tamaño de lo que se guarda. No hay claves en el repositorio. Los logs no llevan datos personales y se borran a los 90 días.
 
 ## Derechos de los usuarios
 

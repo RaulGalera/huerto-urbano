@@ -25,7 +25,7 @@ function crearNubeFalsa({ remotos = {}, sinRed = false } = {}) {
       return sesion;
     },
     async entrar(u, c) {
-      if (c !== 'clave1234') throw new ErrorNube('Usuario o contraseña incorrectos', 400);
+      if (c !== 'clave12345') throw new ErrorNube('Usuario o contraseña incorrectos', 400);
       sesion = true;
     },
     async registrar() {
@@ -64,18 +64,18 @@ function crearNubeFalsa({ remotos = {}, sinRed = false } = {}) {
 
 beforeEach(() => AsyncStorage.clear());
 
-test('validarRegistro pide 8 caracteres y un numero', () => {
+test('validarRegistro pide 10 caracteres y un numero', () => {
   const ok = { edad: true, privacidad: true };
   expect(validarRegistro('Ana', 'ana', 'corta1', ok)).toBe(
-    'La contraseña debe tener al menos 8 caracteres y un número',
+    'La contraseña debe tener al menos 10 caracteres y un número',
   );
   expect(validarRegistro('Ana', 'ana', 'sinnumeros', ok)).toBe(
-    'La contraseña debe tener al menos 8 caracteres y un número',
+    'La contraseña debe tener al menos 10 caracteres y un número',
   );
-  expect(validarRegistro('Ana', 'ana', 'clave1234', { edad: true })).toBe(
+  expect(validarRegistro('Ana', 'ana', 'clave12345', { edad: true })).toBe(
     'Tienes que aceptar la política de privacidad y las condiciones de uso',
   );
-  expect(validarRegistro('Ana', 'ana', 'clave1234', ok)).toBe(null);
+  expect(validarRegistro('Ana', 'ana', 'clave12345', ok)).toBe(null);
 });
 
 test('mezclarConfig completa con los valores por defecto', () => {
@@ -127,7 +127,7 @@ async function entrar(nube) {
     </CuentaNubeProvider>,
   );
   await fireEvent.changeText(await screen.findByLabelText('Usuario'), 'ana');
-  await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'clave1234');
+  await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'clave12345');
   await fireEvent.press(screen.getByText('Entrar'));
 }
 

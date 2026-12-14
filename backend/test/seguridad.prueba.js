@@ -189,3 +189,21 @@ test('los ajustes y la importacion tienen limite', () => {
   falla(() => validarImportacion({ parcelas: [{ id: 'a#b', nombre: 'P' }] }), 400);
   assert.deepEqual(validarImportacion({}), { elementos: [], ajustes: null });
 });
+
+test('cada usuario tiene un maximo de registros', async () => {
+  const { pedir, almacen } = crearEntorno();
+  const { MAX_FILAS_USUARIO } = await import('../src/api.js');
+  await almacen.escribirVarios(
+    'U#ana',
+    Array.from({ length: MAX_FILAS_USUARIO }, (_, i) => ({ sk: 'temporadas#t' + i, datos: { id: 't' + i } })),
+  );
+  const r = await pedir('POST', '/temporadas', { nombre: 'Otra', inicio: '2026-01-01' });
+  assert.equal(r.estado, 409);
+  const luis = await pedir(
+    'POST',
+    '/temporadas',
+    { nombre: 'Otra', inicio: '2026-01-01' },
+    { sub: 'luis', usuario: 'luis' },
+  );
+  assert.equal(luis.estado, 201);
+});

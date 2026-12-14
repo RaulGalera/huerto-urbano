@@ -13,6 +13,9 @@ import {
   validarPerfil,
 } from './validar.js';
 
+export const MAX_FOTOS_USUARIO = 100;
+export const MAX_FILAS_USUARIO = 5000;
+
 const CONFIG = 'CONFIG';
 const PROPIAS = ['PERFIL', IOT, LECTURAS];
 const MAX_CUERPO = 1000000;
@@ -177,6 +180,8 @@ async function atenderFoto(metodo, id, yo, cuerpo, deps) {
   }
   if (metodo === 'PUT') {
     const foto = { id, ...validarFoto(cuerpo()), fecha: ahora() };
+    if (!(await almacen.leer(pk, id)) && (await almacen.leerTodo(pk)).length >= MAX_FOTOS_USUARIO)
+      throw new Fallo(409, 'Has llegado al máximo de ' + MAX_FOTOS_USUARIO + ' fotos');
     await almacen.escribir(pk, id, foto);
     return respuesta(200, { id, fecha: foto.fecha });
   }
@@ -348,6 +353,8 @@ async function atender(evento, deps) {
       if (id !== undefined && !esId(id)) throw new Fallo(400, 'id no es un id válido');
       if (id === undefined) id = nuevoId();
       else if (await almacen.leer(yo.pk, a + '#' + id)) throw new Fallo(409, 'Ya existe un elemento con ese id');
+      if ((await almacen.leerTodo(yo.pk)).length >= MAX_FILAS_USUARIO)
+        throw new Fallo(409, 'Has llegado al máximo de ' + MAX_FILAS_USUARIO + ' registros');
       const elemento = { id, ...limpio };
       await almacen.escribir(yo.pk, a + '#' + id, elemento);
       return respuesta(201, elemento);

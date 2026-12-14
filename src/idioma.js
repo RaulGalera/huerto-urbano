@@ -53,10 +53,10 @@ const textos = {
     'Ese usuario ya existe': 'That username already exists',
     'La contraseña actual no es correcta': 'The current password is wrong',
     'La contraseña nueva debe tener al menos 6 caracteres': 'The new password must have at least 6 characters',
-    'La contraseña debe tener al menos 8 caracteres y un número':
-      'The password must have at least 8 characters and a number',
-    'La contraseña nueva debe tener al menos 8 caracteres y un número':
-      'The new password must have at least 8 characters and a number',
+    'La contraseña debe tener al menos 10 caracteres y un número':
+      'The password must have at least 10 characters and a number',
+    'La contraseña nueva debe tener al menos 10 caracteres y un número':
+      'The new password must have at least 10 characters and a number',
     'No hay conexión con el servidor': 'No connection with the server',
     'Tu sesión ha caducado, vuelve a entrar': 'Your session has expired, log in again',
     'Tienes que iniciar sesión': 'You have to log in',
