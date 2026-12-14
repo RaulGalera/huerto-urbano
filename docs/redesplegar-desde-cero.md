@@ -81,7 +81,7 @@ aws cognito-idp admin-create-user --user-pool-id <UserPoolId> --username admin -
 aws cognito-idp admin-set-user-password --user-pool-id <UserPoolId> --username admin --password <contraseña> --permanent
 ```
 
-La contraseña tiene que tener al menos 8 caracteres y un número.
+La contraseña tiene que tener al menos 10 caracteres y un número.
 
 ## 6. Revisar el panel de CloudWatch
 

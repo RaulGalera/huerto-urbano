@@ -31,7 +31,7 @@ La API está en `backend/` y se monta con AWS SAM.
 - Región: en el AWS Academy Learner Lab del curso solo se puede usar us-east-1. Para publicar de verdad se despliega igual en la UE, España (eu-south-2) o Irlanda (eu-west-1), cambiando solo la región. El DPA de AWS para el RGPD va incluido en sus condiciones: AWS es el encargado del tratamiento y nosotros el responsable.
 - Todo por HTTPS con API Gateway.
 - DynamoDB con cifrado en reposo activado.
-- Contraseñas en Amazon Cognito, nunca en nuestra tabla. Mínimo 8 caracteres y un número. No se pide email (minimización de datos).
+- Contraseñas en Amazon Cognito, nunca en nuestra tabla. Mínimo 10 caracteres y un número. No se pide email (minimización de datos).
 - Token JWT de Cognito que caduca en 1 hora. Cada ruta saca el usuario del token, nunca de lo que manda la app, así que nadie puede leer datos de otro.
 - `DELETE /yo` borra la cuenta de Cognito y todos los datos. No hay copias de seguridad de la tabla, así que no quedan datos guardados después.
 - `GET /yo/datos` devuelve todos los datos en JSON. La app lo usa para cargarlos y sirve para atender por correo las peticiones de portabilidad.

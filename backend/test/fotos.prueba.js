@@ -69,3 +69,12 @@ test('las fotos no se mezclan con los datos del huerto', async () => {
   const d = (await pedir('GET', '/yo/datos')).datos;
   assert.equal(JSON.stringify(d).includes('base64'), false);
 });
+
+test('cada usuario tiene un maximo de fotos', async () => {
+  const { pedir, almacen } = crearEntorno();
+  const { MAX_FOTOS_USUARIO } = await import('../src/api.js');
+  for (let i = 0; i < MAX_FOTOS_USUARIO; i++) await almacen.escribir('F#ana', 'f' + i, { id: 'f' + i });
+  assert.equal((await pedir('PUT', '/fotos/nueva', { datos: JPEG })).estado, 409);
+  assert.equal((await pedir('PUT', '/fotos/f0', { datos: JPEG })).estado, 200);
+  assert.equal((await pedir('PUT', '/fotos/nueva', { datos: JPEG }, { sub: 'luis', usuario: 'luis' })).estado, 200);
+});
