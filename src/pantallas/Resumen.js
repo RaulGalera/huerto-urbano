@@ -19,6 +19,7 @@ import { useEscritorio } from '../ancho';
 import FilaChips from '../componentes/FilaChips';
 import Guia from './Guia';
 import { marcado } from '../web';
+import FotoPerfil from '../componentes/FotoPerfil';
 
 function Dato({ valor, texto }) {
   return (
@@ -239,7 +240,7 @@ export default function Resumen({ onPerfil, onIr }) {
               <Text style={{ color: colores.blanco, fontSize: tam(11), fontWeight: '700' }}>ADMIN</Text>
             </View>
           ) : null}
-          <Ionicons name="person-circle-outline" size={34} color={colores.verde} />
+          <FotoPerfil tamano={34} />
         </Pressable>
       </View>
 

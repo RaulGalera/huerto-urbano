@@ -12,6 +12,8 @@ import Chips from '../componentes/Chips';
 import Legal from './Legal';
 import { HORA_AVISO, pedirPermiso, probarAviso, programarAvisos } from '../avisos';
 import { esModoSencillo, textoDe } from '../modo';
+import FotoPerfil from '../componentes/FotoPerfil';
+import { elegirFoto, puedeUsarCamara } from '../fotos';
 
 export default function Perfil({ onCerrar, incrustado }) {
   const {
@@ -25,6 +27,7 @@ export default function Perfil({ onCerrar, incrustado }) {
     cambiarModo,
     cambiarAvisos,
     cambiarNombre,
+    cambiarFoto,
     borrarMiCuenta,
   } = useCuenta();
   const [nombre, setNombre] = useState(usuario.nombre);
@@ -36,7 +39,8 @@ export default function Perfil({ onCerrar, incrustado }) {
   const [nueva, setNueva] = useState('');
   const [mensaje, setMensaje] = useState(null);
   const [avisoRiego, setAvisoRiego] = useState('');
-  const { datos, guardarAjustes } = useDatos();
+  const { datos, guardarAjustes, subirFoto, quitarFoto } = useDatos();
+  const [avisoFoto, setAvisoFoto] = useState(null);
   const ciudad = (datos.ajustes && datos.ajustes.ciudad) || null;
   const [busqueda, setBusqueda] = useState('');
   const [resultados, setResultados] = useState([]);
@@ -64,6 +68,40 @@ export default function Perfil({ onCerrar, incrustado }) {
     } catch (e) {
       setAvisoCiudad(t('No se pudo buscar. Revisa la conexión.'));
     }
+  }
+
+  async function nuevaFoto(camara) {
+    setAvisoFoto(null);
+    try {
+      const datosFoto = await elegirFoto({ camara, cuadrada: true });
+      if (!datosFoto) return;
+      const anterior = usuario.foto;
+      const id = subirFoto(datosFoto);
+      const error = await cambiarFoto(usuario.id, id);
+      if (error) {
+        quitarFoto(id);
+        setAvisoFoto({ texto: t(error), color: colores.rojo });
+        return;
+      }
+      if (anterior) quitarFoto(anterior);
+      setAvisoFoto({ texto: t('Foto de perfil guardada'), color: colores.verde });
+    } catch {
+      setAvisoFoto({
+        texto: t(camara ? 'No se pudo usar la cámara. Revisa el permiso.' : 'No se pudo abrir la foto'),
+        color: colores.rojo,
+      });
+    }
+  }
+
+  async function borrarFoto() {
+    const anterior = usuario.foto;
+    const error = await cambiarFoto(usuario.id, '');
+    if (error) {
+      setAvisoFoto({ texto: t(error), color: colores.rojo });
+      return;
+    }
+    quitarFoto(anterior);
+    setAvisoFoto({ texto: t('Foto de perfil quitada'), color: colores.verde });
   }
 
   async function guardarNombre() {
@@ -164,16 +202,55 @@ export default function Perfil({ onCerrar, incrustado }) {
         {t('Mi cuenta')}
       </Text>
 
-      <View style={[estilos.tarjeta, estilos.fila, { gap: 12 }]}>
-        <Ionicons name="person-circle" size={48} color={colores.verde} />
-        <View style={{ flex: 1 }}>
-          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
-            {usuario.nombre}
-          </Text>
-          <Text style={estilos.tarjetaTexto}>
-            @{usuario.usuario} - {t(esAdmin ? 'Administrador' : 'Usuario')}
-          </Text>
+      <View style={estilos.tarjeta}>
+        <View style={[estilos.fila, { gap: 12 }]}>
+          <FotoPerfil tamano={72} icono="person-circle" etiqueta={t('Foto de perfil de') + ' ' + usuario.nombre} />
+          <View style={{ flex: 1 }}>
+            <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
+              {usuario.nombre}
+            </Text>
+            <Text style={estilos.tarjetaTexto}>
+              @{usuario.usuario} - {t(esAdmin ? 'Administrador' : 'Usuario')}
+            </Text>
+          </View>
         </View>
+        <View style={[estilos.fila, { gap: 10, flexWrap: 'wrap', marginTop: 12 }]}>
+          <Pressable
+            accessibilityRole="button"
+            style={[estilos.botonSecundario, estilos.fila, { gap: 8, flexGrow: 1 }]}
+            onPress={() => nuevaFoto(false)}
+          >
+            <Ionicons name="images-outline" size={18} color={colores.verde} />
+            <Text style={estilos.botonSecundarioTexto}>
+              {t(usuario.foto ? 'Cambiar foto de perfil' : 'Poner foto de perfil')}
+            </Text>
+          </Pressable>
+          {puedeUsarCamara() ? (
+            <Pressable
+              accessibilityRole="button"
+              style={[estilos.botonSecundario, estilos.fila, { gap: 8, flexGrow: 1 }]}
+              onPress={() => nuevaFoto(true)}
+            >
+              <Ionicons name="camera-outline" size={18} color={colores.verde} />
+              <Text style={estilos.botonSecundarioTexto}>{t('Hacer foto')}</Text>
+            </Pressable>
+          ) : null}
+          {usuario.foto ? (
+            <Pressable
+              accessibilityRole="button"
+              style={[estilos.botonSecundario, estilos.fila, { gap: 8, flexGrow: 1, borderColor: colores.rojo }]}
+              onPress={borrarFoto}
+            >
+              <Ionicons name="trash-outline" size={18} color={colores.rojo} />
+              <Text style={[estilos.botonSecundarioTexto, { color: colores.rojo }]}>{t('Quitar foto')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {avisoFoto ? (
+          <Text role="status" aria-live="polite" style={{ color: avisoFoto.color, marginTop: 8 }}>
+            {avisoFoto.texto}
+          </Text>
+        ) : null}
       </View>
 
       <View style={estilos.tarjeta}>

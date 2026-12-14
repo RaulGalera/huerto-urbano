@@ -71,6 +71,7 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
 Gestión del huerto
 
 - Temporadas con fecha de inicio y fin. Cada temporada muestra sus siembras, kilos y beneficio.
+- Fotos: foto de perfil y hasta 6 fotos por parcela, desde la galería o con la cámara del móvil. Se reducen a 1000 px antes de subirlas (unos 50 KB cada una).
 - Parcelas con superficie, ubicación, gastos (por temporada, al mes, al año o pago único), caudal de la manguera, litros de la regadera, goteros y estado del riego.
 - Goteo automático: si la parcela tiene programador, el riego de cada día se apunta solo con los minutos de goteo.
 - Sensores IoT opcionales con Tuya Cloud: humedad y temperatura de cada parcela, aviso de tierra seca, abrir la válvula desde la app y riego automático cuando la humedad baja del mínimo. Tiene modo demostración para probarlo sin hardware.
@@ -214,6 +215,7 @@ Están en `e2e/`. Abren la versión web en un navegador con tamaño de móvil y 
 - La gráfica de agua por mes muestra el total, el coste y los litros por m2.
 - El texto de la app se puede agrandar.
 - La app se puede cambiar a inglés.
+- Fotos: poner y quitar la foto de perfil, y añadir fotos a una parcela que siguen ahí al recargar.
 - Accesibilidad: revisión con axe-core (WCAG 2.2 AA) de las pantallas principales, alta de una parcela solo con el teclado, casillas con la barra espaciadora y Escape para cerrar.
 
 ## Versiones, APK y Windows
@@ -322,10 +324,12 @@ La lógica que se puede probar (cálculos, fechas, tiempo, claves) está en mód
 ## Modelo de datos
 
 ```
-Usuario     id, usuario, nombre, clave, sal, v, rol (admin | usuario), idioma, tema, texto, avisos, bienvenida, creado, legal
+Usuario     id, usuario, nombre, clave, sal, v, rol (admin | usuario), idioma, tema, texto, avisos, bienvenida, foto, creado, legal
 Temporada   id, nombre, inicio, fin
 Parcela     id, nombre, metros, ubicacion, aireLibre (si | no), caudal, regadera, goteros, litrosGotero,
-            goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, impuestos, notas
+            goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, impuestos,
+            fotos (ids, hasta 6), notas
+Foto        id, datos (JPEG en base64), fecha. En la nube van aparte de los datos del huerto para que cargar la app siga siendo rápido
 Siembra     id, cultivo, parcelaId, temporadaId, fecha, cantidad, notas
 Riego       id, parcelaId, fecha, metodo, minutos, regaderas, litros, auto (si | no)
 Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, notas

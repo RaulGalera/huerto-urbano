@@ -4,6 +4,7 @@ import { Ionicons } from './Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { leerFecha, verFecha } from '../util';
 import SelectorFecha from './SelectorFecha';
+import CampoFotos from './CampoFotos';
 import { t } from '../idioma';
 import { marcado } from '../web';
 
@@ -205,6 +206,8 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
                   desde={c.desde ? valores[c.desde] : null}
                   onCambio={(v) => cambiar(c.clave, v)}
                 />
+              ) : c.tipo === 'fotos' ? (
+                <CampoFotos etiqueta={c.etiqueta} valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
               ) : c.tipo === 'chips' ? (
                 <Chips
                   etiqueta={c.etiqueta}

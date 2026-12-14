@@ -41,6 +41,14 @@
             "backgroundColor": "#111511"
           }
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Huerto Urbano usa tus fotos solo cuando eliges una para tu perfil o para una parcela.",
+          "cameraPermission": "Huerto Urbano usa la cámara solo cuando haces una foto para tu perfil o para una parcela.",
+          "microphonePermission": false
+        }
       ]
     ]
   }

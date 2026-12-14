@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fechaLocal } from './util';
+import { borrarFotoLocal, guardarFotoLocal, leerFotoLocal } from './fotos';
 import { juntarLluvias } from './tiempo';
 import { CuentaContext } from './contextoCuenta';
 import { riegosAutomaticos } from './riego';
@@ -217,6 +218,10 @@ export function DatosProvider({ usuarioId, migrar, children }) {
 
   function borrar(tipo, id) {
     enviar('DELETE', '/' + tipo + '/' + id);
+    if (tipo === 'parcelas') {
+      const p = datos.parcelas.find((x) => x.id === id);
+      ((p && p.fotos) || []).forEach((f) => borrarFotoLocal(f).catch(() => {}));
+    }
     setDatos((d) => {
       const n = { ...d, [tipo]: d[tipo].filter((x) => x.id !== id) };
       if (tipo === 'parcelas') {
@@ -237,8 +242,50 @@ export function DatosProvider({ usuarioId, migrar, children }) {
     });
   }
 
+  function subirFoto(datosFoto) {
+    const id = nuevoId();
+    guardarFotoLocal(id, datosFoto);
+    enviar('PUT', '/fotos/' + id, { datos: datosFoto });
+    return id;
+  }
+
+  function quitarFoto(id) {
+    if (!id) return;
+    borrarFotoLocal(id).catch(() => {});
+    enviar('DELETE', '/fotos/' + id);
+  }
+
+  async function leerFoto(id) {
+    if (!id) return null;
+    const local = await leerFotoLocal(id).catch(() => null);
+    if (local || !nube) return local;
+    try {
+      const r = await nube.api('GET', '/fotos/' + id);
+      if (r && r.datos) {
+        guardarFotoLocal(id, r.datos);
+        return r.datos;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
   return (
-    <DatosContext.Provider value={{ datos, guardar, borrar, reemplazar, guardarAjustes, guardarLluvias, cargado }}>
+    <DatosContext.Provider
+      value={{
+        datos,
+        guardar,
+        borrar,
+        reemplazar,
+        guardarAjustes,
+        guardarLluvias,
+        cargado,
+        subirFoto,
+        quitarFoto,
+        leerFoto,
+      }}
+    >
       {children}
     </DatosContext.Provider>
   );

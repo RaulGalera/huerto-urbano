@@ -17,6 +17,7 @@ import Cosechas from './src/pantallas/Cosechas';
 import Temporadas from './src/pantallas/Temporadas';
 import Inicio from './src/pantallas/Inicio';
 import Mas from './src/pantallas/Mas';
+import FotoPerfil from './src/componentes/FotoPerfil';
 import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, textoDe } from './src/modo';
 import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
@@ -194,11 +195,15 @@ function Contenido({ perfil, setPerfil }) {
               backgroundColor: perfil ? colores.verdeClaro : 'transparent',
             }}
           >
-            <Ionicons
-              name={perfil ? 'person-circle' : 'person-circle-outline'}
-              size={22}
-              color={perfil ? colores.verde : colores.gris}
-            />
+            {usuario && usuario.foto ? (
+              <FotoPerfil tamano={24} />
+            ) : (
+              <Ionicons
+                name={perfil ? 'person-circle' : 'person-circle-outline'}
+                size={22}
+                color={perfil ? colores.verde : colores.gris}
+              />
+            )}
             <Text
               style={{
                 fontSize: tam(15),
