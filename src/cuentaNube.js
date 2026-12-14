@@ -3,21 +3,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
 import { VERSION_LEGAL } from './legal';
 import { crearNube } from './nube';
+import { crearAlmacenSesion } from './sesion';
 import { actualizarPrecios, configInicial, VERSION_PRECIOS } from './precios';
 
 const CLAVE_SESION = 'huerto_nube_sesion';
 const CLAVE_PERFIL = 'huerto_nube_perfil';
 const CLAVE_CONFIG = 'huerto_nube_config';
 
+const almacenSesion = crearAlmacenSesion(CLAVE_SESION);
+
 export const nubeApp = crearNube({
   leerSesion: async () => {
-    const texto = await AsyncStorage.getItem(CLAVE_SESION);
+    const texto = await almacenSesion.leer();
     return texto ? JSON.parse(texto) : null;
   },
-  guardarSesion: async (sesion) => {
-    if (sesion) await AsyncStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
-    else await AsyncStorage.removeItem(CLAVE_SESION);
-  },
+  guardarSesion: (sesion) => almacenSesion.guardar(sesion ? JSON.stringify(sesion) : null),
 });
 
 export function mezclarConfig(guardada) {
