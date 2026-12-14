@@ -157,6 +157,10 @@ export function CuentaLocalProvider({ children }) {
     guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, modo } : x)));
   }
 
+  function cambiarFoto(id, foto) {
+    guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, foto } : x)));
+  }
+
   function cambiarAvisos(id, avisos) {
     guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, avisos } : x)));
   }
@@ -209,6 +213,7 @@ export function CuentaLocalProvider({ children }) {
         cambiarTema,
         cambiarTexto,
         cambiarModo,
+        cambiarFoto,
         cambiarAvisos,
         marcarBienvenida,
         borrarMiCuenta,

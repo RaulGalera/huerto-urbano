@@ -11,6 +11,7 @@ import { numero, temporadaActual } from '../util';
 import { ultimaAgua } from '../avisos';
 import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, tieneGoteoAuto } from '../riego';
 import { t } from '../idioma';
+import Foto from '../componentes/Foto';
 
 export function estadoRiego(agua, cada = 3) {
   if (!agua) return { texto: t('Sin riegos'), ...nivel('mal') };
@@ -30,7 +31,7 @@ export function estadoRiego(agua, cada = 3) {
 }
 
 export default function Parcelas({ abrirNuevo }) {
-  const { datos } = useDatos();
+  const { datos, subirFoto, quitarFoto } = useDatos();
   const actual = temporadaActual(datos.temporadas, hoy());
   const iot = useIot();
   const [verSensores, setVerSensores] = useState(false);
@@ -171,8 +172,17 @@ export default function Parcelas({ abrirNuevo }) {
           },
         ]
       : []),
+    { clave: 'fotos', etiqueta: t('Fotos de la parcela'), tipo: 'fotos' },
     { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
   ];
+
+  function prepararFotos(p) {
+    const antes = (datos.parcelas.find((x) => x.id === p.id) || {}).fotos || [];
+    const fotos = (p.fotos || []).map((f) => (typeof f === 'string' ? f : subirFoto(f.datos)));
+    antes.filter((id) => !fotos.includes(id)).forEach(quitarFoto);
+    if (fotos.length) p.fotos = fotos;
+    else delete p.fotos;
+  }
 
   function validarParcela(v) {
     const ids = ['sensor', 'valvula'].filter((k) => String(v[k] || '').trim());
@@ -242,10 +252,16 @@ export default function Parcelas({ abrirNuevo }) {
           } else {
             delete p.goteoDesde;
           }
+          prepararFotos(p);
           return p;
         }}
         items={[...datos.parcelas].sort((a, b) => a.nombre.localeCompare(b.nombre))}
         renderTitulo={(p) => p.nombre}
+        renderIcono={(p) =>
+          p.fotos && p.fotos.length ? (
+            <Foto id={p.fotos[0]} style={{ width: 64, height: 64, borderRadius: 10 }} />
+          ) : null
+        }
         renderTexto={(p) => [
           [
             p.metros !== '' && p.metros !== undefined

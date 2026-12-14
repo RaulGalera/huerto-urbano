@@ -10,7 +10,7 @@ const es = [
     titulo: 'Política de privacidad',
     parrafos: [
       'Responsable: ' + RESPONSABLE.nombre + '. Contacto: ' + RESPONSABLE.email + '.',
-      'Qué datos guardamos: tu nombre, tu usuario, tu contraseña cifrada con sal, el idioma y los datos del huerto que apuntas (temporadas, parcelas, siembras, riegos y cosechas). Si tú quieres, también la ciudad o la ubicación del huerto.',
+      'Qué datos guardamos: tu nombre, tu usuario, tu contraseña cifrada con sal, el idioma y los datos del huerto que apuntas (temporadas, parcelas, siembras, riegos y cosechas). Si tú quieres, también la ciudad o la ubicación del huerto y las fotos que elijas para tu perfil o tus parcelas. Las fotos solo las ves tú y se borran al quitarlas, al borrar la parcela o al borrar la cuenta.',
       'Para qué: para que puedas usar la app, ver tus resúmenes y calcular el beneficio. No hay publicidad, no se venden datos y no se usa inteligencia artificial.',
       'Base legal: la ejecución del servicio que pides al registrarte (artículo 6.1.b del RGPD). La ubicación solo se usa si tú la activas.',
       'Ubicación: solo se pide cuando pulsas el botón de GPS. Se usa para pedir el tiempo a Open-Meteo, que recibe las coordenadas aproximadas pero no tu nombre. Puedes quitar el permiso en los ajustes del móvil cuando quieras.',
@@ -54,7 +54,7 @@ const en = [
     titulo: 'Privacy policy',
     parrafos: [
       'Controller: ' + RESPONSABLE.nombre + '. Contact: ' + RESPONSABLE.email + '.',
-      'What we store: your name, username, salted encrypted password, language and the garden data you enter (seasons, plots, sowings, watering and harvests). If you want, also the city or location of the garden.',
+      'What we store: your name, username, salted encrypted password, language and the garden data you enter (seasons, plots, sowings, watering and harvests). If you want, also the city or location of the garden and the photos you choose for your profile or your plots. Only you can see the photos and they are deleted when you remove them, delete the plot or delete the account.',
       'Why: so you can use the app, see your summaries and calculate profit. There are no ads, data is not sold and no artificial intelligence is used.',
       'Legal basis: providing the service you ask for when you sign up (article 6.1.b GDPR). Location is only used if you turn it on.',
       'Location: only requested when you tap the GPS button. It is used to ask Open-Meteo for the weather, which receives approximate coordinates but not your name. You can remove the permission in your phone settings at any time.',

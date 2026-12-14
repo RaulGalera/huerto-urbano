@@ -213,6 +213,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
         cambiarTema: (id, tema) => cambiarPerfil({ tema }),
         cambiarTexto: (id, texto) => cambiarPerfil({ texto }),
         cambiarModo: (id, modo) => cambiarPerfil({ modo }),
+        cambiarFoto: (id, foto) => cambiarPerfil({ foto }),
         cambiarAvisos: (id, avisos) => cambiarPerfil({ avisos }),
         marcarBienvenida: () => cambiarPerfil({ bienvenida: true }),
         borrarMiCuenta,

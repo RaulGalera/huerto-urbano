@@ -26,6 +26,7 @@ const ESQUEMAS = {
     riegoMinutos: ['minutos'],
     riegoAuto: ['sino'],
     plano: ['plano'],
+    fotos: ['fotos'],
     notas: ['largo'],
   },
   siembras: {
@@ -58,6 +59,8 @@ const ESQUEMAS = {
 
 const MAX_ELEMENTOS = 5000;
 const MAX_LADO_PLANO = 12;
+export const MAX_FOTOS = 6;
+export const MAX_FOTO = 350000;
 const MAX_AJUSTES = 20000;
 
 export function esId(v) {
@@ -114,6 +117,11 @@ function valor(tipo, campo, v, opciones) {
     return v;
   }
   if (tipo === 'plano') return validarPlano(campo, v);
+  if (tipo === 'fotos') {
+    if (!Array.isArray(v) || v.length > MAX_FOTOS || !v.every(esId) || new Set(v).size !== v.length)
+      throw new Fallo(400, campo + ' tiene que ser una lista de hasta ' + MAX_FOTOS + ' ids');
+    return v;
+  }
   if (tipo === 'sino') {
     if (v !== 'si' && v !== 'no') throw new Fallo(400, campo + ' tiene que ser si o no');
     return v;
@@ -170,6 +178,7 @@ const PERFIL = {
   texto: (v) => v === 'normal' || v === 'grande' || v === 'enorme',
   modo: (v) => v === 'sencillo' || v === 'completo',
   avisos: (v) => typeof v === 'boolean',
+  foto: (v) => v === '' || esId(v),
   bienvenida: (v) => typeof v === 'boolean',
   legal: (v) =>
     esObjeto(v) &&
@@ -241,4 +250,23 @@ export function validarImportacion(cuerpo) {
   if (elementos.length > MAX_ELEMENTOS) throw new Fallo(413, 'Demasiados datos para importar de una vez');
   const ajustes = cuerpo.ajustes === undefined ? null : validarAjustes(cuerpo.ajustes);
   return { elementos, ajustes };
+}
+
+const FIRMAS = {
+  jpeg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  png: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
+  webp: (b) => b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP',
+};
+
+export function validarFoto(cuerpo) {
+  if (!esObjeto(cuerpo) || Object.keys(cuerpo).some((k) => k !== 'datos'))
+    throw new Fallo(400, 'El cuerpo tiene que ser { datos }');
+  const datos = cuerpo.datos;
+  if (typeof datos !== 'string') throw new Fallo(400, 'Falta la foto');
+  if (datos.length > MAX_FOTO) throw new Fallo(413, 'La foto es demasiado grande');
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(datos);
+  if (!m) throw new Fallo(400, 'La foto tiene que ser JPEG, PNG o WebP en base64');
+  const inicio = Buffer.from(m[2].slice(0, 24), 'base64');
+  if (!FIRMAS[m[1]](inicio)) throw new Fallo(400, 'El archivo no es una imagen válida');
+  return { datos };
 }

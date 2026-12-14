@@ -28,7 +28,7 @@ Base legal: ejecución del servicio (art. 6.1.b RGPD).
 
 Personas afectadas: usuarios registrados.
 
-Datos: temporadas, parcelas (nombre, metros, ubicación escrita por el usuario, si es al aire libre, gastos, notas), siembras, riegos, cosechas y los ajustes de la app (por ejemplo la ciudad elegida para el tiempo). No son datos sensibles, pero las notas y la ubicación de la parcela las escribe el usuario libremente, así que se tratan como datos personales.
+Datos: temporadas, parcelas (nombre, metros, ubicación escrita por el usuario, si es al aire libre, gastos, notas), siembras, riegos, cosechas, las fotos que el usuario elige para su perfil o sus parcelas y los ajustes de la app (por ejemplo la ciudad elegida para el tiempo). Las fotos se reducen en el móvil antes de subirlas y solo las ve su dueño. Pueden salir personas o lugares, así que se tratan como datos personales y se borran al quitarlas, al borrar la parcela o al borrar la cuenta. No son datos sensibles, pero las notas y la ubicación de la parcela las escribe el usuario libremente, así que se tratan como datos personales.
 
 Dónde: DynamoDB, filas con la clave del usuario (U#id). En el móvil, AsyncStorage guarda una copia y la cola de cambios pendientes cuando no hay conexión.
 

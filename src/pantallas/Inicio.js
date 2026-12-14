@@ -12,6 +12,7 @@ import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
 import Guia from './Guia';
+import FotoPerfil from '../componentes/FotoPerfil';
 
 const AZUL = '#2f7fc1';
 
@@ -134,7 +135,7 @@ export default function Inicio({ onPerfil, onIr }) {
               <Text style={{ color: colores.blanco, fontSize: tam(11), fontWeight: '700' }}>ADMIN</Text>
             </View>
           ) : null}
-          <Ionicons name="person-circle-outline" size={40} color={colores.verde} />
+          <FotoPerfil tamano={40} />
         </Pressable>
       </View>
 

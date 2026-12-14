@@ -7,6 +7,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Añadido
 
 - Plano del huerto: una cuadrícula por parcela donde colocas cada cultivo. Avisa en rojo si pones juntas plantas que se llevan mal (por ejemplo tomate y patata) y sugiere buenas asociaciones para cada casilla. Está en Más (modo sencillo) y en Parcelas (modo completo), y se maneja con lector de pantalla y con teclado. Hay que volver a desplegar el backend para que el plano se guarde en la nube.
+- Foto de perfil en Mi cuenta, que sale también en el inicio y en el menú de la versión de PC.
+- Hasta 6 fotos por parcela, desde la galería o con la cámara del móvil. La primera sale en la tarjeta de la parcela. Las fotos se reducen antes de subirlas y se borran con la parcela o con la cuenta. Hay que volver a desplegar el backend.
 
 ### Cambiado
 

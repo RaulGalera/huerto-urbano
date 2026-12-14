@@ -8,6 +8,7 @@ import {
   validarAjustes,
   validarConfig,
   validarElemento,
+  validarFoto,
   validarImportacion,
   validarPerfil,
 } from './validar.js';
@@ -18,6 +19,10 @@ const MAX_CUERPO = 1000000;
 
 function pkDe(sub) {
   return 'U#' + sub;
+}
+
+function pkFotos(pk) {
+  return 'F#' + pk.slice(2);
 }
 
 const SEGURIDAD = {
@@ -152,11 +157,34 @@ async function quedaOtroAdmin(almacen, pk) {
 }
 
 async function borrarTodo(almacen, pk) {
-  const filas = await almacen.leerTodo(pk);
-  await almacen.borrarVarios(
-    pk,
-    filas.map((f) => f.sk),
-  );
+  for (const clave of [pk, pkFotos(pk)]) {
+    const filas = await almacen.leerTodo(clave);
+    await almacen.borrarVarios(
+      clave,
+      filas.map((f) => f.sk),
+    );
+  }
+}
+
+async function atenderFoto(metodo, id, yo, cuerpo, deps) {
+  const { almacen, ahora } = deps;
+  if (!esId(id)) throw new Fallo(400, 'id no es un id válido');
+  const pk = pkFotos(yo.pk);
+  if (metodo === 'GET') {
+    const foto = await almacen.leer(pk, id);
+    if (!foto) throw new Fallo(404, 'Esa foto no existe');
+    return respuesta(200, foto);
+  }
+  if (metodo === 'PUT') {
+    const foto = { id, ...validarFoto(cuerpo()), fecha: ahora() };
+    await almacen.escribir(pk, id, foto);
+    return respuesta(200, { id, fecha: foto.fecha });
+  }
+  if (metodo === 'DELETE') {
+    await almacen.borrar(pk, id);
+    return respuesta(204);
+  }
+  throw new Fallo(404, 'Ruta no encontrada');
 }
 
 async function atenderIot(metodo, b, c, yo, cuerpo, deps) {
@@ -215,6 +243,7 @@ async function atender(evento, deps) {
   const cuerpo = () => leerCuerpo(evento);
 
   if (a === 'iot' && !d) return atenderIot(metodo, b, c, yo, cuerpo, deps);
+  if (a === 'fotos' && b && !c) return atenderFoto(metodo, b, yo, cuerpo, deps);
 
   if (a === 'yo' && !b) {
     if (metodo === 'GET') return respuesta(200, { id: yo.sub, ...miPerfil });
@@ -336,6 +365,9 @@ async function atender(evento, deps) {
       if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
       const datos = agrupar(await almacen.leerTodo(yo.pk));
       await almacen.borrarVarios(yo.pk, arrastrados(datos, a, b));
+      const parcela = a === 'parcelas' ? datos.parcelas.find((p) => p.id === b) : null;
+      if (parcela && Array.isArray(parcela.fotos) && parcela.fotos.length)
+        await almacen.borrarVarios(pkFotos(yo.pk), parcela.fotos);
       return respuesta(204);
     }
   }
