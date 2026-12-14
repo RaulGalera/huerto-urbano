@@ -82,4 +82,4 @@ Todo va por HTTPS. DynamoDB tiene el cifrado en reposo activado. Las contraseña
 
 ## Derechos de los usuarios
 
-Ver y corregir sus datos en Mi cuenta. Descargarlos en JSON con Exportar mis datos (GET /yo/datos). Borrar la cuenta y todos los datos desde la app (DELETE /yo) o desde la web /borrar-cuenta sin tener la app. Para oponerse, limitar el tratamiento o cualquier duda, escribir al email de contacto. Se responde en un mes como mucho. También pueden reclamar ante la AEPD (www.aepd.es).
+Ver y corregir sus datos en Mi cuenta. Pedir una copia de sus datos en JSON escribiendo al email de contacto (portabilidad). Borrar la cuenta y todos los datos desde la app (DELETE /yo) o desde la web /borrar-cuenta sin tener la app. Para oponerse, limitar el tratamiento o cualquier duda, escribir al email de contacto. Se responde en un mes como mucho. También pueden reclamar ante la AEPD (www.aepd.es).

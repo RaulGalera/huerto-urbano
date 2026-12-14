@@ -8,6 +8,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Plano del huerto: una cuadrícula por parcela donde colocas cada cultivo. Avisa en rojo si pones juntas plantas que se llevan mal (por ejemplo tomate y patata) y sugiere buenas asociaciones para cada casilla. Está en Más (modo sencillo) y en Parcelas (modo completo), y se maneja con lector de pantalla y con teclado. Hay que volver a desplegar el backend para que el plano se guarde en la nube.
 
+### Quitado
+
+- La opción Exportar mis datos de Mi cuenta, que confundía a la gente. Quien quiera una copia de sus datos la puede pedir al correo de contacto, como explica la política de privacidad.
+
 ## [1.5.0] - 2026-12-12
 
 ### Añadido

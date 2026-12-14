@@ -1,8 +1,6 @@
-import { Share } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import * as Print from 'expo-print';
 import * as Location from 'expo-location';
-import { compartirTexto } from '../src/archivos';
 import { descargarPdf, nombrePdf } from '../src/pdf';
 import { ubicacionActual } from '../src/ubicacion';
 
@@ -49,22 +47,6 @@ beforeEach(() => {
   escritos.length = 0;
   globalThis.sinVista = false;
   jest.clearAllMocks();
-});
-
-test('compartir texto lo guarda en un archivo y abre el menu de compartir', async () => {
-  expect(await compartirTexto('a;b', 'riegos.csv', 'text/csv')).toBe('compartido');
-  expect(escritos).toEqual([['file://doc/exportes/riegos.csv', 'a;b', undefined]]);
-  expect(Sharing.shareAsync).toHaveBeenCalledWith('file://doc/exportes/riegos.csv', {
-    mimeType: 'text/csv',
-    dialogTitle: 'riegos.csv',
-  });
-});
-
-test('si no se puede compartir el archivo se comparte el texto', async () => {
-  Sharing.shareAsync.mockRejectedValueOnce(new Error('no'));
-  const share = jest.spyOn(Share, 'share').mockResolvedValue({});
-  expect(await compartirTexto('hola', 'copia.json', 'application/json')).toBe('texto');
-  expect(share).toHaveBeenCalledWith({ title: 'copia.json', message: 'hola' });
 });
 
 test('el nombre del pdf queda sin acentos ni simbolos', () => {
