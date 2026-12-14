@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from './Icono';
 import { iconoCultivo } from '../iconosCultivo';
 
 export default function IconoCultivo({ cultivo, tamano = 40 }) {

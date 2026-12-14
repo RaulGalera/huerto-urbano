@@ -9,7 +9,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../componentes/Icono';
+import { marcado } from '../web';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { useDatos } from '../datos';
 import { cultivos } from '../cultivos';
@@ -197,7 +198,7 @@ export default function Plano({ onCerrar, parcelaId }) {
   const pos = posicion(plano, actual);
 
   return (
-    <Modal visible animationType="none" onRequestClose={onCerrar}>
+    <Modal aria-label={t('Plano del huerto')} visible animationType="none" onRequestClose={onCerrar}>
       <ScrollView
         style={{ flex: 1, backgroundColor: colores.fondo }}
         contentContainerStyle={{
@@ -219,7 +220,7 @@ export default function Plano({ onCerrar, parcelaId }) {
           <Ionicons name="chevron-back" size={18} color={colores.verde} />
           <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
         </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header">
+        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
           {t('Plano del huerto')}
         </Text>
         {!parcela ? (
@@ -239,7 +240,7 @@ export default function Plano({ onCerrar, parcelaId }) {
                     <Pressable
                       key={p.id}
                       accessibilityRole="button"
-                      aria-selected={p.id === parcela.id}
+                      {...marcado(p.id === parcela.id)}
                       accessibilityState={{ selected: p.id === parcela.id }}
                       onPress={() => elegirParcela(p.id)}
                       style={[e.caja, { minHeight: 44 }]}
@@ -289,7 +290,7 @@ export default function Plano({ onCerrar, parcelaId }) {
                         accessibilityRole="button"
                         accessibilityLabel={describir(i)}
                         accessibilityState={{ selected: elegida }}
-                        aria-selected={elegida}
+                        {...marcado(elegida)}
                         tabIndex={elegida ? 0 : -1}
                         onPress={() => setCelda(i)}
                         onKeyDown={(e) => tecla(e, i)}

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { leerFecha, verFecha } from '../util';
 import SelectorFecha from './SelectorFecha';
 import { t } from '../idioma';
+import { marcado } from '../web';
 
-function Desplegable({ opciones, valor, onCambio }) {
+function Desplegable({ opciones, valor, onCambio, etiqueta }) {
   const [abierto, setAbierto] = useState(false);
   const elegida = opciones.find((o) => o.valor === valor);
   if (opciones.length === 0) {
@@ -16,6 +17,8 @@ function Desplegable({ opciones, valor, onCambio }) {
     <View>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={etiqueta ? etiqueta + ': ' + (elegida ? elegida.texto : t('Elegir')) : undefined}
+        aria-expanded={abierto}
         style={[estilos.input, estilos.fila, { justifyContent: 'space-between' }]}
         onPress={() => setAbierto(!abierto)}
       >
@@ -37,6 +40,7 @@ function Desplegable({ opciones, valor, onCambio }) {
           {opciones.map((o) => (
             <Pressable
               accessibilityRole="button"
+              {...marcado(o.valor === valor)}
               key={o.valor}
               onPress={() => {
                 onCambio(o.valor);
@@ -57,15 +61,15 @@ function Desplegable({ opciones, valor, onCambio }) {
   );
 }
 
-function Chips({ opciones, valor, onCambio }) {
+function Chips({ opciones, valor, onCambio, etiqueta }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View role="group" aria-label={etiqueta} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {opciones.map((o) => {
         const e = estiloChip(o.valor === valor);
         return (
           <Pressable
             accessibilityRole="button"
-            aria-selected={o.valor === valor}
+            {...marcado(o.valor === valor)}
             key={o.valor}
             style={e.caja}
             onPress={() => onCambio(o.valor)}
@@ -162,7 +166,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
   ));
 
   return (
-    <Modal visible animationType="none" onRequestClose={onCerrar}>
+    <Modal aria-label={titulo} visible animationType="none" onRequestClose={onCerrar}>
       <ScrollView
         style={{ flex: 1, backgroundColor: colores.fondo }}
         contentContainerStyle={{ width: '100%', maxWidth: 900, alignSelf: 'center', padding: 16, paddingTop: 48 }}
@@ -176,7 +180,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
           <Ionicons name="chevron-back" size={18} color={colores.verde} />
           <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
         </Pressable>
-        <Text style={[estilos.titulo, { marginBottom: 4 }]} accessibilityRole="header">
+        <Text style={[estilos.titulo, { marginBottom: 4 }]} accessibilityRole="header" aria-level={1}>
           {titulo}
         </Text>
         {campos
@@ -188,15 +192,26 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
                 {c.obligatorio ? ' *' : ''}
               </Text>
               {c.tipo === 'desplegable' ? (
-                <Desplegable opciones={c.opciones} valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
+                <Desplegable
+                  etiqueta={c.etiqueta}
+                  opciones={c.opciones}
+                  valor={valores[c.clave]}
+                  onCambio={(v) => cambiar(c.clave, v)}
+                />
               ) : c.tipo === 'fecha' ? (
                 <SelectorFecha
+                  etiqueta={c.etiqueta}
                   valor={valores[c.clave]}
                   desde={c.desde ? valores[c.desde] : null}
                   onCambio={(v) => cambiar(c.clave, v)}
                 />
               ) : c.tipo === 'chips' ? (
-                <Chips opciones={c.opciones} valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
+                <Chips
+                  etiqueta={c.etiqueta}
+                  opciones={c.opciones}
+                  valor={valores[c.clave]}
+                  onCambio={(v) => cambiar(c.clave, v)}
+                />
               ) : (
                 <TextInput
                   accessibilityLabel={c.etiqueta}

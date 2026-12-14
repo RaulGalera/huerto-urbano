@@ -7,6 +7,7 @@ let actual = 'es';
 
 export function ponerIdioma(id) {
   actual = IDIOMAS.some((i) => i.id === id) ? id : 'es';
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = actual;
 }
 
 export function idioma() {
@@ -336,6 +337,8 @@ const textos = {
     'Tienes que aceptar la política de privacidad y las condiciones de uso':
       'You must accept the privacy policy and terms of use',
     'Privacidad y aviso legal': 'Privacy and legal notice',
+    'Saltar al contenido': 'Skip to content',
+    'Menú principal': 'Main menu',
     'Versión del': 'Version of',
     Privacidad: 'Privacy',
     'Mis datos': 'My details',
@@ -653,3 +656,5 @@ const textos = {
     'Apuntar con más detalle': 'Add more details',
   },
 };
+
+ponerIdioma(actual);

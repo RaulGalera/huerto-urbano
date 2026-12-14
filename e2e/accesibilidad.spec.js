@@ -1,0 +1,89 @@
+const { test, expect } = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
+const { preparar, entrar, pestana } = require('./ayuda');
+
+const REGLAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+async function revisar(page) {
+  const r = await new AxeBuilder({ page }).withTags(REGLAS).analyze();
+  expect(r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target.join(' ')).join(', '))).toEqual([]);
+}
+
+async function foco(page) {
+  return page.evaluate(() => {
+    const e = document.activeElement;
+    return (e.getAttribute('aria-label') || e.innerText || '').trim();
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await preparar(page);
+});
+
+test('la pantalla de entrada cumple WCAG AA y tiene el idioma puesto', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await revisar(page);
+});
+
+test('se entra y se crea una parcela solo con el teclado', async ({ page }) => {
+  await page.getByLabel('Usuario').focus();
+  await page.keyboard.type('admin');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('admin123');
+  await page.keyboard.press('Enter');
+  const saltar = page.getByRole('button', { name: 'Saltar' });
+  await saltar.waitFor({ timeout: 10000 }).catch(() => {});
+  if (await saltar.isVisible()) {
+    await saltar.focus();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Mi huerto')).toBeVisible();
+
+  await page.keyboard.press('Tab');
+  expect(await foco(page)).toBe('Saltar al contenido');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  expect(await foco(page)).toBe('ADMIN, Mi cuenta');
+
+  await pestana(page, 'Parcelas');
+  await page.getByRole('button', { name: /Nueva parcela/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByLabel('Nombre').focus();
+  await page.keyboard.type('Bancal con teclado');
+  await page.getByRole('button', { name: 'Guardar' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Bancal con teclado')).toBeVisible();
+});
+
+test('las casillas se marcan con la barra espaciadora', async ({ page }) => {
+  await page.getByRole('button', { name: 'No tengo cuenta, quiero registrarme' }).click();
+  const casilla = page.getByRole('checkbox', { name: 'Tengo 14 años o más' });
+  await casilla.focus();
+  await page.keyboard.press('Space');
+  await expect(casilla).toHaveAttribute('aria-checked', 'true');
+  await revisar(page);
+});
+
+test('las pantallas principales cumplen WCAG AA', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await revisar(page);
+  for (const nombre of ['Riegos', 'Siembras', 'Cosechas', 'Parcelas']) {
+    await pestana(page, nombre);
+    await revisar(page);
+  }
+  await pestana(page, 'Inicio');
+  await page.getByLabel('Mi cuenta').first().click();
+  await revisar(page);
+});
+
+test('Escape cierra un formulario abierto', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await pestana(page, 'Riegos');
+  await page.getByRole('button', { name: /Registrar riego/ }).click();
+  await expect(page.getByRole('dialog', { name: /riego/i })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

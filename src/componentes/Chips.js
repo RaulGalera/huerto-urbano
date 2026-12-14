@@ -1,6 +1,7 @@
 import { Pressable, Text } from 'react-native';
 import { estiloChip } from '../estilos';
 import FilaChips from './FilaChips';
+import { marcado } from '../web';
 
 export default function Chips({ opciones, valor, onCambiar, abajo = 14 }) {
   return (
@@ -10,7 +11,7 @@ export default function Chips({ opciones, valor, onCambiar, abajo = 14 }) {
         return (
           <Pressable
             accessibilityRole="button"
-            aria-selected={f.id === valor}
+            {...marcado(f.id === valor)}
             key={f.id}
             style={e.caja}
             onPress={() => onCambiar(f.id)}

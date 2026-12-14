@@ -86,11 +86,12 @@ test('todos los botones dicen al lector de pantalla que son botones', () => {
         if (s[k] === '}') nivel--;
         k++;
       }
-      if (!s.slice(i, k).includes('accessibilityRole')) sinRol.push(path.basename(f));
+      const etiqueta = s.slice(i, k);
+      if (!etiqueta.includes('accessibilityRole') && !etiqueta.includes('aria-hidden')) sinRol.push(path.basename(f));
       i = s.indexOf('<Pressable', k);
     }
   });
-  expect(sinRol.filter((f) => f !== 'SelectorFecha.js')).toEqual([]);
+  expect(sinRol).toEqual([]);
 });
 
 test('los botones que solo tienen icono llevan nombre para el lector de pantalla', () => {
@@ -113,4 +114,16 @@ test('los botones que solo tienen icono llevan nombre para el lector de pantalla
     }
   });
   expect(sinNombre.filter((f) => f !== 'SelectorFecha.js')).toEqual([]);
+});
+
+test('la app web marca el idioma y oculta los iconos al lector de pantalla', () => {
+  const { ponerIdioma } = require('../src/idioma');
+  global.document = { documentElement: {} };
+  ponerIdioma('en');
+  expect(global.document.documentElement.lang).toBe('en');
+  ponerIdioma('es');
+  expect(global.document.documentElement.lang).toBe('es');
+  delete global.document;
+  const icono = fs.readFileSync(path.join(__dirname, '..', 'src', 'componentes', 'Icono.js'), 'utf8');
+  expect(icono).toContain("'aria-hidden': true");
 });

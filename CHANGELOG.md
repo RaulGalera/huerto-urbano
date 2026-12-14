@@ -8,6 +8,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Plano del huerto: una cuadrícula por parcela donde colocas cada cultivo. Avisa en rojo si pones juntas plantas que se llevan mal (por ejemplo tomate y patata) y sugiere buenas asociaciones para cada casilla. Está en Más (modo sencillo) y en Parcelas (modo completo), y se maneja con lector de pantalla y con teclado. Hay que volver a desplegar el backend para que el plano se guarde en la nube.
 
+### Cambiado
+
+- La versión web y la de PC se pueden usar enteras con el teclado y con lectores de pantalla, siguiendo WCAG 2.2 AA (EN 301 549): foco bien visible, enlace para saltar al contenido, Escape cierra ventanas, la barra espaciadora marca casillas, la página dice su idioma, los iconos no se leen y los errores se anuncian solos.
+
 ### Quitado
 
 - La opción Exportar mis datos de Mi cuenta, que confundía a la gente. Quien quiera una copia de sus datos la puede pedir al correo de contacto, como explica la política de privacidad.

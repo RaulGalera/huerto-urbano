@@ -1,5 +1,5 @@
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { textosLegales, VERSION_LEGAL } from '../legal';
 import { idioma, t } from '../idioma';
@@ -7,7 +7,7 @@ import { verFecha } from '../util';
 
 export default function Legal({ onCerrar }) {
   return (
-    <Modal visible animationType="none" onRequestClose={onCerrar}>
+    <Modal aria-label={t('Privacidad y aviso legal')} visible animationType="none" onRequestClose={onCerrar}>
       <ScrollView
         style={{ flex: 1, backgroundColor: colores.fondo }}
         contentContainerStyle={{
@@ -29,7 +29,7 @@ export default function Legal({ onCerrar }) {
           <Ionicons name="chevron-back" size={18} color={colores.verde} />
           <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
         </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header">
+        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
           {t('Privacidad y aviso legal')}
         </Text>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 12 }]}>

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Alert, Platform, Pressable, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { hoy, leerDatos, useDatos, vacio } from '../datos';
@@ -31,7 +31,11 @@ function Seccion({ icono, titulo, aviso, children }) {
         </Text>
       </View>
       {children}
-      {aviso ? <Text style={{ color: aviso.color, marginTop: 12 }}>{aviso.texto}</Text> : null}
+      {aviso ? (
+        <Text role="status" aria-live="polite" style={{ color: aviso.color, marginTop: 12 }}>
+          {aviso.texto}
+        </Text>
+      ) : null}
     </View>
   );
 }

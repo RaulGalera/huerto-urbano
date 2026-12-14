@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estilos } from '../estilos';
 import { useCuenta } from '../cuenta';
 import Chips from '../componentes/Chips';
@@ -106,7 +106,7 @@ export default function Login() {
           >
             <Ionicons name="leaf" size={42} color={colores.verde} />
           </View>
-          <Text style={[estilos.titulo, { marginTop: 14, marginBottom: 4 }]} accessibilityRole="header">
+          <Text style={[estilos.titulo, { marginTop: 14, marginBottom: 4 }]} accessibilityRole="header" aria-level={1}>
             Huerto Urbano
           </Text>
           <Text style={estilos.tarjetaTexto}>

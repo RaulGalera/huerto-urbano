@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './src/componentes/Icono';
 import { DatosProvider, useDatos } from './src/datos';
 import { CuentaProvider, useCuenta } from './src/cuenta';
 import Login from './src/pantallas/Login';
@@ -21,9 +21,39 @@ import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, t
 import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
 import { useEscritorio } from './src/ancho';
+import { conEspacio, enfocar, estiloFoco } from './src/web';
 
 const PANTALLAS = { inicio: Inicio, resumen: Resumen, parcelas: Parcelas, siembras: Siembras, riegos: Riegos };
 Object.assign(PANTALLAS, { cosechas: Cosechas, temporadas: Temporadas, mas: Mas });
+
+function Saltar() {
+  const [foco, setFoco] = useState(false);
+  if (Platform.OS !== 'web') return null;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => enfocar('contenido')}
+      onFocus={() => setFoco(true)}
+      onBlur={() => setFoco(false)}
+      style={
+        foco
+          ? {
+              position: 'absolute',
+              top: 8,
+              left: 8,
+              zIndex: 10,
+              backgroundColor: colores.verde,
+              paddingVertical: 10,
+              paddingHorizontal: 14,
+              borderRadius: 8,
+            }
+          : { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 }
+      }
+    >
+      <Text style={{ color: colores.blanco, fontWeight: '700', fontSize: tam(15) }}>{t('Saltar al contenido')}</Text>
+    </Pressable>
+  );
+}
 
 function Contenido({ perfil, setPerfil }) {
   const { cargado, datos } = useDatos();
@@ -87,7 +117,10 @@ function Contenido({ perfil, setPerfil }) {
   if (escritorio) {
     return (
       <View style={{ flex: 1, flexDirection: 'row' }}>
+        <Saltar />
         <View
+          role="navigation"
+          aria-label={t('Menú principal')}
           style={{
             width: 230,
             borderRightWidth: 1,
@@ -103,50 +136,52 @@ function Contenido({ perfil, setPerfil }) {
             <Ionicons name="leaf" size={26} color={colores.verde} />
             <Text style={{ fontSize: tam(18), fontWeight: '700', color: colores.texto }}>Huerto Urbano</Text>
           </View>
-          {pestanas.map((p) => {
-            const activo = !perfil && p.clave === marcada;
-            return (
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityLabel={t(p.largo || p.texto)}
-                aria-selected={activo}
-                key={p.clave}
-                onPress={() => {
-                  setPerfil(false);
-                  setActual(p.clave);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 12,
-                  paddingVertical: 11,
-                  paddingHorizontal: 12,
-                  borderRadius: 8,
-                  marginBottom: 4,
-                  backgroundColor: activo ? colores.verdeClaro : 'transparent',
-                }}
-              >
-                <Ionicons
-                  name={activo ? p.icono : p.icono + '-outline'}
-                  size={20}
-                  color={activo ? colores.verde : colores.gris}
-                />
-                <Text
+          <View role="tablist" aria-orientation="vertical">
+            {pestanas.map((p) => {
+              const activo = !perfil && p.clave === marcada;
+              return (
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityLabel={t(p.largo || p.texto)}
+                  aria-selected={activo}
+                  key={p.clave}
+                  onPress={() => {
+                    setPerfil(false);
+                    setActual(p.clave);
+                  }}
                   style={{
-                    fontSize: tam(15),
-                    fontWeight: activo ? '700' : '400',
-                    color: activo ? colores.verde : colores.texto,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                    paddingVertical: 11,
+                    paddingHorizontal: 12,
+                    borderRadius: 8,
+                    marginBottom: 4,
+                    backgroundColor: activo ? colores.verdeClaro : 'transparent',
                   }}
                 >
-                  {t(p.largo || p.texto)}
-                </Text>
-              </Pressable>
-            );
-          })}
+                  <Ionicons
+                    name={activo ? p.icono : p.icono + '-outline'}
+                    size={20}
+                    color={activo ? colores.verde : colores.gris}
+                  />
+                  <Text
+                    style={{
+                      fontSize: tam(15),
+                      fontWeight: activo ? '700' : '400',
+                      color: activo ? colores.verde : colores.texto,
+                    }}
+                  >
+                    {t(p.largo || p.texto)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <View style={{ flex: 1 }} />
           <Pressable
             accessibilityRole="button"
-            aria-selected={perfil}
+            aria-current={perfil ? 'page' : undefined}
             onPress={() => setPerfil(true)}
             style={{
               flexDirection: 'row',
@@ -176,7 +211,12 @@ function Contenido({ perfil, setPerfil }) {
           </Pressable>
         </View>
         <View style={{ flex: 1 }}>
-          <View style={{ flex: 1, width: '100%', maxWidth: 1600, alignSelf: 'center', paddingHorizontal: 16 }}>
+          <View
+            role="main"
+            nativeID="contenido"
+            tabIndex={-1}
+            style={{ flex: 1, width: '100%', maxWidth: 1600, alignSelf: 'center', paddingHorizontal: 16 }}
+          >
             {perfil ? <Perfil incrustado onCerrar={() => setPerfil(false)} /> : pantalla}
           </View>
         </View>
@@ -187,8 +227,13 @@ function Contenido({ perfil, setPerfil }) {
 
   return (
     <View style={{ flex: 1 }}>
-      {pantalla}
+      <Saltar />
+      <View role="main" nativeID="contenido" tabIndex={-1} style={{ flex: 1 }}>
+        {pantalla}
+      </View>
       <View
+        role="tablist"
+        aria-label={t('Menú principal')}
         style={{
           flexDirection: 'row',
           borderTopWidth: 1,
@@ -207,6 +252,7 @@ function Contenido({ perfil, setPerfil }) {
               aria-selected={activo}
               key={p.clave}
               onPress={() => setActual(p.clave)}
+              {...conEspacio(() => setActual(p.clave))}
               style={{ flex: 1, alignItems: 'center' }}
             >
               <Ionicons
@@ -245,7 +291,13 @@ function Sesion({ perfil, setPerfil }) {
       </View>
     );
   }
-  if (!usuario) return <Login />;
+  if (!usuario) {
+    return (
+      <View role="main" style={{ flex: 1 }}>
+        <Login />
+      </View>
+    );
+  }
   return (
     <DatosProvider key={usuario.id} usuarioId={usuario.id} migrar={usuarios[0] && usuarios[0].id === usuario.id}>
       <Contenido
@@ -275,6 +327,7 @@ function Marco() {
   const texto = textoDe(usuario);
   const sencillo = esModoSencillo(usuario);
   ponerTema(actual, texto, sencillo);
+  estiloFoco(colores.verde);
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.documentElement.style.colorScheme = actual === 'oscuro' ? 'dark' : 'light';

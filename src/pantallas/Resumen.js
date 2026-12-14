@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { nombrePor, numero, ordenarPorFecha, temporadaActual } from '../util';
@@ -18,6 +18,7 @@ import { descargarPdf, nombrePdf } from '../pdf';
 import { useEscritorio } from '../ancho';
 import FilaChips from '../componentes/FilaChips';
 import Guia from './Guia';
+import { marcado } from '../web';
 
 function Dato({ valor, texto }) {
   return (
@@ -217,7 +218,7 @@ export default function Resumen({ onPerfil, onIr }) {
     >
       <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 12 }]}>
         <View>
-          <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header">
+          <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header" aria-level={1}>
             {t('Mi huerto')}
           </Text>
           <Text style={estilos.tarjetaTexto}>
@@ -229,7 +230,7 @@ export default function Resumen({ onPerfil, onIr }) {
           hitSlop={10}
           style={[estilos.fila, { gap: 4 }]}
           accessibilityRole="button"
-          accessibilityLabel={t('Mi cuenta')}
+          accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
         >
           {esAdmin ? (
             <View
@@ -266,7 +267,7 @@ export default function Resumen({ onPerfil, onIr }) {
             return (
               <Pressable
                 accessibilityRole="button"
-                aria-selected={x.id === elegida}
+                {...marcado(x.id === elegida)}
                 key={x.id}
                 style={e.caja}
                 onPress={() => setElegida(x.id)}

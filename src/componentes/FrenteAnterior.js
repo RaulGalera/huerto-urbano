@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { comparar, resumenTemporada } from '../estadisticas';
 import { euros } from '../calculos';

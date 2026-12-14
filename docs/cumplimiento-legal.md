@@ -6,7 +6,7 @@ Este documento resume qué leyes afectan a la app, qué hace ya la app para cump
 
 - RGPD (Reglamento UE 2016/679) y LOPDGDD (Ley Orgánica 3/2018): protección de datos personales.
 - LSSI (Ley 34/2002): servicios de la sociedad de la información, aviso legal con los datos del responsable.
-- Ley 11/2023 y Acta Europea de Accesibilidad (obligatoria desde el 28/06/2025 para muchos productos y servicios digitales). Las microempresas de servicios están exentas, pero la app sigue las pautas WCAG 2.1 AA igualmente.
+- Ley 11/2023 y Acta Europea de Accesibilidad (obligatoria desde el 28/06/2025 para muchos productos y servicios digitales). Las microempresas de servicios están exentas, pero la app sigue las pautas WCAG 2.2 AA (EN 301 549) igualmente. Ver [accesibilidad.md](accesibilidad.md).
 - Normas de Google Play y App Store: política de privacidad, borrar la cuenta desde la app y desde una web, formulario de seguridad de datos.
 
 ## Qué hace ya la app

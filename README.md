@@ -214,6 +214,7 @@ Están en `e2e/`. Abren la versión web en un navegador con tamaño de móvil y 
 - La gráfica de agua por mes muestra el total, el coste y los litros por m2.
 - El texto de la app se puede agrandar.
 - La app se puede cambiar a inglés.
+- Accesibilidad: revisión con axe-core (WCAG 2.2 AA) de las pantallas principales, alta de una parcela solo con el teclado, casillas con la barra espaciadora y Escape para cerrar.
 
 ## Versiones, APK y Windows
 
@@ -365,7 +366,10 @@ La app está pensada para cumplir el RGPD, la LOPDGDD, la LSSI, la Ley 11/2023 d
 - Derechos del usuario desde la app: ver, corregir y borrar sus datos. Una copia de los datos se pide por correo.
 - El GPS solo se pide cuando el usuario pulsa el botón.
 - Sin publicidad, sin analítica y sin SDK de terceros.
-- Accesibilidad (WCAG 2.1 AA):
+- Accesibilidad (WCAG 2.2 AA, EN 301 549), detalle en [docs/accesibilidad.md](docs/accesibilidad.md):
+  - La versión web y la de PC se usan enteras con el teclado: foco bien visible, enlace para saltar al contenido, barra espaciadora en casillas y opciones, y Escape para cerrar ventanas.
+  - La web marca el idioma, las zonas de menú y contenido, y los iconos no se leen. Errores y avisos se anuncian solos.
+  - Sin contenido que sea solo sonido, se puede usar sin oír.
   - Todos los botones tienen rol y nombre para lectores de pantalla (TalkBack, VoiceOver), las pestañas y opciones dicen cuál está elegida y los títulos se anuncian como encabezados.
   - Todos los campos de texto tienen etiqueta.
   - Contraste de colores de 4,5:1 o más en el tema claro y en el oscuro, comprobado con un test.

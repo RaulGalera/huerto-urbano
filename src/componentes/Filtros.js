@@ -1,8 +1,9 @@
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { t } from '../idioma';
 import FilaChips from './FilaChips';
+import { conEspacio } from '../web';
 
 export function valoresFiltros(filtros, elegidos) {
   const valores = {};
@@ -58,7 +59,7 @@ export function BotonFiltros({ cuantos, onPress }) {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={t('Filtros')}
+      accessibilityLabel={activo ? t('Filtros') + ' ' + cuantos : t('Filtros')}
       style={{
         width: 44,
         height: 44,
@@ -95,12 +96,13 @@ export function BotonFiltros({ cuantos, onPress }) {
 
 export default function PanelFiltros({ filtros, valores, total, onCambiar, onLimpiar, onCerrar }) {
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onCerrar}>
+    <Modal aria-label={t('Filtros')} visible transparent animationType="slide" onRequestClose={onCerrar}>
       <Pressable
-        accessibilityRole="button"
+        accessible={false}
+        focusable={false}
+        aria-hidden
         style={{ flex: 1, backgroundColor: colores.sombra }}
         onPress={onCerrar}
-        accessibilityLabel={t('Cerrar')}
       />
       <View
         style={{
@@ -138,7 +140,7 @@ export default function PanelFiltros({ filtros, valores, total, onCambiar, onLim
           {filtros.map((f) => (
             <View key={f.clave}>
               <Text style={[estilos.etiqueta, { marginTop: 16, marginBottom: 8 }]}>{f.titulo}</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <View role="radiogroup" aria-label={f.titulo} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {[{ id: 'todas', texto: t('Todas') }, ...f.opciones].map((o) => {
                   const e = estiloChip(valores[f.clave] === o.id);
                   return (
@@ -146,8 +148,9 @@ export default function PanelFiltros({ filtros, valores, total, onCambiar, onLim
                       key={o.id}
                       style={e.caja}
                       onPress={() => onCambiar(f.clave, o.id)}
+                      {...conEspacio(() => onCambiar(f.clave, o.id))}
                       accessibilityRole="radio"
-                      aria-selected={valores[f.clave] === o.id}
+                      aria-checked={valores[f.clave] === o.id}
                     >
                       <Text style={e.texto}>{o.texto}</Text>
                     </Pressable>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useDatos } from '../datos';
 import Chips from '../componentes/Chips';
@@ -178,7 +178,11 @@ function TarjetaParcela({ parcela, lectura, iot, onRiego }) {
       {lectura ? (
         <>
           {textoLectura(lectura) ? <Text style={estilos.tarjetaTexto}>{textoLectura(lectura)}</Text> : null}
-          {lectura.error ? <Text style={{ color: colores.rojo, marginTop: 4 }}>{lectura.error}</Text> : null}
+          {lectura.error ? (
+            <Text accessibilityRole="alert" style={{ color: colores.rojo, marginTop: 4 }}>
+              {lectura.error}
+            </Text>
+          ) : null}
           <Text style={estilos.tarjetaTexto}>
             {t('Última lectura')}: {haceCuanto(lectura.fecha)}
           </Text>
@@ -231,7 +235,7 @@ export default function Sensores({ iot, onCerrar }) {
   const conDispositivos = datos.parcelas.filter(tieneDispositivos).sort((a, b) => a.nombre.localeCompare(b.nombre));
 
   return (
-    <Modal visible animationType="none" onRequestClose={onCerrar}>
+    <Modal aria-label={t('Sensores y riego')} visible animationType="none" onRequestClose={onCerrar}>
       <ScrollView
         style={{ flex: 1, backgroundColor: colores.fondo }}
         contentContainerStyle={{ width: '100%', maxWidth: 900, alignSelf: 'center', padding: 16, paddingTop: 48 }}
@@ -245,10 +249,14 @@ export default function Sensores({ iot, onCerrar }) {
           <Ionicons name="chevron-back" size={18} color={colores.verde} />
           <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
         </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header">
+        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
           {t('Sensores y riego')}
         </Text>
-        {iot.error ? <Text style={{ color: colores.rojo, marginBottom: 10 }}>{iot.error}</Text> : null}
+        {iot.error ? (
+          <Text accessibilityRole="alert" style={{ color: colores.rojo, marginBottom: 10 }}>
+            {iot.error}
+          </Text>
+        ) : null}
         {!iot.disponible ? (
           <View style={estilos.tarjeta}>
             <Text style={estilos.tarjetaTexto}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { useCuenta } from '../cuenta';
@@ -113,7 +113,7 @@ export default function Inicio({ onPerfil, onIr }) {
     >
       <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 18 }]}>
         <View style={{ flex: 1 }}>
-          <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header">
+          <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header" aria-level={1}>
             {t('Mi huerto')}
           </Text>
           <Text style={[estilos.tarjetaTexto, { fontSize: tam(16) }]}>
@@ -125,7 +125,7 @@ export default function Inicio({ onPerfil, onIr }) {
           hitSlop={10}
           style={[estilos.fila, { gap: 4 }]}
           accessibilityRole="button"
-          accessibilityLabel={t('Mi cuenta')}
+          accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
         >
           {esAdmin ? (
             <View
@@ -257,7 +257,13 @@ export default function Inicio({ onPerfil, onIr }) {
       )}
 
       {regar ? (
-        <Modal visible transparent animationType="fade" onRequestClose={() => setRegar(false)}>
+        <Modal
+          aria-label={t('¿Qué parcela has regado?')}
+          visible
+          transparent
+          animationType="fade"
+          onRequestClose={() => setRegar(false)}
+        >
           <View style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 24 }}>
             <View style={[estilos.tarjeta, { width: '100%', maxWidth: 440, alignSelf: 'center', padding: 22 }]}>
               <Text style={[estilos.titulo, { fontSize: tam(22) }]} accessibilityRole="header">
