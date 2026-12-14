@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useDatos } from '../datos';
 import Formulario from './Formulario';
@@ -69,7 +69,7 @@ export default function ListaEditable({
   return (
     <View style={estilos.pantalla}>
       <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 14 }]}>
-        <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header">
+        <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header" aria-level={1}>
           {titulo}
         </Text>
         {accion}
@@ -148,9 +148,11 @@ export default function ListaEditable({
           const tarjeta = (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={[renderTitulo(item), dato && dato.texto, ...renderTexto(item)]
-                .filter(Boolean)
-                .join('. ')}
+              accessibilityLabel={
+                Platform.OS === 'web'
+                  ? undefined
+                  : [renderTitulo(item), dato && dato.texto, ...renderTexto(item)].filter(Boolean).join('. ')
+              }
               style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]}
               onPress={() => setEditando(item)}
             >

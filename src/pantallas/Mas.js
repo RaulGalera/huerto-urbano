@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { t } from '../idioma';
@@ -11,7 +11,7 @@ function Opcion({ icono, titulo, texto, onPress }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={titulo}
+      accessibilityLabel={Platform.OS === 'web' ? undefined : titulo}
       onPress={onPress}
       style={({ pressed }) => [estilos.tarjeta, estilos.fila, { gap: 14, opacity: pressed ? 0.7 : 1 }]}
     >
@@ -46,7 +46,7 @@ export default function Mas({ onPerfil, onIr }) {
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}
     >
-      <Text style={estilos.titulo} accessibilityRole="header">
+      <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
         {t('Más')}
       </Text>
       <Opcion

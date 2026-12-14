@@ -43,7 +43,7 @@ const es = [
   {
     titulo: 'Accesibilidad',
     parrafos: [
-      'La app intenta seguir las pautas WCAG 2.1 nivel AA: los botones con icono tienen nombre para lectores de pantalla, los textos se pueden ampliar con el tamaño de letra del sistema y los colores tienen buen contraste.',
+      'La app sigue las pautas WCAG 2.2 nivel AA (norma EN 301 549): se puede usar entera con el teclado, funciona con lectores de pantalla, los textos se pueden ampliar y los colores tienen buen contraste. No hay contenido que sea solo sonido, así que se puede usar sin oír.',
       'Si encuentras algún problema de accesibilidad, escribe a ' + RESPONSABLE.email + '.',
     ],
   },
@@ -87,7 +87,7 @@ const en = [
   {
     titulo: 'Accessibility',
     parrafos: [
-      'The app tries to follow WCAG 2.1 level AA: icon buttons have names for screen readers, text grows with the system font size and colours have good contrast.',
+      'The app follows WCAG 2.2 level AA (EN 301 549): it can be used fully with the keyboard, works with screen readers, text can be enlarged and colours have good contrast. There is no sound-only content, so it can be used without hearing.',
       'If you find an accessibility problem, write to ' + RESPONSABLE.email + '.',
     ],
   },

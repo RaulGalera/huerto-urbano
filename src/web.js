@@ -1,0 +1,38 @@
+import { Platform } from 'react-native';
+
+export function estiloFoco(color) {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  let etiqueta = document.getElementById('huerto-foco');
+  if (!etiqueta) {
+    etiqueta = document.createElement('style');
+    etiqueta.id = 'huerto-foco';
+    document.head.appendChild(etiqueta);
+  }
+  etiqueta.textContent =
+    '*:focus-visible { outline: 3px solid ' +
+    color +
+    ' !important; outline-offset: 2px !important; }\n' +
+    'input:focus-visible, textarea:focus-visible { outline-offset: 0 !important; }';
+}
+
+export function enfocar(id) {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  const destino = document.getElementById(id);
+  if (destino) destino.focus();
+}
+
+export function marcado(activo) {
+  return Platform.OS === 'web' ? { 'aria-pressed': !!activo } : { 'aria-selected': !!activo };
+}
+
+export function conEspacio(accion) {
+  if (Platform.OS !== 'web') return {};
+  return {
+    onKeyDown: (e) => {
+      if (e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        accion();
+      }
+    },
+  };
+}

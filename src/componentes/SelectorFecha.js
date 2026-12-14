@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { diasDelMes, fechaLocal, leerFecha, verFecha } from '../util';
 import { idioma, t } from '../idioma';
+import { marcado } from '../web';
 
 const MESES = [
   'Enero',
@@ -46,14 +47,16 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
   for (let i = 0; i < celdas.length; i += 7) filas.push(celdas.slice(i, i + 7));
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onCerrar}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('Cerrar')}
-        style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 20 }}
-        onPress={onCerrar}
-      >
+    <Modal aria-label={t('Elegir fecha')} visible transparent animationType="fade" onRequestClose={onCerrar}>
+      <View style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 20 }}>
         <Pressable
+          accessible={false}
+          focusable={false}
+          aria-hidden
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+          onPress={onCerrar}
+        />
+        <View
           style={{
             backgroundColor: colores.superficie,
             borderRadius: 14,
@@ -62,7 +65,6 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
             maxWidth: 380,
             alignSelf: 'center',
           }}
-          onPress={() => {}}
         >
           <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 12 }]}>
             <Pressable
@@ -74,7 +76,10 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
             >
               <Ionicons name="chevron-back" size={22} color={colores.verde} />
             </Pressable>
-            <Text style={{ fontSize: tam(16), fontWeight: '700', color: colores.texto }}>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={{ fontSize: tam(16), fontWeight: '700', color: colores.texto }}
+            >
               {t(MESES[mes])} {anio}
             </Text>
             <Pressable
@@ -108,7 +113,7 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={verFecha(iso)}
-                    aria-selected={elegido}
+                    {...marcado(elegido)}
                     key={j}
                     onPress={() => onElegir(iso)}
                     style={{ flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' }}
@@ -147,19 +152,20 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
               <Text style={{ color: colores.gris, fontWeight: '600' }}>{t('Cerrar')}</Text>
             </Pressable>
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
 
-export default function SelectorFecha({ valor, onCambio, desde }) {
+export default function SelectorFecha({ valor, onCambio, desde, etiqueta }) {
   const [abierto, setAbierto] = useState(false);
   const iso = leerFecha(valor || '');
   return (
     <View>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={etiqueta ? etiqueta + ': ' + (valor || t('Elegir fecha')) : undefined}
         style={[estilos.input, estilos.fila, { justifyContent: 'space-between' }]}
         onPress={() => setAbierto(true)}
       >

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { useDatos } from '../datos';
@@ -160,7 +160,7 @@ export default function Perfil({ onCerrar, incrustado }) {
           <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
         </Pressable>
       )}
-      <Text style={estilos.titulo} accessibilityRole="header">
+      <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
         {t('Mi cuenta')}
       </Text>
 
@@ -182,7 +182,11 @@ export default function Perfil({ onCerrar, incrustado }) {
         </Text>
         <Text style={estilos.etiqueta}>{t('Nombre')}</Text>
         <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} accessibilityLabel={t('Nombre')} />
-        {avisoNombre ? <Text style={{ color: avisoNombre.color, marginTop: 8 }}>{avisoNombre.texto}</Text> : null}
+        {avisoNombre ? (
+          <Text role="status" aria-live="polite" style={{ color: avisoNombre.color, marginTop: 8 }}>
+            {avisoNombre.texto}
+          </Text>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           style={[estilos.botonSecundario, { marginTop: 12 }]}
@@ -296,7 +300,11 @@ export default function Perfil({ onCerrar, incrustado }) {
                 <Text style={estilos.botonSecundarioTexto}>{t('Probar aviso')}</Text>
               </Pressable>
             ) : null}
-            {avisoRiego ? <Text style={[estilos.tarjetaTexto, { marginTop: 10 }]}>{avisoRiego}</Text> : null}
+            {avisoRiego ? (
+              <Text role="status" aria-live="polite" style={[estilos.tarjetaTexto, { marginTop: 10 }]}>
+                {avisoRiego}
+              </Text>
+            ) : null}
           </View>
         )}
       </View>
@@ -323,7 +331,11 @@ export default function Perfil({ onCerrar, incrustado }) {
           secureTextEntry
           autoCapitalize="none"
         />
-        {mensaje ? <Text style={{ color: mensaje.color, marginTop: 10 }}>{mensaje.texto}</Text> : null}
+        {mensaje ? (
+          <Text role="status" aria-live="polite" style={{ color: mensaje.color, marginTop: 10 }}>
+            {mensaje.texto}
+          </Text>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           style={[estilos.botonSecundario, { marginTop: 14 }]}
@@ -368,7 +380,11 @@ export default function Perfil({ onCerrar, incrustado }) {
           <Ionicons name="navigate-outline" size={18} color={colores.verde} />
           <Text style={estilos.botonSecundarioTexto}>{t('Usar mi ubicación (GPS)')}</Text>
         </Pressable>
-        {avisoCiudad ? <Text style={[estilos.tarjetaTexto, { marginTop: 8 }]}>{avisoCiudad}</Text> : null}
+        {avisoCiudad ? (
+          <Text role="status" aria-live="polite" style={[estilos.tarjetaTexto, { marginTop: 8 }]}>
+            {avisoCiudad}
+          </Text>
+        ) : null}
         {resultados.map((c) => (
           <Pressable
             accessibilityRole="button"
@@ -410,7 +426,11 @@ export default function Perfil({ onCerrar, incrustado }) {
           autoCapitalize="none"
           accessibilityLabel={t('Contraseña')}
         />
-        {avisoBorrar ? <Text style={{ color: colores.rojo, marginTop: 8 }}>{avisoBorrar}</Text> : null}
+        {avisoBorrar ? (
+          <Text accessibilityRole="alert" style={{ color: colores.rojo, marginTop: 8 }}>
+            {avisoBorrar}
+          </Text>
+        ) : null}
         <Pressable
           style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10, borderColor: colores.rojo }]}
           onPress={borrarCuenta}
@@ -437,7 +457,7 @@ export default function Perfil({ onCerrar, incrustado }) {
 
   if (incrustado) return contenido;
   return (
-    <Modal visible animationType="none" onRequestClose={onCerrar}>
+    <Modal aria-label={t('Mi cuenta')} visible animationType="none" onRequestClose={onCerrar}>
       {contenido}
     </Modal>
   );

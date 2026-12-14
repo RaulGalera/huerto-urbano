@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { CIUDAD_POR_DEFECTO, consejoRiego, describirCodigo, lluviaReciente, obtenerTiempo } from '../tiempo';
 import { numero, verFecha } from '../util';
@@ -99,7 +99,11 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
               {t('Usar mi ubicación (GPS)')}
             </Text>
           </Pressable>
-          {avisoGps ? <Text style={[estilos.tarjetaTexto, { marginTop: 6 }]}>{avisoGps}</Text> : null}
+          {avisoGps ? (
+            <Text role="status" aria-live="polite" style={[estilos.tarjetaTexto, { marginTop: 6 }]}>
+              {avisoGps}
+            </Text>
+          ) : null}
         </>
       ) : null}
 

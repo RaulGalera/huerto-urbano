@@ -1,11 +1,13 @@
 import { Pressable, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
+import { conEspacio } from '../web';
 
 export default function Casilla({ marcada, onCambiar, texto }) {
   return (
     <Pressable
       onPress={() => onCambiar(!marcada)}
+      {...conEspacio(() => onCambiar(!marcada))}
       accessibilityRole="checkbox"
       aria-checked={marcada}
       accessibilityLabel={texto}

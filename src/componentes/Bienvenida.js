@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { t } from '../idioma';
 
@@ -28,7 +28,7 @@ export default function Bienvenida({ onFin }) {
   const ultimo = paso === PASOS.length - 1;
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onFin}>
+    <Modal aria-label={t(actual.titulo)} visible transparent animationType="fade" onRequestClose={onFin}>
       <View style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 24 }}>
         <View
           style={[

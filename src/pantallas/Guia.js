@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { basicos, fichasGuia } from '../guia';
 import { nombreMes } from '../cultivos';
@@ -82,7 +82,7 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
   const lengua = idioma();
   const fichas = fichasGuia(filtro, mes, lengua);
   return (
-    <Modal visible animationType="none" onRequestClose={onCerrar}>
+    <Modal aria-label={t('Guía de cultivos')} visible animationType="none" onRequestClose={onCerrar}>
       <ScrollView
         style={{ flex: 1, backgroundColor: colores.fondo }}
         contentContainerStyle={{
@@ -104,7 +104,7 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
           <Ionicons name="chevron-back" size={18} color={colores.verde} />
           <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
         </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header">
+        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
           {t('Guía de cultivos')}
         </Text>
         <Text style={{ fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 16 }}>
