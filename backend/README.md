@@ -26,7 +26,7 @@ Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET 
 | GET | /yo | Mi perfil (se crea la primera vez) |
 | PATCH | /yo | Cambiar nombre, idioma, tema, tamaño de texto, avisos, bienvenida o aceptación legal |
 | DELETE | /yo | Borrar mi cuenta y todos mis datos |
-| GET | /yo/datos | Todos mis datos en JSON (para cargar la app y para exportar) |
+| GET | /yo/datos | Todos mis datos en JSON (para cargar la app) |
 | GET, POST | /temporadas, /parcelas, /siembras, /riegos, /cosechas | Listar y crear |
 | PUT, DELETE | /<lista>/<id> | Editar y borrar (al borrar se borra lo que cuelga, igual que en la app) |
 | PUT | /ajustes | Guardar los ajustes (ciudad, lluvias) |
@@ -132,6 +132,6 @@ Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app sol
 - Tabla cifrada y todo por HTTPS.
 - Copia continua de la tabla (point-in-time recovery): se puede volver a cualquier momento de los últimos 35 días.
 - Borrar la cuenta borra los datos y la cuenta de Cognito.
-- Exportar con `GET /yo/datos`.
+- `GET /yo/datos` devuelve todos los datos de la cuenta (se usa para cargar la app).
 - Logs sin datos personales y que se borran a los 90 días.
 - En el lab la región es us-east-1. En producción iría en la UE (eu-west-1 o eu-south-2), solo cambia la región al desplegar.

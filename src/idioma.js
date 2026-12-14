@@ -114,9 +114,6 @@ const textos = {
     El: 'On',
     cayeron: 'it rained',
     'Cuenta como riego en las parcelas al aire libre.': 'It counts as watering for outdoor plots.',
-    'Archivo descargado:': 'File downloaded:',
-    'Archivo listo:': 'File ready:',
-    'No se pudo exportar el archivo': 'Could not export the file',
     Plantas: 'Plants',
     'Avisos de riego': 'Watering reminders',
     'Sin asignar': 'Unassigned',
@@ -271,7 +268,6 @@ const textos = {
     'Buscando...': 'Searching...',
     'No se ha encontrado esa ciudad': 'City not found',
     'No se pudo buscar. Revisa la conexión.': 'Could not search. Check your connection.',
-    'Exportar mis datos': 'Export my data',
     'Cerrar sesión': 'Log out',
 
     'Modo admin': 'Admin mode',

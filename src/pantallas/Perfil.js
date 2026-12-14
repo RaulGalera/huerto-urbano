@@ -7,13 +7,10 @@ import { useDatos } from '../datos';
 import { buscarCiudad, CIUDAD_POR_DEFECTO } from '../tiempo';
 import { ubicacionActual } from '../ubicacion';
 import Admin from './Admin';
-import { exportarCopia } from '../copia';
 import { IDIOMAS, t } from '../idioma';
 import Chips from '../componentes/Chips';
 import Legal from './Legal';
 import { HORA_AVISO, pedirPermiso, probarAviso, programarAvisos } from '../avisos';
-import { fechaLocal } from '../util';
-import { compartirTexto } from '../archivos';
 import { esModoSencillo, textoDe } from '../modo';
 
 export default function Perfil({ onCerrar, incrustado }) {
@@ -40,7 +37,6 @@ export default function Perfil({ onCerrar, incrustado }) {
   const [mensaje, setMensaje] = useState(null);
   const [avisoRiego, setAvisoRiego] = useState('');
   const { datos, guardarAjustes } = useDatos();
-  const [avisoCopia, setAvisoCopia] = useState(null);
   const ciudad = (datos.ajustes && datos.ajustes.ciudad) || null;
   const [busqueda, setBusqueda] = useState('');
   const [resultados, setResultados] = useState([]);
@@ -67,19 +63,6 @@ export default function Perfil({ onCerrar, incrustado }) {
       setAvisoCiudad(lista.length ? '' : t('No se ha encontrado esa ciudad'));
     } catch (e) {
       setAvisoCiudad(t('No se pudo buscar. Revisa la conexión.'));
-    }
-  }
-
-  async function exportar() {
-    const nombre = 'huerto-' + fechaLocal() + '.json';
-    try {
-      const r = await compartirTexto(exportarCopia(datos), nombre, 'application/json');
-      setAvisoCopia({
-        texto: r === 'descargado' ? t('Archivo descargado:') + ' ' + nombre : t('Archivo listo:') + ' ' + nombre,
-        color: colores.verde,
-      });
-    } catch (e) {
-      setAvisoCopia({ texto: t('No se pudo exportar el archivo'), color: colores.rojo });
     }
   }
 
@@ -418,15 +401,6 @@ export default function Perfil({ onCerrar, incrustado }) {
           <Ionicons name="shield-checkmark-outline" size={18} color={colores.verde} />
           <Text style={estilos.botonSecundarioTexto}>{t('Privacidad y aviso legal')}</Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]}
-          onPress={exportar}
-        >
-          <Ionicons name="download-outline" size={18} color={colores.verde} />
-          <Text style={estilos.botonSecundarioTexto}>{t('Exportar mis datos')}</Text>
-        </Pressable>
-        {avisoCopia ? <Text style={{ color: avisoCopia.color, marginTop: 8 }}>{avisoCopia.texto}</Text> : null}
         <Text style={[estilos.etiqueta, { marginTop: 16 }]}>{t('Para borrar tu cuenta escribe tu contraseña')}</Text>
         <TextInput
           style={estilos.input}

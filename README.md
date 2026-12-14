@@ -197,7 +197,7 @@ npm test
 
 GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`). Al entrar un cambio en `master` calcula la cobertura y actualiza la insignia del principio, que se guarda en la rama `badges`.
 
-145 tests en `__tests__/` (79 % de las líneas) que cubren: cuentas locales (contraseñas nunca en claro, registro, siempre un admin, borrar cuenta), exportar archivos, PDF, ubicación redondeada, calendario, pantallas (bienvenida, gráficas, filtros, comparación con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, cálculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y previsión combinada, contraseñas con sal, SHA-256, descargar mis datos, buscador, filtros, gráficas de kilos y de agua, datos de ejemplo, rotación y plantas amigas, lluvia como riego y accesibilidad (contraste de colores, tamaño del texto y botones con rol para lectores de pantalla).
+145 tests en `__tests__/` (79 % de las líneas) que cubren: cuentas locales (contraseñas nunca en claro, registro, siempre un admin, borrar cuenta), PDF, ubicación redondeada, calendario, pantallas (bienvenida, gráficas, filtros, comparación con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, cálculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y previsión combinada, contraseñas con sal, SHA-256, buscador, filtros, gráficas de kilos y de agua, datos de ejemplo, rotación y plantas amigas, lluvia como riego y accesibilidad (contraste de colores, tamaño del texto y botones con rol para lectores de pantalla).
 
 ### Pruebas de principio a fin
 
@@ -264,10 +264,8 @@ src/
   precios.js              Precios de mercado reales con su fuente y fecha
   cultivos.js             Días hasta cosecha, meses de siembra y familia
   consejos.js             Rotación de cultivos y plantas amigas y enemigas
-  archivos.js             Descargar o compartir archivos
   tiempo.js               Previsión de Open-Meteo, lluvia de los últimos días y consejo de riego
   ubicacion.js            GPS con expo-location
-  copia.js                Descargar mis datos en JSON (portabilidad)
   avisos.js               Avisos de riego programados en el móvil
   idioma.js               Textos en español e inglés
   legal.js                Privacidad, aviso legal, condiciones, accesibilidad
@@ -308,7 +306,7 @@ flowchart LR
     CA[cálculos, estadísticas, gráficas]
     CO[consejos, cultivos, avisos]
     TI[tiempo, ubicación]
-    EX[copia, informe, pdf]
+    EX[informe, pdf]
   end
   PA --> ES
   PA --> LO
@@ -318,7 +316,7 @@ flowchart LR
   CO --> NO{{Notificaciones del móvil}}
 ```
 
-La lógica que se puede probar (cálculos, fechas, tiempo, claves, copia) está en módulos sin React, separada de las pantallas.
+La lógica que se puede probar (cálculos, fechas, tiempo, claves) está en módulos sin React, separada de las pantallas.
 
 ## Modelo de datos
 
@@ -364,7 +362,7 @@ La app está pensada para cumplir el RGPD, la LOPDGDD, la LSSI, la Ley 11/2023 d
 
 - Edad mínima de 14 años y aceptación de la política de privacidad al registrarse, guardando versión y fecha.
 - Política de privacidad, aviso legal, condiciones y accesibilidad dentro de la app, a dos toques como mucho.
-- Derechos del usuario desde la app: ver, corregir, exportar y borrar sus datos.
+- Derechos del usuario desde la app: ver, corregir y borrar sus datos. Una copia de los datos se pide por correo.
 - El GPS solo se pide cuando el usuario pulsa el botón.
 - Sin publicidad, sin analítica y sin SDK de terceros.
 - Accesibilidad (WCAG 2.1 AA):
