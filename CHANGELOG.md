@@ -4,6 +4,30 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.7.0] - 2026-12-15
+
+### Añadido
+
+- Entrar con Google: botón Continuar con Google en la pantalla de entrada cuando la nube lo tiene activado. Solo se pide el nombre, no el email. La primera vez hay que confirmar la edad mínima y aceptar la privacidad, y la cuenta se puede borrar sin contraseña. Hay que crear las claves en Google y volver a desplegar el backend (ver docs/entrar-con-google.md).
+- Pantalla Huerto Urbano y los ODS (en Más y en Mi cuenta) con los Objetivos de Desarrollo Sostenible que cumple la app (2, 6, 10, 11, 12 y 13) y lo que aporta tu huerto: kilos de kilómetro cero, metros de zona verde y litros de agua por kilo.
+- Si cambian la política de privacidad o las condiciones, la app las enseña otra vez al entrar y hay que aceptarlas para seguir.
+
+### Cambiado
+
+- Diseño nuevo: colores verde bosque y crema con detalles terracota, miel y agua, títulos con la letra Fraunces, tarjetas más redondeadas con sombra suave, botones y campos más grandes y un icono en cada tarjeta de las listas.
+- El inicio tiene una cabecera con la fecha, los días seguidos cuidando el huerto y la temporada, y botones de colores para Regar, Sembrar, Cosechar y la Guía.
+- La barra de pestañas marca la pestaña activa con una píldora y en el PC el menú lateral es verde oscuro.
+- Actualizados Expo, Playwright y Electron a sus últimas versiones de mantenimiento.
+
+### Corregido
+
+- La política de privacidad decía que el servidor estaba en España y que no había copias de seguridad. Ahora dice la región real (Estados Unidos durante el curso, con la transferencia cubierta por el Marco de Privacidad UE-EE. UU.) y que hay una copia de recuperación de 35 días.
+- El id del chat de Telegram ya no está escrito en el repositorio: desplegar.sh lo guarda en CloudShell como el token.
+
+### Documentación
+
+- README con las capturas del nuevo diseño, guía para activar Google, página de ODS y documentos legales revisados.
+
 ## [1.6.1] - 2026-12-14
 
 ### Seguridad
