@@ -277,8 +277,8 @@ export default function Admin() {
                 {u.nombre} {u.id === usuario.id ? t('(tú)') : ''}
               </Text>
               <Text style={estilos.tarjetaTexto}>
-                @{u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} - {stats ? stats.porUsuario[i] : 0}{' '}
-                {t('parcelas')}
+                {u.proveedor === 'google' ? 'Google' : '@' + u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} -{' '}
+                {stats ? stats.porUsuario[i] : 0} {t('parcelas')}
               </Text>
             </View>
             {u.rol === 'admin' && admins === 1 ? null : (

@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Despliega la API en el Learner Lab desde CloudShell (us-east-1).
 # Uso, desde backend/:  bash desplegar.sh
-# El token del bot se guarda en ~/.huerto-telegram-token y la clave de IoT en ~/.huerto-iot-clave, fuera del repo.
+# El token y el chat del bot, la clave de IoT y los datos de Google se guardan en ficheros ~/.huerto-* de CloudShell, fuera del repo.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 FICHERO_TOKEN="$HOME/.huerto-telegram-token"
+FICHERO_CHAT="$HOME/.huerto-telegram-chat"
 FICHERO_IOT="$HOME/.huerto-iot-clave"
-CHAT="${TELEGRAM_CHAT:-1343727637}"
+FICHERO_GOOGLE_ID="$HOME/.huerto-google-id"
+FICHERO_GOOGLE_SECRETO="$HOME/.huerto-google-secreto"
 
 umask 077
 if [ ! -s "$FICHERO_TOKEN" ]; then
@@ -18,6 +20,27 @@ if [ ! -s "$FICHERO_TOKEN" ]; then
   fi
 fi
 TOKEN="$(cat "$FICHERO_TOKEN" 2>/dev/null || true)"
+if [ -n "$TOKEN" ] && [ ! -s "$FICHERO_CHAT" ]; then
+  if [ -n "${TELEGRAM_CHAT:-}" ]; then
+    printf '%s' "$TELEGRAM_CHAT" > "$FICHERO_CHAT"
+  else
+    read -rp "Id del chat de Telegram: " CHAT_LEIDO
+    printf '%s' "$CHAT_LEIDO" > "$FICHERO_CHAT"
+  fi
+fi
+CHAT="$(cat "$FICHERO_CHAT" 2>/dev/null || true)"
+
+if [ "${GOOGLE:-}" = "si" ] || [ ! -e "$FICHERO_GOOGLE_ID" ]; then
+  read -rp "Id de cliente de Google para entrar con Google (Enter para no usarlo): " GOOGLE_ID
+  printf '%s' "$GOOGLE_ID" > "$FICHERO_GOOGLE_ID"
+  if [ -n "$GOOGLE_ID" ]; then
+    read -rsp "Secreto de cliente de Google: " GOOGLE_SECRETO
+    echo
+    printf '%s' "$GOOGLE_SECRETO" > "$FICHERO_GOOGLE_SECRETO"
+  fi
+fi
+GOOGLE_ID="$(cat "$FICHERO_GOOGLE_ID" 2>/dev/null || true)"
+GOOGLE_SECRETO="$(cat "$FICHERO_GOOGLE_SECRETO" 2>/dev/null || true)"
 
 if [ ! -s "$FICHERO_IOT" ]; then
   openssl rand -hex 32 | tr -d '\n' > "$FICHERO_IOT"
@@ -27,10 +50,20 @@ CLAVE_IOT="$(cat "$FICHERO_IOT")"
 git pull --ff-only || true
 ROL=$(aws iam get-role --role-name LabRole --query Role.Arn --output text)
 PARAMETROS=("RolLambda=$ROL" "ClaveIot=$CLAVE_IOT")
-if [ -n "$TOKEN" ]; then
+if [ -n "$TOKEN" ] && [ -n "$CHAT" ]; then
   PARAMETROS+=("TelegramToken=$TOKEN" "TelegramChat=$CHAT")
+fi
+if [ -n "$GOOGLE_ID" ] && [ -n "$GOOGLE_SECRETO" ]; then
+  PARAMETROS+=("GoogleClienteId=$GOOGLE_ID" "GoogleSecreto=$GOOGLE_SECRETO")
 fi
 sam build
 sam deploy --stack-name huerto-api --resolve-s3 --capabilities CAPABILITY_IAM \
   --parameter-overrides "${PARAMETROS[@]}" \
   --no-confirm-changeset --no-fail-on-empty-changeset
+
+if [ -n "$GOOGLE_ID" ]; then
+  echo
+  echo "Dominio para EXPO_PUBLIC_COGNITO_DOMINIO:"
+  aws cloudformation describe-stacks --stack-name huerto-api \
+    --query "Stacks[0].Outputs[?OutputKey=='DominioCognito'].OutputValue" --output text
+fi

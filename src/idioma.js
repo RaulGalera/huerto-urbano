@@ -670,6 +670,15 @@ const textos = {
     'Pulsa Sembrar para apuntar tu primera planta.': 'Tap Sow to write down your first plant.',
     '¿Qué parcela has regado?': 'Which plot did you water?',
     'Apuntar con más detalle': 'Add more details',
+    o: 'or',
+    'Continuar con Google': 'Continue with Google',
+    'No se ha podido entrar con Google': 'Could not sign in with Google',
+    'Antes de empezar': 'Before you start',
+    'Para usar la app necesitamos que confirmes esto:': 'To use the app we need you to confirm this:',
+    'Aceptar y entrar': 'Accept and continue',
+    Salir: 'Sign out',
+    'Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.':
+      'You sign in with Google. Deleting the account deletes your Huerto Urbano data, not your Google account.',
   },
 };
 

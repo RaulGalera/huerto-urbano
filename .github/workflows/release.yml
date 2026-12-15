@@ -31,6 +31,7 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
           EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
+          EXPO_PUBLIC_COGNITO_DOMINIO: ${{ vars.EXPO_PUBLIC_COGNITO_DOMINIO }}
         run: |
           for v in EXPO_PUBLIC_API_URL EXPO_PUBLIC_COGNITO_REGION EXPO_PUBLIC_COGNITO_CLIENTE; do
             if [ -z "${!v}" ]; then
@@ -48,6 +49,7 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
           EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
+          EXPO_PUBLIC_COGNITO_DOMINIO: ${{ vars.EXPO_PUBLIC_COGNITO_DOMINIO }}
         run: npx expo prebuild --platform android --no-install
 
       - name: Compilar APK
@@ -56,11 +58,13 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
           EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
+          EXPO_PUBLIC_COGNITO_DOMINIO: ${{ vars.EXPO_PUBLIC_COGNITO_DOMINIO }}
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Firmar APK
         env:
           EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
+          EXPO_PUBLIC_COGNITO_DOMINIO: ${{ vars.EXPO_PUBLIC_COGNITO_DOMINIO }}
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -113,6 +117,7 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
           EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
+          EXPO_PUBLIC_COGNITO_DOMINIO: ${{ vars.EXPO_PUBLIC_COGNITO_DOMINIO }}
         run: |
           if [ -z "$EXPO_PUBLIC_COGNITO_CLIENTE" ]; then
             echo "::error::Faltan las variables EXPO_PUBLIC_* de la nube"

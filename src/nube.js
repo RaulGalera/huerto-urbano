@@ -2,6 +2,7 @@ export const NUBE = {
   api: process.env.EXPO_PUBLIC_API_URL || '',
   region: process.env.EXPO_PUBLIC_COGNITO_REGION || '',
   cliente: process.env.EXPO_PUBLIC_COGNITO_CLIENTE || '',
+  dominio: process.env.EXPO_PUBLIC_COGNITO_DOMINIO || '',
 };
 
 const MARGEN = 60000;
@@ -86,6 +87,14 @@ export function crearNube({
       deps,
     );
     const sesion = sesionDe(d.AuthenticationResult, ahora());
+    await guardarSesion(sesion);
+    return sesion;
+  }
+
+  async function entrarConTokens(resultado) {
+    if (!resultado || !resultado.IdToken || !resultado.RefreshToken)
+      throw new ErrorNube('No se ha podido entrar con Google', 0);
+    const sesion = sesionDe(resultado, ahora());
     await guardarSesion(sesion);
     return sesion;
   }
@@ -179,5 +188,5 @@ export function crearNube({
     return Boolean(await leerSesion());
   }
 
-  return { entrar, registrar, salir, api, comprobar, cambiarContrasena, haySesion };
+  return { entrar, entrarConTokens, registrar, salir, api, comprobar, cambiarContrasena, haySesion };
 }
