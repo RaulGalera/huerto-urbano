@@ -4,6 +4,18 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.8.0] - 2026-12-15
+
+### Añadido
+
+- La app web se publica en Amazon S3 para usarla desde el navegador sin instalar nada.
+- El modo completo tiene la pestaña Más con Temporadas, Plano del huerto, Guía de cultivos, ODS, Mi cuenta y la opción de volver al modo sencillo.
+
+### Corregido
+
+- El modo sencillo y el completo tienen las mismas funciones: antes el Plano, la Guía y los ODS solo se veían bien desde el modo sencillo.
+- Los iconos son los mismos en los dos modos y en el inicio (regar, sembrar, cosechar, guía), y las pestañas van en el mismo orden.
+
 ## [1.7.0] - 2026-12-15
 
 ### Añadido
