@@ -87,3 +87,18 @@ test('Escape cierra un formulario abierto', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('el inicio y los ODS cumplen WCAG AA en claro y oscuro', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await pestana(page, 'Huerto Urbano y los ODS');
+  await expect(page.getByRole('heading', { name: 'Huerto Urbano y los ODS' })).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await pestana(page, 'Inicio');
+  await page.getByLabel('Mi cuenta').first().click();
+  await page.getByRole('button', { name: 'Oscuro' }).first().click();
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await revisar(page);
+  await pestana(page, 'Huerto Urbano y los ODS');
+  await revisar(page);
+});

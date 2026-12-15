@@ -676,6 +676,42 @@ const textos = {
     'Antes de empezar': 'Before you start',
     'Para usar la app necesitamos que confirmes esto:': 'To use the app we need you to confirm this:',
     'Aceptar y entrar': 'Accept and continue',
+    'Huerto Urbano y los ODS': 'Huerto Urbano and the SDGs',
+    'Cómo ayuda tu huerto a los Objetivos de Desarrollo Sostenible.':
+      'How your garden helps the Sustainable Development Goals.',
+    'Los Objetivos de Desarrollo Sostenible de la ONU (Agenda 2030) son 17 metas para un mundo más justo y sostenible. Esta app ayuda a cumplir estos:':
+      'The UN Sustainable Development Goals (2030 Agenda) are 17 goals for a fairer and more sustainable world. This app helps with these:',
+    'Lo que aporta tu huerto': 'What your garden adds',
+    'de comida de kilómetro cero': 'of zero-mile food',
+    'de zona verde cultivada': 'of green space grown',
+    'de agua por kilo cosechado': 'of water per kilo harvested',
+    ODS: 'SDG',
+    'Hambre cero': 'Zero hunger',
+    'Meta 2.4: agricultura sostenible': 'Target 2.4: sustainable agriculture',
+    'Te ayuda a cultivar tus propios alimentos: calendario de siembra, guía para principiantes y aviso de cuándo cosechar.':
+      'Helps you grow your own food: sowing calendar, beginner guide and a reminder of when to harvest.',
+    'Agua limpia y saneamiento': 'Clean water and sanitation',
+    'Meta 6.4: usar el agua con eficiencia': 'Target 6.4: use water efficiently',
+    'Apunta los litros de cada riego, calcula los litros por metro cuadrado y solo avisa de regar cuando hace falta según el cultivo, la época y la lluvia.':
+      'Logs the litres of each watering, works out litres per square metre and only reminds you to water when needed by crop, season and rain.',
+    'Ciudades y comunidades sostenibles': 'Sustainable cities and communities',
+    'Meta 11.7: zonas verdes en la ciudad': 'Target 11.7: green spaces in cities',
+    'Pensada para bancales, macetas y mesas de cultivo en terrazas, balcones y huertos urbanos.':
+      'Made for raised beds, pots and grow tables on terraces, balconies and urban gardens.',
+    'Producción y consumo responsables': 'Responsible consumption and production',
+    'Meta 12.3: menos desperdicio de comida': 'Target 12.3: less food waste',
+    'Ves lo que cosechas y lo que gastas, separas el consumo propio de la venta y planificas para no sembrar de más.':
+      'You see what you harvest and spend, split own use from sales and plan so you do not over-sow.',
+    'Acción por el clima': 'Climate action',
+    'Meta 13.3: educación sobre el clima': 'Target 13.3: climate education',
+    'Comida de kilómetro cero, sin transporte ni envases, y consejos de cultivo según el tiempo y la temporada.':
+      'Zero-mile food with no transport or packaging, and growing tips based on weather and season.',
+    'Reducción de las desigualdades': 'Reduced inequalities',
+    'Meta 10.2: inclusión de todas las personas': 'Target 10.2: inclusion of everyone',
+    'Modo sencillo para personas mayores, letra grande, uso completo con teclado y lector de pantalla (WCAG 2.2 AA), gratis y sin anuncios.':
+      'Simple mode for older people, large text, full keyboard and screen reader use (WCAG 2.2 AA), free and ad-free.',
+    'Hemos actualizado la política de privacidad y las condiciones. Léelas y confirma esto para seguir:':
+      'We have updated the privacy policy and the terms. Read them and confirm this to continue:',
     Salir: 'Sign out',
     'Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.':
       'You sign in with Google. Deleting the account deletes your Huerto Urbano data, not your Google account.',

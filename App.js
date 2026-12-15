@@ -9,6 +9,7 @@ import { DatosProvider, useDatos } from './src/datos';
 import { CuentaProvider, useCuenta } from './src/cuenta';
 import Login from './src/pantallas/Login';
 import Condiciones from './src/pantallas/Condiciones';
+import { faltaAceptar } from './src/legal';
 import Perfil from './src/pantallas/Perfil';
 import Bienvenida from './src/componentes/Bienvenida';
 import { colores, fuentes, ponerTema, tam } from './src/estilos';
@@ -327,7 +328,7 @@ function Sesion({ perfil, setPerfil }) {
       </View>
     );
   }
-  if (usuario.proveedor === 'google' && !usuario.legal) {
+  if (faltaAceptar(usuario)) {
     return (
       <View role="main" style={{ flex: 1 }}>
         <Condiciones />
