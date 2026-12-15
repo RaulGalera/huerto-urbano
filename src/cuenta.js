@@ -108,6 +108,14 @@ export function CuentaLocalProvider({ children }) {
     return null;
   }
 
+  function aceptarCondiciones(acepta) {
+    if (!acepta.edad) return 'Tienes que tener 14 años o más para registrarte';
+    if (!acepta.privacidad) return 'Tienes que aceptar la política de privacidad y las condiciones de uso';
+    const legal = { version: VERSION_LEGAL, fecha: new Date().toISOString() };
+    guardarUsuarios(usuarios.map((x) => (x.id === sesion ? { ...x, legal } : x)));
+    return null;
+  }
+
   function salir() {
     setSesion(null);
     AsyncStorage.removeItem(CLAVE_SESION);
@@ -206,6 +214,7 @@ export function CuentaLocalProvider({ children }) {
         cargado,
         entrar,
         registrar,
+        aceptarCondiciones,
         salir,
         cambiarContrasena,
         cambiarNombre,

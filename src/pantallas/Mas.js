@@ -6,6 +6,7 @@ import { useCuenta } from '../cuenta';
 import { t } from '../idioma';
 import Guia from './Guia';
 import Plano from './Plano';
+import Ods from './Ods';
 
 function Opcion({ icono, titulo, texto, onPress }) {
   return (
@@ -40,6 +41,7 @@ export default function Mas({ onPerfil, onIr }) {
   const { usuario, cambiarModo } = useCuenta();
   const [guia, setGuia] = useState(false);
   const [plano, setPlano] = useState(false);
+  const [ods, setOds] = useState(false);
 
   return (
     <ScrollView
@@ -80,6 +82,12 @@ export default function Mas({ onPerfil, onIr }) {
         onPress={() => setGuia(true)}
       />
       <Opcion
+        icono="earth-outline"
+        titulo={t('Huerto Urbano y los ODS')}
+        texto={t('Cómo ayuda tu huerto a los Objetivos de Desarrollo Sostenible.')}
+        onPress={() => setOds(true)}
+      />
+      <Opcion
         icono="person-circle-outline"
         titulo={t('Mi cuenta')}
         texto={t('Tu nombre, el tamaño de la letra, los avisos y la contraseña.')}
@@ -93,6 +101,7 @@ export default function Mas({ onPerfil, onIr }) {
       />
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
       {plano ? <Plano onCerrar={() => setPlano(false)} /> : null}
+      {ods ? <Ods onCerrar={() => setOds(false)} /> : null}
     </ScrollView>
   );
 }

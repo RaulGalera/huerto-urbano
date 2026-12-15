@@ -10,6 +10,7 @@ import Admin from './Admin';
 import { IDIOMAS, t } from '../idioma';
 import Chips from '../componentes/Chips';
 import Legal from './Legal';
+import Ods from './Ods';
 import { HORA_AVISO, pedirPermiso, probarAviso, programarAvisos } from '../avisos';
 import { esModoSencillo, textoDe } from '../modo';
 import FotoPerfil from '../componentes/FotoPerfil';
@@ -36,6 +37,7 @@ export default function Perfil({ onCerrar, incrustado }) {
   const [claveBorrar, setClaveBorrar] = useState('');
   const [avisoBorrar, setAvisoBorrar] = useState('');
   const [verLegal, setVerLegal] = useState(false);
+  const [verOds, setVerOds] = useState(false);
   const [actual, setActual] = useState('');
   const [nueva, setNueva] = useState('');
   const [mensaje, setMensaje] = useState(null);
@@ -497,6 +499,14 @@ export default function Perfil({ onCerrar, incrustado }) {
           <Ionicons name="shield-checkmark-outline" size={18} color={colores.verde} />
           <Text style={estilos.botonSecundarioTexto}>{t('Privacidad y aviso legal')}</Text>
         </Pressable>
+        <Pressable
+          style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]}
+          onPress={() => setVerOds(true)}
+          accessibilityRole="button"
+        >
+          <Ionicons name="earth-outline" size={18} color={colores.verde} />
+          <Text style={estilos.botonSecundarioTexto}>{t('Huerto Urbano y los ODS')}</Text>
+        </Pressable>
         {conGoogle ? (
           <Text style={[estilos.tarjetaTexto, { marginTop: 16 }]}>
             {t('Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.')}
@@ -531,6 +541,7 @@ export default function Perfil({ onCerrar, incrustado }) {
         </Pressable>
       </View>
       {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
+      {verOds ? <Ods onCerrar={() => setVerOds(false)} /> : null}
 
       {esAdmin ? <Admin /> : null}
 

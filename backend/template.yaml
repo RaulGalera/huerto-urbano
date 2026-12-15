@@ -115,7 +115,7 @@ Resources:
       SupportedIdentityProviders: !If [HayGoogle, [COGNITO, !Ref ProveedorGoogle], [COGNITO]]
       AllowedOAuthFlowsUserPoolClient: !If [HayGoogle, true, !Ref AWS::NoValue]
       AllowedOAuthFlows: !If [HayGoogle, [code], !Ref AWS::NoValue]
-      AllowedOAuthScopes: !If [HayGoogle, [openid, email, profile], !Ref AWS::NoValue]
+      AllowedOAuthScopes: !If [HayGoogle, [openid, profile], !Ref AWS::NoValue]
       CallbackURLs: !If [HayGoogle, !Ref UrlsVuelta, !Ref AWS::NoValue]
       LogoutURLs: !If [HayGoogle, !Ref UrlsVuelta, !Ref AWS::NoValue]
       AccessTokenValidity: 1
@@ -143,10 +143,9 @@ Resources:
       ProviderDetails:
         client_id: !Ref GoogleClienteId
         client_secret: !Ref GoogleSecreto
-        authorize_scopes: openid email profile
+        authorize_scopes: openid profile
       AttributeMapping:
         name: name
-        email: email
 
   GrupoAdmin:
     Type: AWS::Cognito::UserPoolGroup

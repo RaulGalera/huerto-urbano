@@ -28,7 +28,7 @@ export async function pedirTokensGoogle(config = NUBE, auth = { AuthRequest, exc
   const peticion = new auth.AuthRequest({
     clientId: config.cliente,
     redirectUri,
-    scopes: ['openid', 'email', 'profile'],
+    scopes: ['openid', 'profile'],
     responseType: ResponseType.Code,
     usePKCE: true,
     extraParams: { identity_provider: 'Google' },

@@ -51,7 +51,12 @@ export default function Condiciones() {
           {t('Antes de empezar')}
         </Text>
         <Text style={[estilos.tarjetaTexto, { fontSize: tam(15), textAlign: 'center' }]}>
-          {t('Hola,')} {usuario ? usuario.nombre : ''}. {t('Para usar la app necesitamos que confirmes esto:')}
+          {t('Hola,')} {usuario ? usuario.nombre : ''}.{' '}
+          {t(
+            usuario && usuario.legal
+              ? 'Hemos actualizado la política de privacidad y las condiciones. Léelas y confirma esto para seguir:'
+              : 'Para usar la app necesitamos que confirmes esto:',
+          )}
         </Text>
       </View>
       <Casilla marcada={edad} onCambiar={setEdad} texto={t('Tengo 14 años o más')} />
