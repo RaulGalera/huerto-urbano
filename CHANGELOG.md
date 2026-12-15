@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Al aceptar las condiciones sin conexión la app ya no deja pasar como si se hubieran aceptado: enseña el error y hay que volver a intentarlo.
+
 ## [1.8.0] - 2026-12-15
 
 ### Añadido

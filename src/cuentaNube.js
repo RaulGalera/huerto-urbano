@@ -142,7 +142,8 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
     if (!acepta.edad) return Promise.resolve('Tienes que tener 14 años o más para registrarte');
     if (!acepta.privacidad)
       return Promise.resolve('Tienes que aceptar la política de privacidad y las condiciones de uso');
-    return cambiarPerfil({ legal: { version: VERSION_LEGAL, fecha: new Date().toISOString() } });
+    const legal = { version: VERSION_LEGAL, fecha: new Date().toISOString() };
+    return intentar(async () => ponerPerfil(await nube.api('PATCH', '/yo', { legal })));
   }
 
   function registrar(nombre, nombreUsuario, contrasena, idioma = 'es', acepta = {}) {
