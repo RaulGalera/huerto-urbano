@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Despliega la API en el Learner Lab desde CloudShell (us-east-1).
 # Uso, desde backend/:  bash desplegar.sh
-# Al final compila la app web y la publica en S3 + CloudFront (WEB=no para saltarlo).
+# Al final compila la app web y la publica en S3 + CloudFront (WEB=no para saltarlo, CLOUDFRONT=no para usar solo S3).
 # El token y el chat del bot, la clave de IoT y los datos de Google se guardan en ficheros ~/.huerto-* de CloudShell, fuera del repo.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -57,6 +57,9 @@ fi
 if [ -n "$GOOGLE_ID" ] && [ -n "$GOOGLE_SECRETO" ]; then
   PARAMETROS+=("GoogleClienteId=$GOOGLE_ID" "GoogleSecreto=$GOOGLE_SECRETO")
 fi
+if [ "${CLOUDFRONT:-si}" = "no" ]; then
+  PARAMETROS+=("WebConCloudFront=no")
+fi
 sam build
 sam deploy --stack-name huerto-api --resolve-s3 --capabilities CAPABILITY_IAM \
   --parameter-overrides "${PARAMETROS[@]}" \
@@ -99,7 +102,9 @@ git -C .. archive HEAD | tar -x -C "$CARPETA_WEB"
 CUBETA="$(salida CubetaWeb)"
 aws s3 sync "$CARPETA_WEB/dist" "s3://$CUBETA" --delete
 aws s3 cp "$CARPETA_WEB/dist/index.html" "s3://$CUBETA/index.html" --cache-control "no-cache"
-aws cloudfront create-invalidation --distribution-id "$(salida DistribucionWeb)" \
-  --paths "/*" > /dev/null
+DISTRIBUCION="$(salida DistribucionWeb)"
+if [ -n "$DISTRIBUCION" ] && [ "$DISTRIBUCION" != "None" ]; then
+  aws cloudfront create-invalidation --distribution-id "$DISTRIBUCION" --paths "/*" > /dev/null
+fi
 echo
 echo "App web: $(salida UrlWeb)"

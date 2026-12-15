@@ -93,7 +93,7 @@ Para actualizarla después de un cambio: `git pull`, `sam build` y el mismo `sam
 
 Atajo: `bash desplegar.sh` hace el `git pull`, el `sam build` y el `sam deploy` con LabRole y los avisos de Telegram. La primera vez pide el token y el id del chat del bot y los guarda en `~/.huerto-telegram-token` y `~/.huerto-telegram-chat` de CloudShell, fuera del repo (con `TELEGRAM_CHAT=<id> bash desplegar.sh` no lo pregunta). También pregunta los datos de Google para entrar con Google; con Enter se deja apagado. Para cambiarlos después: `GOOGLE=si bash desplegar.sh`.
 
-Al terminar, `desplegar.sh` también publica la app web: la compila con los datos de la API y de Cognito del propio stack, la sube a una cubeta S3 privada y la sirve con CloudFront por https. La dirección sale al final como `App web:` y en la salida `UrlWeb` del stack. Para desplegar solo la API: `WEB=no bash desplegar.sh`.
+Al terminar, `desplegar.sh` también publica la app web: la compila con los datos de la API y de Cognito del propio stack, la sube a una cubeta S3 con web estática y la sirve con CloudFront por https. La dirección sale al final como `App web:` y en la salida `UrlWeb` del stack. Para desplegar solo la API: `WEB=no bash desplegar.sh`. Si el laboratorio no deja usar CloudFront: `CLOUDFRONT=no bash desplegar.sh` y la web queda en la dirección http de S3 (sin entrar con Google).
 
 4. Para hacer admin a un usuario después de registrarlo:
 
