@@ -113,3 +113,26 @@ describe('pantallas del modo sencillo', () => {
     expect(onIr).toHaveBeenCalledWith('parcelas');
   });
 });
+
+describe('los dos modos tienen lo mismo', () => {
+  const { montar } = require('./ayuda/montar');
+  const { ICONOS, PESTANAS_COMPLETO } = require('../src/modo');
+  const vacio2 = { temporadas: [], parcelas: [], siembras: [], riegos: [], cosechas: [] };
+
+  test('las pestañas usan los mismos iconos y en el mismo orden', () => {
+    const orden = (l) => l.map((p) => p.clave).filter((c) => ['siembras', 'riegos', 'cosechas', 'mas'].includes(c));
+    expect(orden(PESTANAS_COMPLETO)).toEqual(orden(PESTANAS_SENCILLO));
+    [...PESTANAS_COMPLETO, ...PESTANAS_SENCILLO].forEach((p) => expect(p.icono).toBe(ICONOS[p.clave]));
+  });
+
+  test('Más del modo completo tiene lo que no está en sus pestañas', async () => {
+    const onIr = jest.fn();
+    await montar(<Mas onIr={onIr} onPerfil={() => {}} />, vacio2, { modo: 'completo' });
+    for (const texto of ['Temporadas', 'Plano del huerto', 'Guía de cultivos', 'Huerto Urbano y los ODS', 'Mi cuenta'])
+      expect(await screen.findByText(texto)).toBeTruthy();
+    expect(screen.getByText('Cambiar a modo sencillo')).toBeTruthy();
+    expect(screen.queryByText('Estadísticas y dinero')).toBeNull();
+    await fireEvent.press(screen.getByText('Temporadas'));
+    expect(onIr).toHaveBeenCalledWith('temporadas');
+  });
+});

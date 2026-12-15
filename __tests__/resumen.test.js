@@ -139,7 +139,7 @@ describe('Resumen', () => {
     const onIr = jest.fn();
     const onPerfil = jest.fn();
     await montar(<Resumen onPerfil={onPerfil} onIr={onIr} />, { ...datos, temporadas: [] });
-    await fireEvent.press(await screen.findByText('Crea una temporada en la pestaña Temporadas para ver el resumen.'));
+    await fireEvent.press(await screen.findByText('Crea una temporada para ver el resumen.'));
     expect(onIr).toHaveBeenCalledWith('temporadas');
     expect(screen.queryByText('Beneficio de la temporada')).toBeNull();
     await fireEvent.press(screen.getByLabelText('ADMIN, Mi cuenta'));
