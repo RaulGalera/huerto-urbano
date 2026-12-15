@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '../componentes/Icono';
+import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, fuentes, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { useCuenta } from '../cuenta';
 import { sinRegar } from '../avisos';
 import { tieneGoteoAuto } from '../riego';
+import { ICONOS } from '../modo';
 import { estadoSiembra } from '../cultivos';
 import { fechaLarga, nombrePor, temporadaActual } from '../util';
 import { calcularRacha, mensajeRacha } from '../racha';
@@ -46,7 +47,7 @@ function BotonGrande({ icono, texto, color, onPress }) {
           justifyContent: 'center',
         }}
       >
-        <MaterialCommunityIcons name={icono} size={32} color={colores.blanco} />
+        <Ionicons name={icono} size={30} color={colores.blanco} />
       </View>
       <Text style={{ marginTop: 14, fontSize: tam(18), fontWeight: '700', color: colores.texto }}>{texto}</Text>
     </Pressable>
@@ -189,7 +190,7 @@ export default function Inicio({ onPerfil, onIr }) {
               justifyContent: 'center',
             }}
           >
-            <MaterialCommunityIcons name="fire" size={30} color={colores.miel} />
+            <Ionicons name="flame" size={28} color={colores.miel} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: tam(19), fontWeight: '800', color: colores.heroTexto }}>
@@ -247,7 +248,7 @@ export default function Inicio({ onPerfil, onIr }) {
       {sedientas.length > 0 ? (
         <View style={[estilos.tarjeta, { backgroundColor: colores.agua + '1a', borderColor: colores.agua + '55' }]}>
           <View style={[estilos.fila, { gap: 10 }]}>
-            <MaterialCommunityIcons name="watering-can" size={30} color={colores.agua} />
+            <Ionicons name={ICONOS.riegos} size={28} color={colores.agua} />
             <Text style={{ flex: 1, fontSize: tam(18), fontWeight: '700', color: colores.texto }}>
               {t('Tus plantas tienen sed')}
             </Text>
@@ -271,7 +272,7 @@ export default function Inicio({ onPerfil, onIr }) {
         </View>
       ) : datos.siembras.length > 0 ? (
         <View style={[estilos.tarjeta, estilos.fila, { gap: 10 }]}>
-          <MaterialCommunityIcons name="emoticon-happy-outline" size={28} color={colores.verde} />
+          <Ionicons name="happy-outline" size={28} color={colores.verde} />
           <Text style={{ flex: 1, fontSize: tam(16), color: colores.texto }}>
             {t('Tus plantas tienen agua. ¡Buen trabajo!')}
           </Text>
@@ -280,16 +281,21 @@ export default function Inicio({ onPerfil, onIr }) {
 
       <Text style={[estilos.subtitulo, { marginTop: 8, marginBottom: 12 }]}>{t('¿Qué quieres hacer?')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
-        <BotonGrande icono="watering-can" texto={t('Regar')} color={colores.agua} onPress={pulsarRegar} />
-        <BotonGrande icono="sprout" texto={t('Sembrar')} color={colores.verde} onPress={() => onIr('siembras', true)} />
+        <BotonGrande icono={ICONOS.riegos} texto={t('Regar')} color={colores.agua} onPress={pulsarRegar} />
         <BotonGrande
-          icono="basket"
+          icono={ICONOS.siembras}
+          texto={t('Sembrar')}
+          color={colores.verde}
+          onPress={() => onIr('siembras', true)}
+        />
+        <BotonGrande
+          icono={ICONOS.cosechas}
           texto={t('Cosechar')}
           color={colores.terracota}
           onPress={() => onIr('cosechas', true)}
         />
         <BotonGrande
-          icono="book-open-variant"
+          icono={ICONOS.guia}
           texto={t('Guía de cultivos')}
           color={colores.lila}
           onPress={() => setGuia(true)}
@@ -336,7 +342,7 @@ export default function Inicio({ onPerfil, onIr }) {
                   onPress={() => apuntarRiego(p)}
                   style={[estilos.botonSecundario, estilos.fila, { gap: 10, marginBottom: 10, paddingHorizontal: 16 }]}
                 >
-                  <MaterialCommunityIcons name="water" size={24} color={colores.agua} />
+                  <Ionicons name={ICONOS.riegos} size={24} color={colores.agua} />
                   <Text style={[estilos.botonSecundarioTexto, { flex: 1, fontSize: tam(17) }]}>{p.nombre}</Text>
                 </Pressable>
               ))}

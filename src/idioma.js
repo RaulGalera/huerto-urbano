@@ -90,8 +90,7 @@ const textos = {
 
     'Mi huerto': 'My garden',
     'Hola,': 'Hi,',
-    'Crea una temporada en la pestaña Temporadas para ver el resumen.':
-      'Create a season in the Seasons tab to see the summary.',
+    'Crea una temporada para ver el resumen.': 'Create a season to see the summary.',
     'Rotación: en esta parcela hubo': 'Rotation: this plot had',
     'Mejor cambiar de familia para no cansar la tierra.': 'Better change family so the soil does not wear out.',
     'Se lleva mal con': 'Does not get on with',
@@ -676,6 +675,8 @@ const textos = {
     'Antes de empezar': 'Before you start',
     'Para usar la app necesitamos que confirmes esto:': 'To use the app we need you to confirm this:',
     'Aceptar y entrar': 'Accept and continue',
+    'Cambiar a modo sencillo': 'Switch to simple mode',
+    'Solo lo básico, con letras y botones grandes.': 'Just the basics, with big text and buttons.',
     'Huerto Urbano y los ODS': 'Huerto Urbano and the SDGs',
     'Cómo ayuda tu huerto a los Objetivos de Desarrollo Sostenible.':
       'How your garden helps the Sustainable Development Goals.',

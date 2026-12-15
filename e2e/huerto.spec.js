@@ -77,7 +77,7 @@ test('se puede pasar al modo completo', async ({ page }) => {
   await entrar(page, 'admin', 'admin123');
   await pestana(page, 'Cambiar a modo completo');
   await expect(page.getByRole('tab', { name: 'Parcelas' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Temporadas' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Más' })).toBeVisible();
 });
 
 test('se puede cambiar la app a ingles', async ({ page }) => {
