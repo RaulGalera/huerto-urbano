@@ -7,21 +7,38 @@ export function textoDe(usuario) {
   return esModoSencillo(usuario) ? 'grande' : 'normal';
 }
 
+export const ICONOS = {
+  inicio: 'home',
+  resumen: 'home',
+  parcelas: 'grid',
+  siembras: 'leaf',
+  riegos: 'water',
+  cosechas: 'basket',
+  temporadas: 'calendar',
+  estadisticas: 'stats-chart',
+  plano: 'apps',
+  guia: 'book',
+  ods: 'earth',
+  cuenta: 'person-circle',
+  modo: 'options',
+  mas: 'ellipsis-horizontal-circle',
+};
+
 export const PESTANAS_COMPLETO = [
-  { clave: 'resumen', texto: 'Inicio', icono: 'home' },
-  { clave: 'parcelas', texto: 'Parcelas', icono: 'grid' },
-  { clave: 'siembras', texto: 'Siembras', icono: 'leaf' },
-  { clave: 'riegos', texto: 'Riegos', icono: 'water' },
-  { clave: 'cosechas', texto: 'Cosechas', icono: 'basket' },
-  { clave: 'temporadas', texto: 'Temp.', largo: 'Temporadas', icono: 'calendar' },
+  { clave: 'resumen', texto: 'Inicio', icono: ICONOS.resumen },
+  { clave: 'parcelas', texto: 'Parcelas', icono: ICONOS.parcelas },
+  { clave: 'siembras', texto: 'Siembras', icono: ICONOS.siembras },
+  { clave: 'riegos', texto: 'Riegos', icono: ICONOS.riegos },
+  { clave: 'cosechas', texto: 'Cosechas', icono: ICONOS.cosechas },
+  { clave: 'mas', texto: 'Más', icono: ICONOS.mas },
 ];
 
 export const PESTANAS_SENCILLO = [
-  { clave: 'inicio', texto: 'Inicio', icono: 'home' },
-  { clave: 'riegos', texto: 'Riegos', icono: 'water' },
-  { clave: 'siembras', texto: 'Siembras', icono: 'leaf' },
-  { clave: 'cosechas', texto: 'Cosechas', icono: 'basket' },
-  { clave: 'mas', texto: 'Más', icono: 'ellipsis-horizontal-circle' },
+  { clave: 'inicio', texto: 'Inicio', icono: ICONOS.inicio },
+  { clave: 'siembras', texto: 'Siembras', icono: ICONOS.siembras },
+  { clave: 'riegos', texto: 'Riegos', icono: ICONOS.riegos },
+  { clave: 'cosechas', texto: 'Cosechas', icono: ICONOS.cosechas },
+  { clave: 'mas', texto: 'Más', icono: ICONOS.mas },
 ];
 
 export function pestanaMarcada(pestanas, actual) {

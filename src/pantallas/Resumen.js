@@ -257,7 +257,7 @@ export default function Resumen({ onPerfil, onIr }) {
         >
           <Ionicons name="calendar-outline" size={24} color={colores.verde} />
           <Text style={[estilos.tarjetaTexto, { flex: 1, marginTop: 0, fontSize: tam(14), color: colores.texto }]}>
-            {t('Crea una temporada en la pestaña Temporadas para ver el resumen.')}
+            {t('Crea una temporada para ver el resumen.')}
           </Text>
           <Ionicons name="chevron-forward" size={20} color={colores.verde} />
         </Pressable>
