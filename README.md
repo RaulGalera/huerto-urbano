@@ -253,8 +253,8 @@ npm run exe
 
 Para publicar una versión nueva:
 
-1. Subir la versión en `app.json` y `package.json` y pasar lo de "Sin publicar" del CHANGELOG a una sección con el número y la fecha.
-2. Hacer commit y crear el tag: `git tag v1.2.0` y `git push origin master v1.2.0`.
+1. En una rama `chore/release-X.Y.Z`, subir la versión en `app.json`, `package.json` y `escritorio/package.json` y pasar lo de "Sin publicar" del CHANGELOG a una sección con el número y la fecha. Abrir la PR y fusionarla cuando pasen los tests (`master` está protegida y no admite push directo).
+2. Crear el tag sobre `master` y subirlo: `git tag vX.Y.Z` y `git push origin vX.Y.Z`. Si alguna de las tres versiones no coincide con el tag, el workflow se para.
 3. El workflow `release.yml` pasa los tests, genera el proyecto Android con `expo prebuild`, compila el APK con Gradle y lo firma. A la vez, en una máquina Windows, exporta la web y crea el instalador `.exe` con electron-builder. Al final crea el Release con los dos archivos y las notas del CHANGELOG.
 
 La dirección de la API y los datos de Cognito van como variables del repo (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_REGION` y `EXPO_PUBLIC_COGNITO_CLIENTE`, en Settings > Secrets and variables > Actions > Variables). Si falta alguna el workflow se para, para no publicar un APK ni un .exe en modo local. `EXPO_PUBLIC_COGNITO_DOMINIO` es opcional: si está, la app enseña el botón Continuar con Google (ver [docs/entrar-con-google.md](docs/entrar-con-google.md)).

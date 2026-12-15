@@ -7,6 +7,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Corregido
 
 - Al aceptar las condiciones sin conexión la app ya no deja pasar como si se hubieran aceptado: enseña el error y hay que volver a intentarlo.
+- La versión de la app de escritorio (`escritorio/package.json`) se había quedado en 1.6.1. El workflow de release ahora comprueba que `app.json`, `package.json` y `escritorio/package.json` tienen la misma versión que el tag.
+- El README explica la release con rama y PR, porque `master` no admite push directo.
 
 ## [1.8.0] - 2026-12-15
 
