@@ -1,6 +1,6 @@
 # Registro de actividades de tratamiento
 
-Este es el registro que pide el artículo 30 del RGPD. Explica qué datos personales trata la app Huerto Urbano, para qué, dónde se guardan y cuánto tiempo. Está hecho mirando lo que guarda de verdad la app (src/) y la API (backend/). Última revisión: 03/12/2026.
+Este es el registro que pide el artículo 30 del RGPD. Explica qué datos personales trata la app Huerto Urbano, para qué, dónde se guardan y cuánto tiempo. Está hecho mirando lo que guarda de verdad la app (src/) y la API (backend/). Última revisión: 15/12/2026.
 
 ## Responsable
 
@@ -14,7 +14,7 @@ Base legal: ejecución del servicio que pide el usuario al registrarse (art. 6.1
 
 Personas afectadas: usuarios registrados de la app, con 14 años o más.
 
-Datos: nombre de usuario, nombre que se muestra, contraseña (solo la guarda Cognito, cifrada, nunca nuestra tabla), rol (usuario o admin), fecha de alta, versión de los textos legales aceptados y fecha en que se aceptaron, idioma y preferencias de la app (tema, tamaño de letra, avisos, si ya vio la bienvenida). No se pide email, teléfono ni fecha de nacimiento.
+Datos: nombre de usuario, nombre que se muestra, contraseña (solo la guarda Cognito, cifrada, nunca nuestra tabla), rol (usuario o admin), fecha de alta, versión de los textos legales aceptados y fecha en que se aceptaron, idioma y preferencias de la app (tema, tamaño de letra, avisos, si ya vio la bienvenida). No se pide email, teléfono ni fecha de nacimiento. Si la persona entra con Google, Cognito guarda además el identificador de su cuenta de Google y el perfil lleva `proveedor: google`; de Google solo se recibe el nombre.
 
 Dónde: Amazon Cognito (usuario y contraseña) y DynamoDB (perfil, fila PERFIL). En el móvil, AsyncStorage guarda la sesión y una copia del perfil para usar la app sin conexión.
 
@@ -32,7 +32,7 @@ Datos: temporadas, parcelas (nombre, metros, ubicación escrita por el usuario, 
 
 Dónde: DynamoDB, filas con la clave del usuario (U#id). En el móvil, AsyncStorage guarda una copia y la cola de cambios pendientes cuando no hay conexión.
 
-Cuánto tiempo: mientras la cuenta exista. Se borran con la cuenta. La tabla no tiene copias de seguridad, así que no queda nada después.
+Cuánto tiempo: mientras la cuenta exista. Se borran con la cuenta. La copia de recuperación de la tabla (PITR) los guarda como mucho 35 días más y después desaparecen.
 
 ## Tratamiento 3: ubicación para el tiempo
 
@@ -70,11 +70,11 @@ Cuánto tiempo: 90 días, se borran solos (RetentionInDays: 90 en backend/templa
 
 ## Encargados y destinatarios
 
-Amazon Web Services (Cognito, API Gateway, Lambda, DynamoDB y CloudWatch) es el encargado del tratamiento. Su contrato de encargado (DPA) va incluido en las condiciones de AWS. Open-Meteo solo recibe coordenadas o el nombre de una ciudad, sin datos de la cuenta. Las alarmas de la API llegan al responsable por Telegram y solo llevan el nombre de la alarma, su estado y la hora, sin datos de usuarios. No se ceden datos a nadie más, no hay publicidad, ni analítica, ni IA.
+Amazon Web Services (Cognito, API Gateway, Lambda, DynamoDB y CloudWatch) es el encargado del tratamiento. Si la persona elige entrar con Google, Google LLC interviene como responsable independiente de su propio inicio de sesión. Su contrato de encargado (DPA) va incluido en las condiciones de AWS. Open-Meteo solo recibe coordenadas o el nombre de una ciudad, sin datos de la cuenta. Las alarmas de la API llegan al responsable por Telegram y solo llevan el nombre de la alarma, su estado y la hora, sin datos de usuarios. No se ceden datos a nadie más, no hay publicidad, ni analítica, ni IA.
 
 ## Transferencias internacionales
 
-En el AWS Academy Learner Lab del curso la API está en us-east-1 (Estados Unidos), solo con datos de prueba. Para publicar la app de verdad se despliega en la UE (eu-south-2 España o eu-west-1 Irlanda) y entonces no hay transferencias fuera del Espacio Económico Europeo para los datos de la cuenta y del huerto.
+En el AWS Academy Learner Lab del curso la API está en us-east-1 (Estados Unidos), solo con datos de prueba. Esa transferencia está cubierta por el Marco de Privacidad de Datos UE-EE. UU., al que Amazon está adherida, y por las cláusulas contractuales tipo del DPA de AWS, y la política de privacidad lo explica. Para publicar la app de verdad se despliega en la UE (eu-south-2 España o eu-west-1 Irlanda) y entonces no hay transferencias fuera del Espacio Económico Europeo para los datos de la cuenta y del huerto.
 
 ## Medidas de seguridad
 

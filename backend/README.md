@@ -91,7 +91,7 @@ Al terminar salen `UrlApi`, `UrlBorrarCuenta`, `UserPoolId` y `ClienteId`. No so
 
 Para actualizarla después de un cambio: `git pull`, `sam build` y el mismo `sam deploy`.
 
-Atajo: `bash desplegar.sh` hace el `git pull`, el `sam build` y el `sam deploy` con LabRole y los avisos de Telegram. La primera vez pide el token del bot y lo guarda en `~/.huerto-telegram-token` de CloudShell, fuera del repo.
+Atajo: `bash desplegar.sh` hace el `git pull`, el `sam build` y el `sam deploy` con LabRole y los avisos de Telegram. La primera vez pide el token y el id del chat del bot y los guarda en `~/.huerto-telegram-token` y `~/.huerto-telegram-chat` de CloudShell, fuera del repo (con `TELEGRAM_CHAT=<id> bash desplegar.sh` no lo pregunta). También pregunta los datos de Google para entrar con Google; con Enter se deja apagado. Para cambiarlos después: `GOOGLE=si bash desplegar.sh`.
 
 4. Para hacer admin a un usuario después de registrarlo:
 
@@ -115,6 +115,10 @@ aws cognito-idp admin-add-user-to-group --user-pool-id <UserPoolId> --username <
 Para montarlo todo de nuevo en un lab nuevo (stack, admin, Telegram, panel y URL de la app) mira [docs/redesplegar-desde-cero.md](../docs/redesplegar-desde-cero.md).
 
 Las claves del lab caducan cada pocas horas y nunca se suben al repo. La app solo lleva la URL de la API y los ids de Cognito.
+
+## Entrar con Google (opcional)
+
+Con los parámetros `GoogleClienteId` y `GoogleSecreto` la plantilla crea un dominio de Cognito (`huerto-<cuenta>`), el proveedor Google y activa OAuth con código y PKCE en el cliente de la app. La salida `DominioCognito` va en `EXPO_PUBLIC_COGNITO_DOMINIO`. Los perfiles de quien entra con Google llevan `proveedor: google`, que solo pone la API (se saca del token, no se puede mandar). Pasos completos en [docs/entrar-con-google.md](../docs/entrar-con-google.md).
 
 ## Seguridad
 

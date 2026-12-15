@@ -17,7 +17,7 @@ Huerto Urbano sigue las pautas WCAG 2.2 nivel AA, que son las que pide la norma 
 - Las pestañas dicen cuál está elegida, las opciones tipo chip dicen si están pulsadas, las casillas si están marcadas, y los desplegables si están abiertos.
 - Cada campo tiene su etiqueta, también la fecha y los desplegables.
 - Los errores se leen solos al aparecer y los mensajes de "guardado" se anuncian sin cortar lo que se está leyendo.
-- Contraste de 4,5:1 o más en el tema claro y en el oscuro, y tamaño de letra ajustable.
+- Contraste de 4,5:1 o más en el tema claro y en el oscuro, y tamaño de letra ajustable. La paleta del rediseño (verde bosque, crema, terracota, miel y agua) se eligió comprobando cada pareja de colores, también los números de los ODS sobre su color.
 
 ## Personas sordas o con poca audición
 
@@ -26,7 +26,7 @@ Huerto Urbano sigue las pautas WCAG 2.2 nivel AA, que son las que pide la norma 
 
 ## Cómo se comprueba
 
-- `e2e/accesibilidad.spec.js`: pasa axe-core (reglas WCAG 2.0, 2.1 y 2.2 A y AA) por la entrada, el registro, las pantallas principales y Mi cuenta, crea una parcela usando solo el teclado, marca casillas con la barra espaciadora y cierra un formulario con Escape. Corre en GitHub Actions en cada pull request.
+- `e2e/accesibilidad.spec.js`: pasa axe-core (reglas WCAG 2.0, 2.1 y 2.2 A y AA) por la entrada, el registro, las pantallas principales, Mi cuenta y el inicio y los ODS en modo claro y oscuro, crea una parcela usando solo el teclado, marca casillas con la barra espaciadora y cierra un formulario con Escape. Corre en GitHub Actions en cada pull request.
 - `__tests__/accesibilidad.test.js`: contraste de colores, tamaño de botones, que todos los botones tengan rol y que la web marque el idioma.
 
 ## Contacto

@@ -11,12 +11,13 @@ Este documento resume qué leyes afectan a la app, qué hace ya la app para cump
 
 ## Qué hace ya la app
 
-- Registro con dos casillas obligatorias: tener 14 años o más (edad mínima en España según la LOPDGDD) y aceptar la política de privacidad y las condiciones. Se guarda la versión de los textos y la fecha en que se aceptaron.
+- Registro con dos casillas obligatorias: tener 14 años o más (edad mínima en España según la LOPDGDD) y aceptar la política de privacidad y las condiciones. Se guarda la versión de los textos y la fecha en que se aceptaron. Quien entra con Google marca las mismas casillas la primera vez, y si la versión de los textos cambia (`VERSION_LEGAL` en `src/legal.js`) la app las vuelve a pedir a todos al entrar.
 - Pantalla "Privacidad y aviso legal" con política de privacidad, aviso legal, condiciones de uso y accesibilidad, en español e inglés. Se abre desde el login y desde Mi cuenta (como mucho dos toques).
-- Derechos del usuario dentro de la app: ver y corregir sus datos (nombre, contraseña, idioma), pedir una copia por correo (portabilidad) y borrar la cuenta con todos sus datos (Borrar mi cuenta, pide la contraseña).
+- Derechos del usuario dentro de la app: ver y corregir sus datos (nombre, contraseña, idioma), pedir una copia por correo (portabilidad) y borrar la cuenta con todos sus datos (Borrar mi cuenta, pide la contraseña; con Google no hace falta).
+- Entrar con Google (opcional): solo se pide el nombre (ámbito `profile`), no el email. Google es responsable de su parte del inicio de sesión. Detalle en [entrar-con-google.md](entrar-con-google.md).
 - Ubicación: ya no se pide al abrir la app. Solo se pide si el usuario pulsa "Usar mi ubicación (GPS)". A Open-Meteo solo le llegan coordenadas, nunca el nombre.
 - Contraseñas guardadas con sal aleatoria y 2000 vueltas de SHA-256. Las cuentas antiguas se pasan al formato nuevo solas al iniciar sesión.
-- No hay publicidad, ni analítica, ni SDK de terceros, ni IA.
+- No hay publicidad, ni analítica, ni SDK de terceros, ni IA. La letra Fraunces va dentro de la app y no se pide a Google Fonts, así que no se manda la IP a nadie al abrirla.
 - Accesibilidad: los botones que solo tienen icono llevan nombre para lectores de pantalla, las casillas se anuncian como casillas y los textos respetan el tamaño de letra del sistema.
 
 ## Qué falta antes de publicar
@@ -28,18 +29,25 @@ Este documento resume qué leyes afectan a la app, qué hace ya la app para cump
 
 La API está en `backend/` y se monta con AWS SAM.
 
-- Región: en el AWS Academy Learner Lab del curso solo se puede usar us-east-1. Para publicar de verdad se despliega igual en la UE, España (eu-south-2) o Irlanda (eu-west-1), cambiando solo la región. El DPA de AWS para el RGPD va incluido en sus condiciones: AWS es el encargado del tratamiento y nosotros el responsable.
+- Región: en el AWS Academy Learner Lab del curso solo se puede usar us-east-1, y la política de privacidad lo dice. La transferencia a EE. UU. está cubierta por el Marco de Privacidad de Datos UE-EE. UU. (Amazon está adherida) y por las cláusulas contractuales tipo del DPA de AWS. Para publicar de verdad se despliega igual en la UE, España (eu-south-2) o Irlanda (eu-west-1), cambiando solo la región. AWS es el encargado del tratamiento y nosotros el responsable.
 - Todo por HTTPS con API Gateway.
 - DynamoDB con cifrado en reposo activado.
 - Contraseñas en Amazon Cognito, nunca en nuestra tabla. Mínimo 10 caracteres y un número. No se pide email (minimización de datos).
 - Token JWT de Cognito que caduca en 1 hora. Cada ruta saca el usuario del token, nunca de lo que manda la app, así que nadie puede leer datos de otro.
-- `DELETE /yo` borra la cuenta de Cognito y todos los datos. No hay copias de seguridad de la tabla, así que no quedan datos guardados después.
+- `DELETE /yo` borra la cuenta de Cognito y todos los datos. La tabla tiene recuperación a un momento anterior (PITR) de 35 días para arreglar fallos: los datos borrados siguen en esa copia como mucho 35 días y luego desaparecen. Así lo dice la política de privacidad.
 - `GET /yo/datos` devuelve todos los datos en JSON. La app lo usa para cargarlos y sirve para atender por correo las peticiones de portabilidad.
 - Página web pública `/borrar-cuenta` para borrar la cuenta sin tener la app instalada, como pide Google Play.
 - Logs de CloudWatch que se borran solos a los 90 días y sin datos personales (solo el tipo de error).
 - Las alarmas de CloudWatch llegan al responsable por Telegram y solo llevan el nombre de la alarma, su estado y la hora, sin datos de usuarios.
 - Ninguna clave en el repositorio. En la app solo van la URL de la API y el id del cliente de Cognito, que son públicos, en un `.env` que no se sube.
 - Registro de actividades de tratamiento (art. 30 RGPD) en [registro-tratamiento.md](registro-tratamiento.md): qué datos se tratan, para qué, dónde y cuánto tiempo.
+
+## Revisión del 15/12/2026
+
+- La política decía que el servidor estaba en eu-south-2 y que no había copias de seguridad. Se corrigió: el servidor del curso está en us-east-1 y la tabla tiene PITR de 35 días.
+- Se añadió el inicio con Google a la política y al registro de tratamiento.
+- El id del chat de Telegram estaba escrito en `backend/desplegar.sh`; ahora se guarda en CloudShell como el token.
+- Se añadió la pantalla de ODS ([ods.md](ods.md)).
 
 ## Fuentes
 
@@ -48,3 +56,5 @@ La API está en `backend/` y se monta con AWS SAM.
 - Google Play, borrado de cuentas: https://support.google.com/googleplay/android-developer/answer/13327111
 - AWS, DPA y RGPD: https://docs.aws.amazon.com/es_es/whitepapers/latest/navigating-gdpr-compliance/aws-data-processing-addendum-dpa.html
 - Ley 11/2023 (BOE): https://boe.es/boe/dias/2023/05/09/pdfs/BOE-A-2023-11022.pdf
+- Marco de Privacidad de Datos UE-EE. UU.: https://www.dataprivacyframework.gov/
+- Cognito con Google: https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-social-idp.html
