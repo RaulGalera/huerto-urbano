@@ -175,3 +175,32 @@ test('si la nube esta vacia sube los datos de la cuenta local con el mismo usuar
   expect(nube.llamadas.find((l) => l[1] === '/importar')[2].parcelas).toHaveLength(2);
   expect(nube.servidor.ajustes).toEqual({ ciudad: { nombre: 'Madrid' } });
 });
+
+test('si falla la red al aceptar las condiciones no las da por aceptadas', async () => {
+  let cuenta;
+  function Captura() {
+    cuenta = useCuenta();
+    return null;
+  }
+  const nube = crearNubeFalsa();
+  await nube.entrar('ana', 'clave12345');
+  await render(
+    <CuentaNubeProvider nube={nube}>
+      <Captura />
+    </CuentaNubeProvider>,
+  );
+  await waitFor(() => expect(cuenta.usuario).toBeTruthy());
+  nube.red.caida = true;
+  let fallo;
+  await act(async () => {
+    fallo = await cuenta.aceptarCondiciones({ edad: true, privacidad: true });
+  });
+  expect(fallo).toBe('No hay conexión con el servidor');
+  expect(cuenta.usuario.legal).toBeUndefined();
+  nube.red.caida = false;
+  await act(async () => {
+    fallo = await cuenta.aceptarCondiciones({ edad: true, privacidad: true });
+  });
+  expect(fallo).toBe(null);
+  expect(cuenta.usuario.legal.version).toBeTruthy();
+});
