@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
 import { Ionicons } from './src/componentes/Icono';
 import { DatosProvider, useDatos } from './src/datos';
 import { CuentaProvider, useCuenta } from './src/cuenta';
 import Login from './src/pantallas/Login';
 import Perfil from './src/pantallas/Perfil';
 import Bienvenida from './src/componentes/Bienvenida';
-import { colores, ponerTema, tam } from './src/estilos';
+import { colores, fuentes, ponerTema, tam } from './src/estilos';
 import Resumen from './src/pantallas/Resumen';
 import Parcelas from './src/pantallas/Parcelas';
 import Siembras from './src/pantallas/Siembras';
@@ -88,7 +90,7 @@ function Contenido({ perfil, setPerfil }) {
           style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 16, paddingHorizontal: 16 }]}
         >
           <Ionicons name="chevron-back" size={22} color={colores.verde} />
-          <Text style={{ color: colores.verde, fontSize: tam(16), fontWeight: '600' }}>{t('Volver a Más')}</Text>
+          <Text style={{ color: colores.verde, fontSize: tam(16), fontWeight: '700' }}>{t('Volver a Más')}</Text>
         </Pressable>
       ) : null}
       <Pantalla
@@ -123,19 +125,28 @@ function Contenido({ perfil, setPerfil }) {
           role="navigation"
           aria-label={t('Menú principal')}
           style={{
-            width: 230,
-            borderRightWidth: 1,
-            borderColor: colores.borde,
-            backgroundColor: colores.superficie,
-            paddingTop: 24,
-            paddingHorizontal: 12,
+            width: 248,
+            backgroundColor: colores.heroFondo,
+            paddingTop: 28,
+            paddingHorizontal: 14,
           }}
         >
-          <View
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, marginBottom: 24 }}
-          >
-            <Ionicons name="leaf" size={26} color={colores.verde} />
-            <Text style={{ fontSize: tam(18), fontWeight: '700', color: colores.texto }}>Huerto Urbano</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginBottom: 32 }}>
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 14,
+                backgroundColor: colores.verdeSuave,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="leaf" size={22} color={colores.verdeOscuro} />
+            </View>
+            <Text style={{ fontSize: tam(20), fontFamily: fuentes.titulo, color: colores.heroTexto }}>
+              Huerto Urbano
+            </Text>
           </View>
           <View role="tablist" aria-orientation="vertical">
             {pestanas.map((p) => {
@@ -150,27 +161,27 @@ function Contenido({ perfil, setPerfil }) {
                     setPerfil(false);
                     ir(p.clave);
                   }}
-                  style={{
+                  style={({ hovered }) => ({
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 12,
-                    paddingVertical: 11,
-                    paddingHorizontal: 12,
-                    borderRadius: 8,
+                    paddingVertical: 12,
+                    paddingHorizontal: 14,
+                    borderRadius: 14,
                     marginBottom: 4,
-                    backgroundColor: activo ? colores.verdeClaro : 'transparent',
-                  }}
+                    backgroundColor: activo ? colores.heroTexto : hovered ? 'rgba(255,255,255,0.08)' : 'transparent',
+                  })}
                 >
                   <Ionicons
                     name={activo ? p.icono : p.icono + '-outline'}
                     size={20}
-                    color={activo ? colores.verde : colores.gris}
+                    color={activo ? colores.heroFondo : colores.heroSuave}
                   />
                   <Text
                     style={{
                       fontSize: tam(15),
-                      fontWeight: activo ? '700' : '400',
-                      color: activo ? colores.verde : colores.texto,
+                      fontWeight: activo ? '700' : '500',
+                      color: activo ? colores.heroFondo : colores.heroTexto,
                     }}
                   >
                     {t(p.largo || p.texto)}
@@ -184,31 +195,31 @@ function Contenido({ perfil, setPerfil }) {
             accessibilityRole="button"
             aria-current={perfil ? 'page' : undefined}
             onPress={() => setPerfil(true)}
-            style={{
+            style={({ hovered }) => ({
               flexDirection: 'row',
               alignItems: 'center',
               gap: 12,
-              paddingVertical: 11,
-              paddingHorizontal: 12,
-              borderRadius: 8,
-              marginBottom: 16,
-              backgroundColor: perfil ? colores.verdeClaro : 'transparent',
-            }}
+              paddingVertical: 12,
+              paddingHorizontal: 14,
+              borderRadius: 14,
+              marginBottom: 18,
+              backgroundColor: perfil ? colores.heroTexto : hovered ? 'rgba(255,255,255,0.08)' : 'transparent',
+            })}
           >
             {usuario && usuario.foto ? (
-              <FotoPerfil tamano={24} />
+              <FotoPerfil tamano={26} />
             ) : (
               <Ionicons
                 name={perfil ? 'person-circle' : 'person-circle-outline'}
-                size={22}
-                color={perfil ? colores.verde : colores.gris}
+                size={24}
+                color={perfil ? colores.heroFondo : colores.heroSuave}
               />
             )}
             <Text
               style={{
                 fontSize: tam(15),
-                fontWeight: perfil ? '700' : '400',
-                color: perfil ? colores.verde : colores.texto,
+                fontWeight: perfil ? '700' : '500',
+                color: perfil ? colores.heroFondo : colores.heroTexto,
               }}
             >
               {t('Mi cuenta')}
@@ -244,8 +255,9 @@ function Contenido({ perfil, setPerfil }) {
           borderTopWidth: 1,
           borderColor: colores.borde,
           backgroundColor: colores.superficie,
-          paddingTop: sencillo ? 12 : 10,
-          paddingBottom: sencillo ? 14 : 12,
+          paddingTop: 8,
+          paddingBottom: sencillo ? 12 : 10,
+          paddingHorizontal: 4,
         }}
       >
         {pestanas.map((p) => {
@@ -260,18 +272,29 @@ function Contenido({ perfil, setPerfil }) {
               {...conEspacio(() => ir(p.clave))}
               style={{ flex: 1, alignItems: 'center' }}
             >
-              <Ionicons
-                name={activo ? p.icono : p.icono + '-outline'}
-                size={sencillo ? 28 : 22}
-                color={activo ? colores.verde : colores.gris}
-              />
+              <View
+                style={{
+                  width: sencillo ? 64 : 56,
+                  height: sencillo ? 36 : 32,
+                  borderRadius: 999,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: activo ? colores.verdeClaro : 'transparent',
+                }}
+              >
+                <Ionicons
+                  name={activo ? p.icono : p.icono + '-outline'}
+                  size={sencillo ? 26 : 22}
+                  color={activo ? colores.verde : colores.gris}
+                />
+              </View>
               <Text
                 maxFontSizeMultiplier={1.3}
                 numberOfLines={1}
                 style={{
                   fontSize: sencillo ? 13 : tam(11),
-                  marginTop: 3,
-                  fontWeight: activo ? '700' : '400',
+                  marginTop: 4,
+                  fontWeight: activo ? '700' : '500',
                   color: activo ? colores.verde : colores.gris,
                 }}
               >
@@ -320,6 +343,7 @@ export function elegirTema(preferencia, sistema) {
 }
 
 function Marco() {
+  useFonts({ Fraunces_600SemiBold, Fraunces_700Bold });
   const { usuario } = useCuenta();
   const sistema = useColorScheme();
   const [perfil, setPerfil] = useState(false);

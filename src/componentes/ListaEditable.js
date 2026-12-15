@@ -128,9 +128,22 @@ export default function ListaEditable({
               <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
                 <Text style={[estilos.tarjetaTitulo, { flex: 1 }]}>{renderTitulo(item)}</Text>
                 {dato ? (
-                  <View style={[estilos.fila, { gap: 4, marginLeft: 8, flexShrink: 1 }]}>
+                  <View
+                    style={[
+                      estilos.fila,
+                      {
+                        gap: 4,
+                        marginLeft: 8,
+                        flexShrink: 1,
+                        backgroundColor: colores.grisClaro,
+                        borderRadius: 999,
+                        paddingHorizontal: 10,
+                        paddingVertical: 3,
+                      },
+                    ]}
+                  >
                     {dato.icono ? <Ionicons name={dato.icono} size={14} color={dato.color} /> : null}
-                    <Text style={{ fontSize: tam(11), fontWeight: '600', color: dato.color, flexShrink: 1 }}>
+                    <Text style={{ fontSize: tam(12), fontWeight: '700', color: dato.color, flexShrink: 1 }}>
                       {dato.texto}
                     </Text>
                   </View>
@@ -156,14 +169,25 @@ export default function ListaEditable({
               style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]}
               onPress={() => setEditando(item)}
             >
-              {renderIcono ? (
-                <View style={[estilos.fila, { gap: 14, alignItems: 'flex-start' }]}>
-                  {renderIcono(item)}
-                  <View style={{ flex: 1 }}>{contenido}</View>
-                </View>
-              ) : (
-                contenido
-              )}
+              <View style={[estilos.fila, { gap: 14, alignItems: 'flex-start' }]}>
+                {renderIcono ? (
+                  renderIcono(item)
+                ) : (
+                  <View
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 14,
+                      backgroundColor: colores.verdeClaro,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name={(icono || 'leaf') + '-outline'} size={22} color={colores.verde} />
+                  </View>
+                )}
+                <View style={{ flex: 1 }}>{contenido}</View>
+              </View>
             </Pressable>
           );
           if (columnas === 1) return tarjeta;

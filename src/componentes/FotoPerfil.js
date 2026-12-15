@@ -3,9 +3,9 @@ import Foto from './Foto';
 import { colores } from '../estilos';
 import { useCuenta } from '../cuenta';
 
-export default function FotoPerfil({ tamano = 40, etiqueta, icono = 'person-circle-outline' }) {
+export default function FotoPerfil({ tamano = 40, etiqueta, icono = 'person-circle-outline', color }) {
   const { usuario } = useCuenta();
-  if (!usuario || !usuario.foto) return <Ionicons name={icono} size={tamano} color={colores.verde} />;
+  if (!usuario || !usuario.foto) return <Ionicons name={icono} size={tamano} color={color || colores.verde} />;
   return (
     <Foto
       id={usuario.foto}

@@ -19,7 +19,7 @@ function Opcion({ icono, titulo, texto, onPress }) {
         style={{
           width: 52,
           height: 52,
-          borderRadius: 26,
+          borderRadius: 16,
           backgroundColor: colores.verdeClaro,
           alignItems: 'center',
           justifyContent: 'center',
