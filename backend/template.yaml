@@ -38,6 +38,11 @@ Parameters:
     Type: CommaDelimitedList
     Default: 'huertourbano://auth,http://localhost:8081/auth'
     Description: Direcciones a las que vuelve la app despues de entrar con Google
+  WebConCloudFront:
+    Type: String
+    Default: si
+    AllowedValues: [si, 'no']
+    Description: Servir la app web por https con CloudFront. Con no se usa solo la web de S3 (http)
   LimitePorSegundo:
     Type: Number
     Default: 20
@@ -48,6 +53,7 @@ Parameters:
     Description: Peticiones de golpe que acepta la API antes de devolver 429
 
 Conditions:
+  HayCloudFront: !Equals [!Ref WebConCloudFront, si]
   HayGoogle: !And
     - !Not [!Equals [!Ref GoogleClienteId, '']]
     - !Not [!Equals [!Ref GoogleSecreto, '']]
@@ -118,11 +124,17 @@ Resources:
       AllowedOAuthScopes: !If [HayGoogle, [openid, profile], !Ref AWS::NoValue]
       CallbackURLs: !If
         - HayGoogle
-        - !Split [',', !Join [',', [!Join [',', !Ref UrlsVuelta], !Sub 'https://${Web.DomainName}/auth']]]
+        - !If
+          - HayCloudFront
+          - !Split [',', !Join [',', [!Join [',', !Ref UrlsVuelta], !Sub 'https://${Web.DomainName}/auth']]]
+          - !Ref UrlsVuelta
         - !Ref AWS::NoValue
       LogoutURLs: !If
         - HayGoogle
-        - !Split [',', !Join [',', [!Join [',', !Ref UrlsVuelta], !Sub 'https://${Web.DomainName}/auth']]]
+        - !If
+          - HayCloudFront
+          - !Split [',', !Join [',', [!Join [',', !Ref UrlsVuelta], !Sub 'https://${Web.DomainName}/auth']]]
+          - !Ref UrlsVuelta
         - !Ref AWS::NoValue
       AccessTokenValidity: 1
       IdTokenValidity: 1
@@ -492,11 +504,14 @@ Resources:
   CubetaWeb:
     Type: AWS::S3::Bucket
     Properties:
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
-        BlockPublicPolicy: true
+        BlockPublicPolicy: false
         IgnorePublicAcls: true
-        RestrictPublicBuckets: true
+        RestrictPublicBuckets: false
       BucketEncryption:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault:
@@ -505,17 +520,21 @@ Resources:
         Rules:
           - ObjectOwnership: BucketOwnerEnforced
 
-  AccesoWeb:
-    Type: AWS::CloudFront::OriginAccessControl
+  PoliticaCubetaWeb:
+    Type: AWS::S3::BucketPolicy
     Properties:
-      OriginAccessControlConfig:
-        Name: !Sub '${AWS::StackName}-web'
-        OriginAccessControlOriginType: s3
-        SigningBehavior: always
-        SigningProtocol: sigv4
+      Bucket: !Ref CubetaWeb
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub '${CubetaWeb.Arn}/*'
 
   Web:
     Type: AWS::CloudFront::Distribution
+    Condition: HayCloudFront
     Properties:
       DistributionConfig:
         Enabled: true
@@ -525,10 +544,9 @@ Resources:
         PriceClass: PriceClass_100
         Origins:
           - Id: cubeta
-            DomainName: !GetAtt CubetaWeb.RegionalDomainName
-            OriginAccessControlId: !GetAtt AccesoWeb.Id
-            S3OriginConfig:
-              OriginAccessIdentity: ''
+            DomainName: !Select [1, !Split ['://', !GetAtt CubetaWeb.WebsiteURL]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
         DefaultCacheBehavior:
           TargetOriginId: cubeta
           ViewerProtocolPolicy: redirect-to-https
@@ -545,31 +563,6 @@ Resources:
             ResponseCode: 200
             ResponsePagePath: /index.html
             ErrorCachingMinTTL: 0
-
-  PoliticaCubetaWeb:
-    Type: AWS::S3::BucketPolicy
-    Properties:
-      Bucket: !Ref CubetaWeb
-      PolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Principal:
-              Service: cloudfront.amazonaws.com
-            Action: s3:GetObject
-            Resource: !Sub '${CubetaWeb.Arn}/*'
-            Condition:
-              StringEquals:
-                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Web}'
-          - Effect: Deny
-            Principal: '*'
-            Action: 's3:*'
-            Resource:
-              - !GetAtt CubetaWeb.Arn
-              - !Sub '${CubetaWeb.Arn}/*'
-            Condition:
-              Bool:
-                aws:SecureTransport: false
 
 Outputs:
   UrlApi:
@@ -590,8 +583,8 @@ Outputs:
   Panel:
     Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=${AWS::StackName}-panel'
   UrlWeb:
-    Value: !Sub 'https://${Web.DomainName}'
+    Value: !If [HayCloudFront, !Sub 'https://${Web.DomainName}', !GetAtt CubetaWeb.WebsiteURL]
   CubetaWeb:
     Value: !Ref CubetaWeb
   DistribucionWeb:
-    Value: !Ref Web
+    Value: !If [HayCloudFront, !Ref Web, '']
