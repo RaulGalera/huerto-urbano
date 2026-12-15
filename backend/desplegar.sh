@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Despliega la API en el Learner Lab desde CloudShell (us-east-1).
 # Uso, desde backend/:  bash desplegar.sh
+# Al final compila la app web y la publica en S3 + CloudFront (WEB=no para saltarlo).
 # El token y el chat del bot, la clave de IoT y los datos de Google se guardan en ficheros ~/.huerto-* de CloudShell, fuera del repo.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -61,9 +62,44 @@ sam deploy --stack-name huerto-api --resolve-s3 --capabilities CAPABILITY_IAM \
   --parameter-overrides "${PARAMETROS[@]}" \
   --no-confirm-changeset --no-fail-on-empty-changeset
 
-if [ -n "$GOOGLE_ID" ]; then
-  echo
-  echo "Dominio para EXPO_PUBLIC_COGNITO_DOMINIO:"
+salida() {
   aws cloudformation describe-stacks --stack-name huerto-api \
-    --query "Stacks[0].Outputs[?OutputKey=='DominioCognito'].OutputValue" --output text
+    --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
+}
+
+DOMINIO=""
+if [ -n "$GOOGLE_ID" ]; then
+  DOMINIO="$(salida DominioCognito)"
+  echo
+  echo "Dominio para EXPO_PUBLIC_COGNITO_DOMINIO: $DOMINIO"
 fi
+
+if [ "${WEB:-si}" = "no" ]; then
+  exit 0
+fi
+if ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' 2>/dev/null; then
+  echo "Hace falta Node 20 o superior para publicar la web. La API ya esta desplegada."
+  exit 0
+fi
+
+echo
+echo "Publicando la app web..."
+CARPETA_WEB="$(mktemp -d /tmp/huerto-web.XXXXXX)"
+trap 'rm -rf "$CARPETA_WEB"' EXIT
+git -C .. archive HEAD | tar -x -C "$CARPETA_WEB"
+(
+  cd "$CARPETA_WEB"
+  npm ci --no-audit --no-fund --loglevel=error
+  EXPO_PUBLIC_API_URL="$(salida UrlApi)" \
+  EXPO_PUBLIC_COGNITO_REGION="${AWS_REGION:-us-east-1}" \
+  EXPO_PUBLIC_COGNITO_CLIENTE="$(salida ClienteId)" \
+  EXPO_PUBLIC_COGNITO_DOMINIO="$DOMINIO" \
+    npx expo export --platform web
+)
+CUBETA="$(salida CubetaWeb)"
+aws s3 sync "$CARPETA_WEB/dist" "s3://$CUBETA" --delete
+aws s3 cp "$CARPETA_WEB/dist/index.html" "s3://$CUBETA/index.html" --cache-control "no-cache"
+aws cloudfront create-invalidation --distribution-id "$(salida DistribucionWeb)" \
+  --paths "/*" > /dev/null
+echo
+echo "App web: $(salida UrlWeb)"
