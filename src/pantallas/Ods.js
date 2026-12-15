@@ -6,11 +6,24 @@ import { impacto, ODS } from '../ods';
 import { t } from '../idioma';
 import { numero } from '../util';
 
-function Dato({ valor, texto }) {
+function Dato({ icono, valor, texto }) {
   return (
-    <View style={[estilos.tarjeta, { flexBasis: '30%', flexGrow: 1, alignItems: 'center', marginBottom: 0 }]}>
-      <Text style={{ fontSize: tam(22), fontWeight: '800', color: colores.verde }}>{valor}</Text>
-      <Text style={[estilos.tarjetaTexto, { textAlign: 'center', marginTop: 4 }]}>{texto}</Text>
+    <View style={[estilos.tarjeta, estilos.fila, { gap: 14, marginBottom: 0 }]}>
+      <View
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 14,
+          backgroundColor: colores.verdeClaro,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Ionicons name={icono} size={22} color={colores.verde} />
+      </View>
+      <Text style={{ flex: 1, fontSize: tam(15), color: colores.texto }}>
+        <Text style={{ fontSize: tam(20), fontWeight: '800', color: colores.verde }}>{valor}</Text> {texto}
+      </Text>
     </View>
   );
 }
@@ -52,10 +65,11 @@ export default function Ods({ onCerrar }) {
         <Text style={estilos.seccion} accessibilityRole="header">
           {t('Lo que aporta tu huerto')}
         </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 18 }}>
-          <Dato valor={numero(i.propios) + ' kg'} texto={t('de comida de kilómetro cero')} />
-          <Dato valor={numero(i.metros, 0) + ' m2'} texto={t('de zona verde cultivada')} />
+        <View style={{ gap: 10, marginBottom: 18 }}>
+          <Dato icono="basket-outline" valor={numero(i.propios) + ' kg'} texto={t('de comida de kilómetro cero')} />
+          <Dato icono="leaf-outline" valor={numero(i.metros, 0) + ' m2'} texto={t('de zona verde cultivada')} />
           <Dato
+            icono="water-outline"
             valor={i.litrosPorKilo === null ? '-' : numero(i.litrosPorKilo) + ' L'}
             texto={t('de agua por kilo cosechado')}
           />

@@ -11,10 +11,10 @@
 <p align="center">
   <a href="https://github.com/RaulGalera/huerto-urbano/actions/workflows/tests.yml"><img src="https://github.com/RaulGalera/huerto-urbano/actions/workflows/tests.yml/badge.svg" alt="Tests" /></a>
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRaulGalera%2Fhuerto-urbano%2Fbadges%2Fcobertura.json" alt="Cobertura de tests" />
-  <a href="https://github.com/RaulGalera/huerto-urbano/releases/latest"><img src="https://img.shields.io/github/v/release/RaulGalera/huerto-urbano?color=2E7D32&label=versi%C3%B3n" alt="Última versión" /></a>
+  <a href="https://github.com/RaulGalera/huerto-urbano/releases/latest"><img src="https://img.shields.io/github/v/release/RaulGalera/huerto-urbano?color=2D6A4F&label=versi%C3%B3n" alt="Última versión" /></a>
   <img src="https://img.shields.io/badge/Expo_SDK-58-000020" alt="Expo SDK 58" />
   <img src="https://img.shields.io/badge/React_Native-0.88-61DAFB" alt="React Native 0.88" />
-  <img src="https://img.shields.io/badge/plataformas-Android_|_iOS_|_Web_|_Windows-2E7D32" alt="Plataformas" />
+  <img src="https://img.shields.io/badge/plataformas-Android_|_iOS_|_Web_|_Windows-2D6A4F" alt="Plataformas" />
   <img src="https://img.shields.io/badge/idiomas-ES_|_EN-informational" alt="Idiomas" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-lightgrey" alt="Licencia MIT" /></a>
 </p>
@@ -29,7 +29,7 @@
 
 <p align="center">
   <img src="docs/capturas/inicio.png" width="230" alt="Pantalla de inicio" />
-  <img src="docs/capturas/consejos.png" width="230" alt="Nueva siembra con consejos" />
+  <img src="docs/capturas/ods.png" width="230" alt="Huerto Urbano y los ODS" />
   <img src="docs/capturas/oscuro.png" width="230" alt="Modo oscuro" />
 </p>
 
@@ -56,6 +56,7 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
 - [Cálculo del beneficio](#cálculo-del-beneficio)
 - [Idiomas](#idiomas)
 - [Privacidad, ley y accesibilidad](#privacidad-ley-y-accesibilidad)
+- [Objetivos de Desarrollo Sostenible](#objetivos-de-desarrollo-sostenible)
 - [Seguridad](#seguridad)
 - [Hoja de ruta](#hoja-de-ruta)
 - [Convenciones del proyecto](#convenciones-del-proyecto)
@@ -81,6 +82,13 @@ Gestión del huerto
 - Cosechas con kilos por siembra, para consumo propio o para venta (con su precio de venta).
 - Buscador en todas las listas (sin distinguir mayúsculas ni tildes) y panel de filtros combinables por temporada, parcela, verdura y método de riego, con los filtros activos visibles y fáciles de quitar.
 
+Diseño
+
+- Estilo propio inspirado en las apps de huerto más usadas (Seedtime, GrowVeg, Planter, Gardenize): paleta de verde bosque y crema con acentos terracota, miel y agua, títulos con la letra Fraunces y tarjetas redondeadas con sombra suave.
+- Inicio con una cabecera que enseña la fecha, la racha de días cuidando el huerto y la temporada, y botones grandes de colores para Regar, Sembrar, Cosechar y la Guía.
+- Cada tarjeta de las listas lleva su icono y los datos en etiquetas de color. La barra de pestañas marca la pestaña activa con una píldora y en PC el menú lateral es verde oscuro.
+- Modo claro y oscuro con todos los contrastes por encima de 4,5:1, comprobados con tests y con axe-core.
+
 Pantalla de inicio
 
 - Aviso de las parcelas que toca regar según lo que piden sus cultivos y la época del año, con botón "Regar hoy".
@@ -92,13 +100,16 @@ Pantalla de inicio
 
 Cuentas
 
-- Registro e inicio de sesión locales. Cada usuario ve solo sus datos.
+- Registro e inicio de sesión con usuario y contraseña, o con Google cuando la nube lo tiene activado. Cada usuario ve solo sus datos.
+- Modo sencillo por defecto, pensado para personas mayores: menos pestañas, letra y botones grandes. El modo completo enseña todo.
 - Guía de bienvenida de tres pasos la primera vez que se entra.
 - Idioma elegible al registrarse (español por defecto o inglés) y cambiable después.
 - Modo oscuro: como el móvil, claro u oscuro.
 - Tamaño del texto: normal, grande o muy grande, para toda la app.
 - Avisos de riego en el móvil: si una parcela lleva más días sin regar de lo que piden sus cultivos te llega una notificación a las 9:00. Se activan en Mi cuenta y tienen un botón para probarlos.
-- Mi cuenta: cambiar nombre, contraseña, idioma, apariencia, tamaño del texto, avisos y ubicación, privacidad, descargar mis datos en JSON y borrar la cuenta.
+- Mi cuenta: cambiar nombre, foto, contraseña, idioma, modo, apariencia, tamaño del texto, avisos y ubicación, privacidad, ODS y borrar la cuenta.
+- Si cambian los textos legales, la app los vuelve a pedir aceptar al entrar.
+- Pantalla Huerto Urbano y los ODS con los objetivos de la Agenda 2030 que cumple la app y lo que aporta el huerto de cada usuario.
 
 Modo admin
 
@@ -112,10 +123,12 @@ Modo admin
 | Inicio | Gráficas y beneficio | Frente a la temporada anterior |
 | :---: | :---: | :---: |
 | <img src="docs/capturas/inicio.png" width="220" alt="Inicio" /> | <img src="docs/capturas/graficas.png" width="220" alt="Gráficas" /> | <img src="docs/capturas/frente-anterior.png" width="220" alt="Frente a la temporada anterior" /> |
-| **Nueva siembra con consejos** | **Filtros** | **Modo oscuro** |
+| **Nueva siembra** | **Filtros** | **Modo oscuro** |
 | <img src="docs/capturas/consejos.png" width="220" alt="Consejos al sembrar" /> | <img src="docs/capturas/filtros.png" width="220" alt="Filtros" /> | <img src="docs/capturas/oscuro.png" width="220" alt="Modo oscuro" /> |
 | **Agua por parcela y coste** | **Precios reales con su fuente** | **Tamaño del texto** |
 | <img src="docs/capturas/agua.png" width="220" alt="Gráfica de agua por parcela" /> | <img src="docs/capturas/precios.png" width="220" alt="Precios de mercado con fuente y fecha" /> | <img src="docs/capturas/texto.png" width="220" alt="Opción de tamaño del texto" /> |
+| **Más (modo sencillo)** | **Huerto Urbano y los ODS** | |
+| <img src="docs/capturas/mas.png" width="220" alt="Pantalla Más del modo sencillo" /> | <img src="docs/capturas/ods.png" width="220" alt="Pantalla de los ODS" /> | |
 
 Versión de PC (pantallas de 1000 px o más): menú lateral, inicio en dos columnas y listas en cuadrícula.
 
@@ -148,6 +161,8 @@ Ninguna fuente de precios tiene API, así que los precios van dentro de la app c
 | Tiempo | API de Open-Meteo, modelo AROME de Meteo-France (gratis y sin clave) |
 | Ubicación | expo-location |
 | Iconos | @expo/vector-icons (Ionicons) |
+| Letra de los títulos | Fraunces (@expo-google-fonts/fraunces con expo-font), incluida en la app |
+| Entrar con Google | expo-auth-session y expo-web-browser (OAuth 2.0 con PKCE contra Cognito) |
 | PDF | expo-print y expo-sharing |
 | Avisos | expo-notifications (notificaciones locales) |
 | Zona segura | react-native-safe-area-context |
@@ -198,7 +213,7 @@ npm test
 
 GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`). Al entrar un cambio en `master` calcula la cobertura y actualiza la insignia del principio, que se guarda en la rama `badges`.
 
-145 tests en `__tests__/` (79 % de las líneas) que cubren: cuentas locales (contraseñas nunca en claro, registro, siempre un admin, borrar cuenta), PDF, ubicación redondeada, calendario, pantallas (bienvenida, gráficas, filtros, comparación con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, cálculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y previsión combinada, contraseñas con sal, SHA-256, buscador, filtros, gráficas de kilos y de agua, datos de ejemplo, rotación y plantas amigas, lluvia como riego y accesibilidad (contraste de colores, tamaño del texto y botones con rol para lectores de pantalla).
+Más de 240 tests en `__tests__/` y 72 en `backend/test/` que cubren: cuentas locales (contraseñas nunca en claro, registro, siempre un admin, borrar cuenta), PDF, ubicación redondeada, calendario, pantallas (bienvenida, gráficas, filtros, comparación con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, cálculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y previsión combinada, contraseñas con sal, SHA-256, buscador, filtros, gráficas de kilos y de agua, datos de ejemplo, rotación y plantas amigas, lluvia como riego, entrar con Google (PKCE, cancelar, aceptar condiciones y borrar la cuenta sin contraseña), ODS e impacto del huerto, y accesibilidad (contraste de colores, tamaño del texto y botones con rol para lectores de pantalla).
 
 ### Pruebas de principio a fin
 
@@ -216,7 +231,7 @@ Están en `e2e/`. Abren la versión web en un navegador con tamaño de móvil y 
 - El texto de la app se puede agrandar.
 - La app se puede cambiar a inglés.
 - Fotos: poner y quitar la foto de perfil, y añadir fotos a una parcela que siguen ahí al recargar.
-- Accesibilidad: revisión con axe-core (WCAG 2.2 AA) de las pantallas principales, alta de una parcela solo con el teclado, casillas con la barra espaciadora y Escape para cerrar.
+- Accesibilidad: revisión con axe-core (WCAG 2.2 AA) de las pantallas principales y del inicio y los ODS en modo claro y oscuro, alta de una parcela solo con el teclado, casillas con la barra espaciadora y Escape para cerrar.
 
 ## Versiones, APK y Windows
 
@@ -242,7 +257,7 @@ Para publicar una versión nueva:
 2. Hacer commit y crear el tag: `git tag v1.2.0` y `git push origin master v1.2.0`.
 3. El workflow `release.yml` pasa los tests, genera el proyecto Android con `expo prebuild`, compila el APK con Gradle y lo firma. A la vez, en una máquina Windows, exporta la web y crea el instalador `.exe` con electron-builder. Al final crea el Release con los dos archivos y las notas del CHANGELOG.
 
-La dirección de la API y los datos de Cognito van como variables del repo (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_REGION` y `EXPO_PUBLIC_COGNITO_CLIENTE`, en Settings > Secrets and variables > Actions > Variables). Si falta alguna el workflow se para, para no publicar un APK ni un .exe en modo local.
+La dirección de la API y los datos de Cognito van como variables del repo (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_REGION` y `EXPO_PUBLIC_COGNITO_CLIENTE`, en Settings > Secrets and variables > Actions > Variables). Si falta alguna el workflow se para, para no publicar un APK ni un .exe en modo local. `EXPO_PUBLIC_COGNITO_DOMINIO` es opcional: si está, la app enseña el botón Continuar con Google (ver [docs/entrar-con-google.md](docs/entrar-con-google.md)).
 
 La firma usa un keystore guardado en los secretos del repo (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`). El keystore nunca se sube al repo. Hay que guardar una copia, porque sin el mismo keystore no se pueden publicar actualizaciones que se instalen encima.
 
@@ -254,6 +269,9 @@ src/
   cuenta.js               Elige modo local o nube. Modo local: usuarios, sesión, precios
   cuentaNube.js           Modo nube: cuenta con Cognito, perfil y precios desde la API
   nube.js                 Login con Cognito, renovar el token y llamar a la API
+  google.js               Entrar con Google: OAuth con PKCE contra el dominio de Cognito
+  estilos.js              Paletas clara y oscura, letra, tarjetas, botones y campos
+  ods.js                  Objetivos de Desarrollo Sostenible e impacto del huerto
   datos.js                Datos de cada usuario, cola sin conexión y subida a la nube
   claves.js               Contraseñas con sal y migración de las antiguas
   sha256.js               SHA-256 en JavaScript para las contraseñas
@@ -271,18 +289,19 @@ src/
   ubicacion.js            GPS con expo-location
   avisos.js               Avisos de riego programados en el móvil
   idioma.js               Textos en español e inglés
-  legal.js                Privacidad, aviso legal, condiciones, accesibilidad
+  legal.js                Privacidad, aviso legal, condiciones, accesibilidad y versión aceptada
   util.js                 Fechas, números, buscador y ayudas varias
   componentes/            ListaEditable, Formulario, Filtros, Chips, Casilla, SelectorFecha,
                           Tiempo, Graficas, FrenteAnterior, Bienvenida
-  pantallas/              Resumen, Parcelas, Siembras, Riegos, Cosechas, Temporadas,
-                          Login, Perfil, Admin, Legal
+  pantallas/              Inicio, Mas, Resumen, Parcelas, Siembras, Riegos, Cosechas,
+                          Temporadas, Plano, Guia, Sensores, Login, Condiciones,
+                          Perfil, Admin, Legal, Ods
 __tests__/                Tests de Jest
 e2e/                      Pruebas de principio a fin con Playwright
 backend/                  API REST en AWS (ver backend/README.md)
 escritorio/               Programa de escritorio con Electron e instalador de Windows
 scripts/                  Número de versión y notas del Release a partir del tag
-docs/                     Cumplimiento legal, registro de tratamiento y capturas
+docs/                     Legal, ODS, accesibilidad, Google, redespliegue y capturas
 .github/workflows/        Tests en cada push y Release con APK y .exe al subir un tag
 ```
 
@@ -365,11 +384,13 @@ Español (por defecto) e inglés. Los textos están en `src/idioma.js`: la clave
 
 La app está pensada para cumplir el RGPD, la LOPDGDD, la LSSI, la Ley 11/2023 de accesibilidad y las normas de Google Play:
 
-- Edad mínima de 14 años y aceptación de la política de privacidad al registrarse, guardando versión y fecha.
+- Edad mínima de 14 años y aceptación de la política de privacidad al registrarse (también al entrar por primera vez con Google), guardando versión y fecha. Si los textos cambian se vuelven a pedir.
+- La política dice dónde está de verdad el servidor (us-east-1 durante el curso, con la transferencia cubierta por el Marco de Privacidad UE-EE. UU.) y que hay copia de seguridad de 35 días.
+- Con Google solo se pide el nombre, no el email.
 - Política de privacidad, aviso legal, condiciones y accesibilidad dentro de la app, a dos toques como mucho.
 - Derechos del usuario desde la app: ver, corregir y borrar sus datos. Una copia de los datos se pide por correo.
 - El GPS solo se pide cuando el usuario pulsa el botón.
-- Sin publicidad, sin analítica y sin SDK de terceros.
+- Sin publicidad, sin analítica y sin SDK de terceros. La letra va dentro de la app, no se descarga de Google Fonts.
 - Accesibilidad (WCAG 2.2 AA, EN 301 549), detalle en [docs/accesibilidad.md](docs/accesibilidad.md):
   - La versión web y la de PC se usan enteras con el teclado: foco bien visible, enlace para saltar al contenido, barra espaciadora en casillas y opciones, y Escape para cerrar ventanas.
   - La web marca el idioma, las zonas de menú y contenido, y los iconos no se leen. Errores y avisos se anuncian solos.
@@ -380,6 +401,10 @@ La app está pensada para cumplir el RGPD, la LOPDGDD, la LSSI, la Ley 11/2023 d
   - Tamaño del texto ajustable en Mi cuenta, además de respetar el tamaño de letra del móvil.
 
 El detalle y lo que tiene que cumplir el servidor está en [docs/cumplimiento-legal.md](docs/cumplimiento-legal.md). Para borrar la cuenta sin tener la app instalada (lo pide Google Play) hay una página web en la ruta `/borrar-cuenta` de la API.
+
+## Objetivos de Desarrollo Sostenible
+
+La app ayuda a cumplir seis ODS de la Agenda 2030: 2 (hambre cero), 6 (agua), 10 (reducción de las desigualdades), 11 (ciudades sostenibles), 12 (consumo responsable) y 13 (clima). Se explican dentro de la app en Más > Huerto Urbano y los ODS, con los kilos de kilómetro cero, los metros de zona verde y los litros por kilo de cada usuario. El detalle de cada objetivo, su meta y la funcionalidad que lo cumple está en [docs/ods.md](docs/ods.md).
 
 ## Seguridad
 
@@ -406,6 +431,8 @@ Hecho
 - [x] Panel y alarmas de CloudWatch con avisos por Telegram.
 - [x] Icono propio y pantalla de carga.
 - [x] Sensores de humedad y válvulas de riego con Tuya Cloud, riego automático y modo demostración.
+- [x] Modo sencillo para personas mayores, plano del huerto y fotos.
+- [x] Rediseño visual, entrar con Google y pantalla de ODS.
 
 Pendiente
 

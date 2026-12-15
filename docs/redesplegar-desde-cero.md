@@ -27,7 +27,7 @@ curl -s https://api.telegram.org/bot<token>/getUpdates
 
 4. Copia el número que aparece en `"chat":{"id":...}`.
 
-El token y el id solo se escriben en el comando de despliegue. Nunca van al repo.
+El token y el id nunca van al repo. Con `bash desplegar.sh` se piden la primera vez y se guardan en `~/.huerto-telegram-token` y `~/.huerto-telegram-chat` de CloudShell.
 
 ## 3. Desplegar el stack
 
@@ -54,6 +54,8 @@ aws cloudformation describe-stacks --stack-name huerto-api --query "Stacks[0].Ou
 ```
 
 La tabla de DynamoDB se crea cifrada y con recuperación a un momento anterior (point-in-time recovery), que permite volver a cualquier segundo de los últimos 35 días si se borra algo por error.
+
+Atajo: `bash desplegar.sh` hace todo lo de este paso. Pide el token y el chat de Telegram y, si quieres, los datos de Google para entrar con Google (ver [entrar-con-google.md](entrar-con-google.md)); Enter los deja sin usar.
 
 ## 4. Probar el bot de Telegram
 
@@ -97,6 +99,7 @@ En el PC, en el archivo `.env` de la raíz del proyecto (si no existe, se copia 
 EXPO_PUBLIC_API_URL=<UrlApi>
 EXPO_PUBLIC_COGNITO_REGION=us-east-1
 EXPO_PUBLIC_COGNITO_CLIENTE=<ClienteId>
+EXPO_PUBLIC_COGNITO_DOMINIO=<DominioCognito, solo si se activó Google>
 ```
 
 Después reinicia Expo borrando la caché para que coja los valores nuevos:
@@ -123,7 +126,7 @@ cd huerto-urbano && git pull && cd backend
 sam build
 ```
 
-Y el mismo `sam deploy` del paso 3, con el token y el chat.
+Y el mismo `sam deploy` del paso 3, con el token y el chat. O directamente `bash desplegar.sh`.
 
 ## Borrar todo
 
