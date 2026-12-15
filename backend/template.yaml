@@ -116,8 +116,14 @@ Resources:
       AllowedOAuthFlowsUserPoolClient: !If [HayGoogle, true, !Ref AWS::NoValue]
       AllowedOAuthFlows: !If [HayGoogle, [code], !Ref AWS::NoValue]
       AllowedOAuthScopes: !If [HayGoogle, [openid, profile], !Ref AWS::NoValue]
-      CallbackURLs: !If [HayGoogle, !Ref UrlsVuelta, !Ref AWS::NoValue]
-      LogoutURLs: !If [HayGoogle, !Ref UrlsVuelta, !Ref AWS::NoValue]
+      CallbackURLs: !If
+        - HayGoogle
+        - !Split [',', !Join [',', [!Join [',', !Ref UrlsVuelta], !Sub 'https://${Web.DomainName}/auth']]]
+        - !Ref AWS::NoValue
+      LogoutURLs: !If
+        - HayGoogle
+        - !Split [',', !Join [',', [!Join [',', !Ref UrlsVuelta], !Sub 'https://${Web.DomainName}/auth']]]
+        - !Ref AWS::NoValue
       AccessTokenValidity: 1
       IdTokenValidity: 1
       RefreshTokenValidity: 30
@@ -483,6 +489,88 @@ Resources:
           ]
         }
 
+  CubetaWeb:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  AccesoWeb:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-web'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Web:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: App web de Huerto Urbano
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: cubeta
+            DomainName: !GetAtt CubetaWeb.RegionalDomainName
+            OriginAccessControlId: !GetAtt AccesoWeb.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: cubeta
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          AllowedMethods: [GET, HEAD]
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 0
+
+  PoliticaCubetaWeb:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref CubetaWeb
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${CubetaWeb.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Web}'
+          - Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt CubetaWeb.Arn
+              - !Sub '${CubetaWeb.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+
 Outputs:
   UrlApi:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
@@ -501,3 +589,9 @@ Outputs:
     Value: !Ref Avisos
   Panel:
     Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=${AWS::StackName}-panel'
+  UrlWeb:
+    Value: !Sub 'https://${Web.DomainName}'
+  CubetaWeb:
+    Value: !Ref CubetaWeb
+  DistribucionWeb:
+    Value: !Ref Web
