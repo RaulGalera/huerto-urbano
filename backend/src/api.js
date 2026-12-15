@@ -108,7 +108,13 @@ function quienEs(evento) {
     usuario,
     nombre: claims.name,
     admin: gruposDe(claims).includes('admin'),
+    proveedor: proveedorDe(claims),
   };
+}
+
+function proveedorDe(claims) {
+  const texto = String(claims.identities || '');
+  return /"providerName"\s*:\s*"Google"/.test(texto) ? 'google' : undefined;
 }
 
 function soloAdmin(yo) {
@@ -150,6 +156,7 @@ async function perfilDe(yo, almacen, ahora) {
   const perfil = guardado
     ? { ...guardado, rol }
     : { usuario: yo.usuario, nombre: yo.nombre || yo.usuario, rol, creado: ahora() };
+  if (!guardado && yo.proveedor) perfil.proveedor = yo.proveedor;
   await almacen.escribir(yo.pk, 'PERFIL', perfil);
   return perfil;
 }

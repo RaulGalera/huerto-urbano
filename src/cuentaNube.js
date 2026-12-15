@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
 import { VERSION_LEGAL } from './legal';
 import { crearNube } from './nube';
+import { pedirTokensGoogle } from './google';
 import { crearAlmacenSesion } from './sesion';
 import { actualizarPrecios, configInicial, VERSION_PRECIOS } from './precios';
 
@@ -123,6 +124,27 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
     });
   }
 
+  function entrarConGoogle(pedirTokens = pedirTokensGoogle) {
+    return intentar(async () => {
+      let tokens;
+      try {
+        tokens = await pedirTokens();
+      } catch {
+        throw new Error('No se ha podido entrar con Google');
+      }
+      if (!tokens) return;
+      await nube.entrarConTokens(tokens);
+      await cargar();
+    });
+  }
+
+  function aceptarCondiciones(acepta) {
+    if (!acepta.edad) return Promise.resolve('Tienes que tener 14 años o más para registrarte');
+    if (!acepta.privacidad)
+      return Promise.resolve('Tienes que aceptar la política de privacidad y las condiciones de uso');
+    return cambiarPerfil({ legal: { version: VERSION_LEGAL, fecha: new Date().toISOString() } });
+  }
+
   function registrar(nombre, nombreUsuario, contrasena, idioma = 'es', acepta = {}) {
     const error = validarRegistro(nombre, nombreUsuario, contrasena, acepta);
     if (error) return Promise.resolve(error);
@@ -162,7 +184,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
 
   function borrarMiCuenta(contrasena) {
     return intentar(async () => {
-      await nube.comprobar(usuario.usuario, contrasena);
+      if (usuario.proveedor !== 'google') await nube.comprobar(usuario.usuario, contrasena);
       await nube.api('DELETE', '/yo');
       await AsyncStorage.removeItem('huerto_datos_' + usuario.id);
       await salir();
@@ -205,6 +227,8 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
         config,
         cargado,
         entrar,
+        entrarConGoogle,
+        aceptarCondiciones,
         registrar,
         salir,
         cambiarContrasena,

@@ -25,6 +25,19 @@ Parameters:
     Default: ''
     NoEcho: true
     Description: Clave AES de 64 caracteres hexadecimales para cifrar las credenciales de Tuya. Vacio para permitir solo el modo demo
+  GoogleClienteId:
+    Type: String
+    Default: ''
+    Description: Id del cliente OAuth de Google para entrar con Google. Vacio para no activarlo
+  GoogleSecreto:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Secreto del cliente OAuth de Google
+  UrlsVuelta:
+    Type: CommaDelimitedList
+    Default: 'huertourbano://auth,http://localhost:8081/auth'
+    Description: Direcciones a las que vuelve la app despues de entrar con Google
   LimitePorSegundo:
     Type: Number
     Default: 20
@@ -35,6 +48,9 @@ Parameters:
     Description: Peticiones de golpe que acepta la API antes de devolver 429
 
 Conditions:
+  HayGoogle: !And
+    - !Not [!Equals [!Ref GoogleClienteId, '']]
+    - !Not [!Equals [!Ref GoogleSecreto, '']]
   HayTelegram: !And
     - !Not [!Equals [!Ref TelegramToken, '']]
     - !Not [!Equals [!Ref TelegramChat, '']]
@@ -96,6 +112,12 @@ Resources:
         - ALLOW_REFRESH_TOKEN_AUTH
       PreventUserExistenceErrors: ENABLED
       EnableTokenRevocation: true
+      SupportedIdentityProviders: !If [HayGoogle, [COGNITO, !Ref ProveedorGoogle], [COGNITO]]
+      AllowedOAuthFlowsUserPoolClient: !If [HayGoogle, true, !Ref AWS::NoValue]
+      AllowedOAuthFlows: !If [HayGoogle, [code], !Ref AWS::NoValue]
+      AllowedOAuthScopes: !If [HayGoogle, [openid, email, profile], !Ref AWS::NoValue]
+      CallbackURLs: !If [HayGoogle, !Ref UrlsVuelta, !Ref AWS::NoValue]
+      LogoutURLs: !If [HayGoogle, !Ref UrlsVuelta, !Ref AWS::NoValue]
       AccessTokenValidity: 1
       IdTokenValidity: 1
       RefreshTokenValidity: 30
@@ -103,6 +125,28 @@ Resources:
         AccessToken: hours
         IdToken: hours
         RefreshToken: days
+
+  DominioLogin:
+    Type: AWS::Cognito::UserPoolDomain
+    Condition: HayGoogle
+    Properties:
+      UserPoolId: !Ref Usuarios
+      Domain: !Sub 'huerto-${AWS::AccountId}'
+
+  ProveedorGoogle:
+    Type: AWS::Cognito::UserPoolIdentityProvider
+    Condition: HayGoogle
+    Properties:
+      UserPoolId: !Ref Usuarios
+      ProviderName: Google
+      ProviderType: Google
+      ProviderDetails:
+        client_id: !Ref GoogleClienteId
+        client_secret: !Ref GoogleSecreto
+        authorize_scopes: openid email profile
+      AttributeMapping:
+        name: name
+        email: email
 
   GrupoAdmin:
     Type: AWS::Cognito::UserPoolGroup
@@ -449,6 +493,9 @@ Outputs:
     Value: !Ref Usuarios
   ClienteId:
     Value: !Ref ClienteApp
+  DominioCognito:
+    Condition: HayGoogle
+    Value: !Sub 'huerto-${AWS::AccountId}.auth.${AWS::Region}.amazoncognito.com'
   Tabla:
     Value: !Ref Tabla
   TemaAvisos:

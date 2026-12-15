@@ -23,8 +23,8 @@ export function crearEntorno(extra = {}) {
     ...extra,
   };
 
-  async function pedir(metodo, ruta, cuerpo, { sub = 'ana', usuario = 'ana', grupos, base64 } = {}) {
-    const claims = sub ? { sub, 'cognito:username': usuario } : null;
+  async function pedir(metodo, ruta, cuerpo, { sub = 'ana', usuario = 'ana', grupos, base64, extraClaims } = {}) {
+    const claims = sub ? { sub, 'cognito:username': usuario, ...extraClaims } : null;
     if (claims && grupos) claims['cognito:groups'] = grupos;
     let body = cuerpo === undefined ? undefined : typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo);
     if (base64 && body !== undefined) body = Buffer.from(body).toString('base64');

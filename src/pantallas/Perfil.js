@@ -30,6 +30,7 @@ export default function Perfil({ onCerrar, incrustado }) {
     cambiarFoto,
     borrarMiCuenta,
   } = useCuenta();
+  const conGoogle = usuario.proveedor === 'google';
   const [nombre, setNombre] = useState(usuario.nombre);
   const [avisoNombre, setAvisoNombre] = useState(null);
   const [claveBorrar, setClaveBorrar] = useState('');
@@ -210,7 +211,7 @@ export default function Perfil({ onCerrar, incrustado }) {
               {usuario.nombre}
             </Text>
             <Text style={estilos.tarjetaTexto}>
-              @{usuario.usuario} - {t(esAdmin ? 'Administrador' : 'Usuario')}
+              {conGoogle ? 'Google' : '@' + usuario.usuario} - {t(esAdmin ? 'Administrador' : 'Usuario')}
             </Text>
           </View>
         </View>
@@ -386,41 +387,43 @@ export default function Perfil({ onCerrar, incrustado }) {
         )}
       </View>
 
-      <View style={estilos.tarjeta}>
-        <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
-          {t('Cambiar contraseña')}
-        </Text>
-        <Text style={estilos.etiqueta}>{t('Contraseña actual')}</Text>
-        <TextInput
-          accessibilityLabel={t('Contraseña actual')}
-          style={estilos.input}
-          value={actual}
-          onChangeText={setActual}
-          secureTextEntry
-          autoCapitalize="none"
-        />
-        <Text style={estilos.etiqueta}>{t('Contraseña nueva')}</Text>
-        <TextInput
-          accessibilityLabel={t('Contraseña nueva')}
-          style={estilos.input}
-          value={nueva}
-          onChangeText={setNueva}
-          secureTextEntry
-          autoCapitalize="none"
-        />
-        {mensaje ? (
-          <Text role="status" aria-live="polite" style={{ color: mensaje.color, marginTop: 10 }}>
-            {mensaje.texto}
+      {conGoogle ? null : (
+        <View style={estilos.tarjeta}>
+          <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
+            {t('Cambiar contraseña')}
           </Text>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          style={[estilos.botonSecundario, { marginTop: 14 }]}
-          onPress={guardarContrasena}
-        >
-          <Text style={estilos.botonSecundarioTexto}>{t('Guardar contraseña')}</Text>
-        </Pressable>
-      </View>
+          <Text style={estilos.etiqueta}>{t('Contraseña actual')}</Text>
+          <TextInput
+            accessibilityLabel={t('Contraseña actual')}
+            style={estilos.input}
+            value={actual}
+            onChangeText={setActual}
+            secureTextEntry
+            autoCapitalize="none"
+          />
+          <Text style={estilos.etiqueta}>{t('Contraseña nueva')}</Text>
+          <TextInput
+            accessibilityLabel={t('Contraseña nueva')}
+            style={estilos.input}
+            value={nueva}
+            onChangeText={setNueva}
+            secureTextEntry
+            autoCapitalize="none"
+          />
+          {mensaje ? (
+            <Text role="status" aria-live="polite" style={{ color: mensaje.color, marginTop: 10 }}>
+              {mensaje.texto}
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            style={[estilos.botonSecundario, { marginTop: 14 }]}
+            onPress={guardarContrasena}
+          >
+            <Text style={estilos.botonSecundarioTexto}>{t('Guardar contraseña')}</Text>
+          </Pressable>
+        </View>
+      )}
 
       <View style={estilos.tarjeta}>
         <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
@@ -494,15 +497,25 @@ export default function Perfil({ onCerrar, incrustado }) {
           <Ionicons name="shield-checkmark-outline" size={18} color={colores.verde} />
           <Text style={estilos.botonSecundarioTexto}>{t('Privacidad y aviso legal')}</Text>
         </Pressable>
-        <Text style={[estilos.etiqueta, { marginTop: 16 }]}>{t('Para borrar tu cuenta escribe tu contraseña')}</Text>
-        <TextInput
-          style={estilos.input}
-          value={claveBorrar}
-          onChangeText={setClaveBorrar}
-          secureTextEntry
-          autoCapitalize="none"
-          accessibilityLabel={t('Contraseña')}
-        />
+        {conGoogle ? (
+          <Text style={[estilos.tarjetaTexto, { marginTop: 16 }]}>
+            {t('Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.')}
+          </Text>
+        ) : (
+          <>
+            <Text style={[estilos.etiqueta, { marginTop: 16 }]}>
+              {t('Para borrar tu cuenta escribe tu contraseña')}
+            </Text>
+            <TextInput
+              style={estilos.input}
+              value={claveBorrar}
+              onChangeText={setClaveBorrar}
+              secureTextEntry
+              autoCapitalize="none"
+              accessibilityLabel={t('Contraseña')}
+            />
+          </>
+        )}
         {avisoBorrar ? (
           <Text accessibilityRole="alert" style={{ color: colores.rojo, marginTop: 8 }}>
             {avisoBorrar}

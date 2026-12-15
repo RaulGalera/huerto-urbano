@@ -16,6 +16,7 @@ import Chips from '../componentes/Chips';
 import Casilla from '../componentes/Casilla';
 import Legal from './Legal';
 import { IDIOMAS, idioma, ponerIdioma, t } from '../idioma';
+import { hayGoogle } from '../google';
 
 function Campo({ etiqueta, valor, onCambio, secreto, ejemplo, onEnviar }) {
   return (
@@ -38,8 +39,8 @@ function Campo({ etiqueta, valor, onCambio, secreto, ejemplo, onEnviar }) {
   );
 }
 
-export default function Login() {
-  const { entrar, registrar } = useCuenta();
+export default function Login({ conGoogle = hayGoogle() }) {
+  const { entrar, registrar, entrarConGoogle } = useCuenta();
   const [modo, setModo] = useState('entrar');
   const [nombre, setNombre] = useState('');
   const [usuario, setUsuario] = useState('');
@@ -72,6 +73,14 @@ export default function Login() {
     }
     setOcupado(true);
     const fallo = await registrar(nombre, usuario, contrasena, idiomaElegido, { edad, privacidad });
+    setOcupado(false);
+    setError(fallo || '');
+  }
+
+  async function google() {
+    if (ocupado) return;
+    setOcupado(true);
+    const fallo = await entrarConGoogle();
     setOcupado(false);
     setError(fallo || '');
   }
@@ -164,6 +173,24 @@ export default function Login() {
             <Text style={estilos.botonTexto}>{t(modo === 'entrar' ? 'Entrar' : 'Crear cuenta')}</Text>
           )}
         </Pressable>
+        {conGoogle && entrarConGoogle ? (
+          <View>
+            <View style={[estilos.fila, { gap: 10, marginTop: 18 }]}>
+              <View style={{ flex: 1, height: 1, backgroundColor: colores.borde }} />
+              <Text style={{ color: colores.gris, fontSize: tam(13) }}>{t('o')}</Text>
+              <View style={{ flex: 1, height: 1, backgroundColor: colores.borde }} />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ busy: ocupado }}
+              style={[estilos.botonSecundario, estilos.fila, { gap: 10, marginTop: 18, opacity: ocupado ? 0.6 : 1 }]}
+              onPress={google}
+            >
+              <Ionicons name="logo-google" size={20} color={colores.texto} />
+              <Text style={estilos.botonSecundarioTexto}>{t('Continuar con Google')}</Text>
+            </Pressable>
+          </View>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           style={{ marginTop: 18, alignItems: 'center', padding: 6 }}
