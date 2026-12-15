@@ -1,4 +1,4 @@
-import { t } from './idioma';
+import { idioma, t } from './idioma';
 
 export function fechaLocal(d = new Date()) {
   const dos = (n) => String(n).padStart(2, '0');
@@ -18,6 +18,50 @@ export function verFecha(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
   const [a, m, d] = iso.split('-');
   return d + '/' + m + '/' + a;
+}
+
+const DIAS = {
+  es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+};
+const MESES = {
+  es: [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ],
+  en: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+};
+
+export function fechaLarga(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const [a, m, d] = iso.split('-').map(Number);
+  const dia = new Date(a, m - 1, d).getDay();
+  if (idioma() === 'en') return DIAS.en[dia] + ', ' + MESES.en[m - 1] + ' ' + d;
+  const texto = DIAS.es[dia] + ', ' + d + ' de ' + MESES.es[m - 1];
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 export function leerFecha(texto) {

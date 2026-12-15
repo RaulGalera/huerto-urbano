@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '../componentes/Icono';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, fuentes, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { useCuenta } from '../cuenta';
 import { sinRegar } from '../avisos';
 import { tieneGoteoAuto } from '../riego';
 import { estadoSiembra } from '../cultivos';
-import { nombrePor, temporadaActual } from '../util';
+import { fechaLarga, nombrePor, temporadaActual } from '../util';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
 import Guia from './Guia';
 import FotoPerfil from '../componentes/FotoPerfil';
-
-const AZUL = '#2f7fc1';
 
 function BotonGrande({ icono, texto, color, onPress }) {
   return (
@@ -27,28 +25,30 @@ function BotonGrande({ icono, texto, color, onPress }) {
         {
           flexBasis: '47%',
           flexGrow: 1,
-          alignItems: 'center',
-          paddingVertical: 22,
+          alignItems: 'flex-start',
+          paddingVertical: 18,
+          paddingHorizontal: 16,
           marginBottom: 0,
-          opacity: pressed ? 0.7 : 1,
+          borderWidth: 0,
+          backgroundColor: color + '1f',
+          boxShadow: undefined,
+          transform: [{ scale: pressed ? 0.97 : 1 }],
         },
       ]}
     >
       <View
         style={{
-          width: 64,
-          height: 64,
-          borderRadius: 32,
-          backgroundColor: color + '22',
+          width: 56,
+          height: 56,
+          borderRadius: 18,
+          backgroundColor: color,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <MaterialCommunityIcons name={icono} size={36} color={color} />
+        <MaterialCommunityIcons name={icono} size={32} color={colores.blanco} />
       </View>
-      <Text style={{ marginTop: 10, fontSize: tam(18), fontWeight: '700', color: colores.texto, textAlign: 'center' }}>
-        {texto}
-      </Text>
+      <Text style={{ marginTop: 14, fontSize: tam(18), fontWeight: '700', color: colores.texto }}>{texto}</Text>
     </Pressable>
   );
 }
@@ -112,31 +112,108 @@ export default function Inicio({ onPerfil, onIr }) {
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}
     >
-      <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 18 }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header" aria-level={1}>
-            {t('Mi huerto')}
-          </Text>
-          <Text style={[estilos.tarjetaTexto, { fontSize: tam(16) }]}>
-            {t('Hola,')} {usuario ? usuario.nombre : ''}
-          </Text>
-        </View>
-        <Pressable
-          onPress={onPerfil}
-          hitSlop={10}
-          style={[estilos.fila, { gap: 4 }]}
-          accessibilityRole="button"
-          accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
-        >
-          {esAdmin ? (
-            <View
-              style={{ backgroundColor: colores.naranja, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}
+      <View
+        style={{
+          backgroundColor: colores.heroFondo,
+          borderRadius: 28,
+          padding: 20,
+          marginBottom: 16,
+          overflow: 'hidden',
+        }}
+      >
+        <View
+          style={{
+            position: 'absolute',
+            right: -40,
+            top: -50,
+            width: 180,
+            height: 180,
+            borderRadius: 90,
+            backgroundColor: colores.verdeSuave,
+            opacity: 0.18,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            right: 50,
+            bottom: -70,
+            width: 140,
+            height: 140,
+            borderRadius: 70,
+            backgroundColor: colores.miel,
+            opacity: 0.14,
+          }}
+        />
+        <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: tam(13), fontWeight: '600', color: colores.heroSuave }}>{fechaLarga(dia)}</Text>
+            <Text
+              style={{ fontSize: tam(30), fontFamily: fuentes.titulo, color: colores.heroTexto, marginTop: 4 }}
+              accessibilityRole="header"
+              aria-level={1}
             >
-              <Text style={{ color: colores.blanco, fontSize: tam(11), fontWeight: '700' }}>ADMIN</Text>
+              {t('Mi huerto')}
+            </Text>
+            <Text style={{ fontSize: tam(16), color: colores.heroSuave, marginTop: 2 }}>
+              {t('Hola,')} {usuario ? usuario.nombre : ''}
+            </Text>
+          </View>
+          <Pressable
+            onPress={onPerfil}
+            hitSlop={10}
+            style={[estilos.fila, { gap: 6 }]}
+            accessibilityRole="button"
+            accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
+          >
+            {esAdmin ? (
+              <View
+                style={{ backgroundColor: colores.miel, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}
+              >
+                <Text style={{ color: '#1c2b22', fontSize: tam(11), fontWeight: '800' }}>ADMIN</Text>
+              </View>
+            ) : null}
+            <View style={{ borderRadius: 24, borderWidth: 2, borderColor: colores.heroSuave, padding: 1 }}>
+              <FotoPerfil tamano={40} color={colores.heroTexto} />
             </View>
-          ) : null}
-          <FotoPerfil tamano={40} />
-        </Pressable>
+          </Pressable>
+        </View>
+        <View style={[estilos.fila, { gap: 12, marginTop: 18 }]}>
+          <View
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 16,
+              backgroundColor: 'rgba(255,255,255,0.12)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <MaterialCommunityIcons name="fire" size={30} color={colores.miel} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: tam(19), fontWeight: '800', color: colores.heroTexto }}>
+              {racha.dias} {t(racha.dias === 1 ? 'día seguido' : 'días seguidos')}
+            </Text>
+            <Text style={{ fontSize: tam(13), color: colores.heroSuave, marginTop: 2 }}>{t(mensajeRacha(racha))}</Text>
+          </View>
+        </View>
+        {actual ? (
+          <View
+            style={{
+              alignSelf: 'flex-start',
+              marginTop: 14,
+              backgroundColor: 'rgba(255,255,255,0.12)',
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 5,
+            }}
+          >
+            <Text style={{ fontSize: tam(12), fontWeight: '700', color: colores.heroTexto }}>
+              {t('Temporada')}: {actual.nombre}
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       {aviso ? (
@@ -168,9 +245,9 @@ export default function Inicio({ onPerfil, onIr }) {
       ) : null}
 
       {sedientas.length > 0 ? (
-        <View style={[estilos.tarjeta, { backgroundColor: AZUL + '14', borderColor: AZUL + '55' }]}>
+        <View style={[estilos.tarjeta, { backgroundColor: colores.agua + '1a', borderColor: colores.agua + '55' }]}>
           <View style={[estilos.fila, { gap: 10 }]}>
-            <MaterialCommunityIcons name="watering-can" size={30} color={AZUL} />
+            <MaterialCommunityIcons name="watering-can" size={30} color={colores.agua} />
             <Text style={{ flex: 1, fontSize: tam(18), fontWeight: '700', color: colores.texto }}>
               {t('Tus plantas tienen sed')}
             </Text>
@@ -185,9 +262,9 @@ export default function Inicio({ onPerfil, onIr }) {
                 accessibilityRole="button"
                 accessibilityLabel={t('Ya he regado') + ' ' + a.parcela.nombre}
                 onPress={() => apuntarRiego(a.parcela)}
-                style={[estilos.boton, { minHeight: 48, paddingHorizontal: 16, backgroundColor: AZUL }]}
+                style={[estilos.boton, { minHeight: 48, paddingHorizontal: 16, backgroundColor: colores.agua }]}
               >
-                <Text style={[estilos.botonTexto, { color: '#ffffff' }]}>{t('Ya he regado')}</Text>
+                <Text style={estilos.botonTexto}>{t('Ya he regado')}</Text>
               </Pressable>
             </View>
           ))}
@@ -201,43 +278,25 @@ export default function Inicio({ onPerfil, onIr }) {
         </View>
       ) : null}
 
-      <View style={[estilos.tarjeta, estilos.fila, { gap: 14 }]}>
-        <View
-          style={{
-            width: 60,
-            height: 60,
-            borderRadius: 30,
-            backgroundColor: '#f08a2422',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <MaterialCommunityIcons name="fire" size={34} color="#e8781a" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: tam(20), fontWeight: '700', color: colores.texto }}>
-            {racha.dias} {t(racha.dias === 1 ? 'día seguido' : 'días seguidos')}
-          </Text>
-          <Text style={[estilos.tarjetaTexto, { fontSize: tam(14), marginTop: 2 }]}>{t(mensajeRacha(racha))}</Text>
-        </View>
-      </View>
-
-      <Text style={[estilos.tarjetaTitulo, { fontSize: tam(18), marginTop: 8, marginBottom: 12 }]}>
-        {t('¿Qué quieres hacer?')}
-      </Text>
+      <Text style={[estilos.subtitulo, { marginTop: 8, marginBottom: 12 }]}>{t('¿Qué quieres hacer?')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
-        <BotonGrande icono="watering-can" texto={t('Regar')} color={AZUL} onPress={pulsarRegar} />
-        <BotonGrande icono="sprout" texto={t('Sembrar')} color="#3f9a4a" onPress={() => onIr('siembras', true)} />
-        <BotonGrande icono="basket" texto={t('Cosechar')} color="#e8871e" onPress={() => onIr('cosechas', true)} />
+        <BotonGrande icono="watering-can" texto={t('Regar')} color={colores.agua} onPress={pulsarRegar} />
+        <BotonGrande icono="sprout" texto={t('Sembrar')} color={colores.verde} onPress={() => onIr('siembras', true)} />
+        <BotonGrande
+          icono="basket"
+          texto={t('Cosechar')}
+          color={colores.terracota}
+          onPress={() => onIr('cosechas', true)}
+        />
         <BotonGrande
           icono="book-open-variant"
           texto={t('Guía de cultivos')}
-          color="#8a5fb5"
+          color={colores.lila}
           onPress={() => setGuia(true)}
         />
       </View>
 
-      <Text style={[estilos.tarjetaTitulo, { fontSize: tam(18), marginBottom: 12 }]}>{t('Mis plantas')}</Text>
+      <Text style={[estilos.subtitulo, { marginBottom: 12 }]}>{t('Mis plantas')}</Text>
       {plantas.length === 0 ? (
         <Text style={[estilos.tarjetaTexto, { fontSize: tam(15), marginTop: 0 }]}>
           {t('Pulsa Sembrar para apuntar tu primera planta.')}
@@ -277,7 +336,7 @@ export default function Inicio({ onPerfil, onIr }) {
                   onPress={() => apuntarRiego(p)}
                   style={[estilos.botonSecundario, estilos.fila, { gap: 10, marginBottom: 10, paddingHorizontal: 16 }]}
                 >
-                  <MaterialCommunityIcons name="water" size={24} color={AZUL} />
+                  <MaterialCommunityIcons name="water" size={24} color={colores.agua} />
                   <Text style={[estilos.botonSecundarioTexto, { flex: 1, fontSize: tam(17) }]}>{p.nombre}</Text>
                 </Pressable>
               ))}

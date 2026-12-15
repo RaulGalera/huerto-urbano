@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { colores, estilos } from '../estilos';
+import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import Chips from '../componentes/Chips';
 import Casilla from '../componentes/Casilla';
@@ -96,20 +96,25 @@ export default function Login() {
         <View style={{ alignItems: 'center', marginBottom: 24 }}>
           <View
             style={{
-              width: 80,
-              height: 80,
-              borderRadius: 40,
-              backgroundColor: colores.verdeClaro,
+              width: 88,
+              height: 88,
+              borderRadius: 30,
+              backgroundColor: colores.heroFondo,
               alignItems: 'center',
               justifyContent: 'center',
+              transform: [{ rotate: '-6deg' }],
             }}
           >
-            <Ionicons name="leaf" size={42} color={colores.verde} />
+            <Ionicons name="leaf" size={46} color={colores.verdeSuave} />
           </View>
-          <Text style={[estilos.titulo, { marginTop: 14, marginBottom: 4 }]} accessibilityRole="header" aria-level={1}>
+          <Text
+            style={[estilos.titulo, { fontSize: tam(34), marginTop: 18, marginBottom: 4 }]}
+            accessibilityRole="header"
+            aria-level={1}
+          >
             Huerto Urbano
           </Text>
-          <Text style={estilos.tarjetaTexto}>
+          <Text style={[estilos.tarjetaTexto, { fontSize: tam(15) }]}>
             {t(modo === 'entrar' ? 'Inicia sesión para ver tu huerto' : 'Crea tu cuenta')}
           </Text>
         </View>

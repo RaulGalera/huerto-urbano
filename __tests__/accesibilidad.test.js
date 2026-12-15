@@ -58,10 +58,10 @@ test('cada estado lleva su icono y no solo su color', () => {
 test('el tamano del texto se puede agrandar', () => {
   ponerTema('claro', 'grande');
   expect(tam(10)).toBe(12);
-  expect(estilos.titulo.fontSize).toBe(29);
+  expect(estilos.titulo.fontSize).toBe(34);
   ponerTema('claro', 'normal');
   expect(tam(10)).toBe(10);
-  expect(estilos.titulo.fontSize).toBe(24);
+  expect(estilos.titulo.fontSize).toBe(28);
 });
 
 function archivos(dir) {

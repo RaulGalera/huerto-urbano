@@ -35,3 +35,13 @@ test('fechaLocal usa la fecha del movil, no la de UTC', () => {
   expect(fechaLocal(new Date(2026, 0, 5, 0, 30))).toBe('2026-01-05');
   expect(fechaLocal(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
 });
+
+test('fechaLarga escribe el día de la semana y el mes', () => {
+  const { fechaLarga } = require('../src/util');
+  const { ponerIdioma } = require('../src/idioma');
+  expect(fechaLarga('2026-12-15')).toBe('Martes, 15 de diciembre');
+  ponerIdioma('en');
+  expect(fechaLarga('2026-12-15')).toBe('Tuesday, December 15');
+  ponerIdioma('es');
+  expect(fechaLarga('mal')).toBe('');
+});
