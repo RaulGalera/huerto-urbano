@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { CIUDAD_POR_DEFECTO, consejoRiego, describirCodigo, lluviaReciente, obtenerTiempo } from '../tiempo';
@@ -26,6 +26,7 @@ function redondear(n) {
 }
 
 export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
+  const est = crearEstilos();
   const lugar = ciudad || CIUDAD_POR_DEFECTO;
   const [estado, setEstado] = useState({ cargando: true });
   const [avisoGps, setAvisoGps] = useState('');
@@ -73,7 +74,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
       <View style={[estilos.fila, { justifyContent: 'space-between' }]}>
         <View style={[estilos.fila, { gap: 8, flex: 1 }]}>
           <Ionicons name="partly-sunny-outline" size={20} color={colores.verde} />
-          <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto }} numberOfLines={1}>
+          <Text style={est.titulo} numberOfLines={1}>
             {t('Tiempo en') + ' ' + lugar.nombre + (lugar.gps ? ' (GPS)' : '')}
           </Text>
         </View>
@@ -95,9 +96,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
             hitSlop={8}
           >
             <Ionicons name="navigate-outline" size={14} color={colores.verde} />
-            <Text style={{ fontSize: tam(13), color: colores.verde, fontWeight: '600' }}>
-              {t('Usar mi ubicación (GPS)')}
-            </Text>
+            <Text style={est.enlace}>{t('Usar mi ubicación (GPS)')}</Text>
           </Pressable>
           {avisoGps ? (
             <Text role="status" aria-live="polite" style={[estilos.tarjetaTexto, { marginTop: 6 }]}>
@@ -107,7 +106,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
         </>
       ) : null}
 
-      {estado.cargando ? <ActivityIndicator color={colores.verde} style={{ marginTop: 12 }} /> : null}
+      {estado.cargando ? <ActivityIndicator color={colores.verde} style={est.bloque} /> : null}
       {estado.error ? (
         <Text style={[estilos.tarjetaTexto, { color: colores.rojo }]}>
           {t('No se pudo cargar el tiempo. Revisa la conexión.')}
@@ -119,38 +118,25 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
           <View style={[estilos.fila, { gap: 10, marginTop: 12 }]}>
             <Ionicons name={describirCodigo(estado.tiempo.actual.codigo).icono} size={36} color={colores.verde} />
             <View>
-              <Text style={{ fontSize: tam(26), fontWeight: '700', color: colores.texto }}>
-                {Math.round(estado.tiempo.actual.temperatura)} °C
-              </Text>
+              <Text style={est.temperatura}>{Math.round(estado.tiempo.actual.temperatura)} °C</Text>
               <Text style={estilos.tarjetaTexto}>
                 {t('Ahora:')} {t(describirCodigo(estado.tiempo.actual.codigo).texto)}
               </Text>
             </View>
           </View>
-          <View style={{ flexDirection: 'row', marginTop: 12, gap: 6 }}>
+          <View style={est.dias}>
             {estado.tiempo.dias.map((d, i) => {
               const c = describirCodigo(d.codigo);
               return (
-                <View
-                  key={d.fecha}
-                  style={{
-                    flex: 1,
-                    alignItems: 'center',
-                    backgroundColor: colores.fondo,
-                    borderRadius: 8,
-                    paddingVertical: 10,
-                  }}
-                >
-                  <Text style={{ fontSize: tam(12), fontWeight: '600', color: colores.texto }}>
-                    {nombreDia(d.fecha, i)}
-                  </Text>
-                  <Ionicons name={c.icono} size={26} color={colores.verde} style={{ marginVertical: 4 }} />
-                  <Text style={{ fontSize: tam(13), color: colores.texto }}>
+                <View key={d.fecha} style={est.dia}>
+                  <Text style={est.diaNombre}>{nombreDia(d.fecha, i)}</Text>
+                  <Ionicons name={c.icono} size={26} color={colores.verde} style={est.diaIcono} />
+                  <Text style={est.diaTexto}>
                     {redondear(d.maxima)} / {redondear(d.minima)} °C
                   </Text>
                   <View style={[estilos.fila, { gap: 2, marginTop: 4 }]}>
                     <Ionicons name="water-outline" size={12} color={colores.gris} />
-                    <Text style={{ fontSize: tam(11), color: colores.gris }}>
+                    <Text style={est.diaLluvia}>
                       {d.lluvia.toFixed(1).replace('.', ',')} mm
                       {d.probabilidad === null ? '' : ' - ' + d.probabilidad + '%'}
                     </Text>
@@ -165,12 +151,12 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
               size={18}
               color={colorConsejo}
             />
-            <Text style={{ flex: 1, fontSize: tam(14), color: colores.texto }}>{textoConsejo(consejo)}</Text>
+            <Text style={est.textoFila}>{textoConsejo(consejo)}</Text>
           </View>
           {lluvia ? (
             <View style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
               <Ionicons name="water-outline" size={18} color={colores.verde} />
-              <Text style={{ flex: 1, fontSize: tam(14), color: colores.texto }}>
+              <Text style={est.textoFila}>
                 {t('El')} {verFecha(lluvia.fecha)} {t('cayeron')} {numero(lluvia.mm, 1)} mm.{' '}
                 {t('Cuenta como riego en las parcelas al aire libre.')}
               </Text>
@@ -183,4 +169,20 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
       ) : null}
     </View>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    titulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto },
+    enlace: { fontSize: tam(13), color: colores.verde, fontWeight: '600' },
+    bloque: { marginTop: 12 },
+    temperatura: { fontSize: tam(26), fontWeight: '700', color: colores.texto },
+    dias: { flexDirection: 'row', marginTop: 12, gap: 6 },
+    dia: { flex: 1, alignItems: 'center', backgroundColor: colores.fondo, borderRadius: 8, paddingVertical: 10 },
+    diaNombre: { fontSize: tam(12), fontWeight: '600', color: colores.texto },
+    diaIcono: { marginVertical: 4 },
+    diaTexto: { fontSize: tam(13), color: colores.texto },
+    diaLluvia: { fontSize: tam(11), color: colores.gris },
+    textoFila: { flex: 1, fontSize: tam(14), color: colores.texto },
+  });
 }

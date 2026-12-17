@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { colores, estilos, tam } from '../estilos';
 import { idioma, t } from '../idioma';
 import { numero } from '../util';
@@ -16,23 +16,19 @@ import {
 import Chips from './Chips';
 
 function Barras({ filas, formato }) {
+  const est = crearEstilos();
   const maximo = Math.max(...filas.map((f) => Math.abs(f.valor)), 1);
   return filas.map((f) => (
-    <View
-      key={f.nombre}
-      style={{ marginTop: 12 }}
-      accessible
-      accessibilityLabel={f.nombre + ': ' + formato(f.valor, f)}
-    >
+    <View key={f.nombre} style={est.separado} accessible accessibilityLabel={f.nombre + ': ' + formato(f.valor, f)}>
       <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 4 }]}>
-        <Text style={{ flex: 1, fontSize: tam(13), color: colores.texto }} numberOfLines={1}>
+        <Text style={est.nombre} numberOfLines={1}>
           {f.nombre}
         </Text>
         <Text style={{ fontSize: tam(13), fontWeight: '600', color: f.valor < 0 ? colores.rojo : colores.texto }}>
           {formato(f.valor, f)}
         </Text>
       </View>
-      <View style={{ height: 10, backgroundColor: colores.verdeClaro, borderRadius: 5 }}>
+      <View style={est.barraFondo}>
         <View
           style={{
             height: 10,
@@ -47,18 +43,19 @@ function Barras({ filas, formato }) {
 }
 
 function Columnas({ filas, unidad = 'kg', decimales = 1 }) {
+  const est = crearEstilos();
   const maximo = Math.max(...filas.map((f) => f.valor), 1);
   const meses = MESES_CORTOS[idioma()] || MESES_CORTOS.es;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 150, marginTop: 14, gap: 6 }}>
+    <View style={est.columnas}>
       {filas.map((f) => (
         <View
           key={f.clave}
-          style={{ flex: 1, alignItems: 'center' }}
+          style={est.columna}
           accessible
           accessibilityLabel={meses[f.mes - 1] + ': ' + numero(f.valor, decimales) + ' ' + unidad}
         >
-          <Text style={{ fontSize: tam(11), color: colores.texto, marginBottom: 4 }}>{numero(f.valor, decimales)}</Text>
+          <Text style={est.valor}>{numero(f.valor, decimales)}</Text>
           <View
             style={{
               width: '70%',
@@ -68,7 +65,7 @@ function Columnas({ filas, unidad = 'kg', decimales = 1 }) {
               borderRadius: 4,
             }}
           />
-          <Text style={{ fontSize: tam(11), color: colores.gris, marginTop: 4 }}>{meses[f.mes - 1]}</Text>
+          <Text style={est.mes}>{meses[f.mes - 1]}</Text>
         </View>
       ))}
     </View>
@@ -76,6 +73,7 @@ function Columnas({ filas, unidad = 'kg', decimales = 1 }) {
 }
 
 export default function Graficas({ datos, config, temporada }) {
+  const est = crearEstilos();
   const [tipo, setTipo] = useState('cultivo');
   const opciones = [
     { id: 'cultivo', texto: t('Kilos por cultivo') },
@@ -128,9 +126,7 @@ export default function Graficas({ datos, config, temporada }) {
   }
   return (
     <View style={[estilos.tarjeta, { paddingBottom: 18 }]}>
-      <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto, marginBottom: 10 }}>
-        {t('Gráficas')}
-      </Text>
+      <Text style={est.titulo}>{t('Gráficas')}</Text>
       <Chips opciones={opciones} valor={tipo} onCambiar={setTipo} abajo={0} />
       {vacio ? (
         <Text style={[estilos.tarjetaTexto, { marginTop: 12 }]}>{t('Sin datos para esta gráfica.')}</Text>
@@ -140,4 +136,17 @@ export default function Graficas({ datos, config, temporada }) {
       {!vacio && pie ? <Text style={[estilos.tarjetaTexto, { marginTop: 12 }]}>{pie}</Text> : null}
     </View>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    separado: { marginTop: 12 },
+    nombre: { flex: 1, fontSize: tam(13), color: colores.texto },
+    barraFondo: { height: 10, backgroundColor: colores.verdeClaro, borderRadius: 5 },
+    columnas: { flexDirection: 'row', alignItems: 'flex-end', height: 150, marginTop: 14, gap: 6 },
+    columna: { flex: 1, alignItems: 'center' },
+    valor: { fontSize: tam(11), color: colores.texto, marginBottom: 4 },
+    mes: { fontSize: tam(11), color: colores.gris, marginTop: 4 },
+    titulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto, marginBottom: 10 },
+  });
 }

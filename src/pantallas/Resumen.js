@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
@@ -22,9 +22,10 @@ import { marcado } from '../web';
 import FotoPerfil from '../componentes/FotoPerfil';
 
 function Dato({ valor, texto }) {
+  const est = crearEstilos();
   return (
     <View style={[estilos.tarjeta, { flex: 1, alignItems: 'center', paddingVertical: 12, marginBottom: 0 }]}>
-      <Text style={{ fontSize: tam(24), fontWeight: '700', color: colores.verde }}>{valor}</Text>
+      <Text style={est.cifra}>{valor}</Text>
       <Text style={[estilos.tarjetaTexto, { marginTop: 4 }]}>{texto}</Text>
     </View>
   );
@@ -42,6 +43,7 @@ function Linea({ texto, valor, color, negrita }) {
 }
 
 export default function Resumen({ onPerfil, onIr }) {
+  const est = crearEstilos();
   const { datos, guardar, guardarAjustes, guardarLluvias } = useDatos();
   const guardarUbicacion = useCallback((ciudad) => guardarAjustes({ ciudad }), [guardarAjustes]);
   const { usuario, config, esAdmin } = useCuenta();
@@ -97,7 +99,7 @@ export default function Resumen({ onPerfil, onIr }) {
         onLluvias={guardarLluvias}
       />
 
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>
+      <View style={est.botones}>
         <Dato valor={datos.parcelas.length} texto={t('Parcelas')} />
         <Dato valor={siembras.length} texto={t('Siembras')} />
         <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} />
@@ -106,15 +108,13 @@ export default function Resumen({ onPerfil, onIr }) {
       <View style={[estilos.tarjeta, { marginTop: 16 }]}>
         <View style={[estilos.fila, { gap: 8, marginBottom: 4 }]}>
           <Ionicons name="calendar-outline" size={20} color={colores.verde} />
-          <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto }}>
-            {t('Calendario del huerto')}
-          </Text>
+          <Text style={est.subtitulo}>{t('Calendario del huerto')}</Text>
         </View>
         {listas.length > 0 ? (
           listas.map((s) => (
             <View key={s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
               <Ionicons name="checkmark-circle" size={18} color={colores.verde} />
-              <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
+              <Text style={est.textoFila}>
                 {s.cultivo} ({nombrePor(datos.parcelas, s.parcelaId)}) {t('lista para cosechar')}
               </Text>
             </View>
@@ -125,7 +125,7 @@ export default function Resumen({ onPerfil, onIr }) {
         {proximas.map((x) => (
           <View key={x.s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
             <Ionicons name="time-outline" size={18} color={colores.naranja} />
-            <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
+            <Text style={est.textoFila}>
               {x.s.cultivo} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'día' : 'días')}
             </Text>
           </View>
@@ -133,9 +133,7 @@ export default function Resumen({ onPerfil, onIr }) {
         <Text style={[estilos.etiqueta, { marginTop: 14 }]}>
           {t('Para sembrar en')} {t(nombreMes(mes))}
         </Text>
-        <Text style={{ color: colores.texto, fontSize: tam(14), textTransform: 'capitalize' }}>
-          {sembrarAhora.map(nombreCultivo).join(', ')}
-        </Text>
+        <Text style={est.mes}>{sembrarAhora.map(nombreCultivo).join(', ')}</Text>
       </View>
     </>
   );
@@ -148,9 +146,7 @@ export default function Resumen({ onPerfil, onIr }) {
         <View style={[estilos.tarjeta, { paddingBottom: 18 }]}>
           <View style={[estilos.fila, { gap: 8, marginBottom: 4 }]}>
             <Ionicons name="cash-outline" size={20} color={colores.verde} />
-            <Text style={{ fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 }}>
-              {t('Beneficio de la temporada')}
-            </Text>
+            <Text style={est.subtituloFila}>{t('Beneficio de la temporada')}</Text>
             <Pressable
               onPress={pdf}
               hitSlop={10}
@@ -159,7 +155,7 @@ export default function Resumen({ onPerfil, onIr }) {
               accessibilityLabel={t('Descargar PDF')}
             >
               <Ionicons name="download-outline" size={18} color={colores.verde} />
-              <Text style={{ color: colores.verde, fontSize: tam(13), fontWeight: '600' }}>PDF</Text>
+              <Text style={est.enlace}>PDF</Text>
             </Pressable>
           </View>
           {cuentas.ventas > 0 ? (
@@ -179,7 +175,7 @@ export default function Resumen({ onPerfil, onIr }) {
           {cuentas.impuestos > 0 ? (
             <Linea texto={t('Impuestos sobre las ventas')} valor={euros(-cuentas.impuestos)} color={colores.rojo} />
           ) : null}
-          <View style={{ height: 1, backgroundColor: colores.borde, marginTop: 10 }} />
+          <View style={est.separador} />
           <Linea
             texto={t('Beneficio')}
             valor={euros(cuentas.beneficio)}
@@ -187,7 +183,7 @@ export default function Resumen({ onPerfil, onIr }) {
             negrita
           />
           {cuentas.porParcela.length > 0 ? (
-            <View style={{ marginTop: 14 }}>
+            <View style={est.bloque}>
               <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Por parcela')}</Text>
               {cuentas.porParcela.map((x) => (
                 <Linea
@@ -213,10 +209,7 @@ export default function Resumen({ onPerfil, onIr }) {
   );
 
   return (
-    <ScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}
-    >
+    <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
       <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 12 }]}>
         <View>
           <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header" aria-level={1}>
@@ -234,10 +227,8 @@ export default function Resumen({ onPerfil, onIr }) {
           accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
         >
           {esAdmin ? (
-            <View
-              style={{ backgroundColor: colores.naranja, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}
-            >
-              <Text style={{ color: colores.blanco, fontSize: tam(11), fontWeight: '700' }}>ADMIN</Text>
+            <View style={est.etiquetaAdmin}>
+              <Text style={est.etiquetaAdminTexto}>ADMIN</Text>
             </View>
           ) : null}
           <FotoPerfil tamano={34} />
@@ -281,23 +272,13 @@ export default function Resumen({ onPerfil, onIr }) {
       )}
 
       {avisos.length > 0 ? (
-        <View
-          style={{
-            backgroundColor: colores.rojoClaro,
-            borderRadius: 10,
-            padding: 14,
-            marginTop: 18,
-            flexDirection: 'row',
-          }}
-        >
-          <Ionicons name="alert-circle" size={22} color={colores.rojo} style={{ marginRight: 12 }} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colores.rojo, fontWeight: '600', fontSize: tam(14), marginBottom: 6 }}>
-              {t('Toca regar')}
-            </Text>
+        <View style={est.alerta}>
+          <Ionicons name="alert-circle" size={22} color={colores.rojo} style={est.alertaIcono} />
+          <View style={est.lleno}>
+            <Text style={est.alertaTitulo}>{t('Toca regar')}</Text>
             {avisos.map((a) => (
               <View key={a.parcela.id} style={[estilos.fila, { justifyContent: 'space-between', marginTop: 6 }]}>
-                <Text style={{ color: colores.texto, fontSize: tam(14), flex: 1 }}>
+                <Text style={est.textoFila}>
                   {a.parcela.nombre} - {a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')} (
                   {t('pide agua cada')} {a.cada} {t(a.cada === 1 ? 'día' : 'días')})
                 </Text>
@@ -320,7 +301,7 @@ export default function Resumen({ onPerfil, onIr }) {
                   ]}
                 >
                   <Ionicons name="water" size={14} color={colores.verde} />
-                  <Text style={{ color: colores.verde, fontSize: tam(12), fontWeight: '600' }}>{t('Regar hoy')}</Text>
+                  <Text style={est.enlacePequeno}>{t('Regar hoy')}</Text>
                 </Pressable>
               </View>
             ))}
@@ -334,7 +315,7 @@ export default function Resumen({ onPerfil, onIr }) {
         style={[estilos.tarjeta, estilos.fila, { gap: 12, marginTop: 16, marginBottom: 0 }]}
       >
         <Ionicons name="book-outline" size={24} color={colores.verde} />
-        <View style={{ flex: 1 }}>
+        <View style={est.lleno}>
           <Text style={estilos.tarjetaTitulo}>{t('¿Empiezas en el huerto?')}</Text>
           <Text style={[estilos.tarjetaTexto, { marginTop: 2 }]}>
             {t('Guía de cultivos')}: {t('Consejos para principiantes y una ficha de cada cultivo.')}
@@ -344,9 +325,9 @@ export default function Resumen({ onPerfil, onIr }) {
       </Pressable>
 
       {escritorio ? (
-        <View style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start' }}>
-          <View style={{ flex: 1 }}>{columnaIzquierda}</View>
-          <View style={{ flex: 1, marginTop: 16 }}>{columnaDerecha}</View>
+        <View style={est.columnas}>
+          <View style={est.lleno}>{columnaIzquierda}</View>
+          <View style={est.columnaDerecha}>{columnaDerecha}</View>
         </View>
       ) : (
         <>
@@ -357,4 +338,27 @@ export default function Resumen({ onPerfil, onIr }) {
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
     </ScrollView>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    cifra: { fontSize: tam(24), fontWeight: '700', color: colores.verde },
+    botones: { flexDirection: 'row', gap: 6, marginTop: 16 },
+    subtitulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto },
+    textoFila: { color: colores.texto, fontSize: tam(14), flex: 1 },
+    mes: { color: colores.texto, fontSize: tam(14), textTransform: 'capitalize' },
+    subtituloFila: { fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 },
+    enlace: { color: colores.verde, fontSize: tam(13), fontWeight: '600' },
+    separador: { height: 1, backgroundColor: colores.borde, marginTop: 10 },
+    bloque: { marginTop: 14 },
+    lleno: { flex: 1 },
+    etiquetaAdmin: { backgroundColor: colores.naranja, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+    etiquetaAdminTexto: { color: colores.blanco, fontSize: tam(11), fontWeight: '700' },
+    alerta: { backgroundColor: colores.rojoClaro, borderRadius: 10, padding: 14, marginTop: 18, flexDirection: 'row' },
+    alertaIcono: { marginRight: 12 },
+    alertaTitulo: { color: colores.rojo, fontWeight: '600', fontSize: tam(14), marginBottom: 6 },
+    enlacePequeno: { color: colores.verde, fontSize: tam(12), fontWeight: '600' },
+    columnas: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
+    columnaDerecha: { flex: 1, marginTop: 16 },
+  });
 }

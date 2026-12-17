@@ -5,9 +5,10 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
-  useWindowDimensions,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { marcado } from '../web';
@@ -59,9 +60,10 @@ function avisar(texto) {
 }
 
 function Contador({ texto, valor, onCambiar, menos, mas }) {
+  const est = crearEstilos();
   return (
     <View style={[estilos.fila, { gap: 10, marginRight: 18, marginBottom: 8 }]}>
-      <Text style={{ fontSize: tam(15), color: colores.texto, minWidth: tam(120) }}>
+      <Text style={est.nombreFila}>
         {texto}: {valor}
       </Text>
       {[
@@ -95,13 +97,12 @@ function Contador({ texto, valor, onCambiar, menos, mas }) {
 }
 
 function Opciones({ titulo, claves, nombre, marca, onElegir }) {
+  const est = crearEstilos();
   if (!claves.length) return null;
   return (
     <>
-      <Text style={{ fontSize: tam(14), fontWeight: '700', color: colores.texto, marginTop: 10, marginBottom: 6 }}>
-        {titulo}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Text style={est.subtitulo}>{titulo}</Text>
+      <View style={est.chips}>
         {claves.map((k) => {
           const e = estiloChip(false);
           const borde = marca === 'mal' ? colores.rojo : marca === 'bien' ? colores.verde : e.caja.borderColor;
@@ -128,6 +129,7 @@ function Opciones({ titulo, claves, nombre, marca, onElegir }) {
 }
 
 export default function Plano({ onCerrar, parcelaId }) {
+  const est = crearEstilos();
   const { datos, guardar } = useDatos();
   const nombre = crearNombres();
   const parcelas = [...datos.parcelas].sort((a, b) => a.nombre.localeCompare(b.nombre));
@@ -200,7 +202,7 @@ export default function Plano({ onCerrar, parcelaId }) {
   return (
     <Modal aria-label={t('Plano del huerto')} visible animationType="none" onRequestClose={onCerrar}>
       <ScrollView
-        style={{ flex: 1, backgroundColor: colores.fondo }}
+        style={est.pantalla}
         contentContainerStyle={{
           width: '100%',
           maxWidth: 900,
@@ -218,7 +220,7 @@ export default function Plano({ onCerrar, parcelaId }) {
           style={[estilos.fila, { marginBottom: 8, alignSelf: 'flex-start', minHeight: 44 }]}
         >
           <Ionicons name="chevron-back" size={18} color={colores.verde} />
-          <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
+          <Text style={est.volverTexto}>{t('Volver')}</Text>
         </Pressable>
         <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
           {t('Plano del huerto')}
@@ -227,13 +229,13 @@ export default function Plano({ onCerrar, parcelaId }) {
           <Text style={estilos.vacio}>{t('Primero crea una parcela para dibujar su plano.')}</Text>
         ) : (
           <>
-            <Text style={{ fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 12 }}>
+            <Text style={est.explicacion}>
               {t(
                 'Elige una casilla y luego el cultivo que va ahí. Te avisamos si pones juntas plantas que se llevan mal.',
               )}
             </Text>
             {parcelas.length > 1 ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+              <View style={est.chipsSeparados}>
                 {parcelas.map((p) => {
                   const e = estiloChip(p.id === parcela.id);
                   return (
@@ -251,7 +253,7 @@ export default function Plano({ onCerrar, parcelaId }) {
                 })}
               </View>
             ) : null}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 6 }}>
+            <View style={est.filaLeyenda}>
               <Contador
                 texto={t('Filas')}
                 valor={plano.filas}
@@ -268,16 +270,13 @@ export default function Plano({ onCerrar, parcelaId }) {
               />
             </View>
             {Platform.OS === 'web' ? (
-              <Text style={{ fontSize: tam(12), color: colores.gris, marginBottom: 8 }}>
+              <Text style={est.pista}>
                 {t('Con el teclado: flechas para moverte, Intro para elegir y Supr para vaciar.')}
               </Text>
             ) : null}
-            <View
-              accessibilityLabel={t('Plano de') + ' ' + parcela.nombre}
-              style={{ alignSelf: 'center', marginBottom: 14 }}
-            >
+            <View accessibilityLabel={t('Plano de') + ' ' + parcela.nombre} style={est.cuadricula}>
               {Array.from({ length: plano.filas }, (_, f) => (
-                <View key={f} style={{ flexDirection: 'row' }}>
+                <View key={f} style={est.fila}>
                   {Array.from({ length: plano.columnas }, (_, c) => {
                     const i = f * plano.columnas + c;
                     const cultivo = plano.celdas[i];
@@ -312,15 +311,7 @@ export default function Plano({ onCerrar, parcelaId }) {
                           <>
                             <IconoCultivo cultivo={cultivo} tamano={Math.min(40, Math.max(18, lado * 0.55))} />
                             {conNombre ? (
-                              <Text
-                                numberOfLines={1}
-                                style={{
-                                  fontSize: tam(11),
-                                  color: colores.texto,
-                                  marginTop: 2,
-                                  textTransform: 'capitalize',
-                                }}
-                              >
+                              <Text numberOfLines={1} style={est.textoCelda}>
                                 {nombre(cultivo)}
                               </Text>
                             ) : null}
@@ -329,7 +320,7 @@ export default function Plano({ onCerrar, parcelaId }) {
                           <Ionicons name="add" size={Math.min(24, lado * 0.4)} color={colores.gris} />
                         )}
                         {mal ? (
-                          <View style={{ position: 'absolute', top: 2, right: 2 }}>
+                          <View style={est.marcaCelda}>
                             <Ionicons name="warning" size={14} color={colores.rojo} />
                           </View>
                         ) : null}
@@ -347,7 +338,7 @@ export default function Plano({ onCerrar, parcelaId }) {
                   style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.rojoClaro }]}
                 >
                   <Ionicons name="warning" size={22} color={colores.rojo} />
-                  <Text style={{ flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) }}>
+                  <Text style={est.textoAviso}>
                     {mayuscula(lista(p.cultivos.map(nombre))) +
                       ' ' +
                       t('están juntos y se llevan mal. Sepáralos al menos una casilla.')}
@@ -357,7 +348,7 @@ export default function Plano({ onCerrar, parcelaId }) {
               {parejasBuenas.length ? (
                 <View style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verdeClaro }]}>
                   <Ionicons name="heart" size={22} color={colores.verde} />
-                  <Text style={{ flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) }}>
+                  <Text style={est.textoAviso}>
                     {t('Buenas parejas en tu plano:') +
                       ' ' +
                       parejasBuenas.map((p) => lista(p.cultivos.map(nombre))).join('; ') +
@@ -366,9 +357,7 @@ export default function Plano({ onCerrar, parcelaId }) {
                 </View>
               ) : null}
               {ocupadas > 1 && !parejasMalas.length ? (
-                <Text style={{ fontSize: tam(14), color: colores.verde, marginBottom: 10 }}>
-                  {t('Todo bien: no hay plantas juntas que se lleven mal.')}
-                </Text>
+                <Text style={est.textoBien}>{t('Todo bien: no hay plantas juntas que se lleven mal.')}</Text>
               ) : null}
             </View>
 
@@ -384,9 +373,7 @@ export default function Plano({ onCerrar, parcelaId }) {
                   style={[estilos.fila, { gap: 6, marginTop: 8, minHeight: 44, alignSelf: 'flex-start' }]}
                 >
                   <Ionicons name="trash-outline" size={18} color={colores.rojo} />
-                  <Text style={{ color: colores.rojo, fontSize: tam(14), fontWeight: '600' }}>
-                    {t('Vaciar casilla')}
-                  </Text>
+                  <Text style={est.textoMal}>{t('Vaciar casilla')}</Text>
                 </Pressable>
               ) : null}
               <Opciones
@@ -415,4 +402,25 @@ export default function Plano({ onCerrar, parcelaId }) {
       </ScrollView>
     </Modal>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    nombreFila: { fontSize: tam(15), color: colores.texto, minWidth: tam(120) },
+    subtitulo: { fontSize: tam(14), fontWeight: '700', color: colores.texto, marginTop: 10, marginBottom: 6 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    pantalla: { flex: 1, backgroundColor: colores.fondo },
+    volverTexto: { color: colores.verde, fontSize: tam(14) },
+    explicacion: { fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 12 },
+    chipsSeparados: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
+    filaLeyenda: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 6 },
+    pista: { fontSize: tam(12), color: colores.gris, marginBottom: 8 },
+    cuadricula: { alignSelf: 'center', marginBottom: 14 },
+    fila: { flexDirection: 'row' },
+    textoCelda: { fontSize: tam(11), color: colores.texto, marginTop: 2, textTransform: 'capitalize' },
+    marcaCelda: { position: 'absolute', top: 2, right: 2 },
+    textoAviso: { flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) },
+    textoBien: { fontSize: tam(14), color: colores.verde, marginBottom: 10 },
+    textoMal: { color: colores.rojo, fontSize: tam(14), fontWeight: '600' },
+  });
 }

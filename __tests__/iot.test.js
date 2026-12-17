@@ -84,8 +84,8 @@ test('sin conectar deja elegir el modo demostracion', async () => {
 test('manda las credenciales de Tuya al conectar', async () => {
   const iot = iotFalso({ modo: null, tuyaDisponible: true, lecturas: {} });
   await pintar(iot);
-  await fireEvent.changeText(screen.getByLabelText('Access ID'), 'abc123456');
-  await fireEvent.changeText(screen.getByLabelText('Access Secret'), 'secreto99');
+  await fireEvent.changeText(screen.getByLabelText('ID de acceso (Access ID)'), 'abc123456');
+  await fireEvent.changeText(screen.getByLabelText('Clave secreta (Access Secret)'), 'secreto99');
   await fireEvent.press(screen.getByText('Conectar con Tuya'));
   expect(iot.conectar).toHaveBeenCalledWith({
     modo: 'tuya',

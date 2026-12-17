@@ -5,6 +5,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   View,
@@ -40,6 +41,7 @@ function Campo({ etiqueta, valor, onCambio, secreto, ejemplo, onEnviar }) {
 }
 
 export default function Login({ conGoogle = hayGoogle() }) {
+  const est = crearEstilos();
   const { entrar, registrar, entrarConGoogle } = useCuenta();
   const [modo, setModo] = useState('entrar');
   const [nombre, setNombre] = useState('');
@@ -91,7 +93,7 @@ export default function Login({ conGoogle = hayGoogle() }) {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={est.lleno} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
@@ -102,18 +104,8 @@ export default function Login({ conGoogle = hayGoogle() }) {
           alignSelf: 'center',
         }}
       >
-        <View style={{ alignItems: 'center', marginBottom: 24 }}>
-          <View
-            style={{
-              width: 88,
-              height: 88,
-              borderRadius: 30,
-              backgroundColor: colores.heroFondo,
-              alignItems: 'center',
-              justifyContent: 'center',
-              transform: [{ rotate: '-6deg' }],
-            }}
-          >
+        <View style={est.cabecera}>
+          <View style={est.logo}>
             <Ionicons name="leaf" size={46} color={colores.verdeSuave} />
           </View>
           <Text
@@ -156,7 +148,7 @@ export default function Login({ conGoogle = hayGoogle() }) {
         ) : null}
 
         {error ? (
-          <Text accessibilityRole="alert" style={{ color: colores.rojo, marginTop: 14 }}>
+          <Text accessibilityRole="alert" style={est.error}>
             {t(error)}
           </Text>
         ) : null}
@@ -176,9 +168,9 @@ export default function Login({ conGoogle = hayGoogle() }) {
         {conGoogle && entrarConGoogle ? (
           <View>
             <View style={[estilos.fila, { gap: 10, marginTop: 18 }]}>
-              <View style={{ flex: 1, height: 1, backgroundColor: colores.borde }} />
-              <Text style={{ color: colores.gris, fontSize: tam(13) }}>{t('o')}</Text>
-              <View style={{ flex: 1, height: 1, backgroundColor: colores.borde }} />
+              <View style={est.linea} />
+              <Text style={est.oTexto}>{t('o')}</Text>
+              <View style={est.linea} />
             </View>
             <Pressable
               accessibilityRole="button"
@@ -191,24 +183,39 @@ export default function Login({ conGoogle = hayGoogle() }) {
             </Pressable>
           </View>
         ) : null}
-        <Pressable
-          accessibilityRole="button"
-          style={{ marginTop: 18, alignItems: 'center', padding: 6 }}
-          onPress={cambiarModo}
-        >
-          <Text style={{ color: colores.verde, fontWeight: '600' }}>
+        <Pressable accessibilityRole="button" style={est.enlace} onPress={cambiarModo}>
+          <Text style={est.enlaceTexto}>
             {t(modo === 'entrar' ? 'No tengo cuenta, quiero registrarme' : 'Ya tengo cuenta, quiero entrar')}
           </Text>
         </Pressable>
-        <Pressable
-          style={{ marginTop: 8, alignItems: 'center', padding: 6 }}
-          onPress={() => setVerLegal(true)}
-          accessibilityRole="link"
-        >
-          <Text style={{ color: colores.gris, textDecorationLine: 'underline' }}>{t('Privacidad y aviso legal')}</Text>
+        <Pressable style={est.enlaceLegal} onPress={() => setVerLegal(true)} accessibilityRole="link">
+          <Text style={est.enlaceLegalTexto}>{t('Privacidad y aviso legal')}</Text>
         </Pressable>
         {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    lleno: { flex: 1 },
+    cabecera: { alignItems: 'center', marginBottom: 24 },
+    logo: {
+      width: 88,
+      height: 88,
+      borderRadius: 30,
+      backgroundColor: colores.heroFondo,
+      alignItems: 'center',
+      justifyContent: 'center',
+      transform: [{ rotate: '-6deg' }],
+    },
+    error: { color: colores.rojo, marginTop: 14 },
+    linea: { flex: 1, height: 1, backgroundColor: colores.borde },
+    oTexto: { color: colores.gris, fontSize: tam(13) },
+    enlace: { marginTop: 18, alignItems: 'center', padding: 6 },
+    enlaceTexto: { color: colores.verde, fontWeight: '600' },
+    enlaceLegal: { marginTop: 8, alignItems: 'center', padding: 6 },
+    enlaceLegalTexto: { color: colores.gris, textDecorationLine: 'underline' },
+  });
 }

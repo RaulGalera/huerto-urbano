@@ -108,16 +108,16 @@ function Conectar({ iot }) {
             valor={region}
             onCambiar={setRegion}
           />
-          <Text style={estilos.etiqueta}>Access ID</Text>
+          <Text style={estilos.etiqueta}>{t('ID de acceso (Access ID)')}</Text>
           <TextInput
             style={estilos.input}
             value={accessId}
             onChangeText={setAccessId}
             autoCapitalize="none"
             autoCorrect={false}
-            accessibilityLabel="Access ID"
+            accessibilityLabel={t('ID de acceso (Access ID)')}
           />
-          <Text style={estilos.etiqueta}>Access Secret</Text>
+          <Text style={estilos.etiqueta}>{t('Clave secreta (Access Secret)')}</Text>
           <TextInput
             style={estilos.input}
             value={secreto}
@@ -125,7 +125,7 @@ function Conectar({ iot }) {
             autoCapitalize="none"
             autoCorrect={false}
             secureTextEntry
-            accessibilityLabel="Access Secret"
+            accessibilityLabel={t('Clave secreta (Access Secret)')}
           />
         </>
       ) : (
