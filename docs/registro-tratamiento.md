@@ -70,7 +70,7 @@ Cuánto tiempo: 90 días, se borran solos (RetentionInDays: 90 en backend/templa
 
 ## Encargados y destinatarios
 
-Amazon Web Services (Cognito, API Gateway, Lambda, DynamoDB y CloudWatch) es el encargado del tratamiento. Si la persona elige entrar con Google, Google LLC interviene como responsable independiente de su propio inicio de sesión. Su contrato de encargado (DPA) va incluido en las condiciones de AWS. Open-Meteo solo recibe coordenadas o el nombre de una ciudad, sin datos de la cuenta. Las alarmas de la API llegan al responsable por Telegram y solo llevan el nombre de la alarma, su estado y la hora, sin datos de usuarios. No se ceden datos a nadie más, no hay publicidad, ni analítica, ni IA.
+Amazon Web Services (Cognito, API Gateway, Lambda, DynamoDB y CloudWatch) es el encargado del tratamiento. Si la persona elige entrar con Google, Google LLC interviene como responsable independiente de su propio inicio de sesión. Su contrato de encargado (DPA) va incluido en las condiciones de AWS. Open-Meteo solo recibe coordenadas o el nombre de una ciudad, sin datos de la cuenta. Si el usuario conecta sensores o válvulas, Tuya Cloud recibe el id de sus dispositivos y las órdenes de riego; las claves de Tuya se guardan cifradas. Las alarmas de la API llegan al responsable por Telegram y solo llevan el nombre de la alarma, su estado y la hora, sin datos de usuarios. No se ceden datos a nadie más, no hay publicidad, ni analítica, ni IA.
 
 ## Transferencias internacionales
 
