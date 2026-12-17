@@ -85,8 +85,16 @@ export function textoSiembra(s, parcelas) {
   return s.cultivo + ' - ' + nombrePor(parcelas, s.parcelaId);
 }
 
+export function enTemporada(fecha, temporada) {
+  return Boolean(fecha) && fecha >= temporada.inicio && (!temporada.fin || fecha <= temporada.fin);
+}
+
+export function finDe(temporada, hoy = fechaLocal()) {
+  return temporada.fin || (hoy > temporada.inicio ? hoy : temporada.inicio);
+}
+
 export function temporadaActual(temporadas, hoy) {
-  return temporadas.find((x) => x.inicio <= hoy && hoy <= x.fin);
+  return temporadas.find((x) => enTemporada(hoy, x));
 }
 
 export function diasDelMes(anio, mes) {

@@ -1,5 +1,6 @@
 import { precioDe } from './precios';
 import { litrosDe } from './riego';
+import { enTemporada, finDe } from './util';
 
 function num(v) {
   const n = Number(String(v === undefined || v === null ? '' : v).replace(',', '.'));
@@ -7,9 +8,8 @@ function num(v) {
 }
 
 function diasDe(temporada) {
-  if (!temporada.fin) return 0;
   return (
-    Math.round((new Date(temporada.fin + 'T00:00:00Z') - new Date(temporada.inicio + 'T00:00:00Z')) / 86400000) + 1
+    Math.round((new Date(finDe(temporada) + 'T00:00:00Z') - new Date(temporada.inicio + 'T00:00:00Z')) / 86400000) + 1
   );
 }
 
@@ -19,10 +19,7 @@ export function gastosEnTemporada(parcela, temporada) {
   const cada = parcela.gastosCada || 'temporada';
   if (cada === 'mes') return (importe * diasDe(temporada) * 12) / 365;
   if (cada === 'anio') return (importe * diasDe(temporada)) / 365;
-  if (cada === 'unico')
-    return parcela.gastosFecha && parcela.gastosFecha >= temporada.inicio && parcela.gastosFecha <= temporada.fin
-      ? importe
-      : 0;
+  if (cada === 'unico') return enTemporada(parcela.gastosFecha, temporada) ? importe : 0;
   return importe;
 }
 
@@ -43,7 +40,7 @@ export function calcularBeneficio(datos, config, temporada) {
   if (!temporada) return vacio;
 
   const siembras = datos.siembras.filter((s) => s.temporadaId === temporada.id);
-  const riegos = datos.riegos.filter((r) => r.fecha >= temporada.inicio && r.fecha <= temporada.fin);
+  const riegos = datos.riegos.filter((r) => enTemporada(r.fecha, temporada));
   const parcelasUsadas = new Set(siembras.map((s) => s.parcelaId));
   riegos.forEach((r) => parcelasUsadas.add(r.parcelaId));
   const sinPrecio = new Set();

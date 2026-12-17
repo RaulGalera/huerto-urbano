@@ -242,3 +242,11 @@ test('los textos normales con tildes y signos se siguen guardando', async () => 
   assert.equal(r.datos.notas, notas);
   assert.equal((await pedir('PATCH', '/yo', { nombre: "José O'Neill" })).estado, 200);
 });
+
+test('una temporada no puede acabar antes de empezar', async () => {
+  const { pedir } = crearEntorno();
+  const mala = await pedir('POST', '/temporadas', { nombre: 'T', inicio: '2026-05-01', fin: '2026-04-01' });
+  assert.equal(mala.estado, 400);
+  const abierta = await pedir('POST', '/temporadas', { nombre: 'T', inicio: '2026-05-01' });
+  assert.equal(abierta.estado, 201);
+});

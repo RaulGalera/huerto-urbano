@@ -1,5 +1,6 @@
 import { calcularBeneficio } from './calculos';
 import { litrosDe } from './riego';
+import { enTemporada as dentro } from './util';
 
 export const MESES_CORTOS = {
   es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
@@ -7,7 +8,7 @@ export const MESES_CORTOS = {
 };
 
 function enTemporada(fecha, temporada) {
-  return !temporada || (fecha >= temporada.inicio && fecha <= temporada.fin);
+  return !temporada || dentro(fecha, temporada);
 }
 
 export function kilosPorCultivo(datos, temporada) {

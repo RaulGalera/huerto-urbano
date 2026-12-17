@@ -1,7 +1,7 @@
 import ListaEditable from '../componentes/ListaEditable';
 import { hoy, useDatos } from '../datos';
 import { colores } from '../estilos';
-import { nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
+import { enTemporada, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { t } from '../idioma';
 import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, sumaLitros } from '../riego';
 
@@ -23,7 +23,7 @@ export default function Riegos({ abrirNuevo }) {
       defecto: actual ? actual.id : 'todas',
       aplica: (r, id) => {
         const x = temporadas.find((y) => y.id === id);
-        return r.fecha >= x.inicio && r.fecha <= x.fin;
+        return enTemporada(r.fecha, x);
       },
     },
     {
