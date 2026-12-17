@@ -4,10 +4,10 @@ import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, fuentes, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { useCuenta } from '../cuenta';
-import { sinRegar } from '../avisos';
+import { sinRegar, textoSiembra } from '../avisos';
 import { tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
-import { estadoSiembra } from '../cultivos';
+import { estadoSiembra, recordatorioSiembra } from '../cultivos';
 import { fechaLarga, nombrePor, temporadaActual } from '../util';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
@@ -99,6 +99,7 @@ export default function Inicio({ onPerfil, onIr }) {
     .sort((a, b) => (a.e ? a.e.faltan : 999) - (b.e ? b.e.faltan : 999))
     .slice(0, 4);
   const regables = datos.parcelas.filter((p) => !tieneGoteoAuto(p));
+  const temporada = datos.parcelas.length ? recordatorioSiembra(datos, dia) : [];
 
   function apuntarRiego(parcela) {
     guardar('riegos', { parcelaId: parcela.id, fecha: dia, litros: '', metodo: 'Manguera' });
@@ -219,6 +220,20 @@ export default function Inicio({ onPerfil, onIr }) {
         <View style={[estilos.tarjeta, estilos.fila, { gap: 10 }]}>
           <Ionicons name="happy-outline" size={28} color={colores.verde} />
           <Text style={est.avisoTexto}>{t('Tus plantas tienen agua. ¡Buen trabajo!')}</Text>
+        </View>
+      ) : null}
+
+      {temporada.length > 0 ? (
+        <View
+          style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verde + '14', borderWidth: 0 }]}
+        >
+          <Ionicons name={ICONOS.siembras} size={28} color={colores.verde} />
+          <View style={est.lleno}>
+            <Text style={est.tarjetaTitulo}>{t('Empieza la época de sembrar')}</Text>
+            <Text style={[est.tarjetaTexto, { marginTop: 2 }]}>
+              {t('Ya puedes sembrar')}: {textoSiembra(temporada)}.
+            </Text>
+          </View>
         </View>
       ) : null}
 

@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Añadido
+
+- Recordatorio de siembra: el inicio dice qué cultivos empiezan su época de siembra este mes, según el calendario de la guía, y quita los que ya has sembrado. Con los avisos activados llega una notificación el día 1 de cada mes.
+
 ## [1.9.0] - 2026-12-17
 
 ### Añadido

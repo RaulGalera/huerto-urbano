@@ -11,7 +11,15 @@ jest.mock('expo-notifications', () => ({
 }));
 
 import * as N from 'expo-notifications';
-import { planAvisos, programarAvisos, sinRegar, textoAviso, ultimaAgua } from '../src/avisos';
+import {
+  planAvisos,
+  planSiembra,
+  programarAvisos,
+  sinRegar,
+  textoAviso,
+  textoSiembra,
+  ultimaAgua,
+} from '../src/avisos';
 import { fechaLocal } from '../src/util';
 
 const datos = {
@@ -72,11 +80,35 @@ test('planAvisos incluye hoy si aun no son las 9', () => {
 });
 
 test('programarAvisos cancela los anteriores y programa los nuevos', async () => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 17, 10, 0, 0), doNotFake: ['nextTick', 'setImmediate'] });
   const total = await programarAvisos(datos, true);
+  jest.useRealTimers();
   expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(1);
   expect(N.cancelScheduledNotificationAsync).toHaveBeenCalledWith('riego-viejo');
-  expect(total).toBe(7);
-  expect(N.scheduleNotificationAsync).toHaveBeenCalledTimes(7);
+  expect(total).toBe(8);
+  expect(N.scheduleNotificationAsync).toHaveBeenCalledTimes(8);
+  expect(N.scheduleNotificationAsync).toHaveBeenLastCalledWith(
+    expect.objectContaining({ identifier: 'siembra-2027-01' }),
+  );
+});
+
+test('planSiembra avisa el dia 1 a las 9 de los cultivos que empiezan', () => {
+  const plan = planSiembra({ siembras: [] }, new Date(2026, 0, 20, 12, 0, 0));
+  expect(plan).toHaveLength(1);
+  expect(plan[0].id).toBe('siembra-2026-02');
+  expect(plan[0].fecha).toEqual(new Date(2026, 1, 1, 9, 0, 0));
+  expect(plan[0].titulo).toBe('Empieza la época de sembrar');
+  expect(plan[0].cuerpo).toBe('Ya puedes sembrar: acelga, espinaca, patata y 4 más.');
+});
+
+test('planSiembra incluye el dia 1 de este mes si aun no son las 9 y salta meses sin cultivos nuevos', () => {
+  expect(planSiembra({ siembras: [] }, new Date(2026, 3, 1, 8, 0, 0)).map((p) => p.id)).toEqual(['siembra-2026-04']);
+  expect(planSiembra({ siembras: [] }, new Date(2026, 5, 10, 8, 0, 0))).toEqual([]);
+});
+
+test('textoSiembra pone tildes y resume si hay muchos', () => {
+  expect(textoSiembra(['calabacin', 'melon'])).toBe('calabacín, melón');
+  expect(textoSiembra(['a', 'b', 'c', 'd'])).toBe('a, b, c y 1 más');
 });
 
 test('programarAvisos desactivado solo cancela', async () => {

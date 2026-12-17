@@ -52,7 +52,9 @@ export default function TarjetaAvisos() {
             ' ' +
             HORA_AVISO +
             ':00 ' +
-            t('si una parcela lleva más días sin regar de lo que piden sus cultivos en esta época del año.')
+            t('si una parcela lleva más días sin regar de lo que piden sus cultivos en esta época del año.') +
+            ' ' +
+            t('El día 1 de cada mes también te avisamos de los cultivos que empiezan a sembrarse.')
       }
       opciones={
         web
