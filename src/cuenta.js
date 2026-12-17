@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { comprobarClave, crearClave, esAntigua } from './claves';
+import { pareceCodigo } from './seguro';
 import { VERSION_LEGAL } from './legal';
 import { actualizarPrecios, configInicial, VERSION_PRECIOS } from './precios';
 import { CuentaContext } from './contextoCuenta';
@@ -86,6 +87,7 @@ export function CuentaLocalProvider({ children }) {
   function registrar(nombre, usuario, contrasena, idioma = 'es', acepta = {}) {
     const limpio = usuario.trim();
     if (!nombre.trim() || !limpio || !contrasena) return 'Rellena todos los campos';
+    if (pareceCodigo(nombre)) return 'El nombre no puede llevar código ni símbolos como < > { }';
     if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(limpio)) return 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
     if (contrasena.length < 6) return 'La contraseña debe tener al menos 6 caracteres';
     if (usuarios.some((x) => x.usuario.toLowerCase() === limpio.toLowerCase())) return 'Ese usuario ya existe';
@@ -131,6 +133,7 @@ export function CuentaLocalProvider({ children }) {
 
   function cambiarNombre(id, nombre) {
     if (!nombre.trim()) return 'Rellena todos los campos';
+    if (pareceCodigo(nombre)) return 'El nombre no puede llevar código ni símbolos como < > { }';
     guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, nombre: nombre.trim() } : x)));
     return null;
   }

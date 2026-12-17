@@ -207,3 +207,38 @@ test('cada usuario tiene un maximo de registros', async () => {
   );
   assert.equal(luis.estado, 201);
 });
+
+test('no se puede guardar codigo en ningun texto', async () => {
+  const { pedir } = crearEntorno();
+  const malos = [
+    '<script>alert(1)</script>',
+    '<img src=x onerror=alert(1)>',
+    'javascript:alert(1)',
+    'hola onload = robar()',
+    '${process.env}',
+    '`rm -rf`',
+    '$(whoami)',
+    '=HYPERLINK("http://x")',
+    "x'; DROP TABLE usuarios; --",
+    "' or 1=1",
+    'linea\u0000nula',
+  ];
+  for (const m of malos) {
+    assert.equal((await pedir('PUT', '/parcelas/p1', { nombre: m })).estado, 400, m);
+    assert.equal((await pedir('PUT', '/parcelas/p1', { nombre: 'Bancal', notas: m })).estado, 400, m);
+    assert.equal((await pedir('PATCH', '/yo', { nombre: m })).estado, 400, m);
+  }
+  const plano = { filas: 1, columnas: 1, celdas: ['<b>'] };
+  assert.equal((await pedir('PUT', '/parcelas/p1', { nombre: 'Bancal', plano })).estado, 400);
+  falla(() => validarAjustes({ ciudad: { nombre: '<svg onload=x>' } }), 400);
+  falla(() => validarConfig({ precios: { '<b>': 1 } }), 400);
+});
+
+test('los textos normales con tildes y signos se siguen guardando', async () => {
+  const { pedir } = crearEntorno();
+  const notas = 'Regué 5 L (más o menos); ¿mañana? ¡Sí! Tomate cherry 50% + abono, 1-2 días. Ana & Luis: "ok"';
+  const r = await pedir('PUT', '/parcelas/p1', { nombre: 'Bancal Ñandú', notas });
+  assert.equal(r.estado, 200);
+  assert.equal(r.datos.notas, notas);
+  assert.equal((await pedir('PATCH', '/yo', { nombre: "José O'Neill" })).estado, 200);
+});

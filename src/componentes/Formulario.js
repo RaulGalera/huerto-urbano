@@ -7,6 +7,7 @@ import SelectorFecha from './SelectorFecha';
 import CampoFotos from './CampoFotos';
 import { t } from '../idioma';
 import { marcado } from '../web';
+import { AVISO_CODIGO, pareceCodigo } from '../seguro';
 
 function Desplegable({ opciones, valor, onCambio, etiqueta }) {
   const [abierto, setAbierto] = useState(false);
@@ -117,6 +118,10 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         return;
       }
       if (vacio) continue;
+      if (typeof v === 'string' && pareceCodigo(v)) {
+        setError(c.etiqueta + ' ' + t(AVISO_CODIGO));
+        return;
+      }
       if (c.tipo === 'numero') {
         const n = Number(String(v).replace(',', '.'));
         if (isNaN(n) || n < 0) {

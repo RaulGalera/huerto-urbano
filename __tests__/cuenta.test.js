@@ -155,6 +155,7 @@ test('las preferencias y el nombre se guardan', async () => {
   await hacer(() => c.actual.entrar('admin', 'admin123'));
   const id = c.actual.usuario.id;
   expect(await hacer(() => c.actual.cambiarNombre(id, '   '))).toBe('Rellena todos los campos');
+  expect(await hacer(() => c.actual.cambiarNombre(id, '<b>Ana</b>'))).toContain('no puede llevar código');
   await hacer(() => c.actual.cambiarNombre(id, ' Jefa '));
   await hacer(() => c.actual.cambiarTema(id, 'oscuro'));
   await hacer(() => c.actual.cambiarTexto(id, 'grande'));

@@ -5,6 +5,7 @@ import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { useDatos } from '../datos';
 import { buscarCiudad, CIUDAD_POR_DEFECTO } from '../tiempo';
+import { AVISO_CODIGO, pareceCodigo } from '../seguro';
 import { ubicacionActual } from '../ubicacion';
 import Admin from './Admin';
 import { IDIOMAS, t } from '../idioma';
@@ -63,6 +64,10 @@ export default function Perfil({ onCerrar, incrustado }) {
 
   async function buscar() {
     if (busqueda.trim().length < 2) return;
+    if (pareceCodigo(busqueda)) {
+      setAvisoCiudad(t('Ubicación del huerto') + ' ' + t(AVISO_CODIGO));
+      return;
+    }
     setAvisoCiudad(t('Buscando...'));
     try {
       const lista = await buscarCiudad(busqueda);

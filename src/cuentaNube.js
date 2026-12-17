@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
+import { pareceCodigo } from './seguro';
 import { VERSION_LEGAL } from './legal';
 import { crearNube } from './nube';
 import { pedirTokensGoogle } from './google';
@@ -34,6 +35,7 @@ export function mezclarConfig(guardada) {
 
 export function validarRegistro(nombre, usuario, contrasena, acepta) {
   if (!nombre.trim() || !usuario.trim() || !contrasena) return 'Rellena todos los campos';
+  if (pareceCodigo(nombre)) return 'El nombre no puede llevar código ni símbolos como < > { }';
   if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(usuario.trim()))
     return 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
   if (contrasena.length < 10 || !/[0-9]/.test(contrasena))
@@ -174,6 +176,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
 
   function cambiarNombre(id, nombre) {
     if (!nombre.trim()) return Promise.resolve('Rellena todos los campos');
+    if (pareceCodigo(nombre)) return Promise.resolve('El nombre no puede llevar código ni símbolos como < > { }');
     return cambiarPerfil({ nombre: nombre.trim() });
   }
 
