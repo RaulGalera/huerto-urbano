@@ -49,6 +49,16 @@ La API está en `backend/` y se monta con AWS SAM.
 - El id del chat de Telegram estaba escrito en `backend/desplegar.sh`; ahora se guarda en CloudShell como el token.
 - Se añadió la pantalla de ODS ([ods.md](ods.md)).
 
+## Revisión del 17/12/2026
+
+Se repasaron las normas de datos de usuario de Google Play, la guía 5.1.1 de App Store y la nota técnica de la AEPD sobre apps, y se completaron los textos legales (`VERSION_LEGAL` pasa a 2026-12-17, así que todos los usuarios los vuelven a aceptar al entrar):
+
+- Política de privacidad: permisos del móvil (cámara, galería, avisos y GPS) y para qué se usa cada uno, consentimiento como base legal de lo opcional, fotos sin metadatos, sensores Tuya, con quién se comparten los datos, medidas de seguridad y aviso de brechas en 72 horas, registros de errores 90 días, lista completa de derechos, plazo de respuesta de un mes, página web para borrar la cuenta y aviso de cambios.
+- Nueva sección de almacenamiento en el dispositivo y cookies: no hay cookies de terceros, solo almacenamiento técnico (art. 22.2 LSSI).
+- Aviso legal: titular, normas de las tiendas y licencias de terceros (iconos MIT, letra SIL OFL, datos de Open-Meteo CC BY 4.0).
+- Condiciones de uso: normas de contenido (solo fotos propias, nada de código ni archivos que no sean fotos), los datos son del usuario, uso prohibido y bloqueo, riego automático sin garantía, disponibilidad del servicio, baja gratuita y ley aplicable.
+- La app y la API ya rechazan archivos que no son fotos y textos con código, como dicen las condiciones.
+
 ## Fuentes
 
 - AEPD, nota técnica sobre apps móviles: https://www.aepd.es/guias/nota-tecnica-apps-moviles.pdf
@@ -57,4 +67,6 @@ La API está en `backend/` y se monta con AWS SAM.
 - AWS, DPA y RGPD: https://docs.aws.amazon.com/es_es/whitepapers/latest/navigating-gdpr-compliance/aws-data-processing-addendum-dpa.html
 - Ley 11/2023 (BOE): https://boe.es/boe/dias/2023/05/09/pdfs/BOE-A-2023-11022.pdf
 - Marco de Privacidad de Datos UE-EE. UU.: https://www.dataprivacyframework.gov/
+- Google Play, política de datos de usuario: https://support.google.com/googleplay/android-developer/answer/10144311
+- App Store, guía 5.1.1 y borrado de cuentas: https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion
 - Cognito con Google: https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-social-idp.html
