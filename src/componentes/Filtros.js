@@ -1,4 +1,4 @@
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { t } from '../idioma';
@@ -19,10 +19,11 @@ export function aplicarFiltros(items, filtros, valores) {
 }
 
 export function Pastillas({ filtros, valores, onQuitar }) {
+  const est = crearEstilos();
   const activos = filtros.filter((f) => valores[f.clave] !== 'todas');
   if (!activos.length) return null;
   return (
-    <FilaChips style={{ flexGrow: 0, marginBottom: 10 }} contentContainerStyle={{ gap: 6 }}>
+    <FilaChips style={est.filtros} contentContainerStyle={{ gap: 6 }}>
       {activos.map((f) => {
         const o = f.opciones.find((x) => x.id === valores[f.clave]);
         return (
@@ -44,7 +45,7 @@ export function Pastillas({ filtros, valores, onQuitar }) {
               },
             ]}
           >
-            <Text style={{ fontSize: tam(12), color: colores.verde, fontWeight: '600' }}>{o.texto}</Text>
+            <Text style={est.enlace}>{o.texto}</Text>
             <Ionicons name="close" size={14} color={colores.verde} />
           </Pressable>
         );
@@ -54,6 +55,7 @@ export function Pastillas({ filtros, valores, onQuitar }) {
 }
 
 export function BotonFiltros({ cuantos, onPress }) {
+  const est = crearEstilos();
   const activo = cuantos > 0;
   return (
     <Pressable
@@ -73,21 +75,8 @@ export function BotonFiltros({ cuantos, onPress }) {
     >
       <Ionicons name="options-outline" size={20} color={activo ? colores.verde : colores.texto} />
       {activo ? (
-        <View
-          style={{
-            position: 'absolute',
-            top: -5,
-            right: -5,
-            minWidth: 18,
-            height: 18,
-            borderRadius: 9,
-            backgroundColor: colores.verde,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 4,
-          }}
-        >
-          <Text style={{ color: colores.blanco, fontSize: tam(11), fontWeight: '700' }}>{cuantos}</Text>
+        <View style={est.contador}>
+          <Text style={est.contadorTexto}>{cuantos}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -95,52 +84,25 @@ export function BotonFiltros({ cuantos, onPress }) {
 }
 
 export default function PanelFiltros({ filtros, valores, total, onCambiar, onLimpiar, onCerrar }) {
+  const est = crearEstilos();
   return (
     <Modal aria-label={t('Filtros')} visible transparent animationType="slide" onRequestClose={onCerrar}>
-      <Pressable
-        accessible={false}
-        focusable={false}
-        aria-hidden
-        style={{ flex: 1, backgroundColor: colores.sombra }}
-        onPress={onCerrar}
-      />
-      <View
-        style={{
-          backgroundColor: colores.superficie,
-          borderTopLeftRadius: 18,
-          borderTopRightRadius: 18,
-          paddingHorizontal: 20,
-          paddingTop: 10,
-          paddingBottom: 24,
-          maxHeight: '80%',
-          width: '100%',
-          maxWidth: 900,
-          alignSelf: 'center',
-        }}
-      >
-        <View
-          style={{
-            width: 40,
-            height: 4,
-            borderRadius: 2,
-            backgroundColor: colores.borde,
-            alignSelf: 'center',
-            marginBottom: 14,
-          }}
-        />
+      <Pressable accessible={false} focusable={false} aria-hidden style={est.fondo} onPress={onCerrar} />
+      <View style={est.hoja}>
+        <View style={est.asa} />
         <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 4 }]}>
-          <Text style={{ fontSize: tam(18), fontWeight: '700', color: colores.texto }} accessibilityRole="header">
+          <Text style={est.titulo} accessibilityRole="header">
             {t('Filtros')}
           </Text>
           <Pressable onPress={onLimpiar} hitSlop={10} accessibilityRole="button">
-            <Text style={{ color: colores.verde, fontWeight: '600', fontSize: tam(14) }}>{t('Limpiar')}</Text>
+            <Text style={est.enlaceGrande}>{t('Limpiar')}</Text>
           </Pressable>
         </View>
-        <ScrollView style={{ flexGrow: 0 }}>
+        <ScrollView style={est.sinCrecer}>
           {filtros.map((f) => (
             <View key={f.clave}>
               <Text style={[estilos.etiqueta, { marginTop: 16, marginBottom: 8 }]}>{f.titulo}</Text>
-              <View role="radiogroup" aria-label={f.titulo} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <View role="radiogroup" aria-label={f.titulo} style={est.chips}>
                 {[{ id: 'todas', texto: t('Todas') }, ...f.opciones].map((o) => {
                   const e = estiloChip(valores[f.clave] === o.id);
                   return (
@@ -168,4 +130,49 @@ export default function PanelFiltros({ filtros, valores, total, onCambiar, onLim
       </View>
     </Modal>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    filtros: { flexGrow: 0, marginBottom: 10 },
+    enlace: { fontSize: tam(12), color: colores.verde, fontWeight: '600' },
+    contador: {
+      position: 'absolute',
+      top: -5,
+      right: -5,
+      minWidth: 18,
+      height: 18,
+      borderRadius: 9,
+      backgroundColor: colores.verde,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 4,
+    },
+    contadorTexto: { color: colores.blanco, fontSize: tam(11), fontWeight: '700' },
+    fondo: { flex: 1, backgroundColor: colores.sombra },
+    hoja: {
+      backgroundColor: colores.superficie,
+      borderTopLeftRadius: 18,
+      borderTopRightRadius: 18,
+      paddingHorizontal: 20,
+      paddingTop: 10,
+      paddingBottom: 24,
+      maxHeight: '80%',
+      width: '100%',
+      maxWidth: 900,
+      alignSelf: 'center',
+    },
+    asa: {
+      width: 40,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colores.borde,
+      alignSelf: 'center',
+      marginBottom: 14,
+    },
+    titulo: { fontSize: tam(18), fontWeight: '700', color: colores.texto },
+    enlaceGrande: { color: colores.verde, fontWeight: '600', fontSize: tam(14) },
+    sinCrecer: { flexGrow: 0 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  });
 }

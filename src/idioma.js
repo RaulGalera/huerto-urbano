@@ -748,6 +748,8 @@ const textos = {
     'Siguen en este dispositivo.': 'They are still on this device.',
     Descartar: 'Discard',
     'en curso': 'ongoing',
+    'ID de acceso (Access ID)': 'Access ID',
+    'Clave secreta (Access Secret)': 'Access Secret',
     'Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.':
       'You sign in with Google. Deleting the account deletes your Huerto Urbano data, not your Google account.',
   },

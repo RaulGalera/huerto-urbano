@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { diasDelMes, fechaLocal, leerFecha, verFecha } from '../util';
@@ -31,6 +31,7 @@ function aIso(anio, mes, dia) {
 }
 
 function Calendario({ inicial, desde, onElegir, onCerrar }) {
+  const est = crearEstilos();
   const base = inicial || desde || hoyIso();
   const [anio, setAnio] = useState(Number(base.slice(0, 4)));
   const [mes, setMes] = useState(Number(base.slice(5, 7)) - 1);
@@ -48,64 +49,43 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
 
   return (
     <Modal aria-label={t('Elegir fecha')} visible transparent animationType="fade" onRequestClose={onCerrar}>
-      <View style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 20 }}>
-        <Pressable
-          accessible={false}
-          focusable={false}
-          aria-hidden
-          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-          onPress={onCerrar}
-        />
-        <View
-          style={{
-            backgroundColor: colores.superficie,
-            borderRadius: 14,
-            padding: 16,
-            width: '100%',
-            maxWidth: 380,
-            alignSelf: 'center',
-          }}
-        >
+      <View style={est.fondo}>
+        <Pressable accessible={false} focusable={false} aria-hidden style={est.cubrir} onPress={onCerrar} />
+        <View style={est.caja}>
           <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 12 }]}>
             <Pressable
               onPress={() => mover(-1)}
               hitSlop={10}
-              style={{ padding: 4 }}
+              style={est.flecha}
               accessibilityRole="button"
               accessibilityLabel={t('Mes anterior')}
             >
               <Ionicons name="chevron-back" size={22} color={colores.verde} />
             </Pressable>
-            <Text
-              accessibilityLiveRegion="polite"
-              style={{ fontSize: tam(16), fontWeight: '700', color: colores.texto }}
-            >
+            <Text accessibilityLiveRegion="polite" style={est.mes}>
               {t(MESES[mes])} {anio}
             </Text>
             <Pressable
               onPress={() => mover(1)}
               hitSlop={10}
-              style={{ padding: 4 }}
+              style={est.flecha}
               accessibilityRole="button"
               accessibilityLabel={t('Mes siguiente')}
             >
               <Ionicons name="chevron-forward" size={22} color={colores.verde} />
             </Pressable>
           </View>
-          <View style={{ flexDirection: 'row' }}>
+          <View style={est.fila}>
             {SEMANA[idioma()].map((d, i) => (
-              <Text
-                key={i}
-                style={{ flex: 1, textAlign: 'center', fontSize: tam(12), color: colores.gris, marginBottom: 6 }}
-              >
+              <Text key={i} style={est.diaSemana}>
                 {d}
               </Text>
             ))}
           </View>
           {filas.map((fila, i) => (
-            <View key={i} style={{ flexDirection: 'row' }}>
+            <View key={i} style={est.fila}>
               {fila.map((d, j) => {
-                if (!d) return <View key={j} style={{ flex: 1, height: 40 }} />;
+                if (!d) return <View key={j} style={est.hueco} />;
                 const iso = aIso(anio, mes, d);
                 const elegido = iso === inicial;
                 const esHoy = iso === hoy;
@@ -116,7 +96,7 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
                     {...marcado(elegido)}
                     key={j}
                     onPress={() => onElegir(iso)}
-                    style={{ flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' }}
+                    style={est.celda}
                   >
                     <View
                       style={{
@@ -145,11 +125,11 @@ function Calendario({ inicial, desde, onElegir, onCerrar }) {
             </View>
           ))}
           <View style={[estilos.fila, { justifyContent: 'space-between', marginTop: 12 }]}>
-            <Pressable accessibilityRole="button" onPress={() => onElegir(hoy)} style={{ padding: 8 }}>
-              <Text style={{ color: colores.verde, fontWeight: '600' }}>{t('Hoy')}</Text>
+            <Pressable accessibilityRole="button" onPress={() => onElegir(hoy)} style={est.boton}>
+              <Text style={est.botonHoy}>{t('Hoy')}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={onCerrar} style={{ padding: 8 }}>
-              <Text style={{ color: colores.gris, fontWeight: '600' }}>{t('Cerrar')}</Text>
+            <Pressable accessibilityRole="button" onPress={onCerrar} style={est.boton}>
+              <Text style={est.botonCerrar}>{t('Cerrar')}</Text>
             </Pressable>
           </View>
         </View>
@@ -187,4 +167,28 @@ export default function SelectorFecha({ valor, onCambio, desde, etiqueta }) {
       ) : null}
     </View>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    fondo: { flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 20 },
+    cubrir: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+    caja: {
+      backgroundColor: colores.superficie,
+      borderRadius: 14,
+      padding: 16,
+      width: '100%',
+      maxWidth: 380,
+      alignSelf: 'center',
+    },
+    flecha: { padding: 4 },
+    mes: { fontSize: tam(16), fontWeight: '700', color: colores.texto },
+    fila: { flexDirection: 'row' },
+    diaSemana: { flex: 1, textAlign: 'center', fontSize: tam(12), color: colores.gris, marginBottom: 6 },
+    hueco: { flex: 1, height: 40 },
+    celda: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' },
+    boton: { padding: 8 },
+    botonHoy: { color: colores.verde, fontWeight: '600' },
+    botonCerrar: { color: colores.gris, fontWeight: '600' },
+  });
 }

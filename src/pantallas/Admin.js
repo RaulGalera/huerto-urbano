@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Alert, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
@@ -61,6 +61,7 @@ function aNumero(texto) {
 }
 
 export default function Admin() {
+  const est = crearEstilos();
   const { usuarios, usuario, config, guardarConfig, cambiarRol, borrarUsuario, nube } = useCuenta();
   const { datos, reemplazar } = useDatos();
   const [precios, setPrecios] = useState(() =>
@@ -147,7 +148,7 @@ export default function Admin() {
   }
 
   return (
-    <View style={{ marginTop: 6 }}>
+    <View style={est.separado}>
       <View style={[estilos.fila, { gap: 8, marginBottom: 12, marginTop: 6 }]}>
         <Ionicons name="construct" size={22} color={colores.naranja} />
         <Text style={[estilos.titulo, { marginBottom: 0, fontSize: tam(20) }]} accessibilityRole="header">
@@ -193,10 +194,10 @@ export default function Admin() {
           .sort((a, b) => a.cultivo.localeCompare(b.cultivo))
           .map((p) => (
             <View key={p.cultivo} style={[estilos.fila, { gap: 8, marginTop: 6 }]}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ textTransform: 'capitalize', color: colores.texto }}>{nombreCultivo(p.cultivo)}</Text>
+              <View style={est.lleno}>
+                <Text style={est.cultivo}>{nombreCultivo(p.cultivo)}</Text>
                 {textoOrigen(p.cultivo, p.precio) ? (
-                  <Text style={{ fontSize: tam(12), color: colores.gris }}>{textoOrigen(p.cultivo, p.precio)}</Text>
+                  <Text style={est.detalle}>{textoOrigen(p.cultivo, p.precio)}</Text>
                 ) : null}
               </View>
               <TextInput
@@ -266,16 +267,16 @@ export default function Admin() {
         <Pressable accessibilityRole="button" style={[estilos.boton, { marginTop: 16 }]} onPress={guardarPrecios}>
           <Text style={estilos.botonTexto}>{t('Guardar precios')}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={{ alignItems: 'center', marginTop: 12 }} onPress={restaurar}>
-          <Text style={{ color: colores.gris }}>{t('Restaurar precios por defecto')}</Text>
+        <Pressable accessibilityRole="button" style={est.vacio} onPress={restaurar}>
+          <Text style={est.vacioTexto}>{t('Restaurar precios por defecto')}</Text>
         </Pressable>
       </Seccion>
 
       <Seccion icono="people" titulo={t('Usuarios')} aviso={aviso('usuarios')}>
         {usuarios.map((u, i) => (
           <View key={u.id} style={[estilos.fila, { gap: 8, marginTop: 10 }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colores.texto, fontWeight: '600' }}>
+            <View style={est.lleno}>
+              <Text style={est.nombre}>
                 {u.nombre} {u.id === usuario.id ? t('(tú)') : ''}
               </Text>
               <Text style={estilos.tarjetaTexto}>
@@ -286,21 +287,13 @@ export default function Admin() {
             {u.rol === 'admin' && admins === 1 ? null : (
               <Pressable
                 accessibilityRole="button"
-                style={{
-                  borderWidth: 1,
-                  borderColor: colores.borde,
-                  borderRadius: 14,
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                }}
+                style={est.chip}
                 onPress={async () => {
                   const error = await cambiarRol(u.id, u.rol === 'admin' ? 'usuario' : 'admin');
                   avisar('usuarios', t(error || 'Rol cambiado'), !!error);
                 }}
               >
-                <Text style={{ fontSize: tam(12), color: colores.texto }}>
-                  {t(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin')}
-                </Text>
+                <Text style={est.chipTexto}>{t(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin')}</Text>
               </Pressable>
             )}
             {u.id !== usuario.id ? (
@@ -357,4 +350,18 @@ export default function Admin() {
       </Seccion>
     </View>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    separado: { marginTop: 6 },
+    lleno: { flex: 1 },
+    cultivo: { textTransform: 'capitalize', color: colores.texto },
+    detalle: { fontSize: tam(12), color: colores.gris },
+    vacio: { alignItems: 'center', marginTop: 12 },
+    vacioTexto: { color: colores.gris },
+    nombre: { color: colores.texto, fontWeight: '600' },
+    chip: { borderWidth: 1, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
+    chipTexto: { fontSize: tam(12), color: colores.texto },
+  });
 }

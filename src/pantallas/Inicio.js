@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, fuentes, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
@@ -17,6 +17,7 @@ import Guia from './Guia';
 import FotoPerfil from '../componentes/FotoPerfil';
 
 function BotonGrande({ icono, texto, color, onPress }) {
+  const est = crearEstilos();
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,17 +51,18 @@ function BotonGrande({ icono, texto, color, onPress }) {
       >
         <Ionicons name={icono} size={30} color={colores.blanco} />
       </View>
-      <Text style={{ marginTop: 14, fontSize: tam(18), fontWeight: '700', color: colores.texto }}>{texto}</Text>
+      <Text style={est.botonGrandeTexto}>{texto}</Text>
     </Pressable>
   );
 }
 
 function PasoPendiente({ icono, titulo, texto, boton, onPress }) {
+  const est = crearEstilos();
   return (
     <View style={[estilos.tarjeta, { borderColor: colores.verde, borderStyle: 'dashed' }]}>
       <View style={[estilos.fila, { gap: 12 }]}>
         <Ionicons name={icono} size={28} color={colores.verde} />
-        <View style={{ flex: 1 }}>
+        <View style={est.lleno}>
           <Text style={estilos.tarjetaTitulo}>{titulo}</Text>
           <Text style={[estilos.tarjetaTexto, { fontSize: tam(14) }]}>{texto}</Text>
         </View>
@@ -80,6 +82,7 @@ function textoPlanta(e) {
 }
 
 export default function Inicio({ onPerfil, onIr }) {
+  const est = crearEstilos();
   const { datos, guardar } = useDatos();
   const { usuario, esAdmin } = useCuenta();
   const [regar, setRegar] = useState(false);
@@ -110,54 +113,17 @@ export default function Inicio({ onPerfil, onIr }) {
   }
 
   return (
-    <ScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}
-    >
-      <View
-        style={{
-          backgroundColor: colores.heroFondo,
-          borderRadius: 28,
-          padding: 20,
-          marginBottom: 16,
-          overflow: 'hidden',
-        }}
-      >
-        <View
-          style={{
-            position: 'absolute',
-            right: -40,
-            top: -50,
-            width: 180,
-            height: 180,
-            borderRadius: 90,
-            backgroundColor: colores.verdeSuave,
-            opacity: 0.18,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            right: 50,
-            bottom: -70,
-            width: 140,
-            height: 140,
-            borderRadius: 70,
-            backgroundColor: colores.miel,
-            opacity: 0.14,
-          }}
-        />
+    <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
+      <View style={est.cabecera}>
+        <View style={est.circuloGrande} />
+        <View style={est.circuloPequeno} />
         <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: tam(13), fontWeight: '600', color: colores.heroSuave }}>{fechaLarga(dia)}</Text>
-            <Text
-              style={{ fontSize: tam(30), fontFamily: fuentes.titulo, color: colores.heroTexto, marginTop: 4 }}
-              accessibilityRole="header"
-              aria-level={1}
-            >
+          <View style={est.lleno}>
+            <Text style={est.fecha}>{fechaLarga(dia)}</Text>
+            <Text style={est.saludoTitulo} accessibilityRole="header" aria-level={1}>
               {t('Mi huerto')}
             </Text>
-            <Text style={{ fontSize: tam(16), color: colores.heroSuave, marginTop: 2 }}>
+            <Text style={est.saludo}>
               {t('Hola,')} {usuario ? usuario.nombre : ''}
             </Text>
           </View>
@@ -169,49 +135,29 @@ export default function Inicio({ onPerfil, onIr }) {
             accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
           >
             {esAdmin ? (
-              <View
-                style={{ backgroundColor: colores.miel, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}
-              >
-                <Text style={{ color: '#1c2b22', fontSize: tam(11), fontWeight: '800' }}>ADMIN</Text>
+              <View style={est.etiquetaAdmin}>
+                <Text style={est.etiquetaAdminTexto}>ADMIN</Text>
               </View>
             ) : null}
-            <View style={{ borderRadius: 24, borderWidth: 2, borderColor: colores.heroSuave, padding: 1 }}>
+            <View style={est.marcoFoto}>
               <FotoPerfil tamano={40} color={colores.heroTexto} />
             </View>
           </Pressable>
         </View>
         <View style={[estilos.fila, { gap: 12, marginTop: 18 }]}>
-          <View
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 16,
-              backgroundColor: 'rgba(255,255,255,0.12)',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Image source={IMAGEN_FUEGO} accessible={false} style={{ width: 32, height: 32 }} />
+          <View style={est.rachaIcono}>
+            <Image source={IMAGEN_FUEGO} accessible={false} style={est.imagenFuego} />
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: tam(19), fontWeight: '800', color: colores.heroTexto }}>
+          <View style={est.lleno}>
+            <Text style={est.rachaTitulo}>
               {racha.dias} {t(racha.dias === 1 ? 'día seguido' : 'días seguidos')}
             </Text>
-            <Text style={{ fontSize: tam(13), color: colores.heroSuave, marginTop: 2 }}>{t(mensajeRacha(racha))}</Text>
+            <Text style={est.rachaTexto}>{t(mensajeRacha(racha))}</Text>
           </View>
         </View>
         {actual ? (
-          <View
-            style={{
-              alignSelf: 'flex-start',
-              marginTop: 14,
-              backgroundColor: 'rgba(255,255,255,0.12)',
-              borderRadius: 999,
-              paddingHorizontal: 12,
-              paddingVertical: 5,
-            }}
-          >
-            <Text style={{ fontSize: tam(12), fontWeight: '700', color: colores.heroTexto }}>
+          <View style={est.rachaMejor}>
+            <Text style={est.rachaMejorTexto}>
               {t('Temporada')}: {actual.nombre}
             </Text>
           </View>
@@ -224,7 +170,7 @@ export default function Inicio({ onPerfil, onIr }) {
           style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verdeClaro, borderWidth: 0 }]}
         >
           <Ionicons name="checkmark-circle" size={26} color={colores.verde} />
-          <Text style={{ flex: 1, fontSize: tam(16), color: colores.texto }}>{aviso}</Text>
+          <Text style={est.avisoTexto}>{aviso}</Text>
         </View>
       ) : null}
 
@@ -250,13 +196,11 @@ export default function Inicio({ onPerfil, onIr }) {
         <View style={[estilos.tarjeta, { backgroundColor: colores.agua + '1a', borderColor: colores.agua + '55' }]}>
           <View style={[estilos.fila, { gap: 10 }]}>
             <Ionicons name={ICONOS.riegos} size={28} color={colores.agua} />
-            <Text style={{ flex: 1, fontSize: tam(18), fontWeight: '700', color: colores.texto }}>
-              {t('Tus plantas tienen sed')}
-            </Text>
+            <Text style={est.tarjetaTitulo}>{t('Tus plantas tienen sed')}</Text>
           </View>
           {sedientas.slice(0, 3).map((a) => (
             <View key={a.parcela.id} style={[estilos.fila, { gap: 10, marginTop: 12 }]}>
-              <Text style={{ flex: 1, fontSize: tam(15), color: colores.texto }}>
+              <Text style={est.tarjetaTexto}>
                 {a.parcela.nombre}:{' '}
                 {a.dias === null ? t('todavía no la has regado') : a.dias + ' ' + t('días sin agua')}
               </Text>
@@ -274,14 +218,12 @@ export default function Inicio({ onPerfil, onIr }) {
       ) : datos.siembras.length > 0 ? (
         <View style={[estilos.tarjeta, estilos.fila, { gap: 10 }]}>
           <Ionicons name="happy-outline" size={28} color={colores.verde} />
-          <Text style={{ flex: 1, fontSize: tam(16), color: colores.texto }}>
-            {t('Tus plantas tienen agua. ¡Buen trabajo!')}
-          </Text>
+          <Text style={est.avisoTexto}>{t('Tus plantas tienen agua. ¡Buen trabajo!')}</Text>
         </View>
       ) : null}
 
       <Text style={[estilos.subtitulo, { marginTop: 8, marginBottom: 12 }]}>{t('¿Qué quieres hacer?')}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
+      <View style={est.rejilla}>
         <BotonGrande icono={ICONOS.riegos} texto={t('Regar')} color={colores.agua} onPress={pulsarRegar} />
         <BotonGrande
           icono={ICONOS.siembras}
@@ -312,7 +254,7 @@ export default function Inicio({ onPerfil, onIr }) {
         plantas.map(({ s, e }) => (
           <View key={s.id} style={[estilos.tarjeta, estilos.fila, { gap: 14 }]}>
             <IconoCultivo cultivo={s.cultivo} tamano={48} />
-            <View style={{ flex: 1 }}>
+            <View style={est.lleno}>
               <Text style={[estilos.tarjetaTitulo, { fontSize: tam(17) }]}>{s.cultivo}</Text>
               <Text style={[estilos.tarjetaTexto, { fontSize: tam(14), marginTop: 2 }]}>
                 {nombrePor(datos.parcelas, s.parcelaId)} - {textoPlanta(e)}
@@ -331,7 +273,7 @@ export default function Inicio({ onPerfil, onIr }) {
           animationType="fade"
           onRequestClose={() => setRegar(false)}
         >
-          <View style={{ flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 24 }}>
+          <View style={est.fondoModal}>
             <View style={[estilos.tarjeta, { width: '100%', maxWidth: 440, alignSelf: 'center', padding: 22 }]}>
               <Text style={[estilos.titulo, { fontSize: tam(22) }]} accessibilityRole="header">
                 {t('¿Qué parcela has regado?')}
@@ -353,11 +295,9 @@ export default function Inicio({ onPerfil, onIr }) {
                   setRegar(false);
                   onIr('riegos', true);
                 }}
-                style={{ paddingVertical: 12, alignItems: 'center' }}
+                style={est.opcion}
               >
-                <Text style={{ color: colores.verde, fontSize: tam(15), fontWeight: '600' }}>
-                  {t('Apuntar con más detalle')}
-                </Text>
+                <Text style={est.opcionTexto}>{t('Apuntar con más detalle')}</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -373,4 +313,71 @@ export default function Inicio({ onPerfil, onIr }) {
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
     </ScrollView>
   );
+}
+
+function crearEstilos() {
+  return StyleSheet.create({
+    botonGrandeTexto: { marginTop: 14, fontSize: tam(18), fontWeight: '700', color: colores.texto },
+    lleno: { flex: 1 },
+    cabecera: {
+      backgroundColor: colores.heroFondo,
+      borderRadius: 28,
+      padding: 20,
+      marginBottom: 16,
+      overflow: 'hidden',
+    },
+    circuloGrande: {
+      position: 'absolute',
+      right: -40,
+      top: -50,
+      width: 180,
+      height: 180,
+      borderRadius: 90,
+      backgroundColor: colores.verdeSuave,
+      opacity: 0.18,
+    },
+    circuloPequeno: {
+      position: 'absolute',
+      right: 50,
+      bottom: -70,
+      width: 140,
+      height: 140,
+      borderRadius: 70,
+      backgroundColor: colores.miel,
+      opacity: 0.14,
+    },
+    fecha: { fontSize: tam(13), fontWeight: '600', color: colores.heroSuave },
+    saludoTitulo: { fontSize: tam(30), fontFamily: fuentes.titulo, color: colores.heroTexto, marginTop: 4 },
+    saludo: { fontSize: tam(16), color: colores.heroSuave, marginTop: 2 },
+    etiquetaAdmin: { backgroundColor: colores.miel, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+    etiquetaAdminTexto: { color: '#1c2b22', fontSize: tam(11), fontWeight: '800' },
+    marcoFoto: { borderRadius: 24, borderWidth: 2, borderColor: colores.heroSuave, padding: 1 },
+    rachaIcono: {
+      width: 48,
+      height: 48,
+      borderRadius: 16,
+      backgroundColor: 'rgba(255,255,255,0.12)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    imagenFuego: { width: 32, height: 32 },
+    rachaTitulo: { fontSize: tam(19), fontWeight: '800', color: colores.heroTexto },
+    rachaTexto: { fontSize: tam(13), color: colores.heroSuave, marginTop: 2 },
+    rachaMejor: {
+      alignSelf: 'flex-start',
+      marginTop: 14,
+      backgroundColor: 'rgba(255,255,255,0.12)',
+      borderRadius: 999,
+      paddingHorizontal: 12,
+      paddingVertical: 5,
+    },
+    rachaMejorTexto: { fontSize: tam(12), fontWeight: '700', color: colores.heroTexto },
+    avisoTexto: { flex: 1, fontSize: tam(16), color: colores.texto },
+    tarjetaTitulo: { flex: 1, fontSize: tam(18), fontWeight: '700', color: colores.texto },
+    tarjetaTexto: { flex: 1, fontSize: tam(15), color: colores.texto },
+    rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
+    fondoModal: { flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 24 },
+    opcion: { paddingVertical: 12, alignItems: 'center' },
+    opcionTexto: { color: colores.verde, fontSize: tam(15), fontWeight: '600' },
+  });
 }
