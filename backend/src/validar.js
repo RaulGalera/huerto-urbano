@@ -253,10 +253,17 @@ export function validarImportacion(cuerpo) {
 }
 
 const FIRMAS = {
-  jpeg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
-  png: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
-  webp: (b) => b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP',
+  jpeg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff && b.at(-2) === 0xff && b.at(-1) === 0xd9,
+  png: (b) =>
+    b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) &&
+    b.toString('latin1', b.length - 8, b.length - 4) === 'IEND',
+  webp: (b) =>
+    b.toString('latin1', 0, 4) === 'RIFF' &&
+    b.toString('latin1', 8, 12) === 'WEBP' &&
+    b.readUInt32LE(4) + 8 === b.length,
 };
+
+const CODIGO_EN_FOTO = /<\s*(script|svg|html|iframe|object|embed|body|\?php)|<\?xml|javascript:/i;
 
 export function validarFoto(cuerpo) {
   if (!esObjeto(cuerpo) || Object.keys(cuerpo).some((k) => k !== 'datos'))
@@ -265,8 +272,9 @@ export function validarFoto(cuerpo) {
   if (typeof datos !== 'string') throw new Fallo(400, 'Falta la foto');
   if (datos.length > MAX_FOTO) throw new Fallo(413, 'La foto es demasiado grande');
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(datos);
-  if (!m) throw new Fallo(400, 'La foto tiene que ser JPEG, PNG o WebP en base64');
-  const inicio = Buffer.from(m[2].slice(0, 24), 'base64');
-  if (!FIRMAS[m[1]](inicio)) throw new Fallo(400, 'El archivo no es una imagen válida');
+  if (!m || m[2].length % 4 !== 0) throw new Fallo(400, 'La foto tiene que ser JPEG, PNG o WebP en base64');
+  const bytes = Buffer.from(m[2], 'base64');
+  if (bytes.length < 12 || !FIRMAS[m[1]](bytes)) throw new Fallo(400, 'El archivo no es una imagen válida');
+  if (CODIGO_EN_FOTO.test(bytes.toString('latin1'))) throw new Fallo(400, 'El archivo no es una imagen válida');
   return { datos };
 }

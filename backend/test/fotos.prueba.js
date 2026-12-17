@@ -3,8 +3,24 @@ import assert from 'node:assert/strict';
 import { crearEntorno } from './ayuda.js';
 
 const JPEG =
-  'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]).toString('base64');
-const PNG = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).toString('base64');
+  'data:image/jpeg;base64,' +
+  Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8, 0xff, 0xd9]).toString('base64');
+const PNG =
+  'data:image/png;base64,' +
+  Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]),
+    Buffer.from('IEND'),
+    Buffer.from([0xae, 0x42, 0x60, 0x82]),
+  ]).toString('base64');
+
+function jpegCon(texto) {
+  return (
+    'data:image/jpeg;base64,' +
+    Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from(texto), Buffer.from([0xff, 0xd9])]).toString(
+      'base64',
+    )
+  );
+}
 
 test('se sube, se lee y se borra una foto', async () => {
   const { pedir } = crearEntorno();
@@ -24,6 +40,14 @@ test('solo se aceptan imagenes de verdad y no muy grandes', async () => {
   assert.equal((await pedir('PUT', '/fotos/f1', { datos: texto })).estado, 400);
   assert.equal((await pedir('PUT', '/fotos/f1', { datos: 'data:text/html;base64,PGI+' })).estado, 400);
   assert.equal((await pedir('PUT', '/fotos/f1', { datos: JPEG, otro: 1 })).estado, 400);
+  assert.equal((await pedir('PUT', '/fotos/f1', { datos: jpegCon('<script>alert(1)</script>') })).estado, 400);
+  assert.equal((await pedir('PUT', '/fotos/f1', { datos: jpegCon('<?php system($_GET[1]); ?>') })).estado, 400);
+  assert.equal((await pedir('PUT', '/fotos/f1', { datos: jpegCon('<svg onload=alert(1)>') })).estado, 400);
+  const cortada =
+    'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]).toString('base64');
+  assert.equal((await pedir('PUT', '/fotos/f1', { datos: cortada })).estado, 400);
+  assert.equal((await pedir('PUT', '/fotos/f1', { datos: 'data:image/svg+xml;base64,PHN2Zz4=' })).estado, 400);
+  assert.equal((await pedir('PUT', '/fotos/f1', { datos: 'data:image/gif;base64,R0lGODlh' })).estado, 400);
   assert.equal((await pedir('PUT', '/fotos/f1', { datos: JPEG + 'A'.repeat(350000) })).estado, 413);
   assert.equal((await pedir('PUT', '/fotos/mal!', { datos: JPEG })).estado, 400);
   assert.equal((await pedir('POST', '/fotos/f1', { datos: JPEG })).estado, 404);

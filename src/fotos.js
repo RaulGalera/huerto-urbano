@@ -6,6 +6,9 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 export const MAX_FOTOS = 6;
 export const MAX_LADO = 1000;
 const PREFIJO = 'huerto_foto_';
+export const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+const EXTENSIONES = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'];
+export const NO_ES_FOTO = 'no-es-foto';
 const memoria = new Map();
 
 export function puedeUsarCamara() {
@@ -15,6 +18,32 @@ export function puedeUsarCamara() {
 export function tamanoNuevo(ancho, alto, max = MAX_LADO) {
   if (!ancho || !alto || Math.max(ancho, alto) <= max) return null;
   return ancho >= alto ? { width: max } : { height: max };
+}
+
+function errorNoFoto() {
+  const e = new Error('Solo se pueden subir fotos');
+  e.code = NO_ES_FOTO;
+  return e;
+}
+
+export function esFotoValida(a) {
+  if (!a || !a.uri) return false;
+  if (a.type && a.type !== 'image') return false;
+  const tipo = (a.mimeType || '').toLowerCase();
+  if (tipo && !TIPOS_FOTO.includes(tipo)) return false;
+  if (a.uri.startsWith('data:') && !TIPOS_FOTO.some((x) => a.uri.startsWith('data:' + x + ';'))) return false;
+  const nombre = (a.fileName || '').toLowerCase();
+  if (nombre && nombre.includes('.') && !EXTENSIONES.includes(nombre.split('.').pop())) return false;
+  return Boolean(a.width && a.height);
+}
+
+export function esJpegBase64(b64) {
+  return typeof b64 === 'string' && b64.startsWith('/9j/') && /^[A-Za-z0-9+/]+={0,2}$/.test(b64);
+}
+
+export function mensajeFoto(error, camara) {
+  if (error && error.code === NO_ES_FOTO) return 'Solo se pueden subir fotos (JPG, PNG, WebP o HEIC)';
+  return camara ? 'No se pudo usar la cámara. Revisa el permiso.' : 'No se pudo abrir la foto';
 }
 
 export async function elegirFoto({ camara = false, cuadrada = false } = {}) {
@@ -31,11 +60,13 @@ export async function elegirFoto({ camara = false, cuadrada = false } = {}) {
   });
   if (!r || r.canceled || !r.assets || !r.assets.length) return null;
   const a = r.assets[0];
+  if (!esFotoValida(a)) throw errorNoFoto();
   const contexto = ImageManipulator.manipulate(a.uri);
   const t = tamanoNuevo(a.width, a.height);
   if (t) contexto.resize(t);
   const imagen = await contexto.renderAsync();
   const final = await imagen.saveAsync({ compress: 0.6, format: SaveFormat.JPEG, base64: true });
+  if (!esJpegBase64(final.base64)) throw errorNoFoto();
   return 'data:image/jpeg;base64,' + final.base64;
 }
 

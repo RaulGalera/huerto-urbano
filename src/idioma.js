@@ -362,6 +362,7 @@ const textos = {
     'Hacer foto': 'Take photo',
     'No se pudo usar la cámara. Revisa el permiso.': 'Could not use the camera. Check the permission.',
     'No se pudo abrir la foto': 'Could not open the photo',
+    'Solo se pueden subir fotos (JPG, PNG, WebP o HEIC)': 'Only photos can be uploaded (JPG, PNG, WebP or HEIC)',
     'Foto de perfil guardada': 'Profile photo saved',
     'Foto de perfil quitada': 'Profile photo removed',
     'Foto de perfil de': 'Profile photo of',
