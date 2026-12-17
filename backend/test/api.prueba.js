@@ -73,6 +73,7 @@ test('valida los campos', async () => {
   assert.equal((await pedir('POST', '/parcelas', { nombre: 'A', metros: -1 })).estado, 400);
   assert.equal((await pedir('POST', '/parcelas', { nombre: 'A', metros: '3' })).estado, 400);
   assert.equal((await pedir('POST', '/parcelas', { nombre: 'A', raro: 1 })).estado, 400);
+  await pedir('POST', '/parcelas', { id: 'p1', nombre: 'A' });
   assert.equal((await pedir('POST', '/riegos', { parcelaId: 'p1', fecha: '2026-02-30' })).estado, 400);
   assert.equal((await pedir('POST', '/riegos', { parcelaId: 'p1', fecha: '2026-02-28', litros: '' })).estado, 201);
   assert.equal((await pedir('POST', '/parcelas', 'esto no es json')).estado, 400);
@@ -256,6 +257,14 @@ test('las estadisticas suman los datos de todos y son solo para el admin', async
   const admin = { sub: 'jefe', usuario: 'jefe', grupos: ['admin'] };
   await pedir('POST', '/parcelas', { id: 'p1', nombre: 'Uno' });
   await pedir('POST', '/riegos', { id: 'r1', parcelaId: 'p1', fecha: '2026-03-11', litros: 5 });
+  await pedir('POST', '/temporadas', { id: 't1', nombre: 'Primavera', inicio: '2026-03-01' });
+  await pedir('POST', '/siembras', {
+    id: 's1',
+    cultivo: 'Tomate',
+    parcelaId: 'p1',
+    temporadaId: 't1',
+    fecha: '2026-03-02',
+  });
   await pedir('POST', '/cosechas', { id: 'c1', siembraId: 's1', fecha: '2026-05-01', kilos: 2.5 });
   await pedir('POST', '/parcelas', { id: 'p2', nombre: 'Dos' }, admin);
   assert.equal((await pedir('GET', '/estadisticas')).estado, 403);
@@ -263,7 +272,7 @@ test('las estadisticas suman los datos de todos y son solo para el admin', async
   assert.deepEqual(r.datos, {
     usuarios: 2,
     parcelas: 2,
-    siembras: 0,
+    siembras: 1,
     kilos: 2.5,
     litros: 5,
     porUsuario: { ana: 1, jefe: 1 },
@@ -301,6 +310,15 @@ test('las estadisticas calculan los litros con los minutos y la parcela', async 
 
 test('los campos nuevos de cosechas y parcelas se validan', async () => {
   const { pedir } = crearEntorno();
+  await pedir('POST', '/temporadas', { id: 't1', nombre: 'Primavera', inicio: '2026-03-01' });
+  await pedir('POST', '/parcelas', { id: 'p1', nombre: 'Uno' });
+  await pedir('POST', '/siembras', {
+    id: 's1',
+    cultivo: 'Tomate',
+    parcelaId: 'p1',
+    temporadaId: 't1',
+    fecha: '2026-03-02',
+  });
   assert.equal(
     (
       await pedir('POST', '/cosechas', {
@@ -402,4 +420,24 @@ test('las plagas se guardan, se validan y se borran con su parcela', async () =>
     d.plagas.map((x) => x.id),
     ['g3'],
   );
+});
+
+test('no se pueden guardar siembras, riegos ni cosechas de cosas que no existen', async () => {
+  const { pedir } = crearEntorno();
+  const siembra = { cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-03-02' };
+  assert.equal((await pedir('PUT', '/siembras/s1', siembra)).estado, 409);
+  assert.equal((await pedir('POST', '/riegos', { parcelaId: 'p1', fecha: '2026-03-02' })).estado, 409);
+  assert.equal((await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 1 })).estado, 409);
+  await pedir('PUT', '/parcelas/p1', { nombre: 'Uno' });
+  assert.equal((await pedir('PUT', '/siembras/s1', siembra)).estado, 409);
+  await pedir('PUT', '/temporadas/t1', { nombre: 'Primavera', inicio: '2026-03-01' });
+  assert.equal((await pedir('PUT', '/siembras/s1', siembra)).estado, 200);
+  assert.equal((await pedir('POST', '/riegos', { parcelaId: 'p1', fecha: '2026-03-02' })).estado, 201);
+  assert.equal((await pedir('POST', '/cosechas', { siembraId: 's1', fecha: '2026-05-01', kilos: 1 })).estado, 201);
+  assert.equal(
+    (await pedir('POST', '/plagas', { parcelaId: 'p9', fecha: '2026-05-01', problema: 'Pulgón' })).estado,
+    409,
+  );
+  const otro = { sub: 'luis', usuario: 'luis' };
+  assert.equal((await pedir('POST', '/riegos', { parcelaId: 'p1', fecha: '2026-03-02' }, otro)).estado, 409);
 });
