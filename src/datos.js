@@ -27,7 +27,7 @@ export async function datosLocalesDe(nombreUsuario) {
   return datos ? JSON.parse(datos) : null;
 }
 
-export function crearCola({ nube, leer, guardar }) {
+export function crearCola({ nube, leer, guardar, rechazar }) {
   let cadena = Promise.resolve();
 
   async function vaciar() {
@@ -37,7 +37,8 @@ export function crearCola({ nube, leer, guardar }) {
       try {
         await nube.api(op.metodo, op.ruta, op.cuerpo);
       } catch (e) {
-        if (e.estado === 0 || e.estado === 401 || e.estado >= 500) return false;
+        if (!e.estado || e.estado === 401 || e.estado >= 500) return false;
+        if (rechazar) await rechazar(op, e);
       }
       pendientes = (await leer()).slice(1);
       await guardar(pendientes);
@@ -61,6 +62,27 @@ export function crearCola({ nube, leer, guardar }) {
       return cadena.then(() => ok);
     },
   };
+}
+
+export function rutaDe(op) {
+  const [tipo, id] = String(op.ruta || '')
+    .split('/')
+    .filter(Boolean);
+  return { tipo, id };
+}
+
+export function conRechazados(datos, rechazos) {
+  let r = datos;
+  rechazos.forEach((op) => {
+    const { tipo, id } = rutaDe(op);
+    if (op.metodo !== 'PUT' || !LISTAS.includes(tipo) || !op.cuerpo || op.cuerpo.id !== id) return;
+    const lista = r[tipo] || [];
+    const nueva = lista.some((x) => x.id === id)
+      ? lista.map((x) => (x.id === id ? op.cuerpo : x))
+      : [...lista, op.cuerpo];
+    r = { ...r, [tipo]: nueva };
+  });
+  return r;
 }
 
 export function claveDatos(usuarioId) {
@@ -98,8 +120,19 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   const nombreUsuario = cuenta && cuenta.usuario ? cuenta.usuario.usuario : '';
   const [datos, setDatos] = useState(vacio);
   const [cargado, setCargado] = useState(false);
+  const [rechazos, setRechazos] = useState([]);
   const cola = useRef(null);
   const ajustesEnviados = useRef(null);
+  const claveRechazos = 'huerto_rechazados_' + usuarioId;
+
+  async function leerRechazos() {
+    return JSON.parse((await AsyncStorage.getItem(claveRechazos)) || '[]');
+  }
+
+  async function guardarRechazos(lista) {
+    await AsyncStorage.setItem(claveRechazos, JSON.stringify(lista));
+    setRechazos(lista);
+  }
 
   if (nube && !cola.current) {
     const clave = 'huerto_pendientes_' + usuarioId;
@@ -107,6 +140,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
       nube,
       leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
       guardar: (lista) => AsyncStorage.setItem(clave, JSON.stringify(lista)),
+      rechazar: async (op, e) => guardarRechazos([...(await leerRechazos()), { ...op, motivo: e.message }]),
     });
   }
 
@@ -129,9 +163,28 @@ export function DatosProvider({ usuarioId, migrar, children }) {
         return;
       }
     }
-    const nuevos = soloDatos(remotos);
+    const nuevos = conRechazados(soloDatos(remotos), await leerRechazos());
     ajustesEnviados.current = JSON.stringify(nuevos.ajustes);
     setDatos(nuevos);
+  }
+
+  async function reintentarRechazos() {
+    const lista = await leerRechazos();
+    await guardarRechazos([]);
+    lista.forEach(({ metodo, ruta, cuerpo }) => enviar(metodo, ruta, cuerpo));
+  }
+
+  async function descartarRechazos() {
+    await guardarRechazos([]);
+    if (!nube) return;
+    try {
+      if (!(await cola.current.vaciar())) return;
+      const remotos = soloDatos(await nube.api('GET', '/yo/datos'));
+      ajustesEnviados.current = JSON.stringify(remotos.ajustes);
+      setDatos(remotos);
+    } catch (e) {
+      console.warn('No se pudieron traer los datos de la nube: ' + e.message);
+    }
   }
 
   const cargarDatos = useEffectEvent(async () => {
@@ -142,6 +195,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
         if (texto) await AsyncStorage.removeItem(CLAVE_ANTIGUA);
       }
       const locales = texto ? { ...vacio, ...JSON.parse(texto) } : null;
+      setRechazos(await leerRechazos());
       if (locales) setDatos(locales);
       if (nube) {
         ajustesEnviados.current = JSON.stringify((locales && locales.ajustes) || {});
@@ -286,6 +340,9 @@ export function DatosProvider({ usuarioId, migrar, children }) {
         subirFoto,
         quitarFoto,
         leerFoto,
+        rechazos,
+        reintentarRechazos,
+        descartarRechazos,
       }}
     >
       {children}

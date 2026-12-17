@@ -23,6 +23,7 @@ import Plagas from './src/pantallas/Plagas';
 import Inicio from './src/pantallas/Inicio';
 import Mas from './src/pantallas/Mas';
 import FotoPerfil from './src/componentes/FotoPerfil';
+import AvisoRechazos from './src/componentes/AvisoRechazos';
 import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, textoDe } from './src/modo';
 import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
@@ -96,6 +97,7 @@ function Contenido({ perfil, setPerfil }) {
           <Text style={{ color: colores.verde, fontSize: tam(16), fontWeight: '700' }}>{t('Volver a Más')}</Text>
         </Pressable>
       ) : null}
+      <AvisoRechazos />
       <Pantalla
         key={actual + abrir.vez}
         abrirNuevo={abrir.clave === actual}
