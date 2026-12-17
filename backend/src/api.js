@@ -176,6 +176,21 @@ async function comprobarHueco(almacen, pk) {
     throw new Fallo(409, 'Has llegado al máximo de ' + MAX_FILAS_USUARIO + ' registros');
 }
 
+const PADRES = {
+  siembras: { parcelaId: 'parcelas', temporadaId: 'temporadas' },
+  riegos: { parcelaId: 'parcelas' },
+  cosechas: { siembraId: 'siembras' },
+  plagas: { parcelaId: 'parcelas' },
+};
+
+async function comprobarPadres(almacen, pk, tipo, elemento) {
+  for (const [campo, padre] of Object.entries(PADRES[tipo] || {})) {
+    if (elemento[campo] === undefined) continue;
+    if (!(await almacen.leer(pk, padre + '#' + elemento[campo])))
+      throw new Fallo(409, 'No existe ' + campo.slice(0, -2) + ' con ese id');
+  }
+}
+
 async function quedaOtroAdmin(almacen, pk) {
   const perfiles = await almacen.leerPerfiles();
   return perfiles.some((p) => p.pk !== pk && p.datos.rol === 'admin');
@@ -377,6 +392,7 @@ async function atender(evento, deps) {
       else if (await almacen.leer(yo.pk, a + '#' + id)) throw new Fallo(409, 'Ya existe un elemento con ese id');
       await comprobarHueco(almacen, yo.pk);
       const elemento = { id, ...limpio };
+      await comprobarPadres(almacen, yo.pk, a, elemento);
       await almacen.escribir(yo.pk, a + '#' + id, elemento);
       return respuesta(201, elemento);
     }
@@ -386,6 +402,7 @@ async function atender(evento, deps) {
       if (datos && datos.id !== undefined && datos.id !== b)
         throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
       const elemento = { id: b, ...validarElemento(a, datos) };
+      await comprobarPadres(almacen, yo.pk, a, elemento);
       if (!(await almacen.leer(yo.pk, a + '#' + b))) await comprobarHueco(almacen, yo.pk);
       await almacen.escribir(yo.pk, a + '#' + b, elemento);
       return respuesta(200, elemento);
