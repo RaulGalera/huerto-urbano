@@ -765,6 +765,42 @@ const textos = {
     'Clave secreta (Access Secret)': 'Access Secret',
     'Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.':
       'You sign in with Google. Deleting the account deletes your Huerto Urbano data, not your Google account.',
+    'Huerto compartido': 'Shared garden',
+    'Invita a otras personas a tu huerto o únete al de alguien con un código.':
+      "Invite other people to your garden or join someone else's with a code.",
+    'Para huertos comunitarios o familiares: invita a otras personas con un código y podréis apuntar entre todos los riegos, siembras, cosechas y plagas.':
+      'For community or family gardens: invite other people with a code and you can all log watering, sowings, harvests and pests together.',
+    'Para compartir el huerto tienes que entrar con una cuenta en la nube.':
+      'To share your garden you need to sign in with a cloud account.',
+    'Invitar a mi huerto': 'Invite to my garden',
+    'Quien tenga el código verá tus parcelas y temporadas y podrá apuntar riegos, siembras, cosechas y plagas. No verá tu perfil, tus ajustes ni tus sensores. El código dura 7 días.':
+      'Anyone with the code will see your plots and seasons and can log watering, sowings, harvests and pests. They will not see your profile, settings or sensors. The code lasts 7 days.',
+    Código: 'Code',
+    'Caduca el': 'Expires on',
+    'Código nuevo': 'New code',
+    'Quitar código': 'Remove code',
+    'Crear código': 'Create code',
+    'Personas en mi huerto': 'People in my garden',
+    'Desde el': 'Since',
+    Sacar: 'Remove',
+    'Todavía no hay nadie más.': 'Nobody else yet.',
+    'Huertos en los que estoy': 'Gardens I am in',
+    'Volver a mi huerto': 'Back to my garden',
+    'Huerto de': 'Garden of',
+    'Lo estás viendo ahora': 'You are viewing it now',
+    Abrir: 'Open',
+    'No estás en el huerto de nadie.': "You are not in anyone else's garden.",
+    'Unirme a un huerto': 'Join a garden',
+    'Código que te han pasado': 'Code you were given',
+    Unirme: 'Join',
+    'El código tiene 8 letras y números, por ejemplo ABCD-2345':
+      'The code has 8 letters and numbers, for example ABCD-2345',
+    '¿Sacar a': 'Remove',
+    'de tu huerto?': 'from your garden?',
+    '¿Salir del huerto de': 'Leave the garden of',
+    'No se ha podido conectar con el servidor': 'Could not connect to the server',
+    'Estás en el huerto de': 'You are in the garden of',
+    'Solo quien comparte el huerto puede cambiar esto.': 'Only the person who shares the garden can change this.',
   },
 };
 

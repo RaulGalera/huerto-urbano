@@ -20,6 +20,7 @@ export const ICONOS = {
   plano: 'apps',
   guia: 'book',
   ods: 'earth',
+  compartir: 'people',
   cuenta: 'person-circle',
   modo: 'options',
   mas: 'ellipsis-horizontal-circle',

@@ -6,6 +6,8 @@ import { useFonts } from 'expo-font';
 import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
 import { Ionicons } from './src/componentes/Icono';
 import { DatosProvider, useDatos } from './src/datos';
+import { HuertoActivo } from './src/compartir';
+import AvisoHuerto from './src/componentes/AvisoHuerto';
 import { CuentaProvider, useCuenta } from './src/cuenta';
 import Login from './src/pantallas/Login';
 import Condiciones from './src/pantallas/Condiciones';
@@ -81,6 +83,7 @@ function Contenido({ perfil, setPerfil }) {
           <Text style={e.volverTexto}>{t('Volver a Más')}</Text>
         </Pressable>
       ) : null}
+      <AvisoHuerto />
       <AvisoRechazos />
       <Pantalla
         key={actual + abrir.vez}
@@ -227,13 +230,23 @@ function Sesion({ perfil, setPerfil }) {
     );
   }
   return (
-    <DatosProvider key={usuario.id} usuarioId={usuario.id} migrar={usuarios[0] && usuarios[0].id === usuario.id}>
-      <Contenido
-        key={(usuario.idioma || 'es') + (esModoSencillo(usuario) ? 's' : 'c')}
-        perfil={perfil}
-        setPerfil={setPerfil}
-      />
-    </DatosProvider>
+    <HuertoActivo>
+      {(huerto, elegir) => (
+        <DatosProvider
+          key={usuario.id + (huerto ? '#' + huerto.id : '')}
+          usuarioId={usuario.id}
+          huerto={huerto}
+          onSinAcceso={() => elegir(null)}
+          migrar={!huerto && usuarios[0] && usuarios[0].id === usuario.id}
+        >
+          <Contenido
+            key={(usuario.idioma || 'es') + (esModoSencillo(usuario) ? 's' : 'c')}
+            perfil={perfil}
+            setPerfil={setPerfil}
+          />
+        </DatosProvider>
+      )}
+    </HuertoActivo>
   );
 }
 

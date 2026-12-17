@@ -131,7 +131,8 @@ function Opciones({ titulo, claves, nombre, marca, onElegir }) {
 
 export default function Plano({ onCerrar, parcelaId }) {
   const est = crearEstilos();
-  const { datos, guardar } = useDatos();
+  const { datos, guardar, puedeCambiar } = useDatos();
+  const editable = !puedeCambiar || puedeCambiar('parcelas');
   const nombre = crearNombres();
   const parcelas = [...datos.parcelas].sort((a, b) => a.nombre.localeCompare(b.nombre));
   const [idParcela, setIdParcela] = useState(parcelaId || (parcelas[0] && parcelas[0].id));
@@ -146,6 +147,7 @@ export default function Plano({ onCerrar, parcelaId }) {
     parcela && temporada ? siguienteRotacion(datos, parcela.id, temporada.id, Number(hoy().slice(5, 7))) : null;
 
   function guardarPlano(nuevo) {
+    if (!editable) return;
     guardar('parcelas', { ...parcela, plano: nuevo });
   }
 
@@ -238,6 +240,9 @@ export default function Plano({ onCerrar, parcelaId }) {
                 'Elige una casilla y luego el cultivo que va ahí. Te avisamos si pones juntas plantas que se llevan mal.',
               )}
             </Text>
+            {!editable ? (
+              <Text style={est.explicacion}>{t('Solo quien comparte el huerto puede cambiar esto.')}</Text>
+            ) : null}
             {parcelas.length > 1 ? (
               <View style={est.chipsSeparados}>
                 {parcelas.map((p) => {
