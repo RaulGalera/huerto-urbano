@@ -34,6 +34,22 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
       } while (desde);
       return filas;
     },
+    async contar(pk) {
+      let total = 0;
+      let desde;
+      do {
+        const r = await enviar('Query', {
+          TableName: tabla,
+          KeyConditionExpression: 'pk = :pk',
+          ExpressionAttributeValues: { ':pk': pk },
+          Select: 'COUNT',
+          ExclusiveStartKey: desde,
+        });
+        total += r.Count || 0;
+        desde = r.LastEvaluatedKey;
+      } while (desde);
+      return total;
+    },
     async escribir(pk, sk, datos) {
       await enviar('Put', { TableName: tabla, Item: { pk, sk, datos } });
     },
@@ -50,7 +66,12 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
       const filas = [];
       let desde;
       do {
-        const r = await enviar('Scan', { TableName: tabla, ExclusiveStartKey: desde });
+        const r = await enviar('Scan', {
+          TableName: tabla,
+          FilterExpression: 'begins_with(pk, :u)',
+          ExpressionAttributeValues: { ':u': 'U#' },
+          ExclusiveStartKey: desde,
+        });
         (r.Items || []).forEach((f) => filas.push({ pk: f.pk, sk: f.sk, datos: f.datos }));
         desde = r.LastEvaluatedKey;
       } while (desde);

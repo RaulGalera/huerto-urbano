@@ -171,6 +171,11 @@ async function perfilDe(yo, almacen, ahora) {
   return perfil;
 }
 
+async function comprobarHueco(almacen, pk) {
+  if ((await almacen.contar(pk)) >= MAX_FILAS_USUARIO)
+    throw new Fallo(409, 'Has llegado al máximo de ' + MAX_FILAS_USUARIO + ' registros');
+}
+
 async function quedaOtroAdmin(almacen, pk) {
   const perfiles = await almacen.leerPerfiles();
   return perfiles.some((p) => p.pk !== pk && p.datos.rol === 'admin');
@@ -197,7 +202,7 @@ async function atenderFoto(metodo, id, yo, cuerpo, deps) {
   }
   if (metodo === 'PUT') {
     const foto = { id, ...validarFoto(cuerpo()), fecha: ahora() };
-    if (!(await almacen.leer(pk, id)) && (await almacen.leerTodo(pk)).length >= MAX_FOTOS_USUARIO)
+    if (!(await almacen.leer(pk, id)) && (await almacen.contar(pk)) >= MAX_FOTOS_USUARIO)
       throw new Fallo(409, 'Has llegado al máximo de ' + MAX_FOTOS_USUARIO + ' fotos');
     await almacen.escribir(pk, id, foto);
     return respuesta(200, { id, fecha: foto.fecha });
@@ -370,8 +375,7 @@ async function atender(evento, deps) {
       if (id !== undefined && !esId(id)) throw new Fallo(400, 'id no es un id válido');
       if (id === undefined) id = nuevoId();
       else if (await almacen.leer(yo.pk, a + '#' + id)) throw new Fallo(409, 'Ya existe un elemento con ese id');
-      if ((await almacen.leerTodo(yo.pk)).length >= MAX_FILAS_USUARIO)
-        throw new Fallo(409, 'Has llegado al máximo de ' + MAX_FILAS_USUARIO + ' registros');
+      await comprobarHueco(almacen, yo.pk);
       const elemento = { id, ...limpio };
       await almacen.escribir(yo.pk, a + '#' + id, elemento);
       return respuesta(201, elemento);
@@ -382,6 +386,7 @@ async function atender(evento, deps) {
       if (datos && datos.id !== undefined && datos.id !== b)
         throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
       const elemento = { id: b, ...validarElemento(a, datos) };
+      if (!(await almacen.leer(yo.pk, a + '#' + b))) await comprobarHueco(almacen, yo.pk);
       await almacen.escribir(yo.pk, a + '#' + b, elemento);
       return respuesta(200, elemento);
     }
