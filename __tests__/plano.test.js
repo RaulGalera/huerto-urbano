@@ -17,8 +17,14 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunity
 
 const mockGuardar = jest.fn();
 let mockParcelas = [];
+let mockTemporadas = [];
+let mockSiembras = [];
 jest.mock('../src/datos', () => ({
-  useDatos: () => ({ datos: { parcelas: mockParcelas }, guardar: mockGuardar }),
+  hoy: () => '2026-12-17',
+  useDatos: () => ({
+    datos: { parcelas: mockParcelas, temporadas: mockTemporadas, siembras: mockSiembras },
+    guardar: mockGuardar,
+  }),
 }));
 
 function plano(filas, columnas, celdas) {
@@ -88,7 +94,22 @@ describe('logica del plano', () => {
 });
 
 describe('pantalla del plano', () => {
-  beforeEach(() => mockGuardar.mockClear());
+  beforeEach(() => {
+    mockGuardar.mockClear();
+    mockTemporadas = [];
+    mockSiembras = [];
+  });
+
+  test('sugiere que plantar segun la rotacion de la parcela', async () => {
+    mockParcelas = [{ id: 'p1', nombre: 'Bancal' }];
+    mockTemporadas = [
+      { id: 't1', nombre: 'Primavera', inicio: '2026-03-01', fin: '2026-08-31' },
+      { id: 't2', nombre: 'Otoño', inicio: '2026-09-01', fin: '2027-02-28' },
+    ];
+    mockSiembras = [{ id: 's1', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1' }];
+    await render(<Plano onCerrar={() => {}} />);
+    expect(screen.getByText('Rotación: después de frutos toca raíces y bulbos, por ejemplo ajo.')).toBeTruthy();
+  });
 
   test('sin parcelas pide crear una', async () => {
     mockParcelas = [];
