@@ -745,6 +745,10 @@ const textos = {
     'Hemos actualizado la política de privacidad y las condiciones. Léelas y confirma esto para seguir:':
       'We have updated the privacy policy and the terms. Read them and confirm this to continue:',
     Salir: 'Sign out',
+    '1 cambio no se ha podido guardar en la nube': '1 change could not be saved to the cloud',
+    'cambios no se han podido guardar en la nube': 'changes could not be saved to the cloud',
+    'Siguen en este dispositivo.': 'They are still on this device.',
+    Descartar: 'Discard',
     'Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.':
       'You sign in with Google. Deleting the account deletes your Huerto Urbano data, not your Google account.',
   },
