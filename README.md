@@ -80,6 +80,7 @@ Gestión del huerto
 - Al sembrar avisa de la rotación de cultivos (si en esa parcela hubo la misma familia la temporada anterior) y de las plantas amigas y enemigas que ya hay en la parcela.
 - Riegos con método (manguera, regadera o goteo). No hace falta saber los litros: se ponen los minutos de manguera o goteo o el número de regaderas y la app los calcula con los datos de la parcela. Si llueve 5 mm o más cuenta como riego en las parcelas al aire libre.
 - Cosechas con kilos por siembra, para consumo propio o para venta (con su precio de venta).
+- Plagas y tratamientos por parcela o planta: qué se ha visto, qué se le ha echado y si funcionó, con filtro por resultado.
 - Buscador en todas las listas (sin distinguir mayúsculas ni tildes) y panel de filtros combinables por temporada, parcela, verdura y método de riego, con los filtros activos visibles y fáciles de quitar.
 
 Diseño
@@ -294,7 +295,7 @@ src/
   componentes/            ListaEditable, Formulario, Filtros, Chips, Casilla, SelectorFecha,
                           Tiempo, Graficas, FrenteAnterior, Bienvenida
   pantallas/              Inicio, Mas, Resumen, Parcelas, Siembras, Riegos, Cosechas,
-                          Temporadas, Plano, Guia, Sensores, Login, Condiciones,
+                          Plagas, Temporadas, Plano, Guia, Sensores, Login, Condiciones,
                           Perfil, Admin, Legal, Ods
 __tests__/                Tests de Jest
 e2e/                      Pruebas de principio a fin con Playwright

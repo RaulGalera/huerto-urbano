@@ -351,3 +351,55 @@ test('la parcela guarda su plano y se valida', async () => {
   const i = await pedir('POST', '/importar', { parcelas: [{ id: 'p9', nombre: 'B', plano }] });
   assert.equal(i.estado < 300, true);
 });
+
+test('las plagas se guardan, se validan y se borran con su parcela', async () => {
+  const { pedir } = crearEntorno();
+  await pedir('POST', '/parcelas', { id: 'p1', nombre: 'Uno' });
+  await pedir('POST', '/parcelas', { id: 'p2', nombre: 'Dos' });
+  const plaga = {
+    id: 'g1',
+    parcelaId: 'p1',
+    siembraId: 's1',
+    fecha: '2026-05-01',
+    clase: 'plaga',
+    problema: 'Pulgón',
+    tratamiento: 'Jabón potásico',
+    resultado: 'bien',
+    notas: 'En las hojas de abajo',
+  };
+  assert.equal((await pedir('POST', '/plagas', plaga)).estado, 201);
+  assert.equal(
+    (await pedir('PUT', '/plagas/g2', { parcelaId: 'p2', fecha: '2026-05-02', problema: 'Oídio' })).estado,
+    200,
+  );
+  for (const malo of [
+    { parcelaId: 'p1', fecha: '2026-05-01' },
+    { parcelaId: 'p1', fecha: '2026-05-01', problema: 'Pulgón', clase: 'bicho' },
+    { parcelaId: 'p1', fecha: '2026-05-01', problema: 'Pulgón', resultado: 'quizas' },
+    { parcelaId: 'p1', fecha: '2026-05-01', problema: '<script>alert(1)</script>' },
+    { parcelaId: 'p1', fecha: '2026-05-01', problema: 'Pulgón', tratamiento: 'javascript:alert(1)' },
+    { parcelaId: 'p1', fecha: '2026-05-01', problema: 'Pulgón', siembraId: '../x' },
+    { parcelaId: 'p1', fecha: '2026-05-01', problema: 'Pulgón', dosis: 3 },
+  ])
+    assert.equal((await pedir('POST', '/plagas', malo)).estado, 400);
+  let d = (await pedir('GET', '/yo/datos')).datos;
+  assert.deepEqual(
+    d.plagas.find((x) => x.id === 'g1'),
+    plaga,
+  );
+  await pedir('DELETE', '/parcelas/p1');
+  d = (await pedir('GET', '/yo/datos')).datos;
+  assert.deepEqual(
+    d.plagas.map((x) => x.id),
+    ['g2'],
+  );
+  const imp = await pedir('POST', '/importar', {
+    plagas: [{ id: 'g3', parcelaId: 'p2', fecha: '2026-06-01', problema: 'Caracoles' }],
+  });
+  assert.equal(imp.estado, 200);
+  d = (await pedir('GET', '/yo/datos')).datos;
+  assert.deepEqual(
+    d.plagas.map((x) => x.id),
+    ['g3'],
+  );
+});

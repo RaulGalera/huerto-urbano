@@ -122,7 +122,16 @@ function soloAdmin(yo) {
 }
 
 function agrupar(filas) {
-  const datos = { perfil: null, temporadas: [], parcelas: [], siembras: [], riegos: [], cosechas: [], ajustes: {} };
+  const datos = {
+    perfil: null,
+    temporadas: [],
+    parcelas: [],
+    siembras: [],
+    riegos: [],
+    cosechas: [],
+    plagas: [],
+    ajustes: {},
+  };
   filas.forEach((f) => {
     if (f.sk === 'PERFIL') datos.perfil = f.datos;
     else if (f.sk === 'AJUSTES') datos.ajustes = f.datos;
@@ -140,6 +149,7 @@ function arrastrados(datos, tipo, id) {
   if (tipo === 'parcelas') {
     siembras = datos.siembras.filter((s) => s.parcelaId === id);
     datos.riegos.filter((r) => r.parcelaId === id).forEach((r) => sks.push('riegos#' + r.id));
+    datos.plagas.filter((x) => x.parcelaId === id).forEach((x) => sks.push('plagas#' + x.id));
   }
   if (tipo === 'temporadas') siembras = datos.siembras.filter((s) => s.temporadaId === id);
   if (tipo === 'siembras') siembras = [{ id }];

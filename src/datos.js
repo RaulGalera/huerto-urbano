@@ -7,7 +7,7 @@ import { CuentaContext } from './contextoCuenta';
 import { riegosAutomaticos } from './riego';
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
-const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas'];
+const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas'];
 
 export function tieneDatos(d) {
   return Boolean(d) && LISTAS.some((l) => (d[l] || []).length > 0);
@@ -78,6 +78,7 @@ export const vacio = {
   siembras: [],
   riegos: [],
   cosechas: [],
+  plagas: [],
   ajustes: {},
 };
 
@@ -228,6 +229,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
         const siembrasBorradas = n.siembras.filter((s) => s.parcelaId === id).map((s) => s.id);
         n.siembras = n.siembras.filter((s) => s.parcelaId !== id);
         n.riegos = n.riegos.filter((r) => r.parcelaId !== id);
+        n.plagas = n.plagas.filter((x) => x.parcelaId !== id);
         n.cosechas = n.cosechas.filter((c) => !siembrasBorradas.includes(c.siembraId));
       }
       if (tipo === 'temporadas') {
