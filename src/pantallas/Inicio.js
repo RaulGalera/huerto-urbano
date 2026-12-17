@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, fuentes, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
@@ -12,6 +12,7 @@ import { fechaLarga, nombrePor, temporadaActual } from '../util';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
+import { IMAGEN_FUEGO } from '../iconosCultivo';
 import Guia from './Guia';
 import FotoPerfil from '../componentes/FotoPerfil';
 
@@ -190,7 +191,7 @@ export default function Inicio({ onPerfil, onIr }) {
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="flame" size={28} color={colores.miel} />
+            <Image source={IMAGEN_FUEGO} accessible={false} style={{ width: 32, height: 32 }} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: tam(19), fontWeight: '800', color: colores.heroTexto }}>
