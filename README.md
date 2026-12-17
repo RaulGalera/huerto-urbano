@@ -110,6 +110,7 @@ Cuentas
 - Avisos de riego en el móvil: si una parcela lleva más días sin regar de lo que piden sus cultivos te llega una notificación a las 9:00. Se activan en Mi cuenta y tienen un botón para probarlos.
 - Mi cuenta: cambiar nombre, foto, contraseña, idioma, modo, apariencia, tamaño del texto, avisos y ubicación, privacidad, ODS y borrar la cuenta.
 - Si cambian los textos legales, la app los vuelve a pedir aceptar al entrar.
+- Huerto compartido (con cuenta en la nube): en Más > Huerto compartido se crea un código de invitación de 7 días para que otras personas entren en tu huerto, por ejemplo en un huerto comunitario. Los miembros ven las parcelas y temporadas y apuntan riegos, siembras, cosechas y plagas; el dueño puede sacarlos y ellos pueden salir cuando quieran.
 - Pantalla Huerto Urbano y los ODS con los objetivos de la Agenda 2030 que cumple la app y lo que aporta el huerto de cada usuario.
 
 Modo admin

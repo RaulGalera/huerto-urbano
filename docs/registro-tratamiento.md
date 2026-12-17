@@ -1,6 +1,6 @@
 # Registro de actividades de tratamiento
 
-Este es el registro que pide el artículo 30 del RGPD. Explica qué datos personales trata la app Huerto Urbano, para qué, dónde se guardan y cuánto tiempo. Está hecho mirando lo que guarda de verdad la app (src/) y la API (backend/). Última revisión: 15/12/2026.
+Este es el registro que pide el artículo 30 del RGPD. Explica qué datos personales trata la app Huerto Urbano, para qué, dónde se guardan y cuánto tiempo. Está hecho mirando lo que guarda de verdad la app (src/) y la API (backend/). Última revisión: 17/12/2026.
 
 ## Responsable
 
@@ -33,6 +33,20 @@ Datos: temporadas, parcelas (nombre, metros, ubicación escrita por el usuario, 
 Dónde: DynamoDB, filas con la clave del usuario (U#id). En el móvil, AsyncStorage guarda una copia y la cola de cambios pendientes cuando no hay conexión.
 
 Cuánto tiempo: mientras la cuenta exista. Se borran con la cuenta. La copia de recuperación de la tabla (PITR) los guarda como mucho 35 días más y después desaparecen.
+
+## Tratamiento 2 bis: huerto compartido
+
+Para qué: que varias personas lleven juntas un huerto (por ejemplo un huerto comunitario o familiar).
+
+Base legal: consentimiento (art. 6.1.a RGPD). Solo pasa si el dueño crea un código y se lo da a alguien, y esa persona lo escribe. Cualquiera de los dos puede cortarlo cuando quiera (quitar el código, sacar a alguien o salir).
+
+Personas afectadas: el dueño del huerto y las personas que invita.
+
+Datos: el dueño ve el nombre que se muestra de cada miembro y la fecha en que entró; el miembro ve el nombre del dueño. Los miembros ven los datos del huerto del dueño (temporadas, parcelas con su plano y fotos, siembras, riegos, cosechas y plagas) y pueden apuntar riegos, siembras, cosechas y plagas. No ven el perfil, los ajustes, la ubicación del tiempo ni los sensores del dueño, y no pueden cambiar parcelas ni temporadas. Lo que apunta un miembro se guarda en el huerto del dueño.
+
+Dónde: DynamoDB. En la partición del dueño, filas MIEMBRO#id e INVITACION; en la del miembro, HUERTO#id; el código en INV#código. En el móvil del miembro, AsyncStorage guarda una copia del huerto compartido para usarlo sin conexión.
+
+Cuánto tiempo: el código caduca a los 7 días. La relación dura hasta que alguien la corta o borra su cuenta; al borrar una cuenta se quitan sus filas de compartir en todos los huertos. Los registros que un miembro apuntó en el huerto del dueño se quedan allí, porque son datos del huerto del dueño.
 
 ## Tratamiento 3: ubicación para el tiempo
 
@@ -78,7 +92,7 @@ En el AWS Academy Learner Lab del curso la API está en us-east-1 (Estados Unido
 
 ## Medidas de seguridad
 
-Todo va por HTTPS. DynamoDB tiene el cifrado en reposo activado. Las contraseñas las gestiona Cognito (mínimo 10 caracteres y un número). Cada petición lleva un token JWT que caduca en 1 hora y la API saca el usuario del token, así que nadie puede leer datos de otro. Las rutas de admin comprueban el grupo admin. La API valida cada campo y limita el tamaño de lo que se guarda. No hay claves en el repositorio. Los logs no llevan datos personales y se borran a los 90 días.
+Todo va por HTTPS. DynamoDB tiene el cifrado en reposo activado. Las contraseñas las gestiona Cognito (mínimo 10 caracteres y un número). Cada petición lleva un token JWT que caduca en 1 hora y la API saca el usuario del token, así que nadie puede leer datos de otro, salvo los huertos a los que le han invitado: la API comprueba en cada petición que es miembro de ese huerto y solo deja apuntar riegos, siembras, cosechas y plagas. Los códigos de invitación tienen 8 caracteres al azar, caducan a los 7 días y hay un máximo de 10 intentos fallidos al día por usuario. Las rutas de admin comprueban el grupo admin. La API valida cada campo y limita el tamaño de lo que se guarda. No hay claves en el repositorio. Los logs no llevan datos personales y se borran a los 90 días.
 
 ## Derechos de los usuarios
 

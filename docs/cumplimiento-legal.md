@@ -70,3 +70,12 @@ Se repasaron las normas de datos de usuario de Google Play, la guía 5.1.1 de Ap
 - Google Play, política de datos de usuario: https://support.google.com/googleplay/android-developer/answer/10144311
 - App Store, guía 5.1.1 y borrado de cuentas: https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion
 - Cognito con Google: https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-social-idp.html
+
+## Huerto compartido (17/12/2026)
+
+Al añadir el huerto compartido se actualizó la política de privacidad (`VERSION_LEGAL` pasa a 2026-12-17.2, así que se vuelve a pedir aceptarla) y el registro de tratamiento ([registro-tratamiento.md](registro-tratamiento.md), tratamiento 2 bis):
+
+- Es opcional y se basa en el consentimiento: solo se comparte si el dueño crea un código y otra persona lo usa.
+- Se explica qué ve cada uno (el miembro ve los datos del huerto y el nombre del dueño; el dueño ve el nombre de los miembros) y qué no se comparte (perfil, ajustes, ubicación del tiempo y sensores).
+- Se puede cortar en cualquier momento (quitar el código, sacar a alguien o salir) y al borrar la cuenta se quita de todos los huertos.
+- Minimización: los miembros no pueden cambiar parcelas ni temporadas, y el código caduca a los 7 días.

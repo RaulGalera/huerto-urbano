@@ -43,8 +43,9 @@ export default function ListaEditable({
   renderIcono,
   abrirNuevo,
 }) {
-  const { guardar, borrar } = useDatos();
-  const [editando, setEditando] = useState(() => (abrirNuevo ? nuevo(valoresFiltros(filtros, {})) : null));
+  const { guardar, borrar, puedeCambiar } = useDatos();
+  const editable = !puedeCambiar || puedeCambiar(tipo);
+  const [editando, setEditando] = useState(() => (abrirNuevo && editable ? nuevo(valoresFiltros(filtros, {})) : null));
   const [busqueda, setBusqueda] = useState('');
   const [elegidos, setElegidos] = useState({});
   const [panel, setPanel] = useState(false);
@@ -167,6 +168,7 @@ export default function ListaEditable({
                   : [renderTitulo(item), dato && dato.texto, ...renderTexto(item)].filter(Boolean).join('. ')
               }
               style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]}
+              disabled={!editable}
               onPress={() => setEditando(item)}
             >
               <View style={[estilos.fila, { gap: 14, alignItems: 'flex-start' }]}>
@@ -194,20 +196,26 @@ export default function ListaEditable({
           return <View style={{ width: 100 / columnas + '%', paddingHorizontal: 6 }}>{tarjeta}</View>;
         }}
       />
-      <Pressable
-        accessibilityRole="button"
-        style={[
-          estilos.boton,
-          { marginVertical: 16 },
-          escritorio ? { alignSelf: 'flex-end', paddingHorizontal: 28 } : null,
-        ]}
-        onPress={() => setEditando(nuevo(valores))}
-      >
-        <View style={[estilos.fila, { gap: 6 }]}>
-          <Ionicons name="add" size={20} color={colores.blanco} />
-          <Text style={estilos.botonTexto}>{textoNuevo}</Text>
-        </View>
-      </Pressable>
+      {editable ? (
+        <Pressable
+          accessibilityRole="button"
+          style={[
+            estilos.boton,
+            { marginVertical: 16 },
+            escritorio ? { alignSelf: 'flex-end', paddingHorizontal: 28 } : null,
+          ]}
+          onPress={() => setEditando(nuevo(valores))}
+        >
+          <View style={[estilos.fila, { gap: 6 }]}>
+            <Ionicons name="add" size={20} color={colores.blanco} />
+            <Text style={estilos.botonTexto}>{textoNuevo}</Text>
+          </View>
+        </Pressable>
+      ) : (
+        <Text style={[estilos.tarjetaTexto, { marginVertical: 16, textAlign: 'center' }]}>
+          {t('Solo quien comparte el huerto puede cambiar esto.')}
+        </Text>
+      )}
       {panel ? (
         <PanelFiltros
           filtros={usables}

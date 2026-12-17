@@ -5,6 +5,7 @@ import { borrarFotoLocal, guardarFotoLocal, leerFotoLocal } from './fotos';
 import { juntarLluvias } from './tiempo';
 import { CuentaContext } from './contextoCuenta';
 import { riegosAutomaticos } from './riego';
+import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas'];
@@ -66,6 +67,7 @@ export function crearCola({ nube, leer, guardar, rechazar }) {
 
 export function rutaDe(op) {
   const [tipo, id] = String(op.ruta || '')
+    .split('?')[0]
     .split('/')
     .filter(Boolean);
   return { tipo, id };
@@ -114,7 +116,7 @@ export function hoy() {
   return fechaLocal();
 }
 
-export function DatosProvider({ usuarioId, migrar, children }) {
+export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, children }) {
   const cuenta = useContext(CuentaContext);
   const nube = cuenta && cuenta.nube;
   const nombreUsuario = cuenta && cuenta.usuario ? cuenta.usuario.usuario : '';
@@ -123,7 +125,9 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   const [rechazos, setRechazos] = useState([]);
   const cola = useRef(null);
   const ajustesEnviados = useRef(null);
-  const claveRechazos = 'huerto_rechazados_' + usuarioId;
+  const sufijo = sufijoHuerto(huerto);
+  const claveRechazos = 'huerto_rechazados_' + usuarioId + sufijo;
+  const claveLocal = claveDatos(usuarioId) + sufijo;
 
   async function leerRechazos() {
     return JSON.parse((await AsyncStorage.getItem(claveRechazos)) || '[]');
@@ -135,7 +139,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   }
 
   if (nube && !cola.current) {
-    const clave = 'huerto_pendientes_' + usuarioId;
+    const clave = 'huerto_pendientes_' + usuarioId + sufijo;
     cola.current = crearCola({
       nube,
       leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
@@ -144,14 +148,19 @@ export function DatosProvider({ usuarioId, migrar, children }) {
     });
   }
 
-  function enviar(metodo, ruta, cuerpo) {
-    if (cola.current) cola.current.enviar({ metodo, ruta, cuerpo }).catch(() => {});
+  function enviar(metodo, ruta, cuerpo, propio) {
+    const destino = propio ? ruta : conHuerto(ruta, huerto);
+    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo }).catch(() => {});
   }
 
   async function traerDeLaNube(locales) {
     const ok = await cola.current.vaciar();
     if (!ok) return;
-    const remotos = await nube.api('GET', '/yo/datos');
+    const remotos = await nube.api('GET', conHuerto('/yo/datos', huerto));
+    if (huerto) {
+      setDatos({ ...conRechazados(soloDatos(remotos), await leerRechazos()), ajustes: {} });
+      return;
+    }
     const vacioRemoto = !tieneDatos(remotos) && Object.keys(remotos.ajustes || {}).length === 0;
     if (vacioRemoto) {
       const paraSubir = tieneDatos(locales) ? locales : await datosLocalesDe(nombreUsuario);
@@ -171,7 +180,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   async function reintentarRechazos() {
     const lista = await leerRechazos();
     await guardarRechazos([]);
-    lista.forEach(({ metodo, ruta, cuerpo }) => enviar(metodo, ruta, cuerpo));
+    lista.forEach(({ metodo, ruta, cuerpo }) => enviar(metodo, ruta, cuerpo, true));
   }
 
   async function descartarRechazos() {
@@ -179,7 +188,8 @@ export function DatosProvider({ usuarioId, migrar, children }) {
     if (!nube) return;
     try {
       if (!(await cola.current.vaciar())) return;
-      const remotos = soloDatos(await nube.api('GET', '/yo/datos'));
+      const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+      if (huerto) remotos.ajustes = {};
       ajustesEnviados.current = JSON.stringify(remotos.ajustes);
       setDatos(remotos);
     } catch (e) {
@@ -189,8 +199,8 @@ export function DatosProvider({ usuarioId, migrar, children }) {
 
   const cargarDatos = useEffectEvent(async () => {
     try {
-      let texto = await AsyncStorage.getItem(claveDatos(usuarioId));
-      if (!texto && migrar) {
+      let texto = await AsyncStorage.getItem(claveLocal);
+      if (!texto && migrar && !huerto) {
         texto = await AsyncStorage.getItem(CLAVE_ANTIGUA);
         if (texto) await AsyncStorage.removeItem(CLAVE_ANTIGUA);
       }
@@ -202,6 +212,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
         try {
           await traerDeLaNube(locales);
         } catch (e) {
+          if (huerto && e.estado === 403 && onSinAcceso) onSinAcceso();
           console.warn('No se pudieron traer los datos de la nube: ' + e.message);
         }
       }
@@ -212,10 +223,10 @@ export function DatosProvider({ usuarioId, migrar, children }) {
 
   useEffect(() => {
     cargarDatos();
-  }, [usuarioId, migrar]);
+  }, [usuarioId, migrar, sufijo]);
 
   const subirAjustes = useEffectEvent((ajustes) => {
-    if (!nube || ajustesEnviados.current === null) return;
+    if (!nube || huerto || ajustesEnviados.current === null) return;
     const texto = JSON.stringify(ajustes || {});
     if (texto === ajustesEnviados.current) return;
     ajustesEnviados.current = texto;
@@ -227,10 +238,11 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   }, [datos.ajustes, cargado]);
 
   useEffect(() => {
-    if (cargado) AsyncStorage.setItem(claveDatos(usuarioId), JSON.stringify(datos));
-  }, [datos, cargado, usuarioId]);
+    if (cargado) AsyncStorage.setItem(claveLocal, JSON.stringify(datos));
+  }, [datos, cargado, claveLocal]);
 
   const regarAutomaticamente = useEffectEvent(() => {
+    if (huerto) return;
     riegosAutomaticos(datos, fechaLocal()).forEach((r) => guardar('riegos', r));
   });
 
@@ -252,6 +264,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   }
 
   function reemplazar(nuevos) {
+    if (huerto) return;
     if (nube) {
       const subir = { ...soloDatos({ ...vacio, ...nuevos }), ajustes: nuevos.ajustes || datos.ajustes || {} };
       ajustesEnviados.current = JSON.stringify(subir.ajustes);
@@ -261,6 +274,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   }
 
   function guardar(tipo, item) {
+    if (!puedeCambiar(huerto, tipo)) return;
     const completo = item.id ? item : { ...item, id: nuevoId() };
     setDatos((d) => {
       const lista = d[tipo];
@@ -272,6 +286,7 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   }
 
   function borrar(tipo, id) {
+    if (!puedeCambiar(huerto, tipo)) return;
     enviar('DELETE', '/' + tipo + '/' + id);
     if (tipo === 'parcelas') {
       const p = datos.parcelas.find((x) => x.id === id);
@@ -301,28 +316,30 @@ export function DatosProvider({ usuarioId, migrar, children }) {
   function subirFoto(datosFoto) {
     const id = nuevoId();
     guardarFotoLocal(id, datosFoto);
-    enviar('PUT', '/fotos/' + id, { datos: datosFoto });
+    enviar('PUT', '/fotos/' + id, { datos: datosFoto }, true);
     return id;
   }
 
   function quitarFoto(id) {
     if (!id) return;
     borrarFotoLocal(id).catch(() => {});
-    enviar('DELETE', '/fotos/' + id);
+    enviar('DELETE', '/fotos/' + id, undefined, true);
   }
 
   async function leerFoto(id) {
     if (!id) return null;
     const local = await leerFotoLocal(id).catch(() => null);
     if (local || !nube) return local;
-    try {
-      const r = await nube.api('GET', '/fotos/' + id);
-      if (r && r.datos) {
-        guardarFotoLocal(id, r.datos);
-        return r.datos;
+    for (const ruta of huerto ? [conHuerto('/fotos/' + id, huerto), '/fotos/' + id] : ['/fotos/' + id]) {
+      try {
+        const r = await nube.api('GET', ruta);
+        if (r && r.datos) {
+          guardarFotoLocal(id, r.datos);
+          return r.datos;
+        }
+      } catch {
+        continue;
       }
-    } catch {
-      return null;
     }
     return null;
   }
@@ -343,6 +360,8 @@ export function DatosProvider({ usuarioId, migrar, children }) {
         rechazos,
         reintentarRechazos,
         descartarRechazos,
+        huerto,
+        puedeCambiar: (tipo) => puedeCambiar(huerto, tipo),
       }}
     >
       {children}

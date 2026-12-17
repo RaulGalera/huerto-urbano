@@ -8,6 +8,7 @@ import { t } from '../idioma';
 import Guia from './Guia';
 import Plano from './Plano';
 import Ods from './Ods';
+import Compartir from './Compartir';
 
 function Opcion({ icono, titulo, texto, onPress }) {
   return (
@@ -39,11 +40,12 @@ function Opcion({ icono, titulo, texto, onPress }) {
 }
 
 export default function Mas({ onPerfil, onIr }) {
-  const { usuario, cambiarModo } = useCuenta();
+  const { usuario, cambiarModo, nube } = useCuenta();
   const sencillo = esModoSencillo(usuario);
   const [guia, setGuia] = useState(false);
   const [plano, setPlano] = useState(false);
   const [ods, setOds] = useState(false);
+  const [compartir, setCompartir] = useState(false);
 
   return (
     <ScrollView
@@ -79,6 +81,14 @@ export default function Mas({ onPerfil, onIr }) {
         texto={t('Dibuja dónde va cada planta y mira cuáles se llevan bien.')}
         onPress={() => setPlano(true)}
       />
+      {nube ? (
+        <Opcion
+          icono={ICONOS.compartir + '-outline'}
+          titulo={t('Huerto compartido')}
+          texto={t('Invita a otras personas a tu huerto o únete al de alguien con un código.')}
+          onPress={() => setCompartir(true)}
+        />
+      ) : null}
       {sencillo ? (
         <Opcion
           icono={ICONOS.estadisticas + '-outline'}
@@ -118,6 +128,7 @@ export default function Mas({ onPerfil, onIr }) {
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
       {plano ? <Plano onCerrar={() => setPlano(false)} /> : null}
       {ods ? <Ods onCerrar={() => setOds(false)} /> : null}
+      {compartir ? <Compartir onCerrar={() => setCompartir(false)} /> : null}
     </ScrollView>
   );
 }
