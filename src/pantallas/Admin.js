@@ -8,6 +8,7 @@ import { crearDatosEjemplo } from '../ejemplo';
 import { nombreCultivo, normalizar, origenPrecio, preciosIniciales } from '../precios';
 import { numero, verFecha } from '../util';
 import { sumaLitros } from '../riego';
+import { AVISO_CODIGO, pareceCodigo } from '../seguro';
 import { t } from '../idioma';
 
 function confirmar(mensaje, accion) {
@@ -131,6 +132,7 @@ export default function Admin() {
     const c = normalizar(nuevoCultivo);
     const n = aNumero(nuevoPrecio);
     if (!c || n === null) return avisar('precios', t('Escribe el cultivo y un precio válido'), true);
+    if (pareceCodigo(nuevoCultivo)) return avisar('precios', t('Nuevo cultivo') + ' ' + t(AVISO_CODIGO), true);
     setPrecios([...precios.filter((p) => p.cultivo !== c), { cultivo: c, precio: aTexto(n) }]);
     setNuevoCultivo('');
     setNuevoPrecio('');

@@ -57,6 +57,34 @@ const ESQUEMAS = {
   },
 };
 
+function tieneControl(texto) {
+  for (const ch of texto) {
+    const c = ch.charCodeAt(0);
+    if ((c < 32 && c !== 9 && c !== 10 && c !== 13) || c === 127) return true;
+  }
+  return false;
+}
+
+const PATRONES_CODIGO = [
+  /[<>{}`\\]/,
+  { test: tieneControl },
+  /\b(javascript|vbscript|data)\s*:/i,
+  /\bon[a-z]+\s*=/i,
+  /\$\(/,
+  /^\s*[=@]/,
+  /;\s*(drop|delete|insert|update|select|alter|truncate)\s/i,
+  /'\s*or\s+'?\d+'?\s*=\s*'?\d+/i,
+];
+
+export function pareceCodigo(texto) {
+  return typeof texto === 'string' && texto !== '' && PATRONES_CODIGO.some((p) => p.test(texto));
+}
+
+function sinCodigo(campo, texto) {
+  if (pareceCodigo(texto)) throw new Fallo(400, campo + ' no puede llevar código ni símbolos como < > { }');
+  return texto;
+}
+
 const MAX_ELEMENTOS = 5000;
 const MAX_LADO_PLANO = 12;
 export const MAX_FOTOS = 6;
@@ -86,7 +114,7 @@ function valor(tipo, campo, v, opciones) {
     if (typeof v !== 'string') throw new Fallo(400, campo + ' tiene que ser texto');
     const limpio = v.trim();
     if (limpio.length > (tipo === 'texto' ? 100 : 2000)) throw new Fallo(400, campo + ' es demasiado largo');
-    return limpio;
+    return sinCodigo(campo, limpio);
   }
   if (tipo === 'fecha') {
     if (!esFecha(v)) throw new Fallo(400, campo + ' tiene que ser una fecha AAAA-MM-DD');
@@ -143,7 +171,7 @@ function validarPlano(campo, v) {
   if (!esLado(v.filas) || !esLado(v.columnas)) throw malo;
   if (!Array.isArray(v.celdas) || v.celdas.length !== v.filas * v.columnas) throw malo;
   const celdas = v.celdas.map((c) => {
-    if (typeof c !== 'string' || c.trim().length > 40) throw malo;
+    if (typeof c !== 'string' || c.trim().length > 40 || pareceCodigo(c)) throw malo;
     return c.trim();
   });
   return { filas: v.filas, columnas: v.columnas, celdas };
@@ -172,7 +200,7 @@ export function validarElemento(tipo, cuerpo) {
 }
 
 const PERFIL = {
-  nombre: (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 60,
+  nombre: (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 60 && !pareceCodigo(v),
   idioma: (v) => v === 'es' || v === 'en',
   tema: (v) => v === 'claro' || v === 'oscuro' || v === 'sistema',
   texto: (v) => v === 'normal' || v === 'grande' || v === 'enorme',
@@ -200,9 +228,17 @@ export function validarPerfil(cuerpo) {
   return cambios;
 }
 
+function tieneCodigo(v) {
+  if (typeof v === 'string') return pareceCodigo(v);
+  if (Array.isArray(v)) return v.some(tieneCodigo);
+  if (esObjeto(v)) return Object.keys(v).some((k) => pareceCodigo(k) || tieneCodigo(v[k]));
+  return false;
+}
+
 export function validarAjustes(cuerpo) {
   if (!esObjeto(cuerpo)) throw new Fallo(400, 'Los ajustes tienen que ser un objeto JSON');
   if (JSON.stringify(cuerpo).length > MAX_AJUSTES) throw new Fallo(413, 'Los ajustes son demasiado grandes');
+  if (tieneCodigo(cuerpo)) throw new Fallo(400, 'Los ajustes no pueden llevar código');
   return cuerpo;
 }
 
@@ -219,7 +255,7 @@ export function validarConfig(cuerpo) {
     } else if (campo === 'precios') {
       if (!esObjeto(v) || Object.keys(v).length > 200) throw new Fallo(400, 'Valor no válido en precios');
       Object.keys(v).forEach((k) => {
-        if (k.length > 40 || typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < 0 || v[k] > 1000)
+        if (k.length > 40 || pareceCodigo(k) || typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < 0 || v[k] > 1000)
           throw new Fallo(400, 'Precio no válido: ' + k);
       });
     } else {

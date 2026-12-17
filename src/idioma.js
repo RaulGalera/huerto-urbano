@@ -1,3 +1,5 @@
+import { AVISO_CODIGO } from './seguro';
+
 export const IDIOMAS = [
   { id: 'es', texto: 'Español' },
   { id: 'en', texto: 'English' },
@@ -368,6 +370,8 @@ const textos = {
     'Foto de perfil de': 'Profile photo of',
     'Cambiar foto de perfil': 'Change profile photo',
     'Poner foto de perfil': 'Add profile photo',
+    'El nombre no puede llevar código ni símbolos como < > { }': 'The name cannot contain code or symbols like < > { }',
+    [AVISO_CODIGO]: 'cannot contain code or the symbols < > { } ` \\',
     'Quitar foto': 'Remove photo',
     'Añadir cultivo': 'Add crop',
     'Borrar usuario': 'Delete user',

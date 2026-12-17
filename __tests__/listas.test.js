@@ -151,6 +151,16 @@ describe('Siembras', () => {
     await fireEvent.press(screen.getByText('Guardar'));
     expect(screen.getByText('Falta rellenar: Parcela')).toBeTruthy();
   });
+
+  test('no deja guardar codigo en las notas', async () => {
+    await montar(<Siembras abrirNuevo />);
+    await fireEvent.changeText(await screen.findByLabelText('Cultivo'), '<script>alert(1)</script>');
+    await fireEvent.press(screen.getByLabelText('Parcela: Elegir'));
+    await fireEvent.press(screen.getByText('Bancal Sur'));
+    await fireEvent.press(screen.getByText('Guardar'));
+    expect(screen.getByText(/Cultivo no puede llevar código/)).toBeTruthy();
+    expect(leer().siembras.some((s) => s.cultivo.includes('script'))).toBe(false);
+  });
 });
 
 describe('Riegos', () => {
