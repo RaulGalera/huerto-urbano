@@ -1,6 +1,7 @@
 import { litrosDe } from './litros.js';
 import { Fallo } from './fallo.js';
 import { paginaBorrar } from './pagina-borrar.js';
+import { atenderCompartir, duenoDe, esFilaCompartir, limpiarCompartir, SOLO_DUENO } from './compartir.js';
 import { cerrar, conectar, IOT, LECTURAS, leerTodo, regar, vista } from './iot.js';
 import {
   TIPOS,
@@ -199,6 +200,7 @@ async function quedaOtroAdmin(almacen, pk) {
 async function borrarTodo(almacen, pk) {
   for (const clave of [pk, pkFotos(pk)]) {
     const filas = await almacen.leerTodo(clave);
+    if (clave === pk) await limpiarCompartir(almacen, pk, filas);
     await almacen.borrarVarios(
       clave,
       filas.map((f) => f.sk),
@@ -259,8 +261,76 @@ async function atenderIot(metodo, b, c, yo, cuerpo, deps) {
   throw new Fallo(404, 'Ruta no encontrada');
 }
 
+async function atenderTipo(metodo, a, b, pk, cuerpo, deps) {
+  const { almacen, nuevoId } = deps;
+  if (!b && metodo === 'GET') {
+    const filas = await almacen.leerTodo(pk);
+    return respuesta(
+      200,
+      filas.filter((f) => f.sk.startsWith(a + '#')).map((f) => f.datos),
+    );
+  }
+  if (!b && metodo === 'POST') {
+    const datos = cuerpo();
+    const limpio = validarElemento(a, datos);
+    let id = datos.id;
+    if (id !== undefined && !esId(id)) throw new Fallo(400, 'id no es un id válido');
+    if (id === undefined) id = nuevoId();
+    else if (await almacen.leer(pk, a + '#' + id)) throw new Fallo(409, 'Ya existe un elemento con ese id');
+    await comprobarHueco(almacen, pk);
+    const elemento = { id, ...limpio };
+    await comprobarPadres(almacen, pk, a, elemento);
+    await almacen.escribir(pk, a + '#' + id, elemento);
+    return respuesta(201, elemento);
+  }
+  if (b && metodo === 'PUT') {
+    if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
+    const datos = cuerpo();
+    if (datos && datos.id !== undefined && datos.id !== b)
+      throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
+    const elemento = { id: b, ...validarElemento(a, datos) };
+    await comprobarPadres(almacen, pk, a, elemento);
+    if (!(await almacen.leer(pk, a + '#' + b))) await comprobarHueco(almacen, pk);
+    await almacen.escribir(pk, a + '#' + b, elemento);
+    return respuesta(200, elemento);
+  }
+  if (b && metodo === 'DELETE') {
+    if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
+    const datos = agrupar(await almacen.leerTodo(pk));
+    await almacen.borrarVarios(pk, arrastrados(datos, a, b));
+    const parcela = a === 'parcelas' ? datos.parcelas.find((p) => p.id === b) : null;
+    if (parcela && Array.isArray(parcela.fotos) && parcela.fotos.length)
+      await almacen.borrarVarios(pkFotos(pk), parcela.fotos);
+    return respuesta(204);
+  }
+  throw new Fallo(404, 'Ruta no encontrada');
+}
+
+async function fotoDeParcela(almacen, pkDueno, id) {
+  const filas = await almacen.leerTodo(pkDueno);
+  return filas.some((f) => f.sk.startsWith('parcelas#') && (f.datos.fotos || []).includes(id));
+}
+
+async function atenderHuerto(metodo, [a, b, c, d], pkDueno, cuerpo, deps) {
+  const { almacen } = deps;
+  if (a === 'yo' && b === 'datos' && !c && metodo === 'GET')
+    return respuesta(200, { ...agrupar(await almacen.leerTodo(pkDueno)), perfil: null, ajustes: {} });
+  if (a === 'fotos' && b && !c && metodo === 'GET') {
+    if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
+    const foto = (await fotoDeParcela(almacen, pkDueno, b)) && (await almacen.leer(pkFotos(pkDueno), b));
+    if (!foto) throw new Fallo(404, 'Esa foto no existe');
+    return respuesta(200, foto);
+  }
+  if (TIPOS.includes(a) && !c && !d) {
+    if (SOLO_DUENO.includes(a) && metodo !== 'GET')
+      throw new Fallo(403, 'Solo quien comparte el huerto puede cambiar parcelas y temporadas');
+    return atenderTipo(metodo, a, b, pkDueno, cuerpo, deps);
+  }
+  throw new Fallo(403, 'Eso no se puede hacer en un huerto compartido');
+}
+
 async function atender(evento, deps) {
-  const { almacen, cuentas, nuevoId, ahora, cognito } = deps;
+  const { almacen, cuentas, ahora, cognito } = deps;
   const metodo = evento.requestContext.http.method;
   if (metodo === 'OPTIONS') return respuesta(204);
   if (metodo === 'GET' && evento.rawPath === '/borrar-cuenta') {
@@ -283,6 +353,14 @@ async function atender(evento, deps) {
   const miPerfil = await perfilDe(yo, almacen, ahora);
   const [a, b, c, d] = partes;
   const cuerpo = () => leerCuerpo(evento);
+  const consulta = evento.queryStringParameters || {};
+  const pkDueno = await duenoDe(almacen, yo, consulta.huerto);
+  if (pkDueno) return atenderHuerto(metodo, partes, pkDueno, cuerpo, deps);
+
+  if (a === 'compartir' && !d) {
+    const r = await atenderCompartir(metodo, b, c, yo, miPerfil, cuerpo, deps);
+    return respuesta(r.estado, r.cuerpo);
+  }
 
   if (a === 'iot' && !d) return atenderIot(metodo, b, c, yo, cuerpo, deps);
   if (a === 'fotos' && b && !c) return atenderFoto(metodo, b, yo, cuerpo, deps);
@@ -317,7 +395,7 @@ async function atender(evento, deps) {
   if (a === 'importar' && !b && metodo === 'POST') {
     const { elementos, ajustes } = validarImportacion(cuerpo());
     const antes = (await almacen.leerTodo(yo.pk)).filter(
-      (f) => !PROPIAS.includes(f.sk) && (ajustes || f.sk !== 'AJUSTES'),
+      (f) => !PROPIAS.includes(f.sk) && !esFilaCompartir(f.sk) && (ajustes || f.sk !== 'AJUSTES'),
     );
     await almacen.borrarVarios(
       yo.pk,
@@ -375,48 +453,7 @@ async function atender(evento, deps) {
     }
   }
 
-  if (TIPOS.includes(a) && !c) {
-    if (!b && metodo === 'GET') {
-      const filas = await almacen.leerTodo(yo.pk);
-      return respuesta(
-        200,
-        filas.filter((f) => f.sk.startsWith(a + '#')).map((f) => f.datos),
-      );
-    }
-    if (!b && metodo === 'POST') {
-      const datos = cuerpo();
-      const limpio = validarElemento(a, datos);
-      let id = datos.id;
-      if (id !== undefined && !esId(id)) throw new Fallo(400, 'id no es un id válido');
-      if (id === undefined) id = nuevoId();
-      else if (await almacen.leer(yo.pk, a + '#' + id)) throw new Fallo(409, 'Ya existe un elemento con ese id');
-      await comprobarHueco(almacen, yo.pk);
-      const elemento = { id, ...limpio };
-      await comprobarPadres(almacen, yo.pk, a, elemento);
-      await almacen.escribir(yo.pk, a + '#' + id, elemento);
-      return respuesta(201, elemento);
-    }
-    if (b && metodo === 'PUT') {
-      if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
-      const datos = cuerpo();
-      if (datos && datos.id !== undefined && datos.id !== b)
-        throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
-      const elemento = { id: b, ...validarElemento(a, datos) };
-      await comprobarPadres(almacen, yo.pk, a, elemento);
-      if (!(await almacen.leer(yo.pk, a + '#' + b))) await comprobarHueco(almacen, yo.pk);
-      await almacen.escribir(yo.pk, a + '#' + b, elemento);
-      return respuesta(200, elemento);
-    }
-    if (b && metodo === 'DELETE') {
-      if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
-      const datos = agrupar(await almacen.leerTodo(yo.pk));
-      await almacen.borrarVarios(yo.pk, arrastrados(datos, a, b));
-      const parcela = a === 'parcelas' ? datos.parcelas.find((p) => p.id === b) : null;
-      if (parcela && Array.isArray(parcela.fotos) && parcela.fotos.length)
-        await almacen.borrarVarios(pkFotos(yo.pk), parcela.fotos);
-      return respuesta(204);
-    }
-  }
+  if (TIPOS.includes(a) && !c) return atenderTipo(metodo, a, b, yo.pk, cuerpo, deps);
 
   throw new Fallo(404, 'Ruta no encontrada');
 }

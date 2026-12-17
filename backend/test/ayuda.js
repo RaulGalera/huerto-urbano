@@ -28,8 +28,10 @@ export function crearEntorno(extra = {}) {
     if (claims && grupos) claims['cognito:groups'] = grupos;
     let body = cuerpo === undefined ? undefined : typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo);
     if (base64 && body !== undefined) body = Buffer.from(body).toString('base64');
+    const [camino, consulta] = ruta.split('?');
     const evento = {
-      rawPath: ruta,
+      rawPath: camino,
+      queryStringParameters: consulta ? Object.fromEntries(new URLSearchParams(consulta)) : undefined,
       requestContext: { http: { method: metodo }, authorizer: claims ? { jwt: { claims } } : undefined },
       body,
       isBase64Encoded: Boolean(base64),
