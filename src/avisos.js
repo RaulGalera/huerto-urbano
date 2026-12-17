@@ -3,10 +3,13 @@ import { fechaLocal, ordenarPorFecha } from './util';
 import { LLUVIA_COMO_RIEGO } from './tiempo';
 import { t } from './idioma';
 import { diasParaRegar, tieneGoteoAuto } from './riego';
+import { recordatorioSiembra } from './cultivos';
+import { nombreCultivo } from './precios';
 
 export const HORA_AVISO = 9;
 export const DIAS_PROGRAMADOS = 7;
 const PREFIJO = 'riego-';
+const PREFIJO_SIEMBRA = 'siembra-';
 const CANAL = 'riego';
 
 function diasEntre(desde, hasta) {
@@ -69,6 +72,29 @@ export function planAvisos(datos, ahora) {
   return plan;
 }
 
+export function textoSiembra(lista, maximo = 3) {
+  const nombres = lista.slice(0, maximo).map(nombreCultivo).join(', ');
+  const resto = lista.length - maximo;
+  return resto > 0 ? nombres + ' ' + t('y') + ' ' + resto + ' ' + t('más') : nombres;
+}
+
+export function planSiembra(datos, ahora) {
+  const plan = [];
+  for (let i = 0; i <= 1; i++) {
+    const cuando = new Date(ahora.getFullYear(), ahora.getMonth() + i, 1, HORA_AVISO, 0, 0);
+    if (cuando <= ahora) continue;
+    const lista = recordatorioSiembra(datos, fechaLocal(cuando));
+    if (lista.length)
+      plan.push({
+        id: PREFIJO_SIEMBRA + fechaLocal(cuando).slice(0, 7),
+        fecha: cuando,
+        titulo: t('Empieza la época de sembrar'),
+        cuerpo: t('Ya puedes sembrar') + ': ' + textoSiembra(lista) + '.',
+      });
+  }
+  return plan;
+}
+
 function modulo() {
   if (Platform.OS === 'web') return null;
   const N = require('expo-notifications');
@@ -108,14 +134,15 @@ export async function programarAvisos(datos, activo) {
   const previos = await N.getAllScheduledNotificationsAsync();
   await Promise.all(
     previos
-      .filter((p) => String(p.identifier).startsWith(PREFIJO))
+      .filter((p) => [PREFIJO, PREFIJO_SIEMBRA].some((x) => String(p.identifier).startsWith(x)))
       .map((p) => N.cancelScheduledNotificationAsync(p.identifier)),
   );
   if (!activo) return 0;
   const permiso = await N.getPermissionsAsync();
   if (!permiso.granted) return 0;
   await prepararCanal(N);
-  const plan = planAvisos(datos, new Date());
+  const ahora = new Date();
+  const plan = [...planAvisos(datos, ahora), ...planSiembra(datos, ahora)];
   for (const a of plan) {
     await N.scheduleNotificationAsync({
       identifier: a.id,

@@ -1,4 +1,4 @@
-import { buscarEnCatalogo } from './precios';
+import { buscarEnCatalogo, claveEnCatalogo } from './precios';
 
 export const cultivos = {
   tomate: { familia: 'solanáceas', dias: 80, meses: [2, 3, 4, 5], agua: 'alta' },
@@ -78,4 +78,19 @@ export function paraSembrar(mes) {
   return Object.keys(cultivos)
     .filter((k) => cultivos[k].meses.includes(mes))
     .sort();
+}
+
+export function empiezaSiembra(mes) {
+  const anterior = mes === 1 ? 12 : mes - 1;
+  return paraSembrar(mes).filter((k) => !cultivos[k].meses.includes(anterior));
+}
+
+export function recordatorioSiembra(datos, fecha) {
+  const inicioMes = fecha.slice(0, 8) + '01';
+  const clave = (s) => claveEnCatalogo(cultivos, s.cultivo || '');
+  const sembrados = new Set(datos.siembras.filter((s) => s.fecha >= inicioMes && s.fecha <= fecha).map(clave));
+  const conocidos = new Set(datos.siembras.map(clave));
+  return empiezaSiembra(Number(fecha.slice(5, 7)))
+    .filter((k) => !sembrados.has(k))
+    .sort((a, b) => Number(conocidos.has(b)) - Number(conocidos.has(a)) || a.localeCompare(b));
 }
