@@ -33,7 +33,7 @@ export default function Legal({ onCerrar }) {
           {t('Privacidad y aviso legal')}
         </Text>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 12 }]}>
-          {t('Versión del')} {verFecha(VERSION_LEGAL)}
+          {t('Versión del')} {verFecha(VERSION_LEGAL.slice(0, 10))}
         </Text>
         {textosLegales(idioma()).map((s) => (
           <View key={s.titulo} style={estilos.tarjeta}>
