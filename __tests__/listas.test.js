@@ -23,7 +23,7 @@ jest.mock('expo-image-manipulator', () => ({
   ImageManipulator: {
     manipulate: jest.fn(() => ({
       resize: jest.fn(),
-      renderAsync: jest.fn(async () => ({ saveAsync: jest.fn(async () => ({ base64: 'QUJD' })) })),
+      renderAsync: jest.fn(async () => ({ saveAsync: jest.fn(async () => ({ base64: '/9j/QUJD' })) })),
     })),
   },
   SaveFormat: { JPEG: 'jpeg' },

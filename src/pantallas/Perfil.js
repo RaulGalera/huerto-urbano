@@ -14,7 +14,7 @@ import Ods from './Ods';
 import { HORA_AVISO, pedirPermiso, probarAviso, programarAvisos } from '../avisos';
 import { esModoSencillo, textoDe } from '../modo';
 import FotoPerfil from '../componentes/FotoPerfil';
-import { elegirFoto, puedeUsarCamara } from '../fotos';
+import { elegirFoto, mensajeFoto, puedeUsarCamara } from '../fotos';
 
 export default function Perfil({ onCerrar, incrustado }) {
   const {
@@ -88,9 +88,9 @@ export default function Perfil({ onCerrar, incrustado }) {
       }
       if (anterior) quitarFoto(anterior);
       setAvisoFoto({ texto: t('Foto de perfil guardada'), color: colores.verde });
-    } catch {
+    } catch (e) {
       setAvisoFoto({
-        texto: t(camara ? 'No se pudo usar la cámara. Revisa el permiso.' : 'No se pudo abrir la foto'),
+        texto: t(mensajeFoto(e, camara)),
         color: colores.rojo,
       });
     }

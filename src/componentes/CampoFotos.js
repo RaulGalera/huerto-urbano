@@ -4,7 +4,7 @@ import { Ionicons } from './Icono';
 import Foto from './Foto';
 import { colores, estilos, tam } from '../estilos';
 import { t } from '../idioma';
-import { elegirFoto, MAX_FOTOS, puedeUsarCamara } from '../fotos';
+import { elegirFoto, MAX_FOTOS, mensajeFoto, puedeUsarCamara } from '../fotos';
 
 export default function CampoFotos({ valor, onCambio, etiqueta }) {
   const lista = Array.isArray(valor) ? valor : [];
@@ -16,8 +16,8 @@ export default function CampoFotos({ valor, onCambio, etiqueta }) {
     try {
       const datos = await elegirFoto({ camara });
       if (datos) onCambio([...lista, { nueva: true, datos }]);
-    } catch {
-      setAviso(t(camara ? 'No se pudo usar la cámara. Revisa el permiso.' : 'No se pudo abrir la foto'));
+    } catch (e) {
+      setAviso(t(mensajeFoto(e, camara)));
     }
   }
 
