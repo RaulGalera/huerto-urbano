@@ -206,6 +206,8 @@ export function validarElemento(tipo, cuerpo) {
     limpio[campo] = valor(tipoCampo, campo, v, opciones);
     if (obligatorio && limpio[campo] === '') throw new Fallo(400, 'Falta ' + campo);
   });
+  if (tipo === 'temporadas' && limpio.fin && limpio.fin < limpio.inicio)
+    throw new Fallo(400, 'La fecha de fin no puede ser anterior a la de inicio');
   return limpio;
 }
 

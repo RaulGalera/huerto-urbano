@@ -749,6 +749,7 @@ const textos = {
     'cambios no se han podido guardar en la nube': 'changes could not be saved to the cloud',
     'Siguen en este dispositivo.': 'They are still on this device.',
     Descartar: 'Discard',
+    'en curso': 'ongoing',
     'Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.':
       'You sign in with Google. Deleting the account deletes your Huerto Urbano data, not your Google account.',
   },

@@ -1,7 +1,7 @@
 import ListaEditable from '../componentes/ListaEditable';
 import { hoy, useDatos } from '../datos';
 import { colores } from '../estilos';
-import { numero, ordenarPorFecha, verFecha } from '../util';
+import { enTemporada, numero, ordenarPorFecha, verFecha } from '../util';
 import { useCuenta } from '../cuenta';
 import { calcularBeneficio, euros } from '../calculos';
 import { t } from '../idioma';
@@ -45,8 +45,11 @@ export default function Temporadas({ abrirNuevo }) {
       nuevo={() => ({ nombre: '', inicio: '', fin: '' })}
       items={ordenarPorFecha(datos.temporadas, 'inicio')}
       renderTitulo={(tem) => tem.nombre}
-      renderTexto={(tem) => [verFecha(tem.inicio) + ' - ' + verFecha(tem.fin), balance(tem)]}
-      renderDato={(tem) => (tem.inicio <= f && f <= tem.fin ? { texto: t('Actual'), color: colores.verde } : null)}
+      renderTexto={(tem) => [
+        verFecha(tem.inicio) + ' - ' + (tem.fin ? verFecha(tem.fin) : t('en curso')),
+        balance(tem),
+      ]}
+      renderDato={(tem) => (enTemporada(f, tem) ? { texto: t('Actual'), color: colores.verde } : null)}
       avisoBorrar={t('Se borrarán también las siembras y cosechas de esta temporada. ¿Continuar?')}
       validar={(v) => (v.fin < v.inicio ? t('La fecha de fin no puede ser anterior a la de inicio') : null)}
     />
