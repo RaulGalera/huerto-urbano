@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Añadido
+
+- Registro de plagas y tratamientos: se apunta la plaga o enfermedad por parcela (o por planta), la fecha, el tratamiento aplicado y si funcionó. Está en Más, también en el modo sencillo, y se guarda en la nube con la misma validación que el resto.
+
 ### Corregido
 
 - Al aceptar las condiciones sin conexión la app ya no deja pasar como si se hubieran aceptado: enseña el error y hay que volver a intentarlo.

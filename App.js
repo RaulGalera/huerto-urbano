@@ -19,6 +19,7 @@ import Siembras from './src/pantallas/Siembras';
 import Riegos from './src/pantallas/Riegos';
 import Cosechas from './src/pantallas/Cosechas';
 import Temporadas from './src/pantallas/Temporadas';
+import Plagas from './src/pantallas/Plagas';
 import Inicio from './src/pantallas/Inicio';
 import Mas from './src/pantallas/Mas';
 import FotoPerfil from './src/componentes/FotoPerfil';
@@ -29,7 +30,7 @@ import { useEscritorio } from './src/ancho';
 import { conEspacio, enfocar, estiloFoco } from './src/web';
 
 const PANTALLAS = { inicio: Inicio, resumen: Resumen, parcelas: Parcelas, siembras: Siembras, riegos: Riegos };
-Object.assign(PANTALLAS, { cosechas: Cosechas, temporadas: Temporadas, mas: Mas });
+Object.assign(PANTALLAS, { cosechas: Cosechas, temporadas: Temporadas, plagas: Plagas, mas: Mas });
 
 function Saltar() {
   const [foco, setFoco] = useState(false);

@@ -15,6 +15,7 @@ export const ICONOS = {
   riegos: 'water',
   cosechas: 'basket',
   temporadas: 'calendar',
+  plagas: 'bug',
   estadisticas: 'stats-chart',
   plano: 'apps',
   guia: 'book',

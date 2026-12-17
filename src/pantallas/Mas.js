@@ -68,6 +68,12 @@ export default function Mas({ onPerfil, onIr }) {
         onPress={() => onIr('temporadas')}
       />
       <Opcion
+        icono={ICONOS.plagas + '-outline'}
+        titulo={t('Plagas y tratamientos')}
+        texto={t('Apunta los bichos o enfermedades que veas y si el remedio funcionó.')}
+        onPress={() => onIr('plagas')}
+      />
+      <Opcion
         icono={ICONOS.plano + '-outline'}
         titulo={t('Plano del huerto')}
         texto={t('Dibuja dónde va cada planta y mira cuáles se llevan bien.')}

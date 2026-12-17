@@ -138,5 +138,30 @@ export function crearDatosEjemplo(hoy) {
     riegos.push({ id: id(), parcelaId: p.id, fecha: dia(hoy, -ultimo), litros, metodo });
   });
 
-  return { temporadas: [actual, anterior], parcelas, siembras, riegos, cosechas };
+  const plagas = [
+    {
+      id: id(),
+      parcelaId: tomate.parcelaId,
+      siembraId: tomate.id,
+      fecha: dia(hoy, -26),
+      clase: 'plaga',
+      problema: 'Pulgón',
+      tratamiento: 'Jabón potásico',
+      resultado: 'bien',
+      notas: '',
+    },
+    {
+      id: id(),
+      parcelaId: calabacin.parcelaId,
+      siembraId: calabacin.id,
+      fecha: dia(hoy, -9),
+      clase: 'enfermedad',
+      problema: 'Oídio',
+      tratamiento: 'Azufre',
+      resultado: 'pendiente',
+      notas: '',
+    },
+  ];
+
+  return { temporadas: [actual, anterior], parcelas, siembras, riegos, cosechas, plagas };
 }
