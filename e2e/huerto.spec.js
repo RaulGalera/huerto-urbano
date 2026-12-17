@@ -117,3 +117,17 @@ test('el plano del huerto avisa de las plantas que se llevan mal', async ({ page
   await page.getByRole('button', { name: 'patata. Se lleva mal aquí' }).click();
   await expect(page.getByText(/están juntos y se llevan mal/)).toBeVisible();
 });
+
+test('se apunta una plaga con su tratamiento desde Mas', async ({ page }) => {
+  await registrar(page, 'Luis', 'luis', 'clave123');
+  await page.getByRole('button', { name: 'Crear mi parcela' }).click();
+  await page.getByLabel('Nombre').fill('Bancal plagas');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await pestana(page, 'Plagas y tratamientos');
+  await page.getByRole('button', { name: 'Apuntar plaga' }).click();
+  await page.getByLabel('¿Qué has visto?').fill('Pulgón');
+  await page.getByLabel('Tratamiento aplicado').fill('Jabón potásico');
+  await page.getByText('Funcionó', { exact: true }).click();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Tratamiento: Jabón potásico')).toBeVisible();
+});
