@@ -4,15 +4,34 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.9.0] - 2026-12-17
+
 ### Añadido
 
 - Registro de plagas y tratamientos: se apunta la plaga o enfermedad por parcela (o por planta), la fecha, el tratamiento aplicado y si funcionó. Está en Más, también en el modo sencillo, y se guarda en la nube con la misma validación que el resto.
+- Textos legales completos: política de privacidad, cookies, aviso legal y condiciones de uso.
+- Los cultivos tienen dibujos nuevos de Fluent Emoji en vez de los iconos de antes.
+- Si la nube rechaza algún cambio, la app avisa y deja reintentarlo o descartarlo en lugar de perderlo sin decir nada.
 
 ### Corregido
 
+- Al subir imágenes solo se aceptan fotos de verdad.
+- Ningún campo de texto deja meter código.
+- El beneficio de una temporada sin fecha de fin cuenta los riegos y gastos hasta hoy.
+- El límite de registros por usuario también se aplica al guardar cambios, y se cuentan sin tener que leerlos todos.
+- En modo local la contraseña pide lo mismo que en la nube: al menos 10 caracteres y un número.
+- La nube no acepta siembras, riegos, cosechas ni plagas de parcelas o siembras que no existen.
 - Al aceptar las condiciones sin conexión la app ya no deja pasar como si se hubieran aceptado: enseña el error y hay que volver a intentarlo.
 - La versión de la app de escritorio (`escritorio/package.json`) se había quedado en 1.6.1. El workflow de release ahora comprueba que `app.json`, `package.json` y `escritorio/package.json` tienen la misma versión que el tag.
+
+### Cambiado
+
+- Los estilos de las pantallas están ordenados en hojas de estilo y Mi cuenta está partida en piezas más pequeñas, sin cambios a la vista.
+
+### Documentación
+
 - El README explica la release con rama y PR, porque `master` no admite push directo.
+- La guía de seguridad explica por qué la web del laboratorio va por http.
 
 ## [1.8.0] - 2026-12-15
 
