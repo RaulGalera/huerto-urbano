@@ -18,7 +18,7 @@ test('no deja entrar con una contrasena mala', async ({ page }) => {
 });
 
 test('un usuario nuevo crea una parcela y la riega', async ({ page }) => {
-  await registrar(page, 'Ana', 'ana', 'clave123');
+  await registrar(page, 'Ana', 'ana', 'clave12345');
   await pestana(page, 'Parcelas');
   await page.getByRole('button', { name: /Nueva parcela/ }).click();
   await page.getByLabel('Nombre').fill('Bancal de prueba');
@@ -62,7 +62,7 @@ test('se puede agrandar el texto de la app', async ({ page }) => {
 });
 
 test('el inicio sencillo guia al usuario nuevo y apunta un riego', async ({ page }) => {
-  await registrar(page, 'Ana', 'ana', 'clave123');
+  await registrar(page, 'Ana', 'ana', 'clave12345');
   await page.getByRole('button', { name: 'Crear mi parcela' }).click();
   await page.getByLabel('Nombre').fill('Bancal fácil');
   await page.getByRole('button', { name: 'Guardar' }).click();
@@ -88,7 +88,7 @@ test('se puede cambiar la app a ingles', async ({ page }) => {
 });
 
 test('el goteo automatico apunta el riego del dia solo', async ({ page }) => {
-  await registrar(page, 'Ana', 'ana', 'clave123');
+  await registrar(page, 'Ana', 'ana', 'clave12345');
   await pestana(page, 'Parcelas');
   await page.getByRole('button', { name: /Nueva parcela/ }).click();
   await page.getByLabel('Nombre').fill('Bancal goteo');
@@ -102,7 +102,7 @@ test('el goteo automatico apunta el riego del dia solo', async ({ page }) => {
 });
 
 test('el plano del huerto avisa de las plantas que se llevan mal', async ({ page }) => {
-  await registrar(page, 'Eva', 'eva', 'clave123');
+  await registrar(page, 'Eva', 'eva', 'clave12345');
   await pestana(page, 'Parcelas');
   await page.getByRole('button', { name: /Nueva parcela/ }).click();
   await page.getByLabel('Nombre').fill('Bancal plano');
@@ -119,7 +119,7 @@ test('el plano del huerto avisa de las plantas que se llevan mal', async ({ page
 });
 
 test('se apunta una plaga con su tratamiento desde Mas', async ({ page }) => {
-  await registrar(page, 'Luis', 'luis', 'clave123');
+  await registrar(page, 'Luis', 'luis', 'clave12345');
   await page.getByRole('button', { name: 'Crear mi parcela' }).click();
   await page.getByLabel('Nombre').fill('Bancal plagas');
   await page.getByRole('button', { name: 'Guardar' }).click();

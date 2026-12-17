@@ -51,10 +51,8 @@ const textos = {
     'Rellena todos los campos': 'Fill in all the fields',
     'El usuario debe tener de 3 a 20 letras o números, sin espacios':
       'The username must have 3 to 20 letters or numbers, no spaces',
-    'La contraseña debe tener al menos 6 caracteres': 'The password must have at least 6 characters',
     'Ese usuario ya existe': 'That username already exists',
     'La contraseña actual no es correcta': 'The current password is wrong',
-    'La contraseña nueva debe tener al menos 6 caracteres': 'The new password must have at least 6 characters',
     'La contraseña debe tener al menos 10 caracteres y un número':
       'The password must have at least 10 characters and a number',
     'La contraseña nueva debe tener al menos 10 caracteres y un número':

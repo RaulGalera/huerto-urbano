@@ -74,14 +74,14 @@ test('cambia el nombre y no deja dejarlo vacio', async () => {
 test('cambia la contrasena solo con la actual correcta', async () => {
   await montar(<Perfil onCerrar={() => {}} />, vacio, ana);
   await fireEvent.changeText(await screen.findByLabelText('Contraseña actual'), 'mala');
-  await fireEvent.changeText(screen.getByLabelText('Contraseña nueva'), 'nueva123');
+  await fireEvent.changeText(screen.getByLabelText('Contraseña nueva'), 'nueva12345');
   await fireEvent.press(screen.getByText('Guardar contraseña'));
   expect(await screen.findByText('La contraseña actual no es correcta')).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('Contraseña actual'), 'admin123');
   await fireEvent.changeText(screen.getByLabelText('Contraseña nueva'), 'corta');
   await fireEvent.press(screen.getByText('Guardar contraseña'));
-  expect(await screen.findByText('La contraseña nueva debe tener al menos 6 caracteres')).toBeTruthy();
-  await fireEvent.changeText(screen.getByLabelText('Contraseña nueva'), 'nueva123');
+  expect(await screen.findByText('La contraseña nueva debe tener al menos 10 caracteres y un número')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Contraseña nueva'), 'nueva12345');
   await fireEvent.press(screen.getByText('Guardar contraseña'));
   expect(await screen.findByText('Contraseña cambiada')).toBeTruthy();
   expect(screen.getByLabelText('Contraseña actual').props.value).toBe('');

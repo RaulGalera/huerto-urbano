@@ -63,7 +63,7 @@ test('entrar con datos malos no abre sesion y no dice que fallo', async () => {
 });
 
 test('una sesion guardada de un usuario que ya no existe no entra', async () => {
-  const lista = [{ id: 'u1', usuario: 'ana', nombre: 'Ana', rol: 'usuario', ...crearClave('secreta1') }];
+  const lista = [{ id: 'u1', usuario: 'ana', nombre: 'Ana', rol: 'usuario', ...crearClave('secreta123') }];
   const c = await montar({ huerto_usuarios: lista, huerto_sesion: 'borrado' });
   expect(c.actual.usuario).toBe(null);
   const d = await montar({ huerto_usuarios: lista, huerto_sesion: 'u1' });
@@ -82,37 +82,37 @@ test('las claves antiguas se pasan al formato con sal al entrar', async () => {
 test('el registro valida usuario, contrasena, edad y privacidad', async () => {
   const c = await montar();
   const reg = (n, u, p, a = ACEPTA) => hacer(() => c.actual.registrar(n, u, p, 'es', a));
-  expect(await reg('', 'ana', 'secreta1')).toBe('Rellena todos los campos');
-  expect(await reg('Ana', 'a b', 'secreta1')).toMatch(/de 3 a 20/);
-  expect(await reg('Ana', 'ab', 'secreta1')).toMatch(/de 3 a 20/);
-  expect(await reg('Ana', '<script>', 'secreta1')).toMatch(/de 3 a 20/);
-  expect(await reg('Ana', 'ana', '12345')).toMatch(/al menos 6/);
-  expect(await reg('Ana', 'Admin', 'secreta1')).toBe('Ese usuario ya existe');
-  expect(await reg('Ana', 'ana', 'secreta1', { privacidad: true })).toMatch(/14 años/);
-  expect(await reg('Ana', 'ana', 'secreta1', { edad: true })).toMatch(/privacidad/);
+  expect(await reg('', 'ana', 'secreta123')).toBe('Rellena todos los campos');
+  expect(await reg('Ana', 'a b', 'secreta123')).toMatch(/de 3 a 20/);
+  expect(await reg('Ana', 'ab', 'secreta123')).toMatch(/de 3 a 20/);
+  expect(await reg('Ana', '<script>', 'secreta123')).toMatch(/de 3 a 20/);
+  expect(await reg('Ana', 'ana', '12345')).toMatch(/al menos 10/);
+  expect(await reg('Ana', 'Admin', 'secreta123')).toBe('Ese usuario ya existe');
+  expect(await reg('Ana', 'ana', 'secreta123', { privacidad: true })).toMatch(/14 años/);
+  expect(await reg('Ana', 'ana', 'secreta123', { edad: true })).toMatch(/privacidad/);
   expect(c.actual.usuarios).toHaveLength(1);
-  expect(await reg(' Ana ', ' ana ', 'secreta1')).toBe(null);
+  expect(await reg(' Ana ', ' ana ', 'secreta123')).toBe(null);
   expect(c.actual.usuario).toMatchObject({ usuario: 'ana', nombre: 'Ana', rol: 'usuario' });
   expect(c.actual.usuario.legal.version).toBeTruthy();
   expect(c.actual.esAdmin).toBe(false);
-  expect(await AsyncStorage.getItem('huerto_usuarios')).not.toContain('secreta1');
+  expect(await AsyncStorage.getItem('huerto_usuarios')).not.toContain('secreta123');
 });
 
 test('cambiar la contrasena pide la actual', async () => {
   const c = await montar();
   await hacer(() => c.actual.entrar('admin', 'admin123'));
   const id = c.actual.usuario.id;
-  expect(await hacer(() => c.actual.cambiarContrasena(id, 'mal', 'nueva123'))).toMatch(/actual no es correcta/);
-  expect(await hacer(() => c.actual.cambiarContrasena(id, 'admin123', '123'))).toMatch(/al menos 6/);
-  expect(await hacer(() => c.actual.cambiarContrasena(id, 'admin123', 'nueva123'))).toBe(null);
+  expect(await hacer(() => c.actual.cambiarContrasena(id, 'mal', 'nueva12345'))).toMatch(/actual no es correcta/);
+  expect(await hacer(() => c.actual.cambiarContrasena(id, 'admin123', '123'))).toMatch(/al menos 10/);
+  expect(await hacer(() => c.actual.cambiarContrasena(id, 'admin123', 'nueva12345'))).toBe(null);
   await hacer(() => c.actual.salir());
   expect(await hacer(() => c.actual.entrar('admin', 'admin123'))).toBe('Usuario o contraseña incorrectos');
-  expect(await hacer(() => c.actual.entrar('admin', 'nueva123'))).toBe(null);
+  expect(await hacer(() => c.actual.entrar('admin', 'nueva12345'))).toBe(null);
 });
 
 test('siempre queda un admin', async () => {
   const c = await montar();
-  await hacer(() => c.actual.registrar('Ana', 'ana', 'secreta1', 'es', ACEPTA));
+  await hacer(() => c.actual.registrar('Ana', 'ana', 'secreta123', 'es', ACEPTA));
   await hacer(() => c.actual.salir());
   await hacer(() => c.actual.entrar('admin', 'admin123'));
   const admin = c.actual.usuario.id;
@@ -124,12 +124,12 @@ test('siempre queda un admin', async () => {
 
 test('borrar mi cuenta pide la contrasena y borra mis datos', async () => {
   const c = await montar();
-  await hacer(() => c.actual.registrar('Ana', 'ana', 'secreta1', 'es', ACEPTA));
+  await hacer(() => c.actual.registrar('Ana', 'ana', 'secreta123', 'es', ACEPTA));
   const id = c.actual.usuario.id;
   await AsyncStorage.setItem('huerto_datos_' + id, '{"parcelas":[]}');
   expect(await hacer(() => c.actual.borrarMiCuenta('mal'))).toMatch(/actual no es correcta/);
   expect(c.actual.usuarios).toHaveLength(2);
-  expect(await hacer(() => c.actual.borrarMiCuenta('secreta1'))).toBe(null);
+  expect(await hacer(() => c.actual.borrarMiCuenta('secreta123'))).toBe(null);
   expect(c.actual.usuario).toBe(null);
   expect(c.actual.usuarios.map((u) => u.usuario)).toEqual(['admin']);
   expect(await AsyncStorage.getItem('huerto_datos_' + id)).toBe(null);
@@ -138,7 +138,7 @@ test('borrar mi cuenta pide la contrasena y borra mis datos', async () => {
 
 test('el admin borra a otro usuario con sus datos', async () => {
   const c = await montar();
-  await hacer(() => c.actual.registrar('Ana', 'ana', 'secreta1', 'es', ACEPTA));
+  await hacer(() => c.actual.registrar('Ana', 'ana', 'secreta123', 'es', ACEPTA));
   const ana = c.actual.usuario.id;
   await AsyncStorage.setItem('huerto_datos_' + ana, '{}');
   await hacer(() => c.actual.salir());
@@ -178,4 +178,12 @@ test('la configuracion guardada se carga y actualiza los precios viejos', async 
   expect(c.actual.config.versionPrecios).not.toBe(-1);
   await hacer(() => c.actual.guardarConfig({ ...c.actual.config, precioAgua: 4 }));
   expect(JSON.parse(await AsyncStorage.getItem('huerto_config')).precioAgua).toBe(4);
+});
+
+test('la contrasena local pide lo mismo que la de la nube', async () => {
+  const { contrasenaValida } = require('../src/contrasena');
+  expect(contrasenaValida('secreta123')).toBe(true);
+  expect(contrasenaValida('secretasin')).toBe(false);
+  expect(contrasenaValida('corta12')).toBe(false);
+  expect(contrasenaValida(undefined)).toBe(false);
 });

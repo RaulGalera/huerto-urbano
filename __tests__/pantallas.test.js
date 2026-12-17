@@ -233,8 +233,8 @@ describe('Login', () => {
     await fireEvent.press(await screen.findByText('No tengo cuenta, quiero registrarme'));
     await escribir('Nombre', 'Ana');
     await escribir('Usuario', 'ana');
-    await escribir('Contraseña', 'secreta1');
-    await escribir('Repetir contraseña', 'secreta1');
+    await escribir('Contraseña', 'secreta123');
+    await escribir('Repetir contraseña', 'secreta123');
     await fireEvent.press(screen.getByText('Crear cuenta'));
     expect(screen.getByText('Tienes que tener 14 años o más para registrarte')).toBeTruthy();
     await fireEvent.press(screen.getByText('Tengo 14 años o más'));
