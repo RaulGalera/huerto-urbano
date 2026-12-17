@@ -1,3 +1,4 @@
+import { contrasenaValida } from './contrasena';
 import { useEffect, useEffectEvent, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
@@ -38,8 +39,7 @@ export function validarRegistro(nombre, usuario, contrasena, acepta) {
   if (pareceCodigo(nombre)) return 'El nombre no puede llevar código ni símbolos como < > { }';
   if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(usuario.trim()))
     return 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
-  if (contrasena.length < 10 || !/[0-9]/.test(contrasena))
-    return 'La contraseña debe tener al menos 10 caracteres y un número';
+  if (!contrasenaValida(contrasena)) return 'La contraseña debe tener al menos 10 caracteres y un número';
   if (!acepta.edad) return 'Tienes que tener 14 años o más para registrarte';
   if (!acepta.privacidad) return 'Tienes que aceptar la política de privacidad y las condiciones de uso';
   return null;
@@ -181,7 +181,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
   }
 
   function cambiarContrasena(id, actual, nueva) {
-    if (nueva.length < 10 || !/[0-9]/.test(nueva))
+    if (!contrasenaValida(nueva))
       return Promise.resolve('La contraseña nueva debe tener al menos 10 caracteres y un número');
     return intentar(() => nube.cambiarContrasena(actual, nueva));
   }
