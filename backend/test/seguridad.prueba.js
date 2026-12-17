@@ -208,6 +208,20 @@ test('cada usuario tiene un maximo de registros', async () => {
   assert.equal(luis.estado, 201);
 });
 
+test('el maximo de registros tambien vale al guardar con PUT', async () => {
+  const { pedir, almacen } = crearEntorno();
+  const { MAX_FILAS_USUARIO } = await import('../src/api.js');
+  await almacen.escribirVarios(
+    'U#ana',
+    Array.from({ length: MAX_FILAS_USUARIO }, (_, i) => ({ sk: 'temporadas#t' + i, datos: { id: 't' + i } })),
+  );
+  const nueva = await pedir('PUT', '/temporadas/nueva1', { nombre: 'Otra', inicio: '2026-01-01' });
+  assert.equal(nueva.estado, 409);
+  const cambio = await pedir('PUT', '/temporadas/t1', { nombre: 'Cambiada', inicio: '2026-01-01' });
+  assert.equal(cambio.estado, 200);
+  assert.equal((await almacen.leerTodo('U#ana')).length, MAX_FILAS_USUARIO + 1);
+});
+
 test('no se puede guardar codigo en ningun texto', async () => {
   const { pedir } = crearEntorno();
   const malos = [

@@ -10,6 +10,9 @@ export function crearAlmacenMemoria() {
     async leerTodo(pk) {
       return [...filas.values()].filter((f) => f.pk === pk).map((f) => ({ sk: f.sk, datos: structuredClone(f.datos) }));
     },
+    async contar(pk) {
+      return [...filas.values()].filter((f) => f.pk === pk).length;
+    },
     async escribir(pk, sk, datos) {
       filas.set(clave(pk, sk), { pk, sk, datos: structuredClone(datos) });
     },
@@ -23,7 +26,9 @@ export function crearAlmacenMemoria() {
       sks.forEach((sk) => filas.delete(clave(pk, sk)));
     },
     async leerTodasLasFilas() {
-      return [...filas.values()].map((f) => ({ pk: f.pk, sk: f.sk, datos: structuredClone(f.datos) }));
+      return [...filas.values()]
+        .filter((f) => f.pk.startsWith('U#'))
+        .map((f) => ({ pk: f.pk, sk: f.sk, datos: structuredClone(f.datos) }));
     },
     async leerConSk(sk) {
       return [...filas.values()].filter((f) => f.sk === sk).map((f) => ({ pk: f.pk, datos: structuredClone(f.datos) }));

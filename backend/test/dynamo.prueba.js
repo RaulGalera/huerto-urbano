@@ -51,3 +51,20 @@ test('leer devuelve null si no existe', async () => {
   const almacen = crearAlmacenDynamo({ tabla: 'T', enviar: async () => ({}) });
   assert.equal(await almacen.leer('U#a', 'PERFIL'), null);
 });
+
+test('contar pide solo el numero de filas y sigue las paginas', async () => {
+  const llamadas = [];
+  const paginas = [{ Count: 3, LastEvaluatedKey: { pk: 'U#a', sk: 'x' } }, { Count: 2 }];
+  const almacen = crearAlmacenDynamo({ tabla: 'T', enviar: async (n, e) => (llamadas.push([n, e]), paginas.shift()) });
+  assert.equal(await almacen.contar('U#a'), 5);
+  assert.equal(llamadas[0][1].Select, 'COUNT');
+  assert.equal(llamadas[1][1].ExclusiveStartKey.sk, 'x');
+});
+
+test('las estadisticas no leen las fotos', async () => {
+  const llamadas = [];
+  const almacen = crearAlmacenDynamo({ tabla: 'T', enviar: async (n, e) => (llamadas.push([n, e]), { Items: [] }) });
+  await almacen.leerTodasLasFilas();
+  assert.equal(llamadas[0][1].FilterExpression, 'begins_with(pk, :u)');
+  assert.equal(llamadas[0][1].ExpressionAttributeValues[':u'], 'U#');
+});
