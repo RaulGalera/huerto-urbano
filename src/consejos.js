@@ -1,6 +1,7 @@
 import { cultivos } from './cultivos';
 import { claveEnCatalogo } from './precios';
-import { t } from './idioma';
+import { fichasGuia } from './guia';
+import { idioma, t } from './idioma';
 
 const AMIGAS = [
   ['tomate', 'lechuga'],
@@ -51,6 +52,21 @@ const ENEMIGAS = [
   ['fresa', 'brocoli'],
 ];
 
+const GRUPOS = {
+  compuestas: 'hojas y coles',
+  crucíferas: 'hojas y coles',
+  quenopodiáceas: 'hojas y coles',
+  solanáceas: 'frutos',
+  cucurbitáceas: 'frutos',
+  umbelíferas: 'raíces y bulbos',
+  aliáceas: 'raíces y bulbos',
+  leguminosas: 'legumbres',
+};
+
+const ORDEN_ROTACION = ['hojas y coles', 'frutos', 'raíces y bulbos', 'legumbres'];
+
+const RECIENTES = 3;
+
 export function claveCultivoCatalogo(nombre) {
   return claveEnCatalogo(cultivos, nombre);
 }
@@ -73,11 +89,22 @@ export function familiaDe(nombre) {
   return k ? cultivos[k].familia : null;
 }
 
-export function temporadaAnterior(temporadas, id) {
+export function temporadasPrevias(temporadas, id, n = RECIENTES) {
   const actual = temporadas.find((x) => x.id === id);
-  if (!actual) return null;
-  const antes = temporadas.filter((x) => x.inicio < actual.inicio).sort((a, b) => (a.inicio < b.inicio ? 1 : -1));
-  return antes[0] || null;
+  if (!actual) return [];
+  return temporadas
+    .filter((x) => x.inicio < actual.inicio)
+    .sort((a, b) => (a.inicio < b.inicio ? 1 : -1))
+    .slice(0, n);
+}
+
+export function temporadaAnterior(temporadas, id) {
+  return temporadasPrevias(temporadas, id, 1)[0] || null;
+}
+
+export function grupoDe(nombre) {
+  const f = familiaDe(nombre);
+  return f ? GRUPOS[f] || null : null;
 }
 
 function unicos(lista) {
@@ -90,20 +117,72 @@ function unicos(lista) {
   });
 }
 
+function siembrasEn(datos, parcelaId, temporadaId, sinId) {
+  return datos.siembras.filter((s) => s.id !== sinId && s.parcelaId === parcelaId && s.temporadaId === temporadaId);
+}
+
 export function repiteFamilia(datos, siembra) {
   const familia = familiaDe(siembra.cultivo);
   if (!familia || !siembra.parcelaId || !siembra.temporadaId) return null;
-  const anterior = temporadaAnterior(datos.temporadas, siembra.temporadaId);
-  if (!anterior) return null;
-  const antes = datos.siembras.filter(
-    (s) =>
-      s.id !== siembra.id &&
-      s.parcelaId === siembra.parcelaId &&
-      s.temporadaId === anterior.id &&
-      familiaDe(s.cultivo) === familia,
+  for (const tem of temporadasPrevias(datos.temporadas, siembra.temporadaId)) {
+    const antes = siembrasEn(datos, siembra.parcelaId, tem.id, siembra.id).filter(
+      (s) => familiaDe(s.cultivo) === familia,
+    );
+    if (antes.length) return { familia, temporada: tem.nombre, cultivos: unicos(antes.map((s) => s.cultivo)) };
+  }
+  return null;
+}
+
+function masRepetido(lista) {
+  const cuenta = {};
+  lista.forEach((x) => (cuenta[x] = (cuenta[x] || 0) + 1));
+  return Object.keys(cuenta).sort(
+    (a, b) => cuenta[b] - cuenta[a] || ORDEN_ROTACION.indexOf(a) - ORDEN_ROTACION.indexOf(b),
+  )[0];
+}
+
+export function siguienteRotacion(datos, parcelaId, temporadaId, mes) {
+  if (!parcelaId || !temporadaId) return null;
+  for (const tem of temporadasPrevias(datos.temporadas, temporadaId)) {
+    const grupos = siembrasEn(datos, parcelaId, tem.id)
+      .map((s) => grupoDe(s.cultivo))
+      .filter(Boolean);
+    if (!grupos.length) continue;
+    const grupo = masRepetido(grupos);
+    const siguiente = ORDEN_ROTACION[(ORDEN_ROTACION.indexOf(grupo) + 1) % ORDEN_ROTACION.length];
+    const delGrupo = Object.keys(cultivos).filter((k) => GRUPOS[cultivos[k].familia] === siguiente);
+    const deMes = delGrupo.filter((k) => cultivos[k].meses.includes(mes));
+    return { grupo, siguiente, temporada: tem.nombre, cultivos: (deMes.length ? deMes : delGrupo).slice(0, 4) };
+  }
+  return null;
+}
+
+function nombresVisibles(claves) {
+  const mapa = {};
+  fichasGuia('todos', 1, idioma()).forEach((f) => (mapa[f.clave] = f.nombre));
+  return claves.map((k) => mapa[k] || k);
+}
+
+export function textoRotacion(sig) {
+  return (
+    t('Rotación: después de') +
+    ' ' +
+    t(sig.grupo) +
+    ' ' +
+    t('toca') +
+    ' ' +
+    t(sig.siguiente) +
+    ', ' +
+    t('por ejemplo') +
+    ' ' +
+    nombresVisibles(sig.cultivos).join(', ') +
+    '.'
   );
-  if (!antes.length) return null;
-  return { familia, temporada: anterior.nombre, cultivos: unicos(antes.map((s) => s.cultivo)) };
+}
+
+function mesDe(fecha) {
+  const m = Number(String(fecha || '').slice(5, 7));
+  return m >= 1 && m <= 12 ? m : new Date().getMonth() + 1;
 }
 
 export function vecinas(datos, siembra) {
@@ -124,7 +203,9 @@ function yaEsta(lista) {
 }
 
 export function consejosSiembra(datos, siembra) {
-  if (!siembra || !siembra.cultivo || !siembra.parcelaId) return [];
+  if (!siembra || !siembra.parcelaId) return [];
+  const sig = siguienteRotacion(datos, siembra.parcelaId, siembra.temporadaId, mesDe(siembra.fecha));
+  if (!siembra.cultivo) return sig ? [{ tono: 'bien', texto: textoRotacion(sig) }] : [];
   const lista = [];
   const rep = repiteFamilia(datos, siembra);
   if (rep) {
@@ -142,6 +223,12 @@ export function consejosSiembra(datos, siembra) {
         rep.temporada +
         '. ' +
         t('Mejor cambiar de familia para no cansar la tierra.'),
+    });
+    if (sig) lista.push({ tono: 'bien', texto: textoRotacion(sig) });
+  } else if (sig && grupoDe(siembra.cultivo) === sig.siguiente) {
+    lista.push({
+      tono: 'bien',
+      texto: t('Buena rotación: después de') + ' ' + t(sig.grupo) + ' ' + t('toca') + ' ' + t(sig.siguiente) + '.',
     });
   }
   const v = vecinas(datos, siembra);

@@ -13,9 +13,10 @@ import {
 import { Ionicons } from '../componentes/Icono';
 import { marcado } from '../web';
 import { colores, estiloChip, estilos, tam } from '../estilos';
-import { useDatos } from '../datos';
+import { hoy, useDatos } from '../datos';
 import { cultivos } from '../cultivos';
-import { claveCultivoCatalogo } from '../consejos';
+import { claveCultivoCatalogo, siguienteRotacion, textoRotacion } from '../consejos';
+import { temporadaActual } from '../util';
 import { fichasGuia } from '../guia';
 import { nombreCultivo } from '../precios';
 import { idioma, t } from '../idioma';
@@ -140,6 +141,9 @@ export default function Plano({ onCerrar, parcelaId }) {
   const parcela = parcelas.find((p) => p.id === idParcela) || parcelas[0];
   const plano = leerPlano(parcela);
   const actual = Math.min(celda, plano.celdas.length - 1);
+  const temporada = temporadaActual(datos.temporadas, hoy());
+  const rotacion =
+    parcela && temporada ? siguienteRotacion(datos, parcela.id, temporada.id, Number(hoy().slice(5, 7))) : null;
 
   function guardarPlano(nuevo) {
     guardar('parcelas', { ...parcela, plano: nuevo });
@@ -251,6 +255,12 @@ export default function Plano({ onCerrar, parcelaId }) {
                     </Pressable>
                   );
                 })}
+              </View>
+            ) : null}
+            {rotacion ? (
+              <View style={est.rotacion}>
+                <Ionicons name="sync" size={16} color={colores.verde} />
+                <Text style={est.rotacionTexto}>{textoRotacion(rotacion)}</Text>
               </View>
             ) : null}
             <View style={est.filaLeyenda}>
@@ -411,6 +421,8 @@ function crearEstilos() {
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     pantalla: { flex: 1, backgroundColor: colores.fondo },
     volverTexto: { color: colores.verde, fontSize: tam(14) },
+    rotacion: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginBottom: 12 },
+    rotacionTexto: { flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) },
     explicacion: { fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 12 },
     chipsSeparados: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
     filaLeyenda: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 6 },
