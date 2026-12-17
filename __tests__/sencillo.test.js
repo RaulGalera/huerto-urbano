@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { calcularRacha, mensajeRacha } from '../src/racha';
-import { iconoCultivo } from '../src/iconosCultivo';
+import { iconoCultivo, imagenCultivo } from '../src/iconosCultivo';
 import { esModoSencillo, PESTANAS_SENCILLO, pestanaMarcada, textoDe } from '../src/modo';
 import { CuentaProvider, useCuenta } from '../src/cuenta';
 import { DatosProvider } from '../src/datos';
@@ -51,6 +51,15 @@ describe('iconos de cultivos', () => {
     expect(iconoCultivo('Ajo').icono).toBe('leek');
     expect(iconoCultivo('Planta rara').icono).toBe('sprout');
     expect(iconoCultivo('').icono).toBe('sprout');
+  });
+
+  test('los cultivos conocidos usan dibujos de Fluent Emoji', () => {
+    expect(iconoCultivo('Tomate').imagen).toBe('tomate');
+    expect(iconoCultivo('Acelga').imagen).toBe('hoja');
+    expect(iconoCultivo('Planta rara').imagen).toBe('brote');
+    expect(imagenCultivo('tomate')).toBeTruthy();
+    expect(imagenCultivo('no existe')).toBeNull();
+    expect(iconoCultivo('Calabaza').imagen).toBeUndefined();
   });
 });
 
