@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '../componentes/Icono';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import MarcoEntrada from '../componentes/MarcoEntrada';
 import Casilla from '../componentes/Casilla';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
@@ -12,39 +12,22 @@ export default function Condiciones() {
   const [edad, setEdad] = useState(false);
   const [privacidad, setPrivacidad] = useState(false);
   const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
   const [verLegal, setVerLegal] = useState(false);
 
   async function aceptar() {
+    if (ocupado) return;
+    setOcupado(true);
     const fallo = await aceptarCondiciones({ edad, privacidad });
+    setOcupado(false);
     setError(fallo || '');
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={{
-        flexGrow: 1,
-        justifyContent: 'center',
-        padding: 24,
-        width: '100%',
-        maxWidth: 480,
-        alignSelf: 'center',
-      }}
-    >
+    <MarcoEntrada bajo>
       <View style={{ alignItems: 'center', marginBottom: 20 }}>
-        <View
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 24,
-            backgroundColor: colores.verdeClaro,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Ionicons name="shield-checkmark" size={36} color={colores.verde} />
-        </View>
         <Text
-          style={[estilos.titulo, { marginTop: 16, marginBottom: 6, textAlign: 'center' }]}
+          style={[estilos.titulo, { marginTop: 6, marginBottom: 6, textAlign: 'center' }]}
           accessibilityRole="header"
           aria-level={1}
         >
@@ -65,7 +48,11 @@ export default function Condiciones() {
         onCambiar={setPrivacidad}
         texto={t('He leído y acepto la política de privacidad y las condiciones de uso')}
       />
-      <Pressable style={{ marginTop: 10, padding: 6 }} onPress={() => setVerLegal(true)} accessibilityRole="link">
+      <Pressable
+        style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginLeft: 34 }}
+        onPress={() => setVerLegal(true)}
+        accessibilityRole="link"
+      >
         <Text style={{ color: colores.verde, textDecorationLine: 'underline' }}>{t('Privacidad y aviso legal')}</Text>
       </Pressable>
       {error ? (
@@ -73,13 +60,22 @@ export default function Condiciones() {
           {t(error)}
         </Text>
       ) : null}
-      <Pressable accessibilityRole="button" style={[estilos.boton, { marginTop: 24 }]} onPress={aceptar}>
-        <Text style={estilos.botonTexto}>{t('Aceptar y entrar')}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ busy: ocupado }}
+        style={[estilos.boton, { marginTop: 24, opacity: ocupado ? 0.6 : 1 }]}
+        onPress={aceptar}
+      >
+        {ocupado ? (
+          <ActivityIndicator color={colores.blanco} />
+        ) : (
+          <Text style={estilos.botonTexto}>{t('Aceptar y entrar')}</Text>
+        )}
       </Pressable>
       <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 12 }]} onPress={salir}>
         <Text style={estilos.botonSecundarioTexto}>{t('Salir')}</Text>
       </Pressable>
       {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
-    </ScrollView>
+    </MarcoEntrada>
   );
 }
