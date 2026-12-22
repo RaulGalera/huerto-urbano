@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Seguridad
+
+- Actualizadas `css-select`, `css-what` y `domutils`, dependencias de los dibujos SVG con fallos de seguridad conocidos (GHSA-42h4-gpjh-8xhf y otros).
+
 ## [1.10.0] - 2026-12-22
 
 ### Añadido
