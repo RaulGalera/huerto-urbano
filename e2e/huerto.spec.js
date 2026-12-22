@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { preparar, entrar, registrar, pestana } = require('./ayuda');
+const { preparar, entrar, registrar, pestana, revisar, saltarBienvenida } = require('./ayuda');
 
 test.beforeEach(async ({ page }) => {
   await preparar(page);
@@ -177,4 +177,35 @@ test('se riega desde la tarjeta de la parcela', async ({ page }) => {
   await expect(regar).toHaveCount(0);
   await page.getByRole('button', { name: 'Deshacer' }).click();
   await expect(regar).toBeVisible();
+});
+
+test('se prueba sin cuenta y al registrarse no se pierde nada', async ({ page }) => {
+  await revisar(page);
+  await page.getByRole('button', { name: 'Probar sin cuenta' }).click();
+  await saltarBienvenida(page);
+  await page.getByRole('button', { name: 'Crear mi parcela' }).click();
+  await page.getByLabel('Nombre').fill('Macetas del balcón');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Macetas del balcón')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Estás probando sin cuenta/)).toBeVisible();
+  await revisar(page);
+  await page.getByLabel('Mi cuenta').click();
+  await expect(page.getByRole('button', { name: 'Borrar lo que he apuntado' })).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await page.getByRole('checkbox', { name: /Llevar a mi cuenta/ }).waitFor();
+  await revisar(page);
+  await page.getByLabel('Nombre').fill('Ana');
+  await page.getByLabel('Usuario').fill('ana');
+  await page.getByLabel('Contraseña', { exact: true }).fill('clave12345');
+  await page.getByLabel('Repetir contraseña').fill('clave12345');
+  await page.getByRole('checkbox', { name: 'Tengo 14 años o más' }).click();
+  await page.getByRole('checkbox', { name: /He leído y acepto/ }).click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(page.getByText('Hola, Ana')).toBeVisible();
+  await expect(page.getByText(/Estás probando sin cuenta/)).toHaveCount(0);
+  await pestana(page, 'Parcelas');
+  await expect(page.getByText('Macetas del balcón')).toBeVisible();
 });

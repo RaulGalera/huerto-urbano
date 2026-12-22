@@ -3,6 +3,8 @@ import { borrarDatosLocales } from './limpiar';
 import { useEffect, useEffectEvent, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
+import { tieneDatos } from './datos';
+import { hayPrueba, llevarPrueba, useInvitado } from './invitado';
 import { pareceCodigo } from './seguro';
 import { VERSION_LEGAL } from './legal';
 import { crearNube } from './nube';
@@ -53,7 +55,9 @@ async function leerJson(clave) {
 }
 
 export function CuentaNubeProvider({ children, nube = nubeApp }) {
-  const [usuario, setUsuario] = useState(null);
+  const invitado = useInvitado();
+  const [conCuenta, setUsuario] = useState(null);
+  const usuario = conCuenta || invitado.usuario;
   const [lista, setLista] = useState([]);
   const [config, setConfig] = useState(configInicial);
   const [cargado, setCargado] = useState(false);
@@ -64,9 +68,18 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
     else AsyncStorage.removeItem(CLAVE_PERFIL);
   }
 
-  async function cargar() {
+  async function pasarPrueba(perfil) {
+    if (!(await hayPrueba()) || tieneDatos(await nube.api('GET', '/yo/datos'))) return perfil;
+    const preferencias = invitado.preferencias();
+    if (!(await llevarPrueba(perfil.id))) return perfil;
+    invitado.olvidar();
+    return nube.api('PATCH', '/yo', preferencias).catch(() => ({ ...perfil, ...preferencias }));
+  }
+
+  async function cargar(conPrueba) {
     try {
-      ponerPerfil(await nube.api('GET', '/yo'));
+      const perfil = await nube.api('GET', '/yo');
+      ponerPerfil(conPrueba ? await pasarPrueba(perfil).catch(() => perfil) : perfil);
     } catch (e) {
       if (e.estado === 401) {
         await nube.salir();
@@ -128,7 +141,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
     });
   }
 
-  function entrarConGoogle(pedirTokens = pedirTokensGoogle) {
+  function entrarConGoogle(pedirTokens = pedirTokensGoogle, acepta = {}) {
     return intentar(async () => {
       let tokens;
       try {
@@ -138,7 +151,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
       }
       if (!tokens) return;
       await nube.entrarConTokens(tokens);
-      await cargar();
+      await cargar(acepta.prueba);
     });
   }
 
@@ -165,17 +178,19 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
       } catch (e) {
         console.warn('La cuenta se ha creado, pero falta guardar el perfil: ' + e.message);
       }
-      await cargar();
+      await cargar(acepta.prueba);
     });
   }
 
   async function salir() {
+    if (!conCuenta) return invitado.salir();
     ponerPerfil(null);
     setLista([]);
     await nube.salir();
   }
 
   function cambiarPerfil(cambios) {
+    if (!conCuenta) return Promise.resolve(invitado.cambiar(cambios));
     setUsuario((u) => (u ? { ...u, ...cambios } : u));
     return intentar(async () => ponerPerfil(await nube.api('PATCH', '/yo', cambios)));
   }
@@ -194,6 +209,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
   }
 
   function borrarMiCuenta(contrasena) {
+    if (!conCuenta) return invitado.borrar();
     return intentar(async () => {
       if (usuario.proveedor !== 'google') await nube.comprobar(usuario.usuario, contrasena);
       await nube.api('DELETE', '/yo');
@@ -231,12 +247,16 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
   return (
     <CuentaContext.Provider
       value={{
-        nube,
+        nube: usuario && usuario.invitado ? null : nube,
         usuarios,
         usuario,
         esAdmin,
         config,
-        cargado,
+        cargado: cargado && invitado.cargado,
+        probar: invitado.probar,
+        pedirCuenta: invitado.pedirCuenta,
+        quiereRegistro: invitado.quiereRegistro,
+        registroVisto: invitado.registroVisto,
         entrar,
         entrarConGoogle,
         aceptarCondiciones,

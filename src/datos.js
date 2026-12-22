@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fechaLocal } from './util';
 import { borrarFotoLocal, fotosEnUso, guardarFotoLocal, leerFotoLocal, vaciarCopiasDeFotos } from './fotos';
 import { juntarLluvias } from './tiempo';
-import { CuentaContext } from './contextoCuenta';
+import { CuentaContext, ID_INVITADO } from './contextoCuenta';
 import { riegosAutomaticos } from './riego';
 import { olvidarHuerto } from './limpiar';
 import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
@@ -166,7 +166,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       await AsyncStorage.setItem(clave, texto);
     } catch (e) {
       if (!nube) throw e;
-      await vaciarCopiasDeFotos();
+      await vaciarCopiasDeFotos(fotosEnUso(await leerDatos(ID_INVITADO)));
       await AsyncStorage.setItem(clave, texto);
     }
   }
@@ -214,6 +214,12 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo }).catch(() => {});
   }
 
+  async function subirFotosLocales(d) {
+    const ids = fotosEnUso(d);
+    const copias = await Promise.all(ids.map((id) => leerFotoLocal(id).catch(() => null)));
+    ids.forEach((id, i) => copias[i] && enviar('PUT', '/fotos/' + id, { datos: copias[i] }, true));
+  }
+
   async function traerDeLaNube(locales) {
     const ok = await cola.current.vaciar();
     if (!ok) return;
@@ -230,6 +236,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
         await mandar({ metodo: 'POST', ruta: '/importar', cuerpo: subir });
         ajustesEnviados.current = JSON.stringify(subir.ajustes);
         setDatos({ ...vacio, ...subir });
+        await subirFotosLocales(subir);
         return;
       }
     }

@@ -48,32 +48,38 @@ export default function TarjetaPrivacidad({ onBorrada }) {
         <Ionicons name="earth-outline" size={18} color={colores.verde} />
         <Text style={estilos.botonSecundarioTexto}>{t('Huerto Urbano y los ODS')}</Text>
       </Pressable>
-      {conGoogle ? (
-        <Text style={e.textoSeparado}>
-          {t('Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.')}
-        </Text>
-      ) : (
+      {usuario.invitado ? null : (
         <>
-          <Text style={e.etiquetaSeparada}>{t('Para borrar tu cuenta escribe tu contraseña')}</Text>
-          <TextInput
-            style={estilos.input}
-            value={clave}
-            onChangeText={setClave}
-            secureTextEntry
-            autoCapitalize="none"
-            accessibilityLabel={t('Contraseña')}
-          />
+          {conGoogle ? (
+            <Text style={e.textoSeparado}>
+              {t(
+                'Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.',
+              )}
+            </Text>
+          ) : (
+            <>
+              <Text style={e.etiquetaSeparada}>{t('Para borrar tu cuenta escribe tu contraseña')}</Text>
+              <TextInput
+                style={estilos.input}
+                value={clave}
+                onChangeText={setClave}
+                secureTextEntry
+                autoCapitalize="none"
+                accessibilityLabel={t('Contraseña')}
+              />
+            </>
+          )}
+          {aviso ? (
+            <Text accessibilityRole="alert" style={[e.textoPeligro, e.aviso]}>
+              {aviso}
+            </Text>
+          ) : null}
+          <Pressable style={[e.botonConIcono, e.botonPeligro]} onPress={borrarCuenta} accessibilityRole="button">
+            <Ionicons name="trash-outline" size={18} color={colores.rojo} />
+            <Text style={[estilos.botonSecundarioTexto, e.textoPeligro]}>{t('Borrar mi cuenta')}</Text>
+          </Pressable>
         </>
       )}
-      {aviso ? (
-        <Text accessibilityRole="alert" style={[e.textoPeligro, e.aviso]}>
-          {aviso}
-        </Text>
-      ) : null}
-      <Pressable style={[e.botonConIcono, e.botonPeligro]} onPress={borrarCuenta} accessibilityRole="button">
-        <Ionicons name="trash-outline" size={18} color={colores.rojo} />
-        <Text style={[estilos.botonSecundarioTexto, e.textoPeligro]}>{t('Borrar mi cuenta')}</Text>
-      </Pressable>
       {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
       {verOds ? <Ods onCerrar={() => setVerOds(false)} /> : null}
     </View>

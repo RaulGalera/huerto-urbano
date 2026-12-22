@@ -52,4 +52,4 @@ async function pestana(page, nombre) {
   await page.getByRole('button', { name: nombre }).click();
 }
 
-module.exports = { preparar, entrar, registrar, pestana, revisar };
+module.exports = { preparar, entrar, registrar, pestana, revisar, saltarBienvenida };

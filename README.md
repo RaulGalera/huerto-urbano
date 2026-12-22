@@ -101,6 +101,7 @@ Pantalla de inicio
 
 Cuentas
 
+- Probar sin cuenta: se usa la app sin registrarse, con los datos solo en el dispositivo. Al crear la cuenta se puede llevar todo lo apuntado, también las fotos.
 - Registro e inicio de sesión con usuario y contraseña, o con Google cuando la nube lo tiene activado. Cada usuario ve solo sus datos.
 - Modo sencillo por defecto, pensado para personas mayores: menos pestañas, letra y botones grandes. El modo completo enseña todo.
 - Guía de bienvenida de tres pasos la primera vez que se entra.

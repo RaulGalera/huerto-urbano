@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estiloChip, estilos, fuentes, tam } from '../estilos';
@@ -13,9 +13,10 @@ import { hayGoogle } from '../google';
 import { fallosEntrar, fallosRegistro } from '../registro';
 import { RESPONSABLE } from '../legal';
 import { marcado } from '../web';
+import { hayPrueba } from '../invitado';
 
 const ORDEN = ['nombre', 'usuario', 'contrasena', 'repetir'];
-const VACIO = { nombre: '', usuario: '', contrasena: '', repetir: '', edad: false, privacidad: false };
+const VACIO = { nombre: '', usuario: '', contrasena: '', repetir: '', edad: false, privacidad: false, prueba: true };
 
 function Idiomas({ valor, onCambiar }) {
   return (
@@ -80,8 +81,9 @@ function Olvido({ enNube }) {
 
 export default function Login({ conGoogle = hayGoogle() }) {
   const est = crearEstilos();
-  const { entrar, registrar, entrarConGoogle, nube } = useCuenta();
-  const [modo, setModo] = useState('entrar');
+  const { entrar, registrar, entrarConGoogle, nube, probar, quiereRegistro, registroVisto } = useCuenta();
+  const [modo, setModo] = useState(quiereRegistro ? 'registro' : 'entrar');
+  const [conPrueba, setConPrueba] = useState(false);
   const [valores, setValores] = useState(VACIO);
   const [tocados, setTocados] = useState({});
   const [enviado, setEnviado] = useState(false);
@@ -96,6 +98,15 @@ export default function Login({ conGoogle = hayGoogle() }) {
   const registro = modo === 'registro';
   const fallos = registro ? fallosRegistro(valores) : fallosEntrar(valores);
   if (registro && repetido && repetido === valores.usuario) fallos.usuario = 'Ese usuario ya existe';
+
+  const abrir = useEffectEvent(() => {
+    if (quiereRegistro) registroVisto();
+    hayPrueba().then(setConPrueba);
+  });
+
+  useEffect(() => {
+    abrir();
+  }, []);
 
   function cambiar(clave, valor) {
     setValores((v) => ({ ...v, [clave]: valor }));
@@ -135,9 +146,10 @@ export default function Login({ conGoogle = hayGoogle() }) {
     }
     if (Object.keys(fallos).length) return;
     const { nombre, usuario, contrasena, edad, privacidad } = valores;
+    const prueba = conPrueba && valores.prueba;
     const mal = await mientras(() =>
       registro
-        ? registrar(nombre, usuario, contrasena, idiomaElegido, { edad, privacidad })
+        ? registrar(nombre, usuario, contrasena, idiomaElegido, { edad, privacidad, prueba })
         : entrar(usuario, contrasena),
     );
     if (mal === 'Ese usuario ya existe') {
@@ -150,7 +162,7 @@ export default function Login({ conGoogle = hayGoogle() }) {
 
   async function google() {
     if (ocupado) return;
-    setError(await mientras(entrarConGoogle));
+    setError(await mientras(() => entrarConGoogle(undefined, { prueba: registro && conPrueba && valores.prueba })));
   }
 
   function cambiarModo() {
@@ -249,6 +261,13 @@ export default function Login({ conGoogle = hayGoogle() }) {
                 texto={t('He leído y acepto la política de privacidad y las condiciones de uso')}
                 error={fallo('privacidad')}
               />
+              {conPrueba ? (
+                <Casilla
+                  marcada={valores.prueba}
+                  onCambiar={(v) => cambiar('prueba', v)}
+                  texto={t('Llevar a mi cuenta lo que he apuntado probando')}
+                />
+              ) : null}
             </View>
             <Pressable style={est.leer} onPress={() => setVerLegal(true)} accessibilityRole="link">
               <Text style={est.enlaceTexto}>{t('Leer la política y las condiciones')}</Text>
@@ -300,6 +319,20 @@ export default function Login({ conGoogle = hayGoogle() }) {
           {t(registro ? 'Ya tengo cuenta, quiero entrar' : 'No tengo cuenta, quiero registrarme')}
         </Text>
       </Pressable>
+      {registro ? null : (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            style={[estilos.botonSecundario, est.probar]}
+            onPress={() => probar(idiomaElegido)}
+          >
+            <Text style={[estilos.botonSecundarioTexto, est.centrado]}>
+              {t(conPrueba ? 'Seguir probando sin cuenta' : 'Probar sin cuenta')}
+            </Text>
+          </Pressable>
+          <Text style={est.notaProbar}>{t('Lo que apuntes se guarda solo en este dispositivo.')}</Text>
+        </>
+      )}
       <Pressable style={est.enlaceLegal} onPress={() => setVerLegal(true)} accessibilityRole="link">
         <Text style={est.enlaceLegalTexto}>{t('Privacidad y aviso legal')}</Text>
       </Pressable>
@@ -341,6 +374,8 @@ function crearEstilos() {
     separador: { gap: 10, marginVertical: 14 },
     linea: { flex: 1, height: 1, backgroundColor: colores.borde },
     oTexto: { color: colores.gris, fontSize: tam(13) },
+    probar: { marginTop: 10 },
+    notaProbar: { color: colores.gris, fontSize: tam(13), textAlign: 'center', marginTop: 6 },
     centrado: { textAlign: 'center' },
     enlaceTexto: { color: colores.verde, fontSize: tam(14), fontWeight: '700' },
     enlaceLegal: { marginTop: 10, alignItems: 'center', justifyContent: 'center', minHeight: 44 },

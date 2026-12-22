@@ -8,6 +8,7 @@ import { Ionicons } from './src/componentes/Icono';
 import { DatosProvider, useDatos } from './src/datos';
 import { HuertoActivo } from './src/compartir';
 import AvisoHuerto from './src/componentes/AvisoHuerto';
+import AvisoPrueba from './src/componentes/AvisoPrueba';
 import { CuentaProvider, useCuenta } from './src/cuenta';
 import Login from './src/pantallas/Login';
 import Condiciones from './src/pantallas/Condiciones';
@@ -89,6 +90,7 @@ function Contenido({ perfil, setPerfil }) {
         </Pressable>
       ) : null}
       <AvisoHuerto />
+      {actual === pestanas[0].clave ? <AvisoPrueba /> : null}
       <AvisoRechazos />
       <NotificacionProvider>
         <FestejoProvider>
