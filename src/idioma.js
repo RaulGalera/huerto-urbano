@@ -53,6 +53,7 @@ const textos = {
     'Tienes las mayúsculas activadas': 'Caps Lock is on',
     '10 caracteres o más': '10 characters or more',
     'Al menos un número': 'At least one number',
+    'Difícil de adivinar': 'Hard to guess',
     cumplido: 'done',
     pendiente: 'pending',
     'Así te saluda la app': 'This is how the app greets you',
