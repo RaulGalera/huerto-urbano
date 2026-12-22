@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaProvider, useCuenta } from '../src/cuenta';
 import Login from '../src/pantallas/Login';
 import { ponerIdioma } from '../src/idioma';
+import { CONTRASENA_FLOJA } from '../src/contrasena';
 import { fallosEntrar, fallosRegistro, reglasContrasena } from '../src/registro';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
@@ -48,10 +49,19 @@ test('para entrar solo hace falta rellenar los dos campos', () => {
 
 test('las reglas de la contraseña se cumplen por separado', () => {
   const cumplidas = (texto) => reglasContrasena(texto).map((r) => r.cumple);
-  expect(cumplidas('')).toEqual([false, false]);
-  expect(cumplidas('1')).toEqual([false, true]);
-  expect(cumplidas('abcdefghij')).toEqual([true, false]);
-  expect(cumplidas('abcdefghi1')).toEqual([true, true]);
+  expect(cumplidas('')).toEqual([false, false, false]);
+  expect(cumplidas('1')).toEqual([false, true, false]);
+  expect(cumplidas('abcdefghij')).toEqual([true, false, true]);
+  expect(cumplidas('abcdefghi1')).toEqual([true, true, true]);
+  expect(cumplidas('1234567890')).toEqual([true, true, false]);
+});
+
+test('una contraseña fácil de adivinar se avisa en su campo', () => {
+  const con = (contrasena, usuario) => fallosRegistro({ ...BIEN, usuario, contrasena, repetir: contrasena }).contrasena;
+  expect(con('mariluz2026', 'mariluz')).toBe(CONTRASENA_FLOJA);
+  expect(con('mariluz2026', 'pepe')).toBeUndefined();
+  expect(con('corta', 'pepe')).toMatch(/al menos 10 caracteres/);
+  expect(reglasContrasena('mariluz2026', 'mariluz').map((r) => r.cumple)).toEqual([true, true, false]);
 });
 
 describe('pantalla de entrada', () => {
@@ -110,7 +120,12 @@ describe('pantalla de entrada', () => {
     expect(screen.getByText(/debe tener de 3 a 20/)).toBeTruthy();
     await escribir('Nombre', 'Otra persona');
     await escribir('Usuario', 'admin');
+    await escribir('Contraseña', 'admin12345');
+    expect(screen.getByLabelText('Difícil de adivinar: pendiente')).toBeTruthy();
+    await fireEvent(screen.getByLabelText('Contraseña'), 'blur');
+    expect(screen.getByText(CONTRASENA_FLOJA)).toBeTruthy();
     await escribir('Contraseña', 'secreta123');
+    expect(screen.queryByText(CONTRASENA_FLOJA)).toBeNull();
     expect(screen.getByLabelText('Al menos un número: cumplido')).toBeTruthy();
     await escribir('Repetir contraseña', 'secreta123');
     expect(screen.getByText('Las contraseñas coinciden')).toBeTruthy();

@@ -1,10 +1,11 @@
-import { contrasenaValida } from './contrasena';
+import { CONTRASENA_FLOJA, contrasenaFloja, contrasenaValida } from './contrasena';
 import { pareceCodigo } from './seguro';
 
-export function reglasContrasena(texto) {
+export function reglasContrasena(texto, usuario = '') {
   return [
     { id: 'largo', texto: '10 caracteres o más', cumple: texto.length >= 10 },
     { id: 'numero', texto: 'Al menos un número', cumple: /[0-9]/.test(texto) },
+    { id: 'dificil', texto: 'Difícil de adivinar', cumple: texto.length >= 10 && !contrasenaFloja(texto, usuario) },
   ];
 }
 
@@ -22,6 +23,7 @@ export function fallosRegistro({ nombre, usuario, contrasena, repetir, edad, pri
   if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(usuario.trim()))
     f.usuario = 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
   if (!contrasenaValida(contrasena)) f.contrasena = 'La contraseña debe tener al menos 10 caracteres y un número';
+  else if (contrasenaFloja(contrasena, usuario)) f.contrasena = CONTRASENA_FLOJA;
   if (!repetir) f.repetir = 'Escribe la contraseña otra vez';
   else if (contrasena !== repetir) f.repetir = 'Las contraseñas no coinciden';
   if (!edad) f.edad = 'Tienes que tener 14 años o más para registrarte';

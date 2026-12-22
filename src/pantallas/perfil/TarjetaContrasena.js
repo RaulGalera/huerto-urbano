@@ -55,7 +55,7 @@ export default function TarjetaContrasena() {
         textContentType="newPassword"
         onEnviar={guardar}
       />
-      <ReglasContrasena texto={nueva} />
+      <ReglasContrasena texto={nueva} usuario={usuario.usuario} />
       <Aviso aviso={aviso} />
       <Pressable accessibilityRole="button" style={e.boton} onPress={guardar}>
         <Text style={estilos.botonSecundarioTexto}>{t('Guardar contraseña')}</Text>

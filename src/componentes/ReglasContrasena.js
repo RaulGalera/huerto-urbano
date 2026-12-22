@@ -4,11 +4,11 @@ import { colores, tam } from '../estilos';
 import { t } from '../idioma';
 import { reglasContrasena } from '../registro';
 
-export default function ReglasContrasena({ texto }) {
+export default function ReglasContrasena({ texto, usuario }) {
   const est = crearEstilos();
   return (
     <View style={est.lista}>
-      {reglasContrasena(texto).map((r) => {
+      {reglasContrasena(texto, usuario).map((r) => {
         const color = r.cumple ? colores.verde : colores.gris;
         return (
           <View

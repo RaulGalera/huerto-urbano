@@ -224,7 +224,7 @@ export default function Login({ conGoogle = hayGoogle() }) {
         />
         {registro ? (
           <>
-            <ReglasContrasena texto={valores.contrasena} />
+            <ReglasContrasena texto={valores.contrasena} usuario={valores.usuario} />
             <CampoTexto
               {...campo('repetir')}
               etiqueta={t('Repetir contraseña')}
