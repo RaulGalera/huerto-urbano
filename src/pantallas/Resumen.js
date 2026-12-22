@@ -13,19 +13,24 @@ import FrenteAnterior from '../componentes/FrenteAnterior';
 import { estadoSiembra, nombreMes, paraSembrar } from '../cultivos';
 import { nombreCultivo } from '../precios';
 import { t } from '../idioma';
+import { ICONOS } from '../modo';
 import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
 import { useEscritorio } from '../ancho';
+import IconoCultivo from '../componentes/IconoCultivo';
 import FilaChips from '../componentes/FilaChips';
 import Guia from './Guia';
 import { marcado } from '../web';
 import { useFestejo } from '../componentes/Festejo';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
 
-function Dato({ valor, texto }) {
+function Dato({ valor, texto, icono, color }) {
   const est = crearEstilos();
   return (
     <View style={[estilos.tarjeta, { flex: 1, alignItems: 'center', paddingVertical: 12, marginBottom: 0 }]}>
+      <View style={[est.datoIcono, { backgroundColor: color + '24' }]}>
+        <Ionicons name={icono} size={20} color={color} />
+      </View>
       <Text style={est.cifra}>{valor}</Text>
       <Text style={[estilos.tarjetaTexto, { marginTop: 4 }]}>{texto}</Text>
     </View>
@@ -102,9 +107,9 @@ export default function Resumen({ onPerfil, onIr }) {
       />
 
       <View style={est.botones}>
-        <Dato valor={datos.parcelas.length} texto={t('Parcelas')} />
-        <Dato valor={siembras.length} texto={t('Siembras')} />
-        <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} />
+        <Dato valor={datos.parcelas.length} texto={t('Parcelas')} icono={ICONOS.parcelas} color={colores.lila} />
+        <Dato valor={siembras.length} texto={t('Siembras')} icono={ICONOS.siembras} color={colores.verde} />
+        <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} icono={ICONOS.cosechas} color={colores.terracota} />
       </View>
 
       <View style={[estilos.tarjeta, { marginTop: 16 }]}>
@@ -115,7 +120,7 @@ export default function Resumen({ onPerfil, onIr }) {
         {listas.length > 0 ? (
           listas.map((s) => (
             <View key={s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
-              <Ionicons name="checkmark-circle" size={18} color={colores.verde} />
+              <IconoCultivo cultivo={s.cultivo} tamano={30} />
               <Text style={est.textoFila}>
                 {s.cultivo} ({nombrePor(datos.parcelas, s.parcelaId)}) {t('lista para cosechar')}
               </Text>
@@ -126,7 +131,7 @@ export default function Resumen({ onPerfil, onIr }) {
         )}
         {proximas.map((x) => (
           <View key={x.s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
-            <Ionicons name="time-outline" size={18} color={colores.naranja} />
+            <IconoCultivo cultivo={x.s.cultivo} tamano={30} />
             <Text style={est.textoFila}>
               {x.s.cultivo} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'día' : 'días')}
             </Text>
@@ -322,7 +327,15 @@ export default function Resumen({ onPerfil, onIr }) {
 
 function crearEstilos() {
   return StyleSheet.create({
-    cifra: { fontSize: tam(24), fontWeight: '700', color: colores.verde },
+    datoIcono: {
+      width: 38,
+      height: 38,
+      borderRadius: 13,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 6,
+    },
+    cifra: { fontSize: tam(24), fontWeight: '700', color: colores.texto },
     botones: { flexDirection: 'row', gap: 6, marginTop: 16 },
     subtitulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto },
     textoFila: { color: colores.texto, fontSize: tam(14), flex: 1 },

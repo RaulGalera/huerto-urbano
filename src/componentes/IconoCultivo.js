@@ -2,7 +2,7 @@ import { Image, View } from 'react-native';
 import { MaterialCommunityIcons } from './Icono';
 import { iconoCultivo, imagenCultivo } from '../iconosCultivo';
 
-export default function IconoCultivo({ cultivo, tamano = 40 }) {
+export default function IconoCultivo({ cultivo, tamano = 40, fondo = true }) {
   const { icono, color, imagen } = iconoCultivo(cultivo);
   const fuente = imagenCultivo(imagen);
   return (
@@ -13,7 +13,7 @@ export default function IconoCultivo({ cultivo, tamano = 40 }) {
         width: tamano,
         height: tamano,
         borderRadius: tamano / 2,
-        backgroundColor: color + '24',
+        backgroundColor: fondo ? color + '24' : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
       }}

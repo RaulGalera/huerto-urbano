@@ -126,3 +126,23 @@ test('al regar caen gotas y se quitan solas', async ({ page }) => {
   await expect(page.getByTestId('festejo-riego')).toHaveCount(1);
   await expect(page.getByTestId('festejo-riego')).toHaveCount(0);
 });
+
+test('el inicio, las siembras, el plano y el resumen con datos cumplen WCAG AA', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await page.getByLabel('Mi cuenta').click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await revisar(page);
+  await pestana(page, 'Siembras');
+  await revisar(page);
+  await pestana(page, 'Estadísticas y dinero');
+  await revisar(page);
+  await pestana(page, 'Plano del huerto');
+  await page
+    .getByRole('button', { name: /^tomate/i })
+    .last()
+    .click();
+  await expect(page.getByRole('button', { name: /Fila 1, columna 1\. tomate/ })).toBeVisible();
+  await revisar(page);
+});
