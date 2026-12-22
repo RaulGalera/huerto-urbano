@@ -173,8 +173,10 @@ test('en el huerto de otra persona se leen sus datos y se apunta con su id', asy
 test('si te han sacado del huerto vuelves al tuyo', async () => {
   const nube = crearNube(servidor);
   nube.sinAcceso = true;
+  await AsyncStorage.setItem(claveDatos('u1') + '_h_ana', JSON.stringify({ parcelas: servidor.parcelas }));
   await montar(nube, ANA);
   expect(await screen.findByText('mio 0 parcelas')).toBeTruthy();
+  expect(await AsyncStorage.getItem(claveDatos('u1') + '_h_ana')).toBe(null);
 });
 
 test('la pantalla crea el código, saca a alguien y se une a otro huerto', async () => {

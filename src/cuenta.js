@@ -1,4 +1,5 @@
-import { contrasenaValida } from './contrasena';
+import { CONTRASENA_FLOJA, contrasenaFloja, contrasenaValida } from './contrasena';
+import { borrarDatosLocales } from './limpiar';
 import { useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { comprobarClave, crearClave, esAntigua } from './claves';
@@ -91,6 +92,7 @@ export function CuentaLocalProvider({ children }) {
     if (pareceCodigo(nombre)) return 'El nombre no puede llevar código ni símbolos como < > { }';
     if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(limpio)) return 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
     if (!contrasenaValida(contrasena)) return 'La contraseña debe tener al menos 10 caracteres y un número';
+    if (contrasenaFloja(contrasena, limpio)) return CONTRASENA_FLOJA;
     if (usuarios.some((x) => x.usuario.toLowerCase() === limpio.toLowerCase())) return 'Ese usuario ya existe';
     if (!acepta.edad) return 'Tienes que tener 14 años o más para registrarte';
     if (!acepta.privacidad) return 'Tienes que aceptar la política de privacidad y las condiciones de uso';
@@ -128,6 +130,7 @@ export function CuentaLocalProvider({ children }) {
     const u = usuarios.find((x) => x.id === id);
     if (!u || !comprobarClave(u, actual)) return 'La contraseña actual no es correcta';
     if (!contrasenaValida(nueva)) return 'La contraseña nueva debe tener al menos 10 caracteres y un número';
+    if (contrasenaFloja(nueva, u.usuario)) return CONTRASENA_FLOJA;
     guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, ...crearClave(nueva) } : x)));
     return null;
   }
@@ -146,7 +149,7 @@ export function CuentaLocalProvider({ children }) {
     if (u.rol === 'admin' && admins.length === 1 && usuarios.length > 1)
       return 'Tiene que quedar al menos un administrador';
     const resto = usuarios.filter((x) => x.id !== u.id);
-    AsyncStorage.removeItem('huerto_datos_' + u.id);
+    borrarDatosLocales(u.id, u.foto);
     if (resto.length === 0) {
       setUsuarios([]);
       AsyncStorage.removeItem(CLAVE_USUARIOS);
@@ -195,8 +198,9 @@ export function CuentaLocalProvider({ children }) {
 
   function borrarUsuario(id) {
     if (id === sesion) return 'No puedes borrar tu propio usuario';
+    const u = usuarios.find((x) => x.id === id);
     guardarUsuarios(usuarios.filter((x) => x.id !== id));
-    AsyncStorage.removeItem('huerto_datos_' + id);
+    borrarDatosLocales(id, u && u.foto);
     return null;
   }
 

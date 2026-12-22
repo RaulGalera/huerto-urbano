@@ -134,3 +134,81 @@ test('comprobar la contrasena', async () => {
   const m = montar([respuesta(400, { __type: 'NotAuthorizedException' })]);
   await expect(m.nube.comprobar('ana', 'mal')).rejects.toThrow('La contraseña actual no es correcta');
 });
+
+const RENOVADA = { AuthenticationResult: { IdToken: 'id2', AccessToken: 'a2', ExpiresIn: 3600 } };
+const CADUCADA = { token: 'id1', refresco: 'r1', caduca: 0 };
+
+test('si Cognito esta saturado al renovar no se cierra la sesion', async () => {
+  const m = montar([respuesta(400, { __type: 'TooManyRequestsException' })], CADUCADA);
+  await expect(m.nube.api('GET', '/yo')).rejects.toThrow('Demasiados intentos, prueba más tarde');
+  expect(m.sesion()).toEqual(CADUCADA);
+});
+
+test('varias peticiones a la vez renuevan la sesion una sola vez', async () => {
+  const m = montar([respuesta(200, RENOVADA), respuesta(200, {}), respuesta(200, {}), respuesta(200, {})], CADUCADA);
+  await Promise.all(['/yo', '/config', '/usuarios'].map((r) => m.nube.api('GET', r)));
+  expect(m.llamadas.filter((l) => l.url.includes('cognito'))).toHaveLength(1);
+  expect(m.llamadas.slice(1).every((l) => l.headers.Authorization === 'id2')).toBe(true);
+});
+
+test('salir mientras se renueva la sesion no la vuelve a abrir', async () => {
+  let soltar;
+  let sesion = CADUCADA;
+  const nube = crearNube({
+    config,
+    pedir: (url, o) =>
+      o.body.includes('REFRESH_TOKEN_AUTH')
+        ? new Promise((r) => (soltar = () => r(respuesta(200, RENOVADA))))
+        : Promise.resolve(respuesta(200, {})),
+    leerSesion: async () => sesion,
+    guardarSesion: async (s) => (sesion = s),
+    ahora: () => 1000000,
+  });
+  const peticion = nube.api('GET', '/yo').catch((e) => e);
+  await new Promise((r) => setTimeout(r, 0));
+  await nube.salir();
+  soltar();
+  expect((await peticion).estado).toBe(401);
+  expect(sesion).toBe(null);
+});
+
+test('una peticion que no responde se corta y cuenta como sin conexion', async () => {
+  jest.useFakeTimers();
+  try {
+    const nube = crearNube({
+      config,
+      pedir: (url, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('abort')))),
+      leerSesion: async () => ({ token: 'id1', refresco: 'r1', caduca: 9e12 }),
+      guardarSesion: async () => {},
+    });
+    const peticion = nube.api('GET', '/yo').catch((e) => e);
+    await jest.advanceTimersByTimeAsync(31000);
+    expect(await peticion).toMatchObject({ estado: 0, message: 'No hay conexión con el servidor' });
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test('al cambiar la contrasena se cierran las demas sesiones y esta sigue', async () => {
+  const m = montar([respuesta(200, {}), respuesta(200, {}), respuesta(200, tokens)], {
+    token: 'viejo',
+    acceso: 'a0',
+    refresco: 'r0',
+    caduca: 9e12,
+  });
+  await m.nube.cambiarContrasena('bien123456', 'nueva12345', 'ana');
+  expect(m.llamadas[1].headers['X-Amz-Target']).toBe('AWSCognitoIdentityProviderService.GlobalSignOut');
+  expect(m.llamadas[1].body).toEqual({ AccessToken: 'a0' });
+  expect(m.sesion().token).toBe('id1');
+});
+
+test('si no se pueden cerrar las demas sesiones la contrasena queda cambiada igual', async () => {
+  const m = montar([respuesta(200, {}), new Error('red')], {
+    token: 'id1',
+    acceso: 'a1',
+    refresco: 'r1',
+    caduca: 9e12,
+  });
+  await m.nube.cambiarContrasena('bien123456', 'nueva12345', 'ana');
+  expect(m.sesion().token).toBe('id1');
+});

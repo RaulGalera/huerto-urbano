@@ -6,6 +6,7 @@ export const NUBE = {
 };
 
 const MARGEN = 60000;
+const ESPERA = 30000;
 
 const ERRORES = {
   NotAuthorizedException: 'Usuario o contraseña incorrectos',
@@ -18,9 +19,10 @@ const ERRORES = {
 };
 
 export class ErrorNube extends Error {
-  constructor(mensaje, estado) {
+  constructor(mensaje, estado, tipo) {
     super(mensaje);
     this.estado = estado;
+    this.tipo = tipo;
   }
 }
 
@@ -29,22 +31,22 @@ export function hayNube(config = NUBE) {
 }
 
 async function llamar(pedir, url, opciones) {
-  let r;
+  const corte = new AbortController();
+  const reloj = setTimeout(() => corte.abort(), ESPERA);
   try {
-    r = await pedir(url, opciones);
+    const r = await pedir(url, { ...opciones, signal: corte.signal });
+    const datos = r.status === 204 ? null : await r.json().catch(() => null);
+    if (corte.signal.aborted) throw new Error('tiempo agotado');
+    return { r, datos };
   } catch {
     throw new ErrorNube('No hay conexión con el servidor', 0);
+  } finally {
+    clearTimeout(reloj);
   }
-  let datos = null;
-  if (r.status !== 204) {
-    try {
-      datos = await r.json();
-    } catch {
-      datos = null;
-    }
-  }
-  return { r, datos };
 }
+
+const CON_TOKEN = ['ChangePassword', 'GlobalSignOut'];
+const SESION_MUERTA = ['NotAuthorizedException', 'UserNotFoundException', 'InvalidParameterException'];
 
 async function cognito(accion, cuerpo, { config, pedir }, errores = {}) {
   const { r, datos } = await llamar(pedir, 'https://cognito-idp.' + config.region + '.amazonaws.com/', {
@@ -53,11 +55,11 @@ async function cognito(accion, cuerpo, { config, pedir }, errores = {}) {
       'Content-Type': 'application/x-amz-json-1.1',
       'X-Amz-Target': 'AWSCognitoIdentityProviderService.' + accion,
     },
-    body: JSON.stringify(accion === 'ChangePassword' ? cuerpo : { ClientId: config.cliente, ...cuerpo }),
+    body: JSON.stringify(CON_TOKEN.includes(accion) ? cuerpo : { ClientId: config.cliente, ...cuerpo }),
   });
   if (!r.ok) {
     const tipo = ((datos && datos.__type) || '').split('#').pop();
-    throw new ErrorNube(errores[tipo] || ERRORES[tipo] || 'No se ha podido conectar con tu cuenta', r.status);
+    throw new ErrorNube(errores[tipo] || ERRORES[tipo] || 'No se ha podido conectar con tu cuenta', r.status, tipo);
   }
   return datos || {};
 }
@@ -79,6 +81,15 @@ export function crearNube({
   ahora = () => Date.now(),
 }) {
   const deps = { config, pedir };
+  let turno = 0;
+  let enCurso = null;
+
+  async function poner(sesion) {
+    turno++;
+    enCurso = null;
+    await guardarSesion(sesion);
+    return sesion;
+  }
 
   async function entrar(usuario, contrasena) {
     const d = await cognito(
@@ -86,17 +97,13 @@ export function crearNube({
       { AuthFlow: 'USER_PASSWORD_AUTH', AuthParameters: { USERNAME: usuario.trim(), PASSWORD: contrasena } },
       deps,
     );
-    const sesion = sesionDe(d.AuthenticationResult, ahora());
-    await guardarSesion(sesion);
-    return sesion;
+    return poner(sesionDe(d.AuthenticationResult, ahora()));
   }
 
   async function entrarConTokens(resultado) {
     if (!resultado || !resultado.IdToken || !resultado.RefreshToken)
       throw new ErrorNube('No se ha podido entrar con Google', 0);
-    const sesion = sesionDe(resultado, ahora());
-    await guardarSesion(sesion);
-    return sesion;
+    return poner(sesionDe(resultado, ahora()));
   }
 
   async function registrar(usuario, contrasena, nombre) {
@@ -108,19 +115,30 @@ export function crearNube({
     return entrar(usuario, contrasena);
   }
 
-  async function refrescar(sesion) {
+  function refrescar(sesion) {
+    if (!enCurso) {
+      const este = renovar(sesion, turno).finally(() => {
+        if (enCurso === este) enCurso = null;
+      });
+      enCurso = este;
+    }
+    return enCurso;
+  }
+
+  async function renovar(sesion, mio) {
     try {
       const d = await cognito(
         'InitiateAuth',
         { AuthFlow: 'REFRESH_TOKEN_AUTH', AuthParameters: { REFRESH_TOKEN: sesion.refresco } },
         deps,
       );
+      if (mio !== turno) throw new ErrorNube('Tienes que iniciar sesión', 401);
       const nueva = sesionDe(d.AuthenticationResult, ahora(), sesion.refresco);
       await guardarSesion(nueva);
       return nueva;
     } catch (e) {
-      if (e.estado === 400) {
-        await guardarSesion(null);
+      if (SESION_MUERTA.includes(e.tipo)) {
+        if (mio === turno) await guardarSesion(null);
         throw new ErrorNube('Tu sesión ha caducado, vuelve a entrar', 401);
       }
       throw e;
@@ -136,7 +154,7 @@ export function crearNube({
     );
   }
 
-  async function cambiarContrasena(actual, nueva) {
+  async function cambiarContrasena(actual, nueva, usuario) {
     let sesion = await leerSesion();
     if (!sesion) throw new ErrorNube('Tienes que iniciar sesión', 401);
     if (sesion.caduca - MARGEN < ahora()) sesion = await refrescar(sesion);
@@ -149,11 +167,21 @@ export function crearNube({
         InvalidPasswordException: 'La contraseña nueva debe tener al menos 10 caracteres y un número',
       },
     );
+    if (usuario) await cerrarLasDemas(sesion.acceso, usuario, nueva);
+  }
+
+  async function cerrarLasDemas(acceso, usuario, contrasena) {
+    try {
+      await cognito('GlobalSignOut', { AccessToken: acceso }, deps);
+      await entrar(usuario, contrasena);
+    } catch {
+      return;
+    }
   }
 
   async function salir() {
     const sesion = await leerSesion();
-    await guardarSesion(null);
+    await poner(null);
     if (!sesion) return;
     try {
       await cognito('RevokeToken', { Token: sesion.refresco }, deps);
@@ -177,7 +205,9 @@ export function crearNube({
     if (sesion.caduca - MARGEN < ahora()) sesion = await refrescar(sesion);
     let { r, datos } = await peticion(metodo, ruta, cuerpo, sesion);
     if (r.status === 401) {
-      sesion = await refrescar(sesion);
+      const actual = await leerSesion();
+      if (!actual) throw new ErrorNube('Tienes que iniciar sesión', 401);
+      sesion = actual.token !== sesion.token ? actual : await refrescar(sesion);
       ({ r, datos } = await peticion(metodo, ruta, cuerpo, sesion));
     }
     if (!r.ok) throw new ErrorNube((datos && datos.error) || 'Error del servidor', r.status);

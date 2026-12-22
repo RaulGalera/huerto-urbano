@@ -187,3 +187,16 @@ test('la contrasena local pide lo mismo que la de la nube', async () => {
   expect(contrasenaValida('corta12')).toBe(false);
   expect(contrasenaValida(undefined)).toBe(false);
 });
+
+test('las contrasenas faciles no se aceptan', async () => {
+  const { contrasenaFloja, CONTRASENA_FLOJA } = require('../src/contrasena');
+  ['1234567890', 'password123', 'Contraseña2026!', 'aaaaaaaaa1', 'mariluz2026x'].forEach((x) =>
+    expect(contrasenaFloja(x, 'Mariluz')).toBe(true),
+  );
+  ['secreta123', 'tomates y 3 riegos', 'nueva12345'].forEach((x) => expect(contrasenaFloja(x, 'Mariluz')).toBe(false));
+  const c = await montar();
+  expect(await hacer(() => c.actual.registrar('Ana', 'ana', '1234567890', 'es', ACEPTA))).toBe(CONTRASENA_FLOJA);
+  await hacer(() => c.actual.entrar('admin', 'admin123'));
+  const { id } = c.actual.usuario;
+  expect(await hacer(() => c.actual.cambiarContrasena(id, 'admin123', 'admin123456'))).toBe(CONTRASENA_FLOJA);
+});
