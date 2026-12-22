@@ -4,6 +4,7 @@ import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useDatos } from '../datos';
 import Formulario from './Formulario';
+import Dibujo from './Dibujo';
 import { filtrar } from '../util';
 import PanelFiltros, { aplicarFiltros, BotonFiltros, Pastillas, valoresFiltros } from './Filtros';
 import { t } from '../idioma';
@@ -42,6 +43,7 @@ export default function ListaEditable({
   preparar,
   renderIcono,
   renderPie,
+  alCrear,
   abrirNuevo,
 }) {
   const { guardar, borrar, puedeCambiar } = useDatos();
@@ -67,6 +69,23 @@ export default function ListaEditable({
     usables.forEach((f) => (vacios[f.clave] = 'todas'));
     setElegidos(vacios);
   }
+
+  const botonNuevo = (
+    <Pressable
+      accessibilityRole="button"
+      style={[
+        estilos.boton,
+        { marginVertical: 16 },
+        escritorio && items.length ? { alignSelf: 'flex-end', paddingHorizontal: 28 } : null,
+      ]}
+      onPress={() => setEditando(nuevo(valores))}
+    >
+      <View style={[estilos.fila, { gap: 6 }]}>
+        <Ionicons name="add" size={20} color={colores.blanco} />
+        <Text style={estilos.botonTexto}>{textoNuevo}</Text>
+      </View>
+    </Pressable>
+  );
 
   return (
     <View style={estilos.pantalla}>
@@ -114,13 +133,31 @@ export default function ListaEditable({
         style={{ flex: 1 }}
         contentContainerStyle={columnas > 1 ? { marginHorizontal: -6 } : undefined}
         ListEmptyComponent={
-          <View style={{ alignItems: 'center', marginTop: 40 }}>
-            <Ionicons name={(icono || 'leaf') + '-outline'} size={48} color={colores.borde} />
-            <Text style={[estilos.vacio, { marginTop: 10 }]}>
+          <View style={{ alignItems: 'center', marginTop: 24, paddingBottom: 16 }}>
+            <Dibujo tipo={items.length ? 'busqueda' : tipo} />
+            <Text style={[estilos.vacio, { marginTop: 14, fontSize: tam(15) }]}>
               {t(
-                items.length ? 'No hay resultados con estos filtros.' : 'Todavía no hay nada. Pulsa el botón de abajo.',
+                items.length
+                  ? 'No hay resultados con estos filtros.'
+                  : editable
+                    ? 'Todavía no hay nada. Pulsa el botón de abajo.'
+                    : 'Todavía no hay nada.',
               )}
             </Text>
+            {items.length ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  limpiar();
+                  setBusqueda('');
+                }}
+                style={[estilos.botonSecundario, { marginTop: 16 }]}
+              >
+                <Text style={estilos.botonSecundarioTexto}>{t('Ver todo')}</Text>
+              </Pressable>
+            ) : editable ? (
+              botonNuevo
+            ) : null}
           </View>
         }
         renderItem={({ item }) => {
@@ -199,20 +236,9 @@ export default function ListaEditable({
         }}
       />
       {editable ? (
-        <Pressable
-          accessibilityRole="button"
-          style={[
-            estilos.boton,
-            { marginVertical: 16 },
-            escritorio ? { alignSelf: 'flex-end', paddingHorizontal: 28 } : null,
-          ]}
-          onPress={() => setEditando(nuevo(valores))}
-        >
-          <View style={[estilos.fila, { gap: 6 }]}>
-            <Ionicons name="add" size={20} color={colores.blanco} />
-            <Text style={estilos.botonTexto}>{textoNuevo}</Text>
-          </View>
-        </Pressable>
+        items.length ? (
+          botonNuevo
+        ) : null
       ) : (
         <Text style={[estilos.tarjetaTexto, { marginVertical: 16, textAlign: 'center' }]}>
           {t('Solo quien comparte el huerto puede cambiar esto.')}
@@ -238,6 +264,7 @@ export default function ListaEditable({
           onCerrar={() => setEditando(null)}
           onGuardar={(v) => {
             guardar(tipo, preparar ? preparar(v) : v);
+            if (!editando.id && alCrear) alCrear(v);
             setEditando(null);
           }}
           onBorrar={

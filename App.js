@@ -26,6 +26,8 @@ import Inicio from './src/pantallas/Inicio';
 import Mas from './src/pantallas/Mas';
 import FotoPerfil from './src/componentes/FotoPerfil';
 import AvisoRechazos from './src/componentes/AvisoRechazos';
+import Transicion from './src/componentes/Transicion';
+import { FestejoProvider } from './src/componentes/Festejo';
 import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, textoDe } from './src/modo';
 import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
@@ -85,12 +87,11 @@ function Contenido({ perfil, setPerfil }) {
       ) : null}
       <AvisoHuerto />
       <AvisoRechazos />
-      <Pantalla
-        key={actual + abrir.vez}
-        abrirNuevo={abrir.clave === actual}
-        onPerfil={() => setPerfil(true)}
-        onIr={ir}
-      />
+      <FestejoProvider>
+        <Transicion key={actual + abrir.vez}>
+          <Pantalla abrirNuevo={abrir.clave === actual} onPerfil={() => setPerfil(true)} onIr={ir} />
+        </Transicion>
+      </FestejoProvider>
     </View>
   );
 

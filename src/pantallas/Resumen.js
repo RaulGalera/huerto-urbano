@@ -19,6 +19,7 @@ import { useEscritorio } from '../ancho';
 import FilaChips from '../componentes/FilaChips';
 import Guia from './Guia';
 import { marcado } from '../web';
+import { useFestejo } from '../componentes/Festejo';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
 
 function Dato({ valor, texto }) {
@@ -45,6 +46,7 @@ function Linea({ texto, valor, color, negrita }) {
 export default function Resumen({ onPerfil, onIr }) {
   const est = crearEstilos();
   const { datos, guardar, guardarAjustes, guardarLluvias } = useDatos();
+  const { festejar } = useFestejo();
   const guardarUbicacion = useCallback((ciudad) => guardarAjustes({ ciudad }), [guardarAjustes]);
   const { usuario, config, esAdmin } = useCuenta();
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
@@ -261,9 +263,10 @@ export default function Resumen({ onPerfil, onIr }) {
                 </Text>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() =>
-                    guardar('riegos', { parcelaId: a.parcela.id, fecha: hoy(), litros: '', metodo: 'Manguera' })
-                  }
+                  onPress={() => {
+                    guardar('riegos', { parcelaId: a.parcela.id, fecha: hoy(), litros: '', metodo: 'Manguera' });
+                    festejar('riego');
+                  }}
                   style={[
                     estilos.fila,
                     {

@@ -12,6 +12,7 @@ import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
 import Guia from './Guia';
+import { useFestejo } from '../componentes/Festejo';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
 import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
@@ -85,6 +86,7 @@ function textoPlanta(e) {
 export default function Inicio({ onPerfil, onIr }) {
   const est = crearEstilos();
   const { datos, guardar } = useDatos();
+  const { festejar } = useFestejo();
   const [regar, setRegar] = useState(false);
   const [aviso, setAviso] = useState('');
   const [guia, setGuia] = useState(false);
@@ -103,6 +105,7 @@ export default function Inicio({ onPerfil, onIr }) {
 
   function apuntarRiego(parcela) {
     guardar('riegos', { parcelaId: parcela.id, fecha: dia, litros: '', metodo: 'Manguera' });
+    festejar('riego');
     setRegar(false);
     setAviso(t('¡Apuntado! Has regado') + ' ' + parcela.nombre + '.');
   }
