@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import { DatosProvider } from '../src/datos';
 import Sensores from '../src/pantallas/Sensores';
-import { estadoHumedad, haceCuanto, minimoDe, textoLectura, tieneDispositivos } from '../src/iot';
+import { estadoHumedad, haceCuanto, minimoDe, textoLectura, tieneDispositivos, useIot } from '../src/iot';
+import { CuentaContext } from '../src/contextoCuenta';
 import { ponerIdioma } from '../src/idioma';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
@@ -113,4 +114,49 @@ test('muestra las lecturas de cada parcela y deja regar', async () => {
   expect(iot.regar).toHaveBeenCalledWith('p1');
   await fireEvent.press(screen.getByText('Leer ahora'));
   expect(iot.leer).toHaveBeenCalled();
+});
+
+test('useIot habla con la nube y guarda el error sin romperse', async () => {
+  const llamadas = [];
+  let falla = false;
+  const nube = {
+    api: async (metodo, ruta, cuerpo) => {
+      llamadas.push([metodo, ruta, cuerpo]);
+      if (falla) throw new Error('Tuya no responde');
+      if (ruta.startsWith('/iot/regar')) return { riego: { id: 'r1' } };
+      return { modo: 'demo', lecturas: { p1: { humedad: 40 } } };
+    },
+  };
+  const wrapper = ({ children }) => <CuentaContext.Provider value={{ nube }}>{children}</CuentaContext.Provider>;
+  const { result } = await renderHook(() => useIot(), { wrapper });
+  expect(result.current.lecturas).toEqual({ p1: { humedad: 40 } });
+  let r;
+  await act(async () => (r = await result.current.regar('p1', 5)));
+  expect(r).toEqual({ id: 'r1' });
+  await act(async () => (r = await result.current.cerrar('p1')));
+  await act(async () => (r = await result.current.conectar({ modo: 'demo' })));
+  await act(async () => (r = await result.current.desconectar()));
+  expect(r).toBe(true);
+  expect(llamadas).toEqual([
+    ['GET', '/iot', undefined],
+    ['POST', '/iot/regar/p1', { minutos: 5 }],
+    ['POST', '/iot/leer', undefined],
+    ['POST', '/iot/cerrar/p1', undefined],
+    ['POST', '/iot/leer', undefined],
+    ['PUT', '/iot', { modo: 'demo' }],
+    ['DELETE', '/iot', undefined],
+    ['GET', '/iot', undefined],
+  ]);
+  falla = true;
+  await act(async () => (r = await result.current.leer()));
+  expect(r).toBe(null);
+  expect(result.current.error).toBe('Tuya no responde');
+  expect(result.current.ocupado).toBe(false);
+});
+
+test('sin cuenta en la nube useIot no hace nada', async () => {
+  const wrapper = ({ children }) => <CuentaContext.Provider value={{ nube: null }}>{children}</CuentaContext.Provider>;
+  const { result } = await renderHook(() => useIot(), { wrapper });
+  expect(result.current.disponible).toBe(false);
+  expect(await result.current.recargar()).toBe(null);
 });

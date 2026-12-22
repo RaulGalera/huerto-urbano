@@ -280,3 +280,87 @@ test('borrar la cuenta quita del dispositivo todo lo de esa persona y nada mas',
   const quedan = (await AsyncStorage.getAllKeys()).filter((k) => !k.startsWith('huerto_nube_')).sort();
   expect(quedan).toEqual(['huerto_datos_sub12', 'huerto_foto_f3']);
 });
+
+function conUsuarios(nube, rol) {
+  const api = nube.api;
+  const lista = [
+    { id: 'sub1', usuario: 'ana', rol },
+    { id: 'sub2', usuario: 'luis', rol: 'usuario' },
+  ];
+  nube.api = async function (metodo, ruta, cuerpo) {
+    if (ruta === '/yo' && metodo === 'GET') return { ...lista[0], nombre: 'Ana' };
+    if (ruta === '/usuarios') return lista;
+    if (ruta === '/usuarios/sub2') {
+      if (this.red.caida) throw new ErrorNube('No hay conexión con el servidor', 0);
+      return metodo === 'PATCH' ? { ...lista[1], ...cuerpo } : null;
+    }
+    if (ruta === '/config' && metodo === 'PUT') return cuerpo;
+    return api.call(this, metodo, ruta, cuerpo);
+  };
+  return nube;
+}
+
+test('el admin ve a todos, cambia roles, borra y guarda la configuracion', async () => {
+  const nube = conUsuarios(crearNubeFalsa(), 'admin');
+  await nube.entrar('ana', 'clave12345');
+  const c = await montarCuenta(nube);
+  await waitFor(() => expect(c.actual.usuarios).toHaveLength(2));
+  const hacer = async (fn) => {
+    let r;
+    await act(async () => (r = await fn()));
+    return r;
+  };
+  expect(await hacer(() => c.actual.cambiarRol('sub2', 'admin'))).toBe(null);
+  expect(c.actual.usuarios[1].rol).toBe('admin');
+  expect(await hacer(() => c.actual.borrarUsuario('sub1'))).toBe('No puedes borrar tu propio usuario');
+  nube.red.caida = true;
+  expect(await hacer(() => c.actual.borrarUsuario('sub2'))).toBe('No hay conexión con el servidor');
+  expect(c.actual.usuarios).toHaveLength(2);
+  nube.red.caida = false;
+  expect(await hacer(() => c.actual.borrarUsuario('sub2'))).toBe(null);
+  expect(c.actual.usuarios).toHaveLength(1);
+  expect(await hacer(() => c.actual.guardarConfig({ ...c.actual.config, precioAgua: 4 }))).toBe(null);
+  expect(JSON.parse(await AsyncStorage.getItem('huerto_nube_config')).precioAgua).toBe(4);
+});
+
+test('un usuario normal no pide la lista de usuarios', async () => {
+  const nube = conUsuarios(crearNubeFalsa(), 'usuario');
+  const espia = jest.spyOn(nube, 'api');
+  await nube.entrar('ana', 'clave12345');
+  const c = await montarCuenta(nube);
+  expect(c.actual.esAdmin).toBe(false);
+  expect(c.actual.usuarios).toHaveLength(1);
+  expect(espia.mock.calls.some(([, ruta]) => ruta === '/usuarios')).toBe(false);
+});
+
+test('entrar con Google guarda la sesion, y cancelar o fallar no entra', async () => {
+  const nube = crearNubeFalsa();
+  nube.entrarConTokens = jest.fn(() => nube.entrar('ana', 'clave12345'));
+  const c = await montarCuenta(nube);
+  let r;
+  await act(async () => (r = await c.actual.entrarConGoogle(async () => null)));
+  expect([r, c.actual.usuario]).toEqual([null, null]);
+  await act(async () => (r = await c.actual.entrarConGoogle(async () => Promise.reject(new Error('x')))));
+  expect(r).toBe('No se ha podido entrar con Google');
+  await act(async () => (r = await c.actual.entrarConGoogle(async () => ({ IdToken: 'i', RefreshToken: 'r' }))));
+  expect(r).toBe(null);
+  expect(c.actual.usuario.id).toBe('sub1');
+});
+
+test('sin conexion se entra con el perfil guardado y si la sesion ya no vale se sale', async () => {
+  await AsyncStorage.setItem('huerto_nube_perfil', JSON.stringify({ id: 'sub1', usuario: 'ana', rol: 'usuario' }));
+  await AsyncStorage.setItem('huerto_nube_config', JSON.stringify({ precioAgua: 9 }));
+  const nube = crearNubeFalsa({ sinRed: true });
+  await nube.entrar('ana', 'clave12345');
+  const c = await montarCuenta(nube);
+  expect(c.actual.usuario.usuario).toBe('ana');
+  expect(c.actual.config.precioAgua).toBe(9);
+  const caducada = crearNubeFalsa();
+  caducada.api = async () => {
+    throw new ErrorNube('Tu sesión ha caducado, vuelve a entrar', 401);
+  };
+  await caducada.entrar('ana', 'clave12345');
+  const d = await montarCuenta(caducada);
+  expect(d.actual.usuario).toBe(null);
+  expect(await caducada.haySesion()).toBe(false);
+});
