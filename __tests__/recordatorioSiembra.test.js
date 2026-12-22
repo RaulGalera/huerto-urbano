@@ -22,5 +22,5 @@ import Inicio from '../src/pantallas/Inicio';
 test('el inicio recuerda los cultivos que empiezan a sembrarse este mes', async () => {
   await render(<Inicio onIr={() => {}} onPerfil={() => {}} />);
   expect(screen.getByText('Empieza la época de sembrar')).toBeTruthy();
-  expect(screen.getByText('Ya puedes sembrar: acelga, espinaca, patata y 3 más.')).toBeTruthy();
+  expect(screen.getByText('Ya puedes sembrar: acelga, col, espinaca y 7 más.')).toBeTruthy();
 });

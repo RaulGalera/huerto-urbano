@@ -30,7 +30,8 @@ test('sin escribir propone lo que toca este mes y al escribir busca sin acentos'
   expect(mes.titulo).toBe('Para sembrar este mes');
   expect(mes.opciones.length).toBeGreaterThan(0);
   expect(mes.opciones.length).toBeLessThanOrEqual(8);
-  expect(sugerirCultivos('raba', 4, 'es').opciones).toEqual([{ clave: 'rabano', texto: 'Rábano' }]);
+  expect(sugerirCultivos('zana', 4, 'es').opciones).toEqual([{ clave: 'zanahoria', texto: 'Zanahoria' }]);
+  expect(sugerirCultivos('raba', 4, 'es').opciones.map((o) => o.clave)).toEqual(['colirrabano', 'rabano']);
   expect(sugerirCultivos('tom', 4, 'en').opciones[0].texto).toBe('Tomato');
   expect(sugerirCultivos('xyz', 4, 'es').opciones).toEqual([]);
 });

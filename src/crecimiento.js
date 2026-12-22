@@ -26,8 +26,19 @@ export function crecimiento(siembra, cosechas, hoy) {
   return { fase: faseDe(avance), avance };
 }
 
-const RAIZ = { zanahoria: 1, rabano: 1, patata: 1, cebolla: 1, ajo: 1, puerro: 1 };
-const HOJA = { lechuga: 1, espinaca: 1, acelga: 1 };
+const RAIZ = { zanahoria: 1, rabano: 1, patata: 1, cebolla: 1, ajo: 1, puerro: 1, remolacha: 1, nabo: 1, boniato: 1 };
+const HOJA = {
+  lechuga: 1,
+  espinaca: 1,
+  acelga: 1,
+  kale: 1,
+  rucula: 1,
+  'pak choi': 1,
+  borraja: 1,
+  perejil: 1,
+  cilantro: 1,
+  apio: 1,
+};
 const FORMAS = {
   solanáceas: 'mata',
   rosáceas: 'mata',
@@ -38,6 +49,10 @@ const FORMAS = {
   quenopodiáceas: 'hoja',
   aliáceas: 'raiz',
   umbelíferas: 'raiz',
+  valerianáceas: 'hoja',
+  boragináceas: 'hoja',
+  convolvuláceas: 'raiz',
+  asparagáceas: 'raiz',
 };
 
 export function formaDe(cultivo) {

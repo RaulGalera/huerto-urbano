@@ -5,7 +5,7 @@ import { claveEnCatalogo } from './precios';
 import { fichasGuia } from './guia';
 import { idioma, t } from './idioma';
 
-const AMIGAS = [
+export const AMIGAS = [
   ['tomate', 'lechuga'],
   ['tomate', 'zanahoria'],
   ['tomate', 'cebolla'],
@@ -33,9 +33,50 @@ const AMIGAS = [
   ['patata', 'haba'],
   ['acelga', 'cebolla'],
   ['guisante', 'rabano'],
+  ['maiz', 'judia verde'],
+  ['maiz', 'calabaza'],
+  ['maiz', 'guisante'],
+  ['maiz', 'haba'],
+  ['maiz', 'melon'],
+  ['maiz', 'pepino'],
+  ['maiz', 'sandia'],
+  ['apio', 'berenjena'],
+  ['apio', 'col'],
+  ['apio', 'espinaca'],
+  ['apio', 'judia verde'],
+  ['apio', 'pimiento'],
+  ['apio', 'puerro'],
+  ['apio', 'tomate'],
+  ['borraja', 'berenjena'],
+  ['borraja', 'espinaca'],
+  ['borraja', 'pepino'],
+  ['col', 'acelga'],
+  ['col', 'cebolla'],
+  ['col', 'escarola'],
+  ['col', 'espinaca'],
+  ['col', 'guisante'],
+  ['col', 'judia verde'],
+  ['col', 'lechuga'],
+  ['col', 'patata'],
+  ['col', 'puerro'],
+  ['col', 'remolacha'],
+  ['escarola', 'ajo'],
+  ['escarola', 'berenjena'],
+  ['escarola', 'cebolla'],
+  ['escarola', 'espinaca'],
+  ['escarola', 'puerro'],
+  ['nabo', 'guisante'],
+  ['nabo', 'lechuga'],
+  ['nabo', 'remolacha'],
+  ['remolacha', 'ajo'],
+  ['remolacha', 'cebolla'],
+  ['remolacha', 'lechuga'],
+  ['remolacha', 'pepino'],
+  ['achicoria', 'espinaca'],
+  ['achicoria', 'rabano'],
 ];
 
-const ENEMIGAS = [
+export const ENEMIGAS = [
   ['tomate', 'patata'],
   ['tomate', 'pepino'],
   ['tomate', 'brocoli'],
@@ -52,6 +93,11 @@ const ENEMIGAS = [
   ['patata', 'calabacin'],
   ['fresa', 'coliflor'],
   ['fresa', 'brocoli'],
+  ['apio', 'patata'],
+  ['apio', 'zanahoria'],
+  ['col', 'ajo'],
+  ['nabo', 'rabano'],
+  ['remolacha', 'judia verde'],
 ];
 
 const GRUPOS = {
@@ -63,6 +109,9 @@ const GRUPOS = {
   umbelíferas: 'raíces y bulbos',
   aliáceas: 'raíces y bulbos',
   leguminosas: 'legumbres',
+  valerianáceas: 'hojas y coles',
+  boragináceas: 'hojas y coles',
+  convolvuláceas: 'raíces y bulbos',
 };
 
 const ORDEN_ROTACION = ['hojas y coles', 'frutos', 'raíces y bulbos', 'legumbres'];

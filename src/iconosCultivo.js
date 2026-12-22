@@ -51,6 +51,27 @@ const PROPIOS = {
   haba: { imagen: 'judias', icono: 'peanut', color: '#7f9a3a' },
   albahaca: { imagen: 'hierba', icono: 'leaf', color: '#5fae3d' },
   perejil: { imagen: 'hierba', icono: 'leaf', color: '#5fae3d' },
+  remolacha: { dibujo: 'remolacha', icono: 'carrot', color: '#a3245a' },
+  col: { dibujo: 'col', icono: 'leaf', color: '#5fae3d' },
+  lombarda: { dibujo: 'lombarda', icono: 'leaf', color: '#8a4f9e' },
+  'col de bruselas': { dibujo: 'bruselas', icono: 'leaf', color: '#5fae3d' },
+  kale: { imagen: 'hoja', icono: 'leaf', color: '#3f8f5a' },
+  nabo: { dibujo: 'nabo', icono: 'carrot', color: '#b45fa0' },
+  colirrabano: { dibujo: 'colirrabano', icono: 'leaf', color: '#7fb35a' },
+  rucula: { imagen: 'hierba', icono: 'leaf', color: '#4b9a4b' },
+  'pak choi': { imagen: 'hoja', icono: 'leaf', color: '#5fae3d' },
+  alcachofa: { dibujo: 'alcachofa', icono: 'leaf', color: '#6f9a55' },
+  cardo: { dibujo: 'cardo', icono: 'leaf', color: '#8fae7a' },
+  apio: { dibujo: 'tallos', icono: 'leaf', color: '#7fb35a' },
+  cilantro: { imagen: 'hierba', icono: 'leaf', color: '#5fae3d' },
+  hinojo: { dibujo: 'hinojo', icono: 'leaf', color: '#9cc27a' },
+  chirivia: { dibujo: 'chirivia', icono: 'carrot', color: '#c9a85a' },
+  borraja: { imagen: 'hoja', icono: 'leaf', color: '#5b7fc4' },
+  boniato: { dibujo: 'boniato', icono: 'carrot', color: '#c2583a' },
+  garbanzo: { dibujo: 'garbanzo', icono: 'peanut', color: '#c9a05a' },
+  esparrago: { dibujo: 'esparrago', icono: 'sprout', color: '#5f9a45' },
+  cebollino: { dibujo: 'cebollino', icono: 'leek', color: '#4b9d47' },
+  guindilla: { dibujo: 'guindilla', icono: 'chili-mild', color: '#d6362c' },
 };
 
 const FAMILIAS = {
@@ -63,6 +84,7 @@ const FAMILIAS = {
   crucíferas: { imagen: 'brocoli', icono: 'tree', color: '#3f8f5a' },
   quenopodiáceas: { imagen: 'hoja', icono: 'leaf', color: '#4b9a4b' },
   compuestas: { imagen: 'hoja', icono: 'leaf', color: '#5fae3d' },
+  valerianáceas: { imagen: 'hoja', icono: 'leaf', color: '#4b9a4b' },
 };
 
 const GENERICO = { imagen: 'brote', icono: 'sprout', color: '#4f9a4f' };

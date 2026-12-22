@@ -3,6 +3,7 @@ import {
   configInicial,
   FUENTES,
   nombreCultivo,
+  claveEnCatalogo,
   origenPrecio,
   preciosIniciales,
   preciosReales,
@@ -13,7 +14,7 @@ test('cada precio tiene una fuente conocida y fecha si es oficial', () => {
   Object.values(preciosReales).forEach((p) => {
     expect(FUENTES[p.fuente]).toBeDefined();
     expect(p.precio).toBeGreaterThan(0);
-    if (p.fuente !== 'aprox') expect(p.fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    if (!['aprox', 'estimado'].includes(p.fuente)) expect(p.fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
   expect(configInicial.precios).toBe(preciosIniciales);
   expect(preciosIniciales.tomate).toBe(2.12);
@@ -41,4 +42,21 @@ test('nombreCultivo pone los acentos y deja igual lo que no conoce', () => {
   expect(nombreCultivo('calabacin')).toBe('calabacín');
   expect(nombreCultivo('judia verde')).toBe('judía verde');
   expect(nombreCultivo('tomate')).toBe('tomate');
+});
+
+test('entiende otros nombres, plurales y el ingles', () => {
+  const casos = {
+    Repollo: 'col',
+    Coles: 'col',
+    'Coles de Bruselas': 'col de bruselas',
+    'Judías verdes': 'judia verde',
+    Batatas: 'boniato',
+    Maíz: 'maiz',
+    Espárragos: 'esparrago',
+    Tomatoes: 'tomate',
+    Leeks: 'puerro',
+  };
+  Object.entries(casos).forEach(([nombre, clave]) => expect(claveEnCatalogo(cultivos, nombre)).toBe(clave));
+  expect(claveEnCatalogo(cultivos, 'constructor')).toBeNull();
+  expect(claveEnCatalogo({ repollo: 1, col: 2 }, 'Repollo')).toBe('repollo');
 });
