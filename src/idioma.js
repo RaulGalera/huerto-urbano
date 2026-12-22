@@ -941,6 +941,17 @@ const textos = {
     semilla: 'seed',
     semillas: 'seeds',
     'antes del': 'before',
+    'toca por rotación': 'due by rotation',
+    'tienes semillas': 'you have seeds',
+    desde: 'from',
+    'Plano relleno. Alguna casilla se queda vacía para no juntar plantas que se llevan mal.':
+      'Plan filled. Some squares stay empty to keep bad companions apart.',
+    'Plano relleno. Puedes cambiar cualquier casilla.': 'Plan filled. You can change any square.',
+    'Rellenar las casillas vacías': 'Fill the empty squares',
+    'Ahora no hay cultivos que vayan bien en esta parcela.': 'No crops suit this plot right now.',
+    'Estos van bien en tu clima y en esta parcela. Quita o añade los que quieras:':
+      'These suit your climate and this plot. Remove or add any you like:',
+    Ponerlos: 'Place them',
   },
 };
 

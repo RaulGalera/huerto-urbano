@@ -101,6 +101,7 @@ Pantalla de inicio
 
 Cuentas
 
+- Rellenar el plano con reglas fijas: época, rotación, buenas y malas compañías y las semillas que tienes. No usa IA.
 - Mis semillas: qué sobres hay en casa, cuántas quedan, cuáles se pueden sembrar ya y cuáles caducan pronto. Al sembrarlas se descuentan.
 - Probar sin cuenta: se usa la app sin registrarse, con los datos solo en el dispositivo. Al crear la cuenta se puede llevar todo lo apuntado, también las fotos.
 - Registro e inicio de sesión con usuario y contraseña, o con Google cuando la nube lo tiene activado. Cada usuario ve solo sus datos.
@@ -299,6 +300,7 @@ src/
   cultivos.js             Días hasta cosecha, meses de siembra y familia
   repetir.js              Copiar las siembras de otra temporada rotando de parcela
   semillas.js             Estado de las semillas guardadas y descuento al sembrar
+  rellenar.js             Reglas para rellenar el plano de una parcela
   clima.js                Zona fría, templada o cálida, heladas y hasta qué día se puede sembrar
   consejos.js             Rotación de cultivos y plantas amigas y enemigas
   tiempo.js               Previsión de Open-Meteo, lluvia de los últimos días y consejo de riego

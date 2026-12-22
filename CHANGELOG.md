@@ -7,6 +7,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Añadido
 
 - Probar sin cuenta: en la entrada hay un botón para usar la app sin registrarse. Todo se guarda solo en el dispositivo y, al crear una cuenta nueva, se puede llevar lo apuntado, también las fotos.
+- En el plano del huerto, un botón rellena las casillas vacías. Propone cultivos que se siembran ahora en tu clima (o en los próximos meses, si ahora hay pocos), sin repetir la familia de otras temporadas y dando preferencia a los que tocan por rotación y a tus semillas. Nunca junta plantas que se llevan mal y se puede deshacer.
 - Mis semillas, en Más: los sobres que tienes en casa, con variedad, cantidad y fecha de caducidad. Dice cuáles se pueden sembrar ya en tu clima y cuáles caducan pronto. Con Sembrar se abre la siembra rellena y, al guardarla, se descuentan. En el modo sencillo solo sale si ya tienes semillas apuntadas, y en un huerto compartido no se ven. Hay que volver a desplegar el backend; mientras tanto se guardan en el dispositivo y se suben solas después.
 
 ## [1.11.0] - 2026-12-22

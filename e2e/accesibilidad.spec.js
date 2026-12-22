@@ -167,3 +167,21 @@ test('repetir siembras, la guia y el clima del huerto cumplen WCAG AA', async ({
   await page.getByRole('checkbox', { name: /^Cebolla/ }).waitFor();
   await revisar(page);
 });
+
+test('rellenar el plano cumple WCAG AA y se puede deshacer', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await page.getByLabel('Mi cuenta').click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await pestana(page, 'Plano del huerto');
+  const rellenar = page.getByRole('button', { name: 'Rellenar las casillas vacías' });
+  await rellenar.click();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Ponerlos' }).click();
+  await expect(page.getByText(/^Plano relleno/)).toBeVisible();
+  await expect(page.getByText('Todo bien: no hay plantas juntas que se lleven mal.')).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(rellenar).toBeVisible();
+});
