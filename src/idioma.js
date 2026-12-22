@@ -765,6 +765,9 @@ const textos = {
     'Clave secreta (Access Secret)': 'Access Secret',
     'Entras con Google. Al borrar la cuenta se borran tus datos de Huerto Urbano, no tu cuenta de Google.':
       'You sign in with Google. Deleting the account deletes your Huerto Urbano data, not your Google account.',
+    '¡Buena cosecha!': 'Great harvest!',
+    'Todavía no hay nada.': 'Nothing here yet.',
+    'Ver todo': 'Show all',
     Semilla: 'Seed',
     Brote: 'Sprout',
     Planta: 'Plant',

@@ -1,4 +1,5 @@
 import ListaEditable from '../componentes/ListaEditable';
+import { useFestejo } from '../componentes/Festejo';
 import { hoy, useDatos } from '../datos';
 import { colores } from '../estilos';
 import { enTemporada, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
@@ -7,6 +8,7 @@ import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, sumaLitro
 
 export default function Riegos({ abrirNuevo }) {
   const { datos } = useDatos();
+  const { festejar } = useFestejo();
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
   const actual = temporadaActual(datos.temporadas, hoy());
   const filtros = [
@@ -126,6 +128,7 @@ export default function Riegos({ abrirNuevo }) {
   return (
     <ListaEditable
       abrirNuevo={abrirNuevo}
+      alCrear={() => festejar('riego')}
       tipo="riegos"
       icono="water"
       titulo={t('Riegos')}

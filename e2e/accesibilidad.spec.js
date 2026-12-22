@@ -102,3 +102,27 @@ test('el inicio y los ODS cumplen WCAG AA en claro y oscuro', async ({ page }) =
   await pestana(page, 'Huerto Urbano y los ODS');
   await revisar(page);
 });
+
+test('con reducir movimiento no hay animaciones al regar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await entrar(page, 'admin', 'admin123');
+  await page.getByLabel('Mi cuenta').click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await page.getByRole('button', { name: 'Ya he regado Bancal 2' }).click();
+  await expect(page.getByText('¡Apuntado! Has regado Bancal 2.')).toBeVisible();
+  await expect(page.getByTestId('festejo-riego')).toHaveCount(0);
+});
+
+test('al regar caen gotas y se quitan solas', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await page.getByLabel('Mi cuenta').click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await page.getByRole('button', { name: 'Ya he regado Bancal 2' }).click();
+  await expect(page.getByTestId('festejo-riego')).toHaveCount(1);
+  await expect(page.getByTestId('festejo-riego')).toHaveCount(0);
+});

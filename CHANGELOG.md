@@ -10,6 +10,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Huerto compartido: en Más > Huerto compartido se crea un código de invitación de 7 días para que otras personas entren en tu huerto (por ejemplo un huerto comunitario) y apunten riegos, siembras, cosechas y plagas. El dueño ve quién está y puede sacar a alguien, y cada uno puede salir cuando quiera. Necesita cuenta en la nube.
 - El inicio tiene un paisaje de huerto en la cabecera que cambia con la estación, el tiempo que hace y la hora, y en él crecen tus propias plantas.
 - Cada siembra se ve como semilla, brote, planta o planta lista según los días que lleva, con una barra hasta la cosecha.
+- Animaciones suaves: gotas al regar, hojas y un cartel al apuntar una cosecha y un pequeño movimiento al cambiar de pantalla. Si el dispositivo pide reducir el movimiento, no salen.
+- Las pantallas sin datos tienen un dibujo y el botón para empezar justo debajo. Si una búsqueda no encuentra nada, hay un botón para ver todo otra vez.
+- Bienvenida con dibujos la primera vez que se abre la app.
 
 ### Corregido
 

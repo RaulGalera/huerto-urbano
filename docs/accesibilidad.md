@@ -19,6 +19,11 @@ Huerto Urbano sigue las pautas WCAG 2.2 nivel AA, que son las que pide la norma 
 - Los errores se leen solos al aparecer y los mensajes de "guardado" se anuncian sin cortar lo que se está leyendo.
 - Contraste de 4,5:1 o más en el tema claro y en el oscuro, y tamaño de letra ajustable. La paleta del rediseño (verde bosque, crema, terracota, miel y agua) se eligió comprobando cada pareja de colores, también los números de los ODS sobre su color.
 
+## Personas a las que les molesta el movimiento
+
+- Si el móvil o el ordenador tiene activado reducir movimiento, la app no anima nada.
+- Ninguna animación dura más de 5 segundos ni se repite sin parar, y los dibujos no se leen con el lector de pantalla.
+
 ## Personas sordas o con poca audición
 
 - La app no tiene vídeos, audios ni avisos que sean solo sonido. Todo lo que pasa se ve en pantalla con texto.

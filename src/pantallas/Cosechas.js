@@ -1,5 +1,6 @@
 import ListaEditable from '../componentes/ListaEditable';
 import IconoCultivo from '../componentes/IconoCultivo';
+import { useFestejo } from '../componentes/Festejo';
 import { hoy, useDatos } from '../datos';
 import {
   claveCultivo,
@@ -16,6 +17,7 @@ import { colores } from '../estilos';
 
 export default function Cosechas({ abrirNuevo }) {
   const { datos } = useDatos();
+  const { festejar } = useFestejo();
   const campos = [
     {
       clave: 'siembraId',
@@ -90,6 +92,7 @@ export default function Cosechas({ abrirNuevo }) {
   return (
     <ListaEditable
       abrirNuevo={abrirNuevo}
+      alCrear={(v) => festejar('cosecha', siembra(v) ? siembra(v).cultivo : '')}
       renderIcono={(c) => <IconoCultivo cultivo={siembra(c) ? siembra(c).cultivo : ''} />}
       tipo="cosechas"
       icono="basket"

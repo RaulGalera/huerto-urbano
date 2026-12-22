@@ -1,22 +1,23 @@
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { Ionicons } from './Icono';
+import Dibujo from './Dibujo';
+import Paisaje from './Paisaje';
 import { colores, estilos, tam } from '../estilos';
 import { t } from '../idioma';
 
 export const PASOS = [
   {
-    icono: 'calendar',
+    dibujo: 'parcelas',
     titulo: 'Crea una temporada',
     texto: 'Añade tu parcela y la temporada. El inicio te guía paso a paso.',
   },
   {
-    icono: 'leaf',
+    dibujo: 'siembras',
     titulo: 'Apunta lo que haces',
     texto: 'Guarda siembras, riegos y cosechas. Pulsa una tarjeta para editarla o borrarla.',
   },
   {
-    icono: 'home',
+    dibujo: 'inicio',
     titulo: 'Mira el inicio',
     texto: 'Ahí ves si toca regar y tus días seguidos. Las gráficas y el dinero están en Más.',
   },
@@ -36,20 +37,27 @@ export default function Bienvenida({ onFin }) {
             { width: '100%', maxWidth: 420, alignSelf: 'center', alignItems: 'center', padding: 24, marginBottom: 0 },
           ]}
         >
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 32,
-              backgroundColor: colores.verdeClaro,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: 16,
-            }}
-          >
-            <Ionicons name={actual.icono} size={30} color={colores.verde} />
+          <View style={{ height: 168, alignSelf: 'stretch', justifyContent: 'center', marginBottom: 18 }}>
+            {actual.dibujo === 'inicio' ? (
+              <View style={{ borderRadius: 20, overflow: 'hidden' }}>
+                <Paisaje
+                  estacion="verano"
+                  momento="dia"
+                  plantas={[
+                    { cultivo: 'Tomate', fase: 'lista' },
+                    { cultivo: 'Zanahoria', fase: 'planta' },
+                    { cultivo: 'Lechuga', fase: 'lista' },
+                    { cultivo: 'Fresa', fase: 'brote' },
+                  ]}
+                />
+              </View>
+            ) : (
+              <View style={{ alignItems: 'center' }}>
+                <Dibujo tipo={actual.dibujo} ancho={220} />
+              </View>
+            )}
           </View>
-          <Text style={[estilos.tarjetaTitulo, { fontSize: tam(18), textAlign: 'center' }]} accessibilityRole="header">
+          <Text style={[estilos.tarjetaTitulo, { fontSize: tam(20), textAlign: 'center' }]} accessibilityRole="header">
             {t(actual.titulo)}
           </Text>
           <Text
