@@ -57,6 +57,7 @@ const textos = {
       'The password must have at least 10 characters and a number',
     'La contraseña nueva debe tener al menos 10 caracteres y un número':
       'The new password must have at least 10 characters and a number',
+    'Esa contraseña es fácil de adivinar, prueba con otra': 'That password is easy to guess, try another one',
     'No hay conexión con el servidor': 'No connection with the server',
     'Tu sesión ha caducado, vuelve a entrar': 'Your session has expired, log in again',
     'Tienes que iniciar sesión': 'You have to log in',

@@ -7,6 +7,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Corregido
 
 - Importar datos guarda primero los nuevos y después quita los viejos, para no perder nada si se corta a medias.
+- Si el servidor pide ir más despacio, los cambios se vuelven a mandar luego en vez de darse por rechazados, y la sesión ya no se cierra.
+- Una petición que se queda colgada se corta a los 30 segundos en lugar de dejar la app esperando.
+- Si la cuenta se crea pero falla el último paso del registro, se entra igual en vez de decir que ha fallado.
 
 ### Seguridad
 
@@ -17,6 +20,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Una cuenta borrada no se puede volver a crear sola desde otro dispositivo que siguiera con la sesión abierta.
 - Los códigos de invitación caducados se borran solos de la base de datos.
 - La página web para borrar la cuenta solo ejecuta su propio código (CSP con huella).
+- Al cambiar la contraseña se cierra la sesión en los demás dispositivos.
+- No se aceptan contraseñas fáciles de adivinar: solo números, muy repetidas, muy conocidas o que llevan el nombre de usuario.
+- Al borrar la cuenta se quitan también del dispositivo las fotos, los cambios sin enviar y las copias de huertos compartidos. Al salir de un huerto ajeno se borra su copia.
 
 ## [1.10.0] - 2026-12-22
 

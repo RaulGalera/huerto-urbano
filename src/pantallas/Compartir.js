@@ -4,6 +4,7 @@ import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { codigoValido, crearCompartir, useHuerto, verCodigo } from '../compartir';
+import { olvidarHuerto } from '../limpiar';
 import { t } from '../idioma';
 import { verFecha } from '../util';
 
@@ -59,7 +60,7 @@ function Persona({ nombre, texto, boton, onBoton, otroBoton, onOtro }) {
 
 export default function Compartir({ onCerrar }) {
   const e = crearEstilos();
-  const { nube } = useCuenta();
+  const { nube, usuario } = useCuenta();
   const { huerto, elegir } = useHuerto();
   const [estado, setEstado] = useState(null);
   const [codigo, setCodigo] = useState('');
@@ -108,6 +109,7 @@ export default function Compartir({ onCerrar }) {
       intentar(async () => {
         await api.salir(h.id);
         if (huerto && huerto.id === h.id) elegir(null);
+        await olvidarHuerto(usuario.id, h.id);
       }),
     );
   }

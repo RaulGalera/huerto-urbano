@@ -1,4 +1,5 @@
-import { contrasenaValida } from './contrasena';
+import { CONTRASENA_FLOJA, contrasenaFloja, contrasenaValida } from './contrasena';
+import { borrarDatosLocales } from './limpiar';
 import { useEffect, useEffectEvent, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
@@ -40,6 +41,7 @@ export function validarRegistro(nombre, usuario, contrasena, acepta) {
   if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(usuario.trim()))
     return 'El usuario debe tener de 3 a 20 letras o números, sin espacios';
   if (!contrasenaValida(contrasena)) return 'La contraseña debe tener al menos 10 caracteres y un número';
+  if (contrasenaFloja(contrasena, usuario)) return CONTRASENA_FLOJA;
   if (!acepta.edad) return 'Tienes que tener 14 años o más para registrarte';
   if (!acepta.privacidad) return 'Tienes que aceptar la política de privacidad y las condiciones de uso';
   return null;
@@ -154,11 +156,15 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
     return intentar(async () => {
       await nube.registrar(nombreUsuario, contrasena, nombre);
       const ahora = new Date().toISOString();
-      await nube.api('PATCH', '/yo', {
-        nombre: nombre.trim(),
-        idioma,
-        legal: { version: VERSION_LEGAL, fecha: ahora },
-      });
+      try {
+        await nube.api('PATCH', '/yo', {
+          nombre: nombre.trim(),
+          idioma,
+          legal: { version: VERSION_LEGAL, fecha: ahora },
+        });
+      } catch (e) {
+        console.warn('La cuenta se ha creado, pero falta guardar el perfil: ' + e.message);
+      }
       await cargar();
     });
   }
@@ -183,15 +189,16 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
   function cambiarContrasena(id, actual, nueva) {
     if (!contrasenaValida(nueva))
       return Promise.resolve('La contraseña nueva debe tener al menos 10 caracteres y un número');
-    return intentar(() => nube.cambiarContrasena(actual, nueva));
+    if (contrasenaFloja(nueva, usuario.usuario)) return Promise.resolve(CONTRASENA_FLOJA);
+    return intentar(() => nube.cambiarContrasena(actual, nueva, usuario.usuario));
   }
 
   function borrarMiCuenta(contrasena) {
     return intentar(async () => {
       if (usuario.proveedor !== 'google') await nube.comprobar(usuario.usuario, contrasena);
       await nube.api('DELETE', '/yo');
-      await AsyncStorage.removeItem('huerto_datos_' + usuario.id);
       await salir();
+      await borrarDatosLocales(usuario.id, usuario.foto);
     });
   }
 

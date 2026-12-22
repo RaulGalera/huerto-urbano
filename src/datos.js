@@ -5,10 +5,13 @@ import { borrarFotoLocal, guardarFotoLocal, leerFotoLocal } from './fotos';
 import { juntarLluvias } from './tiempo';
 import { CuentaContext } from './contextoCuenta';
 import { riegosAutomaticos } from './riego';
+import { olvidarHuerto } from './limpiar';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas'];
+
+const REINTENTAR = [401, 408, 429];
 
 export function tieneDatos(d) {
   return Boolean(d) && LISTAS.some((l) => (d[l] || []).length > 0);
@@ -38,7 +41,7 @@ export function crearCola({ nube, leer, guardar, rechazar }) {
       try {
         await nube.api(op.metodo, op.ruta, op.cuerpo);
       } catch (e) {
-        if (!e.estado || e.estado === 401 || e.estado >= 500) return false;
+        if (!e.estado || REINTENTAR.includes(e.estado) || e.estado >= 500) return false;
         if (rechazar) await rechazar(op, e);
       }
       pendientes = (await leer()).slice(1);
@@ -212,7 +215,11 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
         try {
           await traerDeLaNube(locales);
         } catch (e) {
-          if (huerto && e.estado === 403 && onSinAcceso) onSinAcceso();
+          if (huerto && e.estado === 403 && onSinAcceso) {
+            setDatos(vacio);
+            await olvidarHuerto(usuarioId, huerto.id);
+            onSinAcceso();
+          }
           console.warn('No se pudieron traer los datos de la nube: ' + e.message);
         }
       }

@@ -41,6 +41,7 @@ function crearNubeFalsa({ remotos = {}, sinRed = false } = {}) {
       if (this.red.caida) throw new ErrorNube('No hay conexión con el servidor', 0);
       if (ruta === '/yo' && metodo === 'GET') return perfil;
       if (ruta === '/yo' && metodo === 'PATCH') return (perfil = { ...perfil, ...cuerpo });
+      if (ruta === '/yo' && metodo === 'DELETE') return null;
       if (ruta === '/config') return { precioAgua: 3 };
       if (ruta === '/yo/datos') return { perfil, ...servidor };
       if (ruta === '/importar') {
@@ -203,4 +204,79 @@ test('si falla la red al aceptar las condiciones no las da por aceptadas', async
   });
   expect(fallo).toBe(null);
   expect(cuenta.usuario.legal.version).toBeTruthy();
+});
+
+async function montarCuenta(nube) {
+  const r = {};
+  function Captura() {
+    r.actual = useCuenta();
+    return null;
+  }
+  await render(
+    <CuentaNubeProvider nube={nube}>
+      <Captura />
+    </CuentaNubeProvider>,
+  );
+  await waitFor(() => expect(r.actual.cargado).toBe(true));
+  return r;
+}
+
+test('la cola espera si la nube pide ir mas despacio y no pierde el cambio', async () => {
+  let pendientes = [];
+  const rechazar = jest.fn();
+  const respuestas = [429, 408, 401];
+  const nube = {
+    api: jest.fn(async () => {
+      if (respuestas.length) throw new ErrorNube('espera', respuestas.shift());
+    }),
+  };
+  const cola = crearCola({ nube, leer: async () => pendientes, guardar: async (l) => (pendientes = l), rechazar });
+  await cola.enviar({ metodo: 'PUT', ruta: '/riegos/r1', cuerpo: {} });
+  expect(await cola.vaciar()).toBe(false);
+  expect(await cola.vaciar()).toBe(false);
+  expect(pendientes).toHaveLength(1);
+  expect(await cola.vaciar()).toBe(true);
+  expect(pendientes).toEqual([]);
+  expect(rechazar).not.toHaveBeenCalled();
+});
+
+test('si la cuenta se crea pero falla el perfil se entra igual', async () => {
+  const nube = crearNubeFalsa();
+  const api = nube.api;
+  nube.api = async function (metodo, ruta, cuerpo) {
+    if (metodo === 'PATCH') throw new ErrorNube('Error interno', 500);
+    return api.call(this, metodo, ruta, cuerpo);
+  };
+  const aviso = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const c = await montarCuenta(nube);
+  let error;
+  await act(async () => {
+    error = await c.actual.registrar('Ana', 'ana', 'secreta123', 'es', { edad: true, privacidad: true });
+  });
+  expect(error).toBe(null);
+  expect(c.actual.usuario.id).toBe('sub1');
+  expect(c.actual.usuario.legal).toBeUndefined();
+  aviso.mockRestore();
+});
+
+test('borrar la cuenta quita del dispositivo todo lo de esa persona y nada mas', async () => {
+  const nube = crearNubeFalsa();
+  await nube.entrar('ana', 'clave12345');
+  const c = await montarCuenta(nube);
+  const conFoto = (id) => JSON.stringify({ parcelas: [{ id: 'p', fotos: [id] }] });
+  await AsyncStorage.multiSet([
+    ['huerto_datos_sub1', conFoto('f1')],
+    ['huerto_datos_sub1_h_luis', conFoto('f2')],
+    ['huerto_pendientes_sub1', '[]'],
+    ['huerto_rechazados_sub1_h_luis', '[]'],
+    ['huerto_datos_sub12', conFoto('f3')],
+    ['huerto_foto_f1', 'x'],
+    ['huerto_foto_f2', 'x'],
+    ['huerto_foto_f3', 'x'],
+  ]);
+  await act(async () => {
+    expect(await c.actual.borrarMiCuenta('clave12345')).toBe(null);
+  });
+  const quedan = (await AsyncStorage.getAllKeys()).filter((k) => !k.startsWith('huerto_nube_')).sort();
+  expect(quedan).toEqual(['huerto_datos_sub12', 'huerto_foto_f3']);
 });
