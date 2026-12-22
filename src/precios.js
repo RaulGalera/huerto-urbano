@@ -1,3 +1,5 @@
+import { OTROS_NOMBRES } from './nombres';
+
 const preciosAntiguos = {
   tomate: 2.2,
   lechuga: 1.5,
@@ -24,12 +26,13 @@ const preciosAntiguos = {
   calabaza: 1.3,
 };
 
-export const VERSION_PRECIOS = 2;
+export const VERSION_PRECIOS = 3;
 
 export const FUENTES = {
   mercamadrid: { nombre: 'Mercamadrid (Mercasa)', tipo: 'precio mayorista' },
   mapa: { nombre: 'Ministerio de Agricultura', tipo: 'precio en origen' },
   aprox: { nombre: 'Aproximado', tipo: 'no sale en las fuentes oficiales' },
+  estimado: { nombre: 'Estimado', tipo: 'pendiente de un precio oficial' },
 };
 
 export const preciosReales = {
@@ -56,6 +59,33 @@ export const preciosReales = {
   guisante: { precio: 4.0, fuente: 'aprox' },
   rabano: { precio: 2.0, fuente: 'aprox' },
   calabaza: { precio: 1.3, fuente: 'aprox' },
+  remolacha: { precio: 1.2, fuente: 'estimado' },
+  col: { precio: 0.9, fuente: 'estimado' },
+  lombarda: { precio: 0.8, fuente: 'mercamadrid', fecha: '2026-12-18' },
+  'col de bruselas': { precio: 2.5, fuente: 'estimado' },
+  kale: { precio: 3.0, fuente: 'estimado' },
+  nabo: { precio: 1.0, fuente: 'estimado' },
+  colirrabano: { precio: 1.5, fuente: 'estimado' },
+  rucula: { precio: 6.0, fuente: 'estimado' },
+  'pak choi': { precio: 2.5, fuente: 'estimado' },
+  escarola: { precio: 1.28, fuente: 'mercamadrid', fecha: '2026-12-18' },
+  achicoria: { precio: 2.0, fuente: 'estimado' },
+  canonigo: { precio: 8.0, fuente: 'estimado' },
+  alcachofa: { precio: 3.25, fuente: 'mercamadrid', fecha: '2026-12-18' },
+  cardo: { precio: 1.8, fuente: 'estimado' },
+  apio: { precio: 1.2, fuente: 'estimado' },
+  perejil: { precio: 4.0, fuente: 'estimado' },
+  cilantro: { precio: 6.0, fuente: 'estimado' },
+  hinojo: { precio: 1.5, fuente: 'estimado' },
+  chirivia: { precio: 1.8, fuente: 'estimado' },
+  albahaca: { precio: 10.0, fuente: 'estimado' },
+  borraja: { precio: 2.0, fuente: 'estimado' },
+  maiz: { precio: 2.0, fuente: 'estimado' },
+  boniato: { precio: 1.3, fuente: 'estimado' },
+  garbanzo: { precio: 2.5, fuente: 'estimado' },
+  esparrago: { precio: 5.0, fuente: 'estimado' },
+  cebollino: { precio: 9.0, fuente: 'estimado' },
+  guindilla: { precio: 4.0, fuente: 'estimado' },
 };
 
 export const preciosIniciales = Object.fromEntries(Object.entries(preciosReales).map(([k, v]) => [k, v.precio]));
@@ -91,10 +121,14 @@ export function normalizar(texto) {
     .trim();
 }
 
+function formas(texto) {
+  return [texto, texto.replace(/s$/, ''), texto.replace(/es$/, '')];
+}
+
 export function claveEnCatalogo(catalogo, nombre) {
-  const n = normalizar(nombre);
-  const opciones = [n, n.replace(/s$/, ''), n.replace(/es$/, '')];
-  const clave = opciones.find((o) => catalogo[o] !== undefined);
+  const opciones = formas(normalizar(nombre));
+  const otras = opciones.filter((o) => Object.hasOwn(OTROS_NOMBRES, o)).map((o) => OTROS_NOMBRES[o]);
+  const clave = [...opciones, ...otras].find((o) => Object.hasOwn(catalogo, o));
   return clave === undefined ? null : clave;
 }
 
@@ -114,6 +148,12 @@ const CON_ACENTO = {
   rabano: 'rábano',
   melon: 'melón',
   sandia: 'sandía',
+  colirrabano: 'colirrábano',
+  rucula: 'rúcula',
+  canonigo: 'canónigo',
+  chirivia: 'chirivía',
+  maiz: 'maíz',
+  esparrago: 'espárrago',
 };
 
 export function nombreCultivo(clave) {

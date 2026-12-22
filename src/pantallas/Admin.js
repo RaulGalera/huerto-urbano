@@ -186,7 +186,7 @@ export default function Admin() {
         </Text>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 8 }]}>
           {t(
-            'Son precios oficiales: el mayorista de Mercamadrid y el de origen del Ministerio de Agricultura. Debajo de cada uno sale su fuente y su fecha. Los marcados como aproximado no salen en esas fuentes.',
+            'Casi todos los cultivos de siempre llevan precio oficial: el mayorista de Mercamadrid o el de origen del Ministerio de Agricultura. Debajo de cada uno sale su fuente y su fecha. Los marcados como aproximado o estimado no son oficiales: cámbialos si sabes el tuyo.',
           )}
         </Text>
         {precios

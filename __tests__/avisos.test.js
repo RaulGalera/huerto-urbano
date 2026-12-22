@@ -98,12 +98,15 @@ test('planSiembra avisa el dia 1 a las 9 de los cultivos que empiezan', () => {
   expect(plan[0].id).toBe('siembra-2026-02');
   expect(plan[0].fecha).toEqual(new Date(2026, 1, 1, 9, 0, 0));
   expect(plan[0].titulo).toBe('Empieza la época de sembrar');
-  expect(plan[0].cuerpo).toBe('Ya puedes sembrar: acelga, espinaca, patata y 4 más.');
+  expect(plan[0].cuerpo).toBe('Ya puedes sembrar: acelga, col, espinaca y 8 más.');
 });
 
 test('planSiembra incluye el dia 1 de este mes si aun no son las 9 y salta meses sin cultivos nuevos', () => {
-  expect(planSiembra({ siembras: [] }, new Date(2026, 3, 1, 8, 0, 0)).map((p) => p.id)).toEqual(['siembra-2026-04']);
-  expect(planSiembra({ siembras: [] }, new Date(2026, 5, 10, 8, 0, 0))).toEqual([]);
+  expect(planSiembra({ siembras: [] }, new Date(2026, 3, 1, 8, 0, 0)).map((p) => p.id)).toEqual([
+    'siembra-2026-04',
+    'siembra-2026-05',
+  ]);
+  expect(planSiembra({ siembras: [] }, new Date(2026, 10, 10, 8, 0, 0))).toEqual([]);
 });
 
 test('textoSiembra pone tildes y resume si hay muchos', () => {

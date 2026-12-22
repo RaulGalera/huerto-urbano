@@ -1,4 +1,5 @@
 import {
+  cultivos,
   empiezaSiembra,
   estadoSiembra,
   fechaCosecha,
@@ -6,6 +7,8 @@ import {
   paraSembrar,
   recordatorioSiembra,
 } from '../src/cultivos';
+import { epocaSiembra, mesesEnZona, ZONAS, zonaDe } from '../src/clima';
+import { AMIGAS, ENEMIGAS, relacion } from '../src/consejos';
 
 test('calcula la fecha de cosecha estimada', () => {
   expect(infoCultivo('Tomates').dias).toBe(80);
@@ -49,4 +52,28 @@ test('el recordatorio quita lo ya sembrado este mes y pone primero lo que sueles
     'ajo',
     'haba',
   ]);
+});
+
+test('hay 50 cultivos y cada uno se puede sembrar algun dia en cualquier clima', () => {
+  expect(Object.keys(cultivos)).toHaveLength(50);
+  Object.entries(cultivos).forEach(([clave, c]) => {
+    expect(c.dias).toBeGreaterThan(0);
+    expect(['alta', 'media', 'baja']).toContain(c.agua);
+    ZONAS.forEach((zona) => {
+      const z = zonaDe({ zona });
+      const algun = mesesEnZona(c, z).some(
+        (m) => epocaSiembra(c, '2026-' + String(m).padStart(2, '0') + '-01', z).enEpoca,
+      );
+      expect([clave, zona, algun]).toEqual([clave, zona, true]);
+    });
+  });
+});
+
+test('las parejas de plantas solo usan cultivos del catalogo', () => {
+  Object.keys(cultivos).forEach((a) =>
+    Object.keys(cultivos).forEach((b) => expect(relacion(a, b)).toBe(relacion(b, a))),
+  );
+  [...AMIGAS, ...ENEMIGAS].flat().forEach((k) => expect(cultivos[k]).toBeDefined());
+  const claves = [...AMIGAS, ...ENEMIGAS].map((p) => [...p].sort().join('|'));
+  expect(new Set(claves).size).toBe(claves.length);
 });

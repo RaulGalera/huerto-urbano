@@ -104,10 +104,10 @@ describe('dibujos de los cultivos', () => {
       const { imagen, dibujo } = iconoCultivo(c);
       const figura = dibujo || imagen;
       expect(figura).toBeTruthy();
-      if (!['hoja', 'vaina'].includes(figura)) expect([c, vistas[figura]]).toEqual([c, undefined]);
+      if (!['hoja', 'vaina', 'hierba'].includes(figura)) expect([c, vistas[figura]]).toEqual([c, undefined]);
       vistas[figura] = c;
     });
-    for (const c of ['Rábano', 'Calabaza', 'Calabacín', 'Puerro', 'Coliflor']) {
+    for (const c of Object.keys(cultivos).filter((k) => iconoCultivo(k).dibujo)) {
       await render(<IconoCultivo cultivo={c} />);
       expect(screen.getByTestId('figura-' + iconoCultivo(c).dibujo, oculto)).toBeTruthy();
       await screen.unmount();

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { basicos, BASICOS, FICHAS, fichasGuia } from '../src/guia';
 import { cultivos } from '../src/cultivos';
 import { ponerIdioma } from '../src/idioma';
+import { claveCultivoCatalogo } from '../src/consejos';
 import Guia from '../src/pantallas/Guia';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
@@ -77,4 +78,8 @@ test('la guia cambia los meses segun el clima y dice hasta cuando', async () => 
   await fireEvent.press(screen.getByText('Para sembrar ahora'));
   expect(screen.getByText('tomate')).toBeTruthy();
   expect(screen.getAllByText('Ahora se puede sembrar, hasta el 31 de mayo').length).toBeGreaterThan(0);
+});
+
+test('el nombre en ingles de cada ficha se reconoce como su cultivo', () => {
+  Object.keys(FICHAS).forEach((k) => expect(claveCultivoCatalogo(FICHAS[k].nombreEn)).toBe(k));
 });
