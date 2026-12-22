@@ -1,4 +1,12 @@
 const { expect } = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
+
+const REGLAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+async function revisar(page) {
+  const r = await new AxeBuilder({ page }).withTags(REGLAS).analyze();
+  expect(r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target.join(' ')).join(', '))).toEqual([]);
+}
 
 async function preparar(page) {
   await page.route('**/api.open-meteo.com/**', (r) => r.fulfill({ json: {} }));
@@ -44,4 +52,4 @@ async function pestana(page, nombre) {
   await page.getByRole('button', { name: nombre }).click();
 }
 
-module.exports = { preparar, entrar, registrar, pestana };
+module.exports = { preparar, entrar, registrar, pestana, revisar };

@@ -1,12 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { borrarFotoLocal } from './fotos';
+import { borrarFotoLocal, fotosEnUso } from './fotos';
 
 const PREFIJOS = ['huerto_datos_', 'huerto_pendientes_', 'huerto_rechazados_', 'huerto_sin_subir_'];
 
 function fotosDe(texto) {
   try {
-    const { parcelas } = JSON.parse(texto);
-    return (parcelas || []).flatMap((p) => p.fotos || []);
+    return fotosEnUso(JSON.parse(texto));
   } catch {
     return [];
   }

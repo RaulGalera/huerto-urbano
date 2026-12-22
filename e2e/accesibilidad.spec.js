@@ -1,13 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const AxeBuilder = require('@axe-core/playwright').default;
-const { preparar, entrar, pestana } = require('./ayuda');
-
-const REGLAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-
-async function revisar(page) {
-  const r = await new AxeBuilder({ page }).withTags(REGLAS).analyze();
-  expect(r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target.join(' ')).join(', '))).toEqual([]);
-}
+const { preparar, entrar, pestana, revisar } = require('./ayuda');
 
 async function foco(page) {
   return page.evaluate(() => {

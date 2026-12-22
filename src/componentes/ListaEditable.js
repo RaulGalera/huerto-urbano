@@ -44,7 +44,7 @@ export default function ListaEditable({
   celebra,
   renderAccion,
 }) {
-  const { guardar, borrar, puedeCambiar } = useDatos();
+  const { guardar, borrar, puedeCambiar, copiarFotos, recuperar, huerto } = useDatos();
   const editable = !puedeCambiar || puedeCambiar(tipo);
   const { notificar } = useNotificacion();
   const [editando, setEditando] = useState(() => (abrirNuevo && editable ? nuevo(valoresFiltros(filtros, {})) : null));
@@ -308,14 +308,14 @@ export default function ListaEditable({
           onBorrar={
             editando.id
               ? () =>
-                  confirmar(avisoBorrar || t('¿Seguro que quieres borrarlo?'), () => {
+                  confirmar(avisoBorrar || t('¿Seguro que quieres borrarlo?'), async () => {
                     const quitado = items.find((x) => x.id === editando.id);
-                    borrar(tipo, editando.id);
-                    notificar(
-                      t('Borrado'),
-                      SUELTOS.includes(tipo) && quitado ? () => guardar(tipo, quitado) : undefined,
-                    );
+                    const conFotos = Boolean(quitado && quitado.fotos && quitado.fotos.length);
+                    const vuelve = SUELTOS.includes(tipo) && quitado && !(huerto && conFotos);
                     setEditando(null);
+                    const fotos = vuelve && conFotos ? await copiarFotos(quitado) : [];
+                    borrar(tipo, editando.id);
+                    notificar(t('Borrado'), vuelve ? () => recuperar(tipo, quitado, fotos) : undefined);
                   })
               : null
           }

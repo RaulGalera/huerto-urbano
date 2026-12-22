@@ -4,6 +4,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 export const MAX_FOTOS = 6;
+export const MAX_FOTOS_CUENTA = 100;
+const CON_FOTOS = ['parcelas', 'siembras', 'cosechas'];
 export const MAX_LADO = 1000;
 const PREFIJO = 'huerto_foto_';
 export const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
@@ -96,6 +98,18 @@ export async function borrarFotoLocal(id) {
   await AsyncStorage.removeItem(PREFIJO + id);
 }
 
-export function cambiosDeFotos(antes = [], despues = []) {
-  return { quitadas: antes.filter((id) => !despues.includes(id)) };
+export async function vaciarCopiasDeFotos() {
+  const claves = (await AsyncStorage.getAllKeys()).filter((c) => c.startsWith(PREFIJO));
+  await AsyncStorage.multiRemove(claves);
+}
+
+export function fotosEnUso(datos) {
+  return CON_FOTOS.flatMap((tipo) => (datos[tipo] || []).flatMap((x) => x.fotos || []));
+}
+
+export function prepararFotos(item, antes, { subirFoto, quitarFoto }) {
+  const { fotos: elegidas, ...resto } = item;
+  const fotos = (elegidas || []).map((f) => (typeof f === 'string' ? f : subirFoto(f.datos)));
+  ((antes && antes.fotos) || []).filter((id) => !fotos.includes(id)).forEach(quitarFoto);
+  return fotos.length ? { ...resto, fotos } : resto;
 }

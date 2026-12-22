@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fechaLocal } from './util';
-import { borrarFotoLocal, guardarFotoLocal, leerFotoLocal } from './fotos';
+import { borrarFotoLocal, fotosEnUso, guardarFotoLocal, leerFotoLocal, vaciarCopiasDeFotos } from './fotos';
 import { juntarLluvias } from './tiempo';
 import { CuentaContext } from './contextoCuenta';
 import { riegosAutomaticos } from './riego';
@@ -12,6 +12,7 @@ import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas'];
 
+const ESPERA_COPIA = 3000;
 const REINTENTAR = [401, 408, 429];
 
 export function tieneDatos(d) {
@@ -110,6 +111,22 @@ export const vacio = {
   ajustes: {},
 };
 
+export function sinElemento(d, tipo, id) {
+  const n = { ...d, [tipo]: d[tipo].filter((x) => x.id !== id) };
+  if (tipo === 'parcelas') {
+    n.riegos = n.riegos.filter((r) => r.parcelaId !== id);
+    n.plagas = n.plagas.filter((x) => x.parcelaId !== id);
+  }
+  if (tipo === 'parcelas' || tipo === 'temporadas') {
+    const campo = tipo === 'parcelas' ? 'parcelaId' : 'temporadaId';
+    const siembrasBorradas = n.siembras.filter((s) => s[campo] === id).map((s) => s.id);
+    n.siembras = n.siembras.filter((s) => s[campo] !== id);
+    n.cosechas = n.cosechas.filter((c) => !siembrasBorradas.includes(c.siembraId));
+  }
+  if (tipo === 'siembras') n.cosechas = n.cosechas.filter((c) => c.siembraId !== id);
+  return n;
+}
+
 const DatosContext = createContext(null);
 
 export function nuevoId() {
@@ -139,8 +156,19 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function guardarRechazos(lista) {
-    await AsyncStorage.setItem(claveRechazos, JSON.stringify(lista));
+    await escribir(claveRechazos, lista);
     setRechazos(lista);
+  }
+
+  async function escribir(clave, valor) {
+    const texto = JSON.stringify(valor);
+    try {
+      await AsyncStorage.setItem(clave, texto);
+    } catch (e) {
+      if (!nube) throw e;
+      await vaciarCopiasDeFotos();
+      await AsyncStorage.setItem(clave, texto);
+    }
   }
 
   async function leerSinSubir() {
@@ -148,7 +176,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function guardarSinSubir(lista) {
-    if (Object.keys(lista).length) await AsyncStorage.setItem(claveSinSubir, JSON.stringify(lista));
+    if (Object.keys(lista).length) await escribir(claveSinSubir, lista);
     else await AsyncStorage.removeItem(claveSinSubir);
   }
 
@@ -176,7 +204,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       nube,
       mandar,
       leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
-      guardar: (lista) => AsyncStorage.setItem(clave, JSON.stringify(lista)),
+      guardar: (lista) => escribir(clave, lista),
       rechazar: async (op, e) => guardarRechazos([...(await leerRechazos()), { ...op, motivo: e.message }]),
     });
   }
@@ -274,8 +302,12 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     if (cargado) subirAjustes(datos.ajustes);
   }, [datos.ajustes, cargado]);
 
+  const guardarCopia = useEffectEvent(() => {
+    escribir(claveLocal, datos).catch((e) => console.warn('No se pudo guardar en el dispositivo: ' + e.message));
+  });
+
   useEffect(() => {
-    if (cargado) AsyncStorage.setItem(claveLocal, JSON.stringify(datos));
+    if (cargado) guardarCopia();
   }, [datos, cargado, claveLocal]);
 
   const regarAutomaticamente = useEffectEvent(() => {
@@ -325,29 +357,30 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   function borrar(tipo, id) {
     if (!puedeCambiar(huerto, tipo)) return;
     enviar('DELETE', '/' + tipo + '/' + id);
-    if (tipo === 'parcelas') {
-      const p = datos.parcelas.find((x) => x.id === id);
-      ((p && p.fotos) || []).forEach((f) => borrarFotoLocal(f).catch(() => {}));
-    }
-    setDatos((d) => {
-      const n = { ...d, [tipo]: d[tipo].filter((x) => x.id !== id) };
-      if (tipo === 'parcelas') {
-        const siembrasBorradas = n.siembras.filter((s) => s.parcelaId === id).map((s) => s.id);
-        n.siembras = n.siembras.filter((s) => s.parcelaId !== id);
-        n.riegos = n.riegos.filter((r) => r.parcelaId !== id);
-        n.plagas = n.plagas.filter((x) => x.parcelaId !== id);
-        n.cosechas = n.cosechas.filter((c) => !siembrasBorradas.includes(c.siembraId));
-      }
-      if (tipo === 'temporadas') {
-        const siembrasBorradas = n.siembras.filter((s) => s.temporadaId === id).map((s) => s.id);
-        n.siembras = n.siembras.filter((s) => s.temporadaId !== id);
-        n.cosechas = n.cosechas.filter((c) => !siembrasBorradas.includes(c.siembraId));
-      }
-      if (tipo === 'siembras') {
-        n.cosechas = n.cosechas.filter((c) => c.siembraId !== id);
-      }
-      return n;
+    const quedan = fotosEnUso(sinElemento(datos, tipo, id));
+    const sobran = fotosEnUso(datos).filter((f) => !quedan.includes(f));
+    sobran.forEach((f) => (huerto ? borrarFotoLocal(f).catch(() => {}) : quitarFoto(f)));
+    setDatos((d) => sinElemento(d, tipo, id));
+  }
+
+  async function copiarFotos(item) {
+    let reloj;
+    const limite = new Promise((listo) => (reloj = setTimeout(() => listo(null), ESPERA_COPIA)));
+    const ids = (item && item.fotos) || [];
+    const copias = await Promise.all(ids.map((id) => Promise.race([leerFoto(id), limite])));
+    clearTimeout(reloj);
+    return ids.map((id, i) => ({ id, datos: copias[i] })).filter((f) => f.datos);
+  }
+
+  function recuperar(tipo, item, fotos = []) {
+    fotos.forEach((f) => {
+      guardarFotoLocal(f.id, f.datos);
+      enviar('PUT', '/fotos/' + f.id, { datos: f.datos }, true);
     });
+    const vuelto = { ...item };
+    delete vuelto.fotos;
+    if (fotos.length) vuelto.fotos = fotos.map((f) => f.id);
+    guardar(tipo, vuelto);
   }
 
   function subirFoto(datosFoto) {
@@ -394,6 +427,8 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
         subirFoto,
         quitarFoto,
         leerFoto,
+        copiarFotos,
+        recuperar,
         rechazos,
         reintentarRechazos,
         descartarRechazos,

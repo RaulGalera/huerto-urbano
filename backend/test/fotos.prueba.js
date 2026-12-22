@@ -102,3 +102,70 @@ test('cada usuario tiene un maximo de fotos', async () => {
   assert.equal((await pedir('PUT', '/fotos/f0', { datos: JPEG })).estado, 200);
   assert.equal((await pedir('PUT', '/fotos/nueva', { datos: JPEG }, { sub: 'luis', usuario: 'luis' })).estado, 200);
 });
+
+const ana = { sub: 'ana', usuario: 'ana' };
+const luis = { sub: 'luis', usuario: 'luis' };
+const siembra = { cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-04-20' };
+const cosecha = { siembraId: 's1', fecha: '2026-07-20', kilos: 2 };
+
+async function huertoConFotos() {
+  const entorno = crearEntorno({ nuevoCodigo: () => 'ABCD2345' });
+  const { pedir } = entorno;
+  for (const id of ['fp', 'fs', 'fc', 'perfil']) await pedir('PUT', '/fotos/' + id, { datos: JPEG }, ana);
+  await pedir('PATCH', '/yo', { foto: 'perfil' }, ana);
+  await pedir('PUT', '/temporadas/t1', { nombre: 'Primavera', inicio: '2026-03-01' }, ana);
+  await pedir('PUT', '/parcelas/p1', { nombre: 'Bancal', fotos: ['fp'] }, ana);
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...siembra, fotos: ['fs'] }, ana)).estado, 200);
+  assert.equal((await pedir('PUT', '/cosechas/c1', { ...cosecha, fotos: ['fc'] }, ana)).estado, 200);
+  await pedir('POST', '/compartir/invitacion', undefined, ana);
+  await pedir('POST', '/compartir/unirse', { codigo: 'ABCD2345' }, luis);
+  const quedan = async () => (await entorno.almacen.leerTodo('F#ana')).map((f) => f.sk).sort();
+  return { ...entorno, quedan };
+}
+
+test('siembras y cosechas guardan hasta 6 fotos', async () => {
+  const { pedir } = await huertoConFotos();
+  const muchas = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...siembra, fotos: muchas }, ana)).estado, 400);
+  assert.equal((await pedir('PUT', '/cosechas/c1', { ...cosecha, fotos: muchas }, ana)).estado, 400);
+  assert.deepEqual((await pedir('GET', '/cosechas', undefined, ana)).datos[0].fotos, ['fc']);
+});
+
+test('las fotos se borran con su cosecha, su siembra, su parcela o su temporada', async () => {
+  const casos = [
+    ['/cosechas/c1', ['fp', 'fs', 'perfil']],
+    ['/siembras/s1', ['fp', 'perfil']],
+    ['/temporadas/t1', ['fp', 'perfil']],
+    ['/parcelas/p1', ['perfil']],
+  ];
+  for (const [ruta, esperadas] of casos) {
+    const { pedir, quedan } = await huertoConFotos();
+    assert.equal((await pedir('DELETE', ruta, undefined, ana)).estado, 204);
+    assert.deepEqual(await quedan(), esperadas);
+  }
+});
+
+test('un miembro ve las fotos de siembras y cosechas pero no la del perfil', async () => {
+  const { pedir } = await huertoConFotos();
+  for (const id of ['fp', 'fs', 'fc'])
+    assert.equal((await pedir('GET', '/fotos/' + id + '?huerto=ana', undefined, luis)).estado, 200);
+  assert.equal((await pedir('GET', '/fotos/perfil?huerto=ana', undefined, luis)).estado, 404);
+});
+
+test('un miembro no puede cambiar las fotos ni usarlas para ver o borrar otras', async () => {
+  const { pedir, quedan } = await huertoConFotos();
+  const q = '?huerto=ana';
+  const s = await pedir('PUT', '/siembras/s1' + q, { ...siembra, cantidad: 5, fotos: ['perfil'] }, luis);
+  assert.deepEqual([s.datos.cantidad, s.datos.fotos], [5, ['fs']]);
+  assert.deepEqual((await pedir('PUT', '/cosechas/c1' + q, cosecha, luis)).datos.fotos, ['fc']);
+  assert.equal(
+    (await pedir('PUT', '/siembras/s2' + q, { ...siembra, fotos: ['perfil'] }, luis)).datos.fotos,
+    undefined,
+  );
+  const nueva = await pedir('POST', '/siembras' + q, { ...siembra, id: 's3', fotos: ['perfil'] }, luis);
+  assert.equal(nueva.datos.fotos, undefined);
+  assert.equal((await pedir('GET', '/fotos/perfil' + q, undefined, luis)).estado, 404);
+  await pedir('DELETE', '/siembras/s2' + q, undefined, luis);
+  await pedir('DELETE', '/siembras/s3' + q, undefined, luis);
+  assert.deepEqual(await quedan(), ['fc', 'fp', 'fs', 'perfil']);
+});
