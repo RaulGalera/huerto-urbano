@@ -4,9 +4,19 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Importar datos guarda primero los nuevos y después quita los viejos, para no perder nada si se corta a medias.
+
 ### Seguridad
 
 - Actualizadas `css-select`, `css-what` y `domutils`, dependencias de los dibujos SVG con fallos de seguridad conocidos (GHSA-42h4-gpjh-8xhf y otros).
+- Al sacar a alguien de un huerto compartido se anula también el código de invitación. Antes podía volver a entrar con el mismo código mientras no caducara.
+- Quien entra en el huerto de otra persona ya no recibe los identificadores de sus sensores y válvulas.
+- Si se quita el rol de administrador a alguien, pierde los permisos en el momento y no al caducar su sesión.
+- Una cuenta borrada no se puede volver a crear sola desde otro dispositivo que siguiera con la sesión abierta.
+- Los códigos de invitación caducados se borran solos de la base de datos.
+- La página web para borrar la cuenta solo ejecuta su propio código (CSP con huella).
 
 ## [1.10.0] - 2026-12-22
 

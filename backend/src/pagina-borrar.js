@@ -1,3 +1,14 @@
+import { createHash } from 'node:crypto';
+
+function huella(html, etiqueta) {
+  const texto = html.split('<' + etiqueta + '>')[1].split('</' + etiqueta + '>')[0];
+  return "'sha256-" + createHash('sha256').update(texto).digest('base64') + "'";
+}
+
+export function huellasDe(html) {
+  return { estilo: huella(html, 'style'), codigo: huella(html, 'script') };
+}
+
 function escapar(texto) {
   return String(texto).replace(/[^a-zA-Z0-9_.-]/g, '');
 }

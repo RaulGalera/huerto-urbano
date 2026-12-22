@@ -223,9 +223,9 @@ const PERFIL = {
   legal: (v) =>
     esObjeto(v) &&
     typeof v.version === 'string' &&
-    v.version.length <= 20 &&
+    /^\d{4}-\d{2}-\d{2}(\.\d{1,3})?$/.test(v.version) &&
     typeof v.fecha === 'string' &&
-    v.fecha.length <= 40 &&
+    /^\d{4}-\d{2}-\d{2}T[\d:.]{5,15}Z$/.test(v.fecha) &&
     Object.keys(v).length === 2,
 };
 

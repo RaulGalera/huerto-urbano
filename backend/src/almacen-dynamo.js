@@ -50,8 +50,9 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
       } while (desde);
       return total;
     },
-    async escribir(pk, sk, datos) {
-      await enviar('Put', { TableName: tabla, Item: { pk, sk, datos } });
+    async escribir(pk, sk, datos, expira) {
+      const item = expira === undefined ? { pk, sk, datos } : { pk, sk, datos, expira };
+      await enviar('Put', { TableName: tabla, Item: item });
     },
     async borrar(pk, sk) {
       await enviar('Delete', { TableName: tabla, Key: { pk, sk } });
