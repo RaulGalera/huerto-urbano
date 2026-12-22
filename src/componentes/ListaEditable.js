@@ -41,6 +41,7 @@ export default function ListaEditable({
   validar,
   preparar,
   renderIcono,
+  renderPie,
   abrirNuevo,
 }) {
   const { guardar, borrar, puedeCambiar } = useDatos();
@@ -157,6 +158,7 @@ export default function ListaEditable({
                     {linea}
                   </Text>
                 ))}
+              {renderPie ? renderPie(item) : null}
             </>
           );
           const tarjeta = (

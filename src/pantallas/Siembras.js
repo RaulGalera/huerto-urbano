@@ -1,10 +1,13 @@
 import ListaEditable from '../componentes/ListaEditable';
-import IconoCultivo from '../componentes/IconoCultivo';
+import Planta from '../componentes/Planta';
+import BarraCrecer from '../componentes/BarraCrecer';
+import { View } from 'react-native';
 import { hoy, useDatos } from '../datos';
 import { claveCultivo, cultivosDe, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { estadoSiembra } from '../cultivos';
 import { consejosSiembra } from '../consejos';
-import { nivel } from '../estilos';
+import { crecimiento } from '../crecimiento';
+import { colores, nivel } from '../estilos';
 import { t } from '../idioma';
 
 export default function Siembras({ abrirNuevo }) {
@@ -83,7 +86,12 @@ export default function Siembras({ abrirNuevo }) {
   return (
     <ListaEditable
       abrirNuevo={abrirNuevo}
-      renderIcono={(s) => <IconoCultivo cultivo={s.cultivo} />}
+      renderIcono={(s) => (
+        <View style={{ borderRadius: 16, backgroundColor: colores.verdeClaro, padding: 3 }}>
+          <Planta cultivo={s.cultivo} fase={crecimiento(s, datos.cosechas, hoy()).fase} tamano={54} />
+        </View>
+      )}
+      renderPie={(s) => <BarraCrecer avance={crecimiento(s, datos.cosechas, hoy()).avance} />}
       tipo="siembras"
       icono="leaf"
       titulo={t('Siembras')}

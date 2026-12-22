@@ -19,7 +19,7 @@ import { useEscritorio } from '../ancho';
 import FilaChips from '../componentes/FilaChips';
 import Guia from './Guia';
 import { marcado } from '../web';
-import FotoPerfil from '../componentes/FotoPerfil';
+import CabeceraHuerto from '../componentes/CabeceraHuerto';
 
 function Dato({ valor, texto }) {
   const est = crearEstilos();
@@ -210,30 +210,7 @@ export default function Resumen({ onPerfil, onIr }) {
 
   return (
     <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
-      <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 12 }]}>
-        <View>
-          <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header" aria-level={1}>
-            {t('Mi huerto')}
-          </Text>
-          <Text style={estilos.tarjetaTexto}>
-            {t('Hola,')} {usuario ? usuario.nombre : ''}
-          </Text>
-        </View>
-        <Pressable
-          onPress={onPerfil}
-          hitSlop={10}
-          style={[estilos.fila, { gap: 4 }]}
-          accessibilityRole="button"
-          accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
-        >
-          {esAdmin ? (
-            <View style={est.etiquetaAdmin}>
-              <Text style={est.etiquetaAdminTexto}>ADMIN</Text>
-            </View>
-          ) : null}
-          <FotoPerfil tamano={34} />
-        </Pressable>
-      </View>
+      <CabeceraHuerto onPerfil={onPerfil} />
 
       <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Temporada')}</Text>
       {temporadas.length === 0 ? (
@@ -352,8 +329,6 @@ function crearEstilos() {
     separador: { height: 1, backgroundColor: colores.borde, marginTop: 10 },
     bloque: { marginTop: 14 },
     lleno: { flex: 1 },
-    etiquetaAdmin: { backgroundColor: colores.naranja, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-    etiquetaAdminTexto: { color: colores.blanco, fontSize: tam(11), fontWeight: '700' },
     alerta: { backgroundColor: colores.rojoClaro, borderRadius: 10, padding: 14, marginTop: 18, flexDirection: 'row' },
     alertaIcono: { marginRight: 12 },
     alertaTitulo: { color: colores.rojo, fontWeight: '600', fontSize: tam(14), marginBottom: 6 },

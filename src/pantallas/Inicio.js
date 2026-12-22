@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { colores, estilos, fuentes, tam } from '../estilos';
+import { colores, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
-import { useCuenta } from '../cuenta';
 import { sinRegar, textoSiembra } from '../avisos';
 import { tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra } from '../cultivos';
-import { fechaLarga, nombrePor, temporadaActual } from '../util';
+import { nombrePor, temporadaActual } from '../util';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
-import IconoCultivo from '../componentes/IconoCultivo';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
 import Guia from './Guia';
-import FotoPerfil from '../componentes/FotoPerfil';
+import CabeceraHuerto from '../componentes/CabeceraHuerto';
+import Planta from '../componentes/Planta';
+import BarraCrecer from '../componentes/BarraCrecer';
+import { crecimiento, textoFase } from '../crecimiento';
 
 function BotonGrande({ icono, texto, color, onPress }) {
   const est = crearEstilos();
@@ -84,7 +85,6 @@ function textoPlanta(e) {
 export default function Inicio({ onPerfil, onIr }) {
   const est = crearEstilos();
   const { datos, guardar } = useDatos();
-  const { usuario, esAdmin } = useCuenta();
   const [regar, setRegar] = useState(false);
   const [aviso, setAviso] = useState('');
   const [guia, setGuia] = useState(false);
@@ -94,7 +94,7 @@ export default function Inicio({ onPerfil, onIr }) {
   const actual = temporadaActual(datos.temporadas, dia);
   const plantas = datos.siembras
     .filter((s) => (actual ? s.temporadaId === actual.id : true))
-    .map((s) => ({ s, e: estadoSiembra(s, datos.cosechas, dia) }))
+    .map((s) => ({ s, e: estadoSiembra(s, datos.cosechas, dia), c: crecimiento(s, datos.cosechas, dia) }))
     .filter((x) => !x.e || !x.e.cosechada)
     .sort((a, b) => (a.e ? a.e.faltan : 999) - (b.e ? b.e.faltan : 999))
     .slice(0, 4);
@@ -115,36 +115,7 @@ export default function Inicio({ onPerfil, onIr }) {
 
   return (
     <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
-      <View style={est.cabecera}>
-        <View style={est.circuloGrande} />
-        <View style={est.circuloPequeno} />
-        <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
-          <View style={est.lleno}>
-            <Text style={est.fecha}>{fechaLarga(dia)}</Text>
-            <Text style={est.saludoTitulo} accessibilityRole="header" aria-level={1}>
-              {t('Mi huerto')}
-            </Text>
-            <Text style={est.saludo}>
-              {t('Hola,')} {usuario ? usuario.nombre : ''}
-            </Text>
-          </View>
-          <Pressable
-            onPress={onPerfil}
-            hitSlop={10}
-            style={[estilos.fila, { gap: 6 }]}
-            accessibilityRole="button"
-            accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
-          >
-            {esAdmin ? (
-              <View style={est.etiquetaAdmin}>
-                <Text style={est.etiquetaAdminTexto}>ADMIN</Text>
-              </View>
-            ) : null}
-            <View style={est.marcoFoto}>
-              <FotoPerfil tamano={40} color={colores.heroTexto} />
-            </View>
-          </Pressable>
-        </View>
+      <CabeceraHuerto onPerfil={onPerfil}>
         <View style={[estilos.fila, { gap: 12, marginTop: 18 }]}>
           <View style={est.rachaIcono}>
             <Image source={IMAGEN_FUEGO} accessible={false} style={est.imagenFuego} />
@@ -163,7 +134,7 @@ export default function Inicio({ onPerfil, onIr }) {
             </Text>
           </View>
         ) : null}
-      </View>
+      </CabeceraHuerto>
 
       {aviso ? (
         <View
@@ -266,14 +237,18 @@ export default function Inicio({ onPerfil, onIr }) {
           {t('Pulsa Sembrar para apuntar tu primera planta.')}
         </Text>
       ) : (
-        plantas.map(({ s, e }) => (
+        plantas.map(({ s, e, c }) => (
           <View key={s.id} style={[estilos.tarjeta, estilos.fila, { gap: 14 }]}>
-            <IconoCultivo cultivo={s.cultivo} tamano={48} />
+            <View style={est.marcoPlanta}>
+              <Planta cultivo={s.cultivo} fase={c.fase} tamano={64} />
+            </View>
             <View style={est.lleno}>
               <Text style={[estilos.tarjetaTitulo, { fontSize: tam(17) }]}>{s.cultivo}</Text>
               <Text style={[estilos.tarjetaTexto, { fontSize: tam(14), marginTop: 2 }]}>
                 {nombrePor(datos.parcelas, s.parcelaId)} - {textoPlanta(e)}
               </Text>
+              <BarraCrecer avance={c.avance} />
+              {c.avance !== null ? <Text style={est.fase}>{t(textoFase(c.fase))}</Text> : null}
             </View>
             {e && e.lista ? <Ionicons name="checkmark-circle" size={26} color={colores.verde} /> : null}
           </View>
@@ -334,39 +309,8 @@ function crearEstilos() {
   return StyleSheet.create({
     botonGrandeTexto: { marginTop: 14, fontSize: tam(18), fontWeight: '700', color: colores.texto },
     lleno: { flex: 1 },
-    cabecera: {
-      backgroundColor: colores.heroFondo,
-      borderRadius: 28,
-      padding: 20,
-      marginBottom: 16,
-      overflow: 'hidden',
-    },
-    circuloGrande: {
-      position: 'absolute',
-      right: -40,
-      top: -50,
-      width: 180,
-      height: 180,
-      borderRadius: 90,
-      backgroundColor: colores.verdeSuave,
-      opacity: 0.18,
-    },
-    circuloPequeno: {
-      position: 'absolute',
-      right: 50,
-      bottom: -70,
-      width: 140,
-      height: 140,
-      borderRadius: 70,
-      backgroundColor: colores.miel,
-      opacity: 0.14,
-    },
-    fecha: { fontSize: tam(13), fontWeight: '600', color: colores.heroSuave },
-    saludoTitulo: { fontSize: tam(30), fontFamily: fuentes.titulo, color: colores.heroTexto, marginTop: 4 },
-    saludo: { fontSize: tam(16), color: colores.heroSuave, marginTop: 2 },
-    etiquetaAdmin: { backgroundColor: colores.miel, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-    etiquetaAdminTexto: { color: '#1c2b22', fontSize: tam(11), fontWeight: '800' },
-    marcoFoto: { borderRadius: 24, borderWidth: 2, borderColor: colores.heroSuave, padding: 1 },
+    marcoPlanta: { borderRadius: 18, backgroundColor: colores.verdeClaro, padding: 4 },
+    fase: { fontSize: tam(12), fontWeight: '700', color: colores.gris, marginTop: 4 },
     rachaIcono: {
       width: 48,
       height: 48,
