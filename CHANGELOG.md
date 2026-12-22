@@ -8,6 +8,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Recordatorio de siembra: el inicio dice qué cultivos empiezan su época de siembra este mes, según el calendario de la guía, y quita los que ya has sembrado. Con los avisos activados llega una notificación el día 1 de cada mes.
 - Huerto compartido: en Más > Huerto compartido se crea un código de invitación de 7 días para que otras personas entren en tu huerto (por ejemplo un huerto comunitario) y apunten riegos, siembras, cosechas y plagas. El dueño ve quién está y puede sacar a alguien, y cada uno puede salir cuando quiera. Necesita cuenta en la nube.
+- El inicio tiene un paisaje de huerto en la cabecera que cambia con la estación, el tiempo que hace y la hora, y en él crecen tus propias plantas.
+- Cada siembra se ve como semilla, brote, planta o planta lista según los días que lleva, con una barra hasta la cosecha.
 
 ### Corregido
 

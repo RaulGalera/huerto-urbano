@@ -86,7 +86,7 @@ Gestión del huerto
 Diseño
 
 - Estilo propio inspirado en las apps de huerto más usadas (Seedtime, GrowVeg, Planter, Gardenize): paleta de verde bosque y crema con acentos terracota, miel y agua, títulos con la letra Fraunces y tarjetas redondeadas con sombra suave.
-- Inicio con una cabecera que enseña la fecha, la racha de días cuidando el huerto y la temporada, y botones grandes de colores para Regar, Sembrar, Cosechar y la Guía.
+- Inicio con un paisaje de huerto que cambia con la estación, el tiempo y la hora, con tus plantas creciendo en él. La cabecera enseña la fecha, la racha de días cuidando el huerto y la temporada, y botones grandes de colores para Regar, Sembrar, Cosechar y la Guía.
 - Cada tarjeta de las listas lleva su icono y los datos en etiquetas de color. La barra de pestañas marca la pestaña activa con una píldora y en PC el menú lateral es verde oscuro.
 - Modo claro y oscuro con todos los contrastes por encima de 4,5:1, comprobados con tests y con axe-core.
 
@@ -163,6 +163,7 @@ Ninguna fuente de precios tiene API, así que los precios van dentro de la app c
 | Tiempo | API de Open-Meteo, modelo AROME de Meteo-France (gratis y sin clave) |
 | Ubicación | expo-location |
 | Iconos | @expo/vector-icons (Ionicons) |
+| Dibujos (paisaje, plantas y pantallas vacías) | react-native-svg, hechos en código |
 | Letra de los títulos | Fraunces (@expo-google-fonts/fraunces con expo-font), incluida en la app |
 | Entrar con Google | expo-auth-session y expo-web-browser (OAuth 2.0 con PKCE contra Cognito) |
 | PDF | expo-print y expo-sharing |
