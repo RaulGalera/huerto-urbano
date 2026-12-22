@@ -7,7 +7,7 @@ import { sinRegar, textoSiembra } from '../avisos';
 import { tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra } from '../cultivos';
-import { nombrePor, temporadaActual } from '../util';
+import { nombrePor, nombreSiembra, temporadaActual } from '../util';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
@@ -259,7 +259,7 @@ export default function Inicio({ onPerfil, onIr }) {
               <Planta cultivo={s.cultivo} fase={c.fase} tamano={64} />
             </View>
             <View style={est.lleno}>
-              <Text style={[estilos.tarjetaTitulo, { fontSize: tam(17) }]}>{s.cultivo}</Text>
+              <Text style={[estilos.tarjetaTitulo, { fontSize: tam(17) }]}>{nombreSiembra(s)}</Text>
               <Text style={[estilos.tarjetaTexto, { fontSize: tam(14), marginTop: 2 }]}>
                 {nombrePor(datos.parcelas, s.parcelaId)} - {textoPlanta(e)}
               </Text>

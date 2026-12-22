@@ -64,6 +64,7 @@ export function propuestas(datos, { origen, destino, hoy, rotar }) {
         cantidad: s.cantidad === undefined ? '' : s.cantidad,
         notas: s.notas || '',
       };
+      if (s.variedad) nueva.variedad = s.variedad;
       const conPuestas = { ...datos, siembras: [...datos.siembras, ...lista.map((x) => x.siembra)] };
       if (rotar) nueva.parcelaId = parcelaQueRota(conPuestas, nueva);
       const info = infoCultivo(s.cultivo);

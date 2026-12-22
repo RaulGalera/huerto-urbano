@@ -1,7 +1,7 @@
 import ListaEditable from '../componentes/ListaEditable';
 import { hoy, useDatos } from '../datos';
 import { colores } from '../estilos';
-import { nombrePor, ordenarPorFecha, textoSiembra, verFecha } from '../util';
+import { nombrePor, nombreSiembra, ordenarPorFecha, textoSiembra, verFecha } from '../util';
 import { t } from '../idioma';
 
 export const RESULTADOS = [
@@ -114,7 +114,7 @@ export default function Plagas({ abrirNuevo }) {
         return null;
       }}
       items={ordenarPorFecha(plagas)}
-      renderTitulo={(p) => p.problema + (siembra(p) ? ' - ' + siembra(p).cultivo : '')}
+      renderTitulo={(p) => p.problema + (siembra(p) ? ' - ' + nombreSiembra(siembra(p)) : '')}
       renderTexto={(p) => [
         nombrePor(datos.parcelas, p.parcelaId) + ' - ' + verFecha(p.fecha),
         p.tratamiento ? t('Tratamiento') + ': ' + p.tratamiento : t('Sin tratamiento'),

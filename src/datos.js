@@ -6,6 +6,7 @@ import { juntarLluvias } from './tiempo';
 import { CuentaContext } from './contextoCuenta';
 import { riegosAutomaticos } from './riego';
 import { olvidarHuerto } from './limpiar';
+import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
@@ -31,7 +32,7 @@ export async function datosLocalesDe(nombreUsuario) {
   return datos ? JSON.parse(datos) : null;
 }
 
-export function crearCola({ nube, leer, guardar, rechazar }) {
+export function crearCola({ nube, mandar = (op) => nube.api(op.metodo, op.ruta, op.cuerpo), leer, guardar, rechazar }) {
   let cadena = Promise.resolve();
 
   async function vaciar() {
@@ -39,7 +40,7 @@ export function crearCola({ nube, leer, guardar, rechazar }) {
     while (pendientes.length > 0) {
       const [op] = pendientes;
       try {
-        await nube.api(op.metodo, op.ruta, op.cuerpo);
+        await mandar(op);
       } catch (e) {
         if (!e.estado || REINTENTAR.includes(e.estado) || e.estado >= 500) return false;
         if (rechazar) await rechazar(op, e);
@@ -130,6 +131,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   const ajustesEnviados = useRef(null);
   const sufijo = sufijoHuerto(huerto);
   const claveRechazos = 'huerto_rechazados_' + usuarioId + sufijo;
+  const claveSinSubir = 'huerto_sin_subir_' + usuarioId + sufijo;
   const claveLocal = claveDatos(usuarioId) + sufijo;
 
   async function leerRechazos() {
@@ -141,10 +143,38 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     setRechazos(lista);
   }
 
+  async function leerSinSubir() {
+    return JSON.parse((await AsyncStorage.getItem(claveSinSubir)) || '{}');
+  }
+
+  async function guardarSinSubir(lista) {
+    if (Object.keys(lista).length) await AsyncStorage.setItem(claveSinSubir, JSON.stringify(lista));
+    else await AsyncStorage.removeItem(claveSinSubir);
+  }
+
+  async function mandar(op) {
+    const nuevos = await mandarCompatible(nube, op);
+    if (Object.keys(nuevos).length) await guardarSinSubir(juntarGuardados(await leerSinSubir(), nuevos));
+  }
+
+  async function traerCompletos() {
+    const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+    const { datos: completos, quedan, pendientes } = completar(remotos, await leerSinSubir());
+    await guardarSinSubir(quedan);
+    const [primero, ...resto] = pendientes;
+    if (primero) {
+      await cola.current.enviar({ ...primero, ruta: conHuerto(primero.ruta, huerto) });
+      const [, tipo, id] = primero.ruta.split('/');
+      if (!(await leerSinSubir())[tipo + '/' + id]) resto.forEach((op) => enviar(op.metodo, op.ruta, op.cuerpo));
+    }
+    return completos;
+  }
+
   if (nube && !cola.current) {
     const clave = 'huerto_pendientes_' + usuarioId + sufijo;
     cola.current = crearCola({
       nube,
+      mandar,
       leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
       guardar: (lista) => AsyncStorage.setItem(clave, JSON.stringify(lista)),
       rechazar: async (op, e) => guardarRechazos([...(await leerRechazos()), { ...op, motivo: e.message }]),
@@ -159,9 +189,9 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   async function traerDeLaNube(locales) {
     const ok = await cola.current.vaciar();
     if (!ok) return;
-    const remotos = await nube.api('GET', conHuerto('/yo/datos', huerto));
+    const remotos = await traerCompletos();
     if (huerto) {
-      setDatos({ ...conRechazados(soloDatos(remotos), await leerRechazos()), ajustes: {} });
+      setDatos({ ...conRechazados(remotos, await leerRechazos()), ajustes: {} });
       return;
     }
     const vacioRemoto = !tieneDatos(remotos) && Object.keys(remotos.ajustes || {}).length === 0;
@@ -169,13 +199,13 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       const paraSubir = tieneDatos(locales) ? locales : await datosLocalesDe(nombreUsuario);
       if (tieneDatos(paraSubir)) {
         const subir = soloDatos(paraSubir);
-        await nube.api('POST', '/importar', subir);
+        await mandar({ metodo: 'POST', ruta: '/importar', cuerpo: subir });
         ajustesEnviados.current = JSON.stringify(subir.ajustes);
         setDatos({ ...vacio, ...subir });
         return;
       }
     }
-    const nuevos = conRechazados(soloDatos(remotos), await leerRechazos());
+    const nuevos = conRechazados(remotos, await leerRechazos());
     ajustesEnviados.current = JSON.stringify(nuevos.ajustes);
     setDatos(nuevos);
   }
@@ -191,7 +221,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     if (!nube) return;
     try {
       if (!(await cola.current.vaciar())) return;
-      const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+      const remotos = await traerCompletos();
       if (huerto) remotos.ajustes = {};
       ajustesEnviados.current = JSON.stringify(remotos.ajustes);
       setDatos(remotos);

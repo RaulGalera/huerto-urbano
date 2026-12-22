@@ -441,3 +441,14 @@ test('no se pueden guardar siembras, riegos ni cosechas de cosas que no existen'
   const otro = { sub: 'luis', usuario: 'luis' };
   assert.equal((await pedir('POST', '/riegos', { parcelaId: 'p1', fecha: '2026-03-02' }, otro)).estado, 409);
 });
+
+test('la siembra guarda la variedad y no deja meter codigo', async () => {
+  const { pedir } = crearEntorno();
+  await pedir('PUT', '/temporadas/t1', { nombre: 'Primavera', inicio: '2026-03-01' });
+  await pedir('PUT', '/parcelas/p1', { nombre: 'Bancal' });
+  const base = { cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-04-20' };
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...base, variedad: ' Raf ' })).datos.variedad, 'Raf');
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...base, variedad: '' })).datos.variedad, undefined);
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...base, variedad: '<b>' })).estado, 400);
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...base, variedad: 'a'.repeat(101) })).estado, 400);
+});

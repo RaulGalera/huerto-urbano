@@ -1,0 +1,87 @@
+const CAMPOS_NUEVOS = { siembras: ['variedad'] };
+
+function campoDesconocido(e) {
+  const m = e && e.estado === 400 ? /^Campo no permitido: (\w+)$/.exec(e.message) : null;
+  return m ? m[1] : null;
+}
+
+function esNuevo(tipo, campo) {
+  return (CAMPOS_NUEVOS[tipo] || []).includes(campo);
+}
+
+function sinCampo(item, campo) {
+  return Object.fromEntries(Object.entries(item).filter(([k]) => k !== campo));
+}
+
+function partes(op) {
+  return String(op.ruta || '')
+    .split('?')[0]
+    .split('/')
+    .filter(Boolean);
+}
+
+function elementosDe(op) {
+  const [tipo, id] = partes(op);
+  if (tipo === 'importar')
+    return Object.keys(CAMPOS_NUEVOS).flatMap((l) => ((op.cuerpo && op.cuerpo[l]) || []).map((item) => ({ l, item })));
+  return CAMPOS_NUEVOS[tipo] && op.metodo === 'PUT' ? [{ l: tipo, item: { ...op.cuerpo, id } }] : [];
+}
+
+function quitar(op, cuerpo, campo) {
+  const [tipo] = partes(op);
+  if (tipo !== 'importar') return esNuevo(tipo, campo) && campo in cuerpo ? sinCampo(cuerpo, campo) : null;
+  const listas = Object.keys(CAMPOS_NUEVOS).filter(
+    (l) => esNuevo(l, campo) && (cuerpo[l] || []).some((x) => campo in x),
+  );
+  if (!listas.length) return null;
+  return { ...cuerpo, ...Object.fromEntries(listas.map((l) => [l, cuerpo[l].map((x) => sinCampo(x, campo))])) };
+}
+
+export async function mandarCompatible(nube, op) {
+  const quitados = [];
+  let cuerpo = op.cuerpo;
+  for (;;) {
+    try {
+      await nube.api(op.metodo, op.ruta, cuerpo);
+      break;
+    } catch (e) {
+      const campo = campoDesconocido(e);
+      const menos = campo && cuerpo ? quitar(op, cuerpo, campo) : null;
+      if (!menos) throw e;
+      quitados.push(campo);
+      cuerpo = menos;
+    }
+  }
+  const r = {};
+  elementosDe(op).forEach(({ l, item }) => {
+    const campos = Object.fromEntries(
+      quitados.filter((c) => esNuevo(l, c) && c in item && item[c] !== '').map((c) => [c, item[c]]),
+    );
+    r[l + '/' + item.id] = Object.keys(campos).length ? campos : null;
+  });
+  return r;
+}
+
+export function juntarGuardados(guardados, nuevos) {
+  const r = { ...guardados, ...nuevos };
+  Object.keys(r).forEach((k) => r[k] === null && delete r[k]);
+  return r;
+}
+
+export function completar(remotos, guardados) {
+  const datos = { ...remotos };
+  const quedan = {};
+  const pendientes = [];
+  Object.entries(guardados).forEach(([clave, campos]) => {
+    const [tipo, id] = clave.split('/');
+    const item = (datos[tipo] || []).find((x) => x.id === id);
+    if (!item) return;
+    const faltan = Object.fromEntries(Object.entries(campos).filter(([c]) => item[c] === undefined));
+    if (!Object.keys(faltan).length) return;
+    const entero = { ...item, ...faltan };
+    datos[tipo] = datos[tipo].map((x) => (x.id === id ? entero : x));
+    quedan[clave] = faltan;
+    pendientes.push({ metodo: 'PUT', ruta: '/' + clave, cuerpo: entero });
+  });
+  return { datos, quedan, pendientes };
+}

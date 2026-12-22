@@ -75,6 +75,12 @@ test('cambia de parcela solo si repite familia', () => {
   expect(sin.avisos).toEqual(['familia']);
 });
 
+test('la variedad se repite tambien', () => {
+  const con = { ...datos, siembras: datos.siembras.map((s) => (s.id === 's1' ? { ...s, variedad: 'Raf' } : s)) };
+  const lista = propuestas(con, { origen: primavera25, destino: primavera26, hoy: '2026-03-20', rotar: false });
+  expect(lista.find((x) => x.clave === 's1').siembra.variedad).toBe('Raf');
+});
+
 test('no marca lo que ya esta sembrado ni lo que esta fuera de epoca', () => {
   const lista = pedir(primavera25, true);
   expect(lista.find((x) => x.clave === 's3').avisos).toContain('repetida');
