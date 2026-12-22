@@ -19,6 +19,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Corregido
 
 - Actualizada `plist`, una dependencia que Expo usa al compilar y que tenía un fallo de seguridad (GHSA-rwwr-mcmf-whxp).
+- El rábano, la calabaza, el calabacín, el puerro y la coliflor tienen su propio dibujo; antes salían con el de otro cultivo o con un icono suelto.
+- El resumen pide el tiempo una sola vez en lugar de dos, y los importes largos ya no se parten en dos líneas.
 
 ## [1.9.0] - 2026-12-17
 

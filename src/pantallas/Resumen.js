@@ -39,8 +39,10 @@ function Dato({ valor, texto, icono, color }) {
 
 function Linea({ texto, valor, color, negrita }) {
   return (
-    <View style={[estilos.fila, { justifyContent: 'space-between', marginTop: 8 }]}>
-      <Text style={{ fontSize: tam(14), color: colores.texto, fontWeight: negrita ? '700' : '400' }}>{texto}</Text>
+    <View style={[estilos.fila, { justifyContent: 'space-between', gap: 12, marginTop: 8 }]}>
+      <Text style={{ flex: 1, fontSize: tam(14), color: colores.texto, fontWeight: negrita ? '700' : '400' }}>
+        {texto}
+      </Text>
       <Text style={{ fontSize: tam(14), color: color || colores.texto, fontWeight: negrita ? '700' : '600' }}>
         {valor}
       </Text>
