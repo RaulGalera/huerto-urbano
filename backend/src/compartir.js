@@ -67,6 +67,10 @@ export async function limpiarCompartir(almacen, pk, filas) {
   }
 }
 
+function segundos(iso) {
+  return Math.floor(Date.parse(iso) / 1000);
+}
+
 async function invitacionVigente(almacen, yo, ahora) {
   const inv = await almacen.leer(yo.pk, INVITACION);
   if (!inv || inv.caduca <= ahora()) return null;
@@ -82,7 +86,7 @@ async function quitarInvitacion(almacen, yo) {
 async function apuntarFallo(almacen, yo, hoy) {
   const f = await almacen.leer(yo.pk, FALLOS);
   const n = f && f.dia === hoy ? f.n + 1 : 1;
-  await almacen.escribir(yo.pk, FALLOS, { dia: hoy, n });
+  await almacen.escribir(yo.pk, FALLOS, { dia: hoy, n }, segundos(sumarDias(hoy, 2)));
 }
 
 async function unirse(yo, miPerfil, datos, deps) {
@@ -133,8 +137,8 @@ export async function atenderCompartir(metodo, b, c, yo, miPerfil, cuerpo, deps)
     let codigo = crear();
     for (let i = 0; (await almacen.leer(pkInvitacion(codigo), 'INV')) && i < 5; i++) codigo = crear();
     const caduca = sumarDias(ahora(), DIAS_INVITACION);
-    await almacen.escribir(pkInvitacion(codigo), 'INV', { dueno: yo.sub, caduca });
-    await almacen.escribir(yo.pk, INVITACION, { codigo, caduca });
+    await almacen.escribir(pkInvitacion(codigo), 'INV', { dueno: yo.sub, caduca }, segundos(caduca));
+    await almacen.escribir(yo.pk, INVITACION, { codigo, caduca }, segundos(caduca));
     return respuesta(201, { codigo, caduca });
   }
   if (b === 'invitacion' && !c && metodo === 'DELETE') {
@@ -145,6 +149,7 @@ export async function atenderCompartir(metodo, b, c, yo, miPerfil, cuerpo, deps)
   if ((b === 'miembros' || b === 'huertos') && c && metodo === 'DELETE') {
     if (!esId(c)) throw new Fallo(400, 'id no es un id válido');
     if (b === 'miembros') {
+      await quitarInvitacion(almacen, yo);
       await almacen.borrar(yo.pk, 'MIEMBRO#' + c);
       await almacen.borrar(pkDe(c), 'HUERTO#' + yo.sub);
     } else {

@@ -1,6 +1,6 @@
 import { litrosDe } from './litros.js';
 import { Fallo } from './fallo.js';
-import { paginaBorrar } from './pagina-borrar.js';
+import { huellasDe, paginaBorrar } from './pagina-borrar.js';
 import { atenderCompartir, duenoDe, esFilaCompartir, limpiarCompartir, SOLO_DUENO } from './compartir.js';
 import { cerrar, conectar, IOT, LECTURAS, leerTodo, regar, vista } from './iot.js';
 import {
@@ -19,10 +19,21 @@ export const MAX_FILAS_USUARIO = 5000;
 
 const CONFIG = 'CONFIG';
 const PROPIAS = ['PERFIL', IOT, LECTURAS];
+const BAJA = 'BAJA';
+const HORAS_BAJA = 2;
+const DISPOSITIVOS = ['sensor', 'valvula', 'humedadMin', 'riegoMinutos', 'riegoAuto'];
 const MAX_CUERPO = 1000000;
 
 function pkDe(sub) {
   return 'U#' + sub;
+}
+
+function pkBaja(sub) {
+  return 'BAJA#' + sub;
+}
+
+function segundos(iso) {
+  return Math.floor(Date.parse(iso) / 1000);
 }
 
 function pkFotos(pk) {
@@ -33,6 +44,7 @@ const SEGURIDAD = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
   'cache-control': 'no-store',
+  'strict-transport-security': 'max-age=31536000',
 };
 
 function respuesta(estado, cuerpo) {
@@ -109,6 +121,7 @@ function quienEs(evento) {
     usuario,
     nombre: claims.name,
     admin: gruposDe(claims).includes('admin'),
+    emitido: Number(claims.iat),
     proveedor: proveedorDe(claims),
   };
 }
@@ -162,6 +175,8 @@ function arrastrados(datos, tipo, id) {
 
 async function perfilDe(yo, almacen, ahora) {
   const guardado = await almacen.leer(yo.pk, 'PERFIL');
+  if (!guardado && (await almacen.leer(pkBaja(yo.sub), BAJA))) throw new Fallo(401, 'Esa cuenta se ha borrado');
+  if (guardado && yo.emitido < guardado.rolDesde) yo.admin = guardado.rol === 'admin';
   const rol = yo.admin ? 'admin' : 'usuario';
   if (guardado && guardado.rol === rol) return guardado;
   const perfil = guardado
@@ -206,6 +221,17 @@ async function borrarTodo(almacen, pk) {
       filas.map((f) => f.sk),
     );
   }
+}
+
+async function darDeBaja(sub, usuario, { almacen, cuentas, ahora }) {
+  await cuentas.borrar(usuario);
+  await borrarTodo(almacen, pkDe(sub));
+  await almacen.escribir(pkBaja(sub), BAJA, { fecha: ahora() }, segundos(ahora()) + HORAS_BAJA * 3600);
+  await borrarTodo(almacen, pkDe(sub));
+}
+
+function sinDispositivos(parcela) {
+  return Object.fromEntries(Object.entries(parcela).filter(([campo]) => !DISPOSITIVOS.includes(campo)));
 }
 
 async function atenderFoto(metodo, id, yo, cuerpo, deps) {
@@ -313,8 +339,10 @@ async function fotoDeParcela(almacen, pkDueno, id) {
 
 async function atenderHuerto(metodo, [a, b, c, d], pkDueno, cuerpo, deps) {
   const { almacen } = deps;
-  if (a === 'yo' && b === 'datos' && !c && metodo === 'GET')
-    return respuesta(200, { ...agrupar(await almacen.leerTodo(pkDueno)), perfil: null, ajustes: {} });
+  if (a === 'yo' && b === 'datos' && !c && metodo === 'GET') {
+    const datos = agrupar(await almacen.leerTodo(pkDueno));
+    return respuesta(200, { ...datos, parcelas: datos.parcelas.map(sinDispositivos), perfil: null, ajustes: {} });
+  }
   if (a === 'fotos' && b && !c && metodo === 'GET') {
     if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
     const foto = (await fotoDeParcela(almacen, pkDueno, b)) && (await almacen.leer(pkFotos(pkDueno), b));
@@ -324,6 +352,10 @@ async function atenderHuerto(metodo, [a, b, c, d], pkDueno, cuerpo, deps) {
   if (TIPOS.includes(a) && !c && !d) {
     if (SOLO_DUENO.includes(a) && metodo !== 'GET')
       throw new Fallo(403, 'Solo quien comparte el huerto puede cambiar parcelas y temporadas');
+    if (a === 'parcelas' && !b) {
+      const { parcelas } = agrupar(await almacen.leerTodo(pkDueno));
+      return respuesta(200, parcelas.map(sinDispositivos));
+    }
     return atenderTipo(metodo, a, b, pkDueno, cuerpo, deps);
   }
   throw new Fallo(403, 'Eso no se puede hacer en un huerto compartido');
@@ -334,6 +366,8 @@ async function atender(evento, deps) {
   const metodo = evento.requestContext.http.method;
   if (metodo === 'OPTIONS') return respuesta(204);
   if (metodo === 'GET' && evento.rawPath === '/borrar-cuenta') {
+    const html = paginaBorrar(cognito);
+    const huellas = huellasDe(html);
     return {
       statusCode: 200,
       headers: {
@@ -341,11 +375,15 @@ async function atender(evento, deps) {
         'content-type': 'text/html; charset=utf-8',
         'x-frame-options': 'DENY',
         'content-security-policy':
-          "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://cognito-idp." +
+          "default-src 'none'; style-src " +
+          huellas.estilo +
+          '; script-src ' +
+          huellas.codigo +
+          "; connect-src 'self' https://cognito-idp." +
           cognito.region +
           ".amazonaws.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       },
-      body: paginaBorrar(cognito),
+      body: html,
     };
   }
   const partes = trozos(evento.rawPath);
@@ -376,8 +414,7 @@ async function atender(evento, deps) {
     if (metodo === 'DELETE') {
       if (yo.admin && !(await quedaOtroAdmin(almacen, yo.pk)))
         throw new Fallo(409, 'Tiene que quedar al menos un administrador');
-      await borrarTodo(almacen, yo.pk);
-      await cuentas.borrar(yo.usuario);
+      await darDeBaja(yo.sub, yo.usuario, deps);
       return respuesta(204);
     }
   }
@@ -397,13 +434,14 @@ async function atender(evento, deps) {
     const antes = (await almacen.leerTodo(yo.pk)).filter(
       (f) => !PROPIAS.includes(f.sk) && !esFilaCompartir(f.sk) && (ajustes || f.sk !== 'AJUSTES'),
     );
-    await almacen.borrarVarios(
-      yo.pk,
-      antes.map((f) => f.sk),
-    );
     const filas = elementos.map((e) => ({ sk: e.tipo + '#' + e.id, datos: e.datos }));
     if (ajustes) filas.push({ sk: 'AJUSTES', datos: ajustes });
     await almacen.escribirVarios(yo.pk, filas);
+    const nuevas = new Set(filas.map((f) => f.sk));
+    await almacen.borrarVarios(
+      yo.pk,
+      antes.map((f) => f.sk).filter((sk) => !nuevas.has(sk)),
+    );
     return respuesta(200, { importados: elementos.length });
   }
 
@@ -437,8 +475,7 @@ async function atender(evento, deps) {
       const perfil = await almacen.leer(pk, 'PERFIL');
       if (!perfil) throw new Fallo(404, 'Ese usuario no existe');
       if (metodo === 'DELETE') {
-        await borrarTodo(almacen, pk);
-        await cuentas.borrar(perfil.usuario);
+        await darDeBaja(b, perfil.usuario, deps);
         return respuesta(204);
       }
       if (metodo === 'PATCH') {
@@ -446,7 +483,7 @@ async function atender(evento, deps) {
         const rol = datos && datos.rol;
         if (rol !== 'admin' && rol !== 'usuario') throw new Fallo(400, 'El rol tiene que ser admin o usuario');
         await cuentas.cambiarRol(perfil.usuario, rol);
-        const nuevo = { ...perfil, rol };
+        const nuevo = { ...perfil, rol, rolDesde: segundos(ahora()) };
         await almacen.escribir(pk, 'PERFIL', nuevo);
         return respuesta(200, { id: b, ...nuevo });
       }

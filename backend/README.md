@@ -46,12 +46,12 @@ Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET 
 | GET | /compartir | Mi código de invitación, quién está en mi huerto y en qué huertos estoy yo |
 | POST, DELETE | /compartir/invitacion | Crear un código nuevo (dura 7 días y anula el anterior) o quitarlo |
 | POST | /compartir/unirse | Entrar en el huerto de otra persona con su código (`{ "codigo": "ABCD2345" }`) |
-| DELETE | /compartir/miembros/<id> | Sacar a alguien de mi huerto |
+| DELETE | /compartir/miembros/<id> | Sacar a alguien de mi huerto. También anula el código para que no pueda volver a entrar con él |
 | DELETE | /compartir/huertos/<id> | Salir del huerto de otra persona |
 
 ## Huerto compartido
 
-Una persona puede invitar a otras a su huerto (por ejemplo un huerto comunitario) con un código de 8 letras que dura 7 días. Quien entra lo hace con `?huerto=<id del dueño>` en estas rutas: `GET /yo/datos`, las listas (`/riegos`, `/siembras`, `/cosechas`, `/plagas`, y `/parcelas` y `/temporadas` solo para leer) y `GET /fotos/<id>` de las fotos de las parcelas. Todo lo demás (perfil, ajustes, importar, sensores, compartir) se rechaza con 403 en un huerto ajeno, y sin ser miembro también.
+Una persona puede invitar a otras a su huerto (por ejemplo un huerto comunitario) con un código de 8 letras que dura 7 días. Quien entra lo hace con `?huerto=<id del dueño>` en estas rutas: `GET /yo/datos`, las listas (`/riegos`, `/siembras`, `/cosechas`, `/plagas`, y `/parcelas` y `/temporadas` solo para leer) y `GET /fotos/<id>` de las fotos de las parcelas. Todo lo demás (perfil, ajustes, importar, sensores, compartir) se rechaza con 403 en un huerto ajeno, y sin ser miembro también. Las parcelas de un huerto ajeno llegan sin los datos de los sensores y las válvulas.
 
 Los datos siguen en la partición del dueño (`U#<dueño>`), así que cuentan para su límite de registros. Los miembros se guardan en `U#<dueño>` con `MIEMBRO#<id>`, y cada miembro tiene `HUERTO#<dueño>` en su partición. El código vive en `INV#<código>`. Hay como mucho 20 personas por huerto, 10 huertos por persona y 10 códigos fallidos al día. Al borrar una cuenta se quita de todos los huertos y se anula su código.
 
