@@ -364,7 +364,7 @@ function Marco() {
   }, [actual]);
   return (
     <SafeAreaView key={actual + texto + sencillo} style={e.marco}>
-      <View style={[e.centro, !(escritorio && usuario) && e.centroEstrecho]}>
+      <View style={[e.centro, !escritorio && e.centroEstrecho]}>
         <Sesion perfil={perfil} setPerfil={setPerfil} />
       </View>
       <StatusBar style={actual === 'oscuro' ? 'light' : 'dark'} />

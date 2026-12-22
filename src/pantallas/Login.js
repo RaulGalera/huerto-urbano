@@ -1,221 +1,349 @@
-import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estiloChip, estilos, fuentes, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
-import Chips from '../componentes/Chips';
+import CampoTexto from '../componentes/CampoTexto';
 import Casilla from '../componentes/Casilla';
+import MarcoEntrada from '../componentes/MarcoEntrada';
+import ReglasContrasena from '../componentes/ReglasContrasena';
 import Legal from './Legal';
 import { IDIOMAS, idioma, ponerIdioma, t } from '../idioma';
 import { hayGoogle } from '../google';
+import { fallosEntrar, fallosRegistro } from '../registro';
+import { RESPONSABLE } from '../legal';
+import { marcado } from '../web';
 
-function Campo({ etiqueta, valor, onCambio, secreto, ejemplo, onEnviar }) {
+const ORDEN = ['nombre', 'usuario', 'contrasena', 'repetir'];
+const VACIO = { nombre: '', usuario: '', contrasena: '', repetir: '', edad: false, privacidad: false };
+
+function Idiomas({ valor, onCambiar }) {
+  return (
+    <View role="group" aria-label={t('Idioma de la app')} style={[estilos.fila, { gap: 6 }]}>
+      {IDIOMAS.map((i) => {
+        const e = estiloChip(i.id === valor);
+        return (
+          <Pressable
+            key={i.id}
+            accessibilityRole="button"
+            {...marcado(i.id === valor)}
+            hitSlop={6}
+            style={[e.caja, { paddingHorizontal: 12 }]}
+            onPress={() => onCambiar(i.id)}
+          >
+            <Text style={e.texto}>{i.texto}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function Olvido({ enNube }) {
+  const [abierto, setAbierto] = useState(false);
+  const est = crearEstilos();
   return (
     <View>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
-      <TextInput
-        style={estilos.input}
-        accessibilityLabel={etiqueta}
-        value={valor}
-        onChangeText={onCambio}
-        secureTextEntry={secreto}
-        autoCapitalize="none"
-        autoCorrect={false}
-        placeholder={ejemplo}
-        placeholderTextColor={colores.gris}
-        onSubmitEditing={onEnviar}
-        returnKeyType={onEnviar ? 'go' : 'next'}
-      />
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={abierto}
+        style={est.olvido}
+        onPress={() => setAbierto(!abierto)}
+      >
+        <Text style={est.enlaceTexto}>{t('No recuerdo la contraseña')}</Text>
+        <Ionicons name={abierto ? 'chevron-up' : 'chevron-down'} size={16} color={colores.verde} />
+      </Pressable>
+      {abierto ? (
+        <View style={est.cajaAyuda}>
+          <Text style={est.ayudaTexto}>
+            {t(
+              enNube
+                ? 'Como no te pedimos el correo, no podemos mandarte un enlace para cambiarla. Prueba con las contraseñas guardadas de tu móvil o navegador y, si no aparece, escríbenos.'
+                : 'Esta cuenta está guardada solo en este dispositivo, así que nadie más puede recuperarla. Prueba con las contraseñas guardadas de tu móvil o navegador.',
+            )}
+          </Text>
+          {enNube ? (
+            <Pressable
+              accessibilityRole="link"
+              style={est.escribir}
+              onPress={() => Linking.openURL('mailto:' + RESPONSABLE.email)}
+            >
+              <Ionicons name="mail-outline" size={18} color={colores.verde} />
+              <Text style={est.enlaceTexto}>{t('Escribir un correo')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 export default function Login({ conGoogle = hayGoogle() }) {
   const est = crearEstilos();
-  const { entrar, registrar, entrarConGoogle } = useCuenta();
+  const { entrar, registrar, entrarConGoogle, nube } = useCuenta();
   const [modo, setModo] = useState('entrar');
-  const [nombre, setNombre] = useState('');
-  const [usuario, setUsuario] = useState('');
-  const [contrasena, setContrasena] = useState('');
-  const [repetir, setRepetir] = useState('');
+  const [valores, setValores] = useState(VACIO);
+  const [tocados, setTocados] = useState({});
+  const [enviado, setEnviado] = useState(false);
+  const [repetido, setRepetido] = useState('');
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [ver, setVer] = useState(false);
   const [idiomaElegido, setIdiomaElegido] = useState(idioma());
-  const [edad, setEdad] = useState(false);
-  const [privacidad, setPrivacidad] = useState(false);
   const [verLegal, setVerLegal] = useState(false);
+  const refs = useRef({});
+  const refScroll = useRef(null);
+  const registro = modo === 'registro';
+  const fallos = registro ? fallosRegistro(valores) : fallosEntrar(valores);
+  if (registro && repetido && repetido === valores.usuario) fallos.usuario = 'Ese usuario ya existe';
+
+  function cambiar(clave, valor) {
+    setValores((v) => ({ ...v, [clave]: valor }));
+    setError('');
+  }
+
+  function fallo(clave) {
+    const seVe = enviado || (registro && tocados[clave] && valores[clave]);
+    return seVe && fallos[clave] ? t(fallos[clave]) : '';
+  }
 
   function elegirIdioma(i) {
     ponerIdioma(i);
     setIdiomaElegido(i);
   }
 
+  function enfocarCampo(clave) {
+    const campo = refs.current[clave];
+    if (campo && campo.focus) campo.focus();
+  }
+
+  async function mientras(accion) {
+    setOcupado(true);
+    const mal = await accion();
+    setOcupado(false);
+    return mal || '';
+  }
+
   async function enviar() {
     if (ocupado) return;
-    if (modo === 'entrar') {
-      setOcupado(true);
-      const fallo = await entrar(usuario, contrasena);
-      setOcupado(false);
-      setError(fallo || '');
+    setEnviado(true);
+    setError('');
+    const primero = ORDEN.find((c) => fallos[c]);
+    if (primero) {
+      enfocarCampo(primero);
       return;
     }
-    if (contrasena !== repetir) {
-      setError(t('Las contraseñas no coinciden'));
+    if (Object.keys(fallos).length) return;
+    const { nombre, usuario, contrasena, edad, privacidad } = valores;
+    const mal = await mientras(() =>
+      registro
+        ? registrar(nombre, usuario, contrasena, idiomaElegido, { edad, privacidad })
+        : entrar(usuario, contrasena),
+    );
+    if (mal === 'Ese usuario ya existe') {
+      setRepetido(usuario);
+      enfocarCampo('usuario');
       return;
     }
-    setOcupado(true);
-    const fallo = await registrar(nombre, usuario, contrasena, idiomaElegido, { edad, privacidad });
-    setOcupado(false);
-    setError(fallo || '');
+    setError(mal);
   }
 
   async function google() {
     if (ocupado) return;
-    setOcupado(true);
-    const fallo = await entrarConGoogle();
-    setOcupado(false);
-    setError(fallo || '');
+    setError(await mientras(entrarConGoogle));
   }
 
   function cambiarModo() {
-    setModo(modo === 'entrar' ? 'registro' : 'entrar');
+    setModo(registro ? 'entrar' : 'registro');
+    setValores((v) => ({ ...VACIO, usuario: v.usuario }));
+    setTocados({});
+    setEnviado(false);
+    setVer(false);
     setError('');
+    if (refScroll.current && refScroll.current.scrollTo) refScroll.current.scrollTo({ y: 0, animated: false });
   }
 
-  return (
-    <KeyboardAvoidingView style={est.lleno} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: 'center',
-          padding: 24,
-          width: '100%',
-          maxWidth: 480,
-          alignSelf: 'center',
-        }}
-      >
-        <View style={est.cabecera}>
-          <View style={est.logo}>
-            <Ionicons name="leaf" size={46} color={colores.verdeSuave} />
-          </View>
-          <Text
-            style={[estilos.titulo, { fontSize: tam(34), marginTop: 18, marginBottom: 4 }]}
-            accessibilityRole="header"
-            aria-level={1}
-          >
-            Huerto Urbano
-          </Text>
-          <Text style={[estilos.tarjetaTexto, { fontSize: tam(15) }]}>
-            {t(modo === 'entrar' ? 'Inicia sesión para ver tu huerto' : 'Crea tu cuenta')}
-          </Text>
-        </View>
+  function campo(clave, siguiente) {
+    return {
+      valor: valores[clave],
+      onCambio: (v) => cambiar(clave, v),
+      error: fallo(clave),
+      refCampo: (r) => (refs.current[clave] = r),
+      onSalir: () => setTocados((x) => ({ ...x, [clave]: true })),
+      onEnviar: siguiente ? () => enfocarCampo(siguiente) : enviar,
+      returnKeyType: siguiente ? 'next' : 'go',
+    };
+  }
 
-        {modo === 'registro' ? (
-          <Campo etiqueta={t('Nombre')} valor={nombre} onCambio={setNombre} ejemplo={t('Ej: Ana')} />
+  const coinciden = registro && valores.repetir !== '' && valores.repetir === valores.contrasena;
+
+  return (
+    <MarcoEntrada bajo={registro} refScroll={refScroll}>
+      <View style={est.arriba}>
+        <Idiomas valor={idiomaElegido} onCambiar={elegirIdioma} />
+      </View>
+      <Text style={est.titulo} accessibilityRole="header" aria-level={1}>
+        {t(registro ? 'Crea tu cuenta' : 'Hola de nuevo')}
+      </Text>
+      <Text style={est.subtitulo}>
+        {t(registro ? 'Es gratis y se tarda un minuto' : 'Inicia sesión para ver tu huerto')}
+      </Text>
+
+      <View role="form" aria-label={t(registro ? 'Crea tu cuenta' : 'Inicia sesión')}>
+        {registro ? (
+          <CampoTexto
+            {...campo('nombre', 'usuario')}
+            etiqueta={t('Nombre')}
+            icono="happy-outline"
+            ejemplo={t('Ej: Ana')}
+            pista={t('Así te saluda la app')}
+            autoCapitalize="words"
+            autoComplete="name"
+            textContentType="name"
+            maxLength={60}
+          />
         ) : null}
-        <Campo etiqueta={t('Usuario')} valor={usuario} onCambio={setUsuario} ejemplo={t('Ej: ana')} />
-        <Campo
-          etiqueta={t('Contraseña')}
-          valor={contrasena}
-          onCambio={setContrasena}
-          secreto
-          onEnviar={modo === 'entrar' ? enviar : undefined}
+        <CampoTexto
+          {...campo('usuario', 'contrasena')}
+          etiqueta={t('Usuario')}
+          icono="person-outline"
+          ejemplo={t('Ej: ana')}
+          pista={registro ? t('De 3 a 20 letras o números, sin espacios') : undefined}
+          autoComplete={registro && Platform.OS !== 'web' ? 'username-new' : 'username'}
+          textContentType="username"
         />
-        {modo === 'registro' ? (
-          <Campo etiqueta={t('Repetir contraseña')} valor={repetir} onCambio={setRepetir} secreto onEnviar={enviar} />
-        ) : null}
-        {modo === 'registro' ? (
-          <View>
-            <Text style={estilos.etiqueta}>{t('Idioma de la app')}</Text>
-            <Chips opciones={IDIOMAS} valor={idiomaElegido} onCambiar={elegirIdioma} abajo={0} />
-            <Casilla marcada={edad} onCambiar={setEdad} texto={t('Tengo 14 años o más')} />
-            <Casilla
-              marcada={privacidad}
-              onCambiar={setPrivacidad}
-              texto={t('He leído y acepto la política de privacidad y las condiciones de uso')}
+        <CampoTexto
+          {...campo('contrasena', registro ? 'repetir' : null)}
+          etiqueta={t('Contraseña')}
+          icono="lock-closed-outline"
+          secreto
+          visible={ver}
+          onVer={setVer}
+          autoComplete={registro ? 'new-password' : 'current-password'}
+          textContentType={registro ? 'newPassword' : 'password'}
+        />
+        {registro ? (
+          <>
+            <ReglasContrasena texto={valores.contrasena} />
+            <CampoTexto
+              {...campo('repetir')}
+              etiqueta={t('Repetir contraseña')}
+              icono="lock-closed-outline"
+              secreto
+              visible={ver}
+              bien={coinciden}
+              pista={t(coinciden ? 'Las contraseñas coinciden' : 'Apúntala en un sitio seguro')}
+              autoComplete="new-password"
+              textContentType="newPassword"
             />
-          </View>
+            <View style={est.casillas}>
+              <Casilla
+                marcada={valores.edad}
+                onCambiar={(v) => cambiar('edad', v)}
+                texto={t('Tengo 14 años o más')}
+                error={fallo('edad')}
+              />
+              <Casilla
+                marcada={valores.privacidad}
+                onCambiar={(v) => cambiar('privacidad', v)}
+                texto={t('He leído y acepto la política de privacidad y las condiciones de uso')}
+                error={fallo('privacidad')}
+              />
+            </View>
+            <Pressable style={est.leer} onPress={() => setVerLegal(true)} accessibilityRole="link">
+              <Text style={est.enlaceTexto}>{t('Leer la política y las condiciones')}</Text>
+            </Pressable>
+          </>
         ) : null}
 
         {error ? (
-          <Text accessibilityRole="alert" style={est.error}>
-            {t(error)}
-          </Text>
+          <View accessibilityRole="alert" style={est.error}>
+            <Ionicons name="alert-circle" size={20} color={colores.rojo} />
+            <Text style={est.errorTexto}>{t(error)}</Text>
+          </View>
         ) : null}
 
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ busy: ocupado }}
-          style={[estilos.boton, { marginTop: 24, opacity: ocupado ? 0.6 : 1 }]}
+          style={[estilos.boton, est.boton, { opacity: ocupado ? 0.6 : 1 }]}
           onPress={enviar}
         >
           {ocupado ? (
             <ActivityIndicator color={colores.blanco} />
           ) : (
-            <Text style={estilos.botonTexto}>{t(modo === 'entrar' ? 'Entrar' : 'Crear cuenta')}</Text>
+            <Text style={estilos.botonTexto}>{t(registro ? 'Crear cuenta' : 'Entrar')}</Text>
           )}
         </Pressable>
-        {conGoogle && entrarConGoogle ? (
-          <View>
-            <View style={[estilos.fila, { gap: 10, marginTop: 18 }]}>
-              <View style={est.linea} />
-              <Text style={est.oTexto}>{t('o')}</Text>
-              <View style={est.linea} />
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ busy: ocupado }}
-              style={[estilos.botonSecundario, estilos.fila, { gap: 10, marginTop: 18, opacity: ocupado ? 0.6 : 1 }]}
-              onPress={google}
-            >
-              <Ionicons name="logo-google" size={20} color={colores.texto} />
-              <Text style={estilos.botonSecundarioTexto}>{t('Continuar con Google')}</Text>
-            </Pressable>
-          </View>
-        ) : null}
-        <Pressable accessibilityRole="button" style={est.enlace} onPress={cambiarModo}>
-          <Text style={est.enlaceTexto}>
-            {t(modo === 'entrar' ? 'No tengo cuenta, quiero registrarme' : 'Ya tengo cuenta, quiero entrar')}
-          </Text>
+      </View>
+      {registro ? null : <Olvido enNube={Boolean(nube)} />}
+
+      {conGoogle && entrarConGoogle ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ busy: ocupado }}
+          style={[estilos.botonSecundario, estilos.fila, est.google, { opacity: ocupado ? 0.6 : 1 }]}
+          onPress={google}
+        >
+          <Ionicons name="logo-google" size={20} color={colores.texto} />
+          <Text style={estilos.botonSecundarioTexto}>{t('Continuar con Google')}</Text>
         </Pressable>
-        <Pressable style={est.enlaceLegal} onPress={() => setVerLegal(true)} accessibilityRole="link">
-          <Text style={est.enlaceLegalTexto}>{t('Privacidad y aviso legal')}</Text>
-        </Pressable>
-        {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
-      </ScrollView>
-    </KeyboardAvoidingView>
+      ) : null}
+
+      <View style={[estilos.fila, est.separador]}>
+        <View style={est.linea} />
+        <Text style={est.oTexto}>{t('o')}</Text>
+        <View style={est.linea} />
+      </View>
+      <Pressable accessibilityRole="button" style={estilos.botonSecundario} onPress={cambiarModo}>
+        <Text style={[estilos.botonSecundarioTexto, est.centrado]}>
+          {t(registro ? 'Ya tengo cuenta, quiero entrar' : 'No tengo cuenta, quiero registrarme')}
+        </Text>
+      </Pressable>
+      <Pressable style={est.enlaceLegal} onPress={() => setVerLegal(true)} accessibilityRole="link">
+        <Text style={est.enlaceLegalTexto}>{t('Privacidad y aviso legal')}</Text>
+      </Pressable>
+      {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
+    </MarcoEntrada>
   );
 }
 
 function crearEstilos() {
   return StyleSheet.create({
-    lleno: { flex: 1 },
-    cabecera: { alignItems: 'center', marginBottom: 24 },
-    logo: {
-      width: 88,
-      height: 88,
-      borderRadius: 30,
-      backgroundColor: colores.heroFondo,
+    arriba: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10 },
+    titulo: { fontSize: tam(28), fontFamily: fuentes.titulo, color: colores.texto, letterSpacing: -0.3 },
+    subtitulo: { fontSize: tam(15), color: colores.gris, marginTop: 4, marginBottom: 4 },
+    casillas: { marginTop: 6 },
+    leer: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginLeft: 32 },
+    error: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginTop: 16,
+      padding: 14,
+      borderRadius: 14,
+      backgroundColor: colores.rojoClaro,
+    },
+    errorTexto: { flex: 1, color: colores.rojo, fontSize: tam(15), fontWeight: '600', lineHeight: tam(21) },
+    boton: { marginTop: 20 },
+    google: { gap: 10, marginTop: 12 },
+    olvido: {
+      flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      transform: [{ rotate: '-6deg' }],
+      gap: 6,
+      minHeight: 44,
+      marginTop: 6,
     },
-    error: { color: colores.rojo, marginTop: 14 },
+    cajaAyuda: { padding: 14, borderRadius: 14, backgroundColor: colores.verdeClaro },
+    ayudaTexto: { color: colores.texto, fontSize: tam(14), lineHeight: tam(20) },
+    escribir: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, alignSelf: 'flex-start' },
+    separador: { gap: 10, marginVertical: 14 },
     linea: { flex: 1, height: 1, backgroundColor: colores.borde },
     oTexto: { color: colores.gris, fontSize: tam(13) },
-    enlace: { marginTop: 18, alignItems: 'center', padding: 6 },
-    enlaceTexto: { color: colores.verde, fontWeight: '600' },
-    enlaceLegal: { marginTop: 8, alignItems: 'center', padding: 6 },
-    enlaceLegalTexto: { color: colores.gris, textDecorationLine: 'underline' },
+    centrado: { textAlign: 'center' },
+    enlaceTexto: { color: colores.verde, fontSize: tam(14), fontWeight: '700' },
+    enlaceLegal: { marginTop: 10, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
+    enlaceLegalTexto: { color: colores.gris, fontSize: tam(13), textDecorationLine: 'underline' },
   });
 }

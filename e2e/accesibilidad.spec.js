@@ -58,6 +58,16 @@ test('se entra y se crea una parcela solo con el teclado', async ({ page }) => {
   await expect(page.getByText('Bancal con teclado')).toBeVisible();
 });
 
+test('el registro con avisos cumple WCAG AA y lleva al primer fallo', async ({ page }) => {
+  await page.getByRole('button', { name: 'No tengo cuenta, quiero registrarme' }).click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(page.getByLabel('Nombre')).toBeFocused();
+  await expect(page.getByLabel('Nombre')).toHaveAttribute('aria-invalid', 'true');
+  await revisar(page);
+  await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
+  await expect(page.getByLabel('Repetir contraseña')).not.toHaveAttribute('type', 'password');
+});
+
 test('las casillas se marcan con la barra espaciadora', async ({ page }) => {
   await page.getByRole('button', { name: 'No tengo cuenta, quiero registrarme' }).click();
   const casilla = page.getByRole('checkbox', { name: 'Tengo 14 años o más' });

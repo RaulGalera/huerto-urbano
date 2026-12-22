@@ -4,6 +4,11 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Añadido
+
+- Entrada y registro nuevos, con el paisaje del huerto y, en el ordenador, la pantalla partida en dos. Se puede ver la contraseña que escribes, cambiar el idioma antes de entrar y saber qué hacer si no la recuerdas.
+- El registro avisa en cada campo de lo que falta, marca las reglas de la contraseña según se cumplen y lleva el cursor al primer fallo.
+
 ### Corregido
 
 - Importar datos guarda primero los nuevos y después quita los viejos, para no perder nada si se corta a medias.

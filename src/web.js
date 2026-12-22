@@ -12,7 +12,12 @@ export function estiloFoco(color) {
     '*:focus-visible { outline: 3px solid ' +
     color +
     ' !important; outline-offset: 2px !important; }\n' +
-    'input:focus-visible, textarea:focus-visible { outline-offset: 0 !important; }';
+    'input:focus-visible, textarea:focus-visible { outline-offset: 0 !important; }\n' +
+    'input, textarea { scroll-margin: 64px 0; }\n' +
+    '[data-caja] input:focus-visible { outline: none !important; }\n' +
+    '[data-caja]:has(input:focus-visible) { outline: 3px solid ' +
+    color +
+    '; outline-offset: 0; }';
 }
 
 export function enfocar(id) {
