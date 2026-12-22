@@ -177,3 +177,12 @@ test('borrar la cuenta pide la contrasena', async () => {
   expect(await AsyncStorage.getItem('huerto_usuarios')).toBeNull();
   expect(await AsyncStorage.getItem('huerto_datos_u1')).toBeNull();
 });
+
+test('se puede elegir el clima a mano y volver al automatico', async () => {
+  await montar(<Perfil onCerrar={() => {}} />, vacio, ana);
+  await fireEvent.press(await screen.findByText('Cálido'));
+  expect(leer().ajustes.zona).toBe('calida');
+  expect(screen.getByText(/Ahora: clima cálido/)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Automático'));
+  expect(leer().ajustes.zona).toBeNull();
+});

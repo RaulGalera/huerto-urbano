@@ -3,14 +3,15 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '../componentes/Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
-import { nombrePor, numero, ordenarPorFecha, temporadaActual } from '../util';
+import { fechaCorta, nombrePor, numero, ordenarPorFecha, temporadaActual } from '../util';
 import { sinRegar } from '../avisos';
 import { useCuenta } from '../cuenta';
 import { calcularBeneficio, euros } from '../calculos';
 import Tiempo from '../componentes/Tiempo';
 import Graficas from '../componentes/Graficas';
 import FrenteAnterior from '../componentes/FrenteAnterior';
-import { estadoSiembra, nombreMes, paraSembrar } from '../cultivos';
+import { estadoSiembra, nombreMes, paraSembrar, ultimosDias } from '../cultivos';
+import { zonaDe } from '../clima';
 import { nombreCultivo } from '../precios';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
@@ -80,7 +81,9 @@ export default function Resumen({ onPerfil, onIr }) {
     .filter((x) => x.e && !x.e.cosechada && x.e.faltan > 0 && x.e.faltan <= 14)
     .sort((a, b) => a.e.faltan - b.e.faltan);
   const mes = Number(hoy().slice(5, 7));
-  const sembrarAhora = paraSembrar(mes);
+  const zona = zonaDe(datos.ajustes);
+  const sembrarAhora = paraSembrar(mes, zona);
+  const seAcaba = ultimosDias(hoy(), zona);
   const cuentas = calcularBeneficio(
     datos,
     config,
@@ -143,6 +146,16 @@ export default function Resumen({ onPerfil, onIr }) {
           {t('Para sembrar en')} {t(nombreMes(mes))}
         </Text>
         <Text style={est.mes}>{sembrarAhora.map(nombreCultivo).join(', ')}</Text>
+        {seAcaba.length ? (
+          <>
+            <Text style={[estilos.etiqueta, { marginTop: 14 }]}>{t('Últimos días para sembrar')}</Text>
+            <Text style={est.mes}>
+              {seAcaba
+                .map((x) => nombreCultivo(x.clave) + ' (' + t('hasta el') + ' ' + fechaCorta(x.hasta) + ')')
+                .join(', ')}
+            </Text>
+          </>
+        ) : null}
       </View>
     </>
   );

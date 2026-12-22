@@ -1,29 +1,30 @@
 import { buscarEnCatalogo, claveEnCatalogo } from './precios';
+import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
 
 export const cultivos = {
-  tomate: { familia: 'solanáceas', dias: 80, meses: [2, 3, 4, 5], agua: 'alta' },
+  tomate: { familia: 'solanáceas', dias: 80, meses: [2, 3, 4, 5], agua: 'alta', heladiza: true },
   lechuga: { familia: 'compuestas', dias: 50, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], agua: 'alta' },
-  pimiento: { familia: 'solanáceas', dias: 90, meses: [2, 3, 4, 5], agua: 'alta' },
-  calabacin: { familia: 'cucurbitáceas', dias: 55, meses: [3, 4, 5, 6], agua: 'alta' },
+  pimiento: { familia: 'solanáceas', dias: 90, meses: [2, 3, 4, 5], agua: 'alta', heladiza: true },
+  calabacin: { familia: 'cucurbitáceas', dias: 55, meses: [3, 4, 5, 6], agua: 'alta', heladiza: true },
   cebolla: { familia: 'aliáceas', dias: 120, meses: [1, 2, 9, 10, 11], agua: 'baja' },
-  patata: { familia: 'solanáceas', dias: 100, meses: [2, 3, 4, 8], agua: 'media' },
+  patata: { familia: 'solanáceas', dias: 100, meses: [2, 3, 4, 8], agua: 'media', zonas: { fria: [4, 5] } },
   zanahoria: { familia: 'umbelíferas', dias: 75, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'media' },
-  berenjena: { familia: 'solanáceas', dias: 95, meses: [3, 4, 5], agua: 'alta' },
-  pepino: { familia: 'cucurbitáceas', dias: 60, meses: [3, 4, 5, 6], agua: 'alta' },
-  'judia verde': { familia: 'leguminosas', dias: 60, meses: [4, 5, 6, 7], agua: 'alta' },
+  berenjena: { familia: 'solanáceas', dias: 95, meses: [3, 4, 5], agua: 'alta', heladiza: true },
+  pepino: { familia: 'cucurbitáceas', dias: 60, meses: [3, 4, 5, 6], agua: 'alta', heladiza: true },
+  'judia verde': { familia: 'leguminosas', dias: 60, meses: [4, 5, 6, 7], agua: 'alta', heladiza: true },
   fresa: { familia: 'rosáceas', dias: 90, meses: [3, 4, 9, 10], agua: 'alta' },
   espinaca: { familia: 'quenopodiáceas', dias: 45, meses: [2, 3, 9, 10, 11], agua: 'media' },
   acelga: { familia: 'quenopodiáceas', dias: 60, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'media' },
-  ajo: { familia: 'aliáceas', dias: 180, meses: [10, 11, 12, 1], agua: 'baja' },
+  ajo: { familia: 'aliáceas', dias: 180, meses: [10, 11, 12, 1], agua: 'baja', zonas: { fria: [2, 3, 10, 11] } },
   brocoli: { familia: 'crucíferas', dias: 85, meses: [6, 7, 8, 9], agua: 'alta' },
   puerro: { familia: 'aliáceas', dias: 120, meses: [2, 3, 4, 8, 9], agua: 'media' },
-  haba: { familia: 'leguminosas', dias: 120, meses: [10, 11, 12], agua: 'baja' },
-  guisante: { familia: 'leguminosas', dias: 70, meses: [10, 11, 12, 1, 2], agua: 'baja' },
+  haba: { familia: 'leguminosas', dias: 120, meses: [10, 11, 12], agua: 'baja', zonas: { fria: [2, 3, 10, 11] } },
+  guisante: { familia: 'leguminosas', dias: 70, meses: [10, 11, 12, 1, 2], agua: 'baja', zonas: { fria: [2, 3, 4] } },
   rabano: { familia: 'crucíferas', dias: 30, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], agua: 'media' },
-  melon: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5], agua: 'alta' },
-  sandia: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5], agua: 'alta' },
+  melon: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5], agua: 'alta', heladiza: true },
+  sandia: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5], agua: 'alta', heladiza: true },
   coliflor: { familia: 'crucíferas', dias: 100, meses: [6, 7, 8], agua: 'alta' },
-  calabaza: { familia: 'cucurbitáceas', dias: 110, meses: [3, 4, 5], agua: 'alta' },
+  calabaza: { familia: 'cucurbitáceas', dias: 110, meses: [3, 4, 5], agua: 'alta', heladiza: true },
 };
 
 const NOMBRES_MES = [
@@ -74,15 +75,23 @@ export function estadoSiembra(siembra, cosechas, hoy) {
   return { fecha, faltan, lista: !cosechada, cosechada };
 }
 
-export function paraSembrar(mes) {
+export function paraSembrar(mes, zona) {
   return Object.keys(cultivos)
-    .filter((k) => cultivos[k].meses.includes(mes))
+    .filter((k) => mesesEnZona(cultivos[k], zona).includes(mes))
     .sort();
 }
 
-export function empiezaSiembra(mes) {
+export function empiezaSiembra(mes, zona) {
   const anterior = mes === 1 ? 12 : mes - 1;
-  return paraSembrar(mes).filter((k) => !cultivos[k].meses.includes(anterior));
+  return paraSembrar(mes, zona).filter((k) => !mesesEnZona(cultivos[k], zona).includes(anterior));
+}
+
+export function ultimosDias(fecha, zona, dias = 15) {
+  const limite = sumarDias(fecha, dias);
+  return Object.keys(cultivos)
+    .map((clave) => ({ clave, hasta: epocaSiembra(cultivos[clave], fecha, zona).hasta }))
+    .filter((x) => x.hasta && x.hasta <= limite)
+    .sort((a, b) => a.hasta.localeCompare(b.hasta) || a.clave.localeCompare(b.clave));
 }
 
 export function recordatorioSiembra(datos, fecha) {
@@ -90,7 +99,7 @@ export function recordatorioSiembra(datos, fecha) {
   const clave = (s) => claveEnCatalogo(cultivos, s.cultivo || '');
   const sembrados = new Set(datos.siembras.filter((s) => s.fecha >= inicioMes && s.fecha <= fecha).map(clave));
   const conocidos = new Set(datos.siembras.map(clave));
-  return empiezaSiembra(Number(fecha.slice(5, 7)))
+  return empiezaSiembra(Number(fecha.slice(5, 7)), zonaDe(datos.ajustes))
     .filter((k) => !sembrados.has(k))
     .sort((a, b) => Number(conocidos.has(b)) - Number(conocidos.has(a)) || a.localeCompare(b));
 }

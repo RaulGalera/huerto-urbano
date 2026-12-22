@@ -64,6 +64,11 @@ export function fechaLarga(iso) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+export function fechaCorta(iso) {
+  const [, m, d] = iso.split('-').map(Number);
+  return idioma() === 'en' ? MESES.en[m - 1] + ' ' + d : d + ' de ' + MESES.es[m - 1];
+}
+
 export function leerFecha(texto) {
   const r = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(texto).trim());
   if (!r) return null;

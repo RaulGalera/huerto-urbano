@@ -5,8 +5,13 @@ import { ponerIdioma } from '../src/idioma';
 import Guia from '../src/pantallas/Guia';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+let mockAjustes = {};
+jest.mock('../src/datos', () => ({ hoy: () => '2026-01-20', useDatos: () => ({ datos: { ajustes: mockAjustes } }) }));
 
-afterEach(() => ponerIdioma('es'));
+afterEach(() => {
+  ponerIdioma('es');
+  mockAjustes = {};
+});
 
 test('cada cultivo del catalogo tiene su ficha completa en los dos idiomas', () => {
   Object.keys(cultivos).forEach((k) => {
@@ -63,4 +68,13 @@ test('la pantalla sale en ingles', async () => {
   expect(screen.getByText('Crop guide')).toBeTruthy();
   expect(screen.getByText('tomato')).toBeTruthy();
   expect(screen.getByText('Sow now')).toBeTruthy();
+});
+
+test('la guia cambia los meses segun el clima y dice hasta cuando', async () => {
+  mockAjustes = { zona: 'calida' };
+  await render(<Guia onCerrar={() => {}} mes={1} />);
+  expect(screen.getByText(/Fechas para clima cálido/)).toBeTruthy();
+  await fireEvent.press(screen.getByText('Para sembrar ahora'));
+  expect(screen.getByText('tomate')).toBeTruthy();
+  expect(screen.getAllByText('Ahora se puede sembrar, hasta el 31 de mayo').length).toBeGreaterThan(0);
 });

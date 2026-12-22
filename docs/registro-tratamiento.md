@@ -50,13 +50,13 @@ Cuánto tiempo: el código caduca a los 7 días. La relación dura hasta que alg
 
 ## Tratamiento 3: ubicación para el tiempo
 
-Para qué: mostrar el tiempo y avisar de lluvias en la zona del huerto.
+Para qué: mostrar el tiempo, avisar de lluvias en la zona del huerto y ajustar las fechas de siembra a su clima.
 
 Base legal: consentimiento (art. 6.1.a RGPD). Solo se usa si el usuario pulsa "Usar mi ubicación (GPS)" o escribe una ciudad, y puede quitar el permiso en los ajustes del móvil.
 
 Datos: coordenadas aproximadas o el nombre de la ciudad.
 
-Dónde: se mandan a Open-Meteo para pedir el tiempo. Open-Meteo no recibe el nombre del usuario ni ningún identificador de la cuenta. El lugar elegido (nombre y coordenadas) se guarda en los ajustes del usuario para no tener que pedirlo cada vez.
+Dónde: se mandan a Open-Meteo para pedir el tiempo y las temperaturas de los últimos cinco años. Open-Meteo no recibe el nombre del usuario ni ningún identificador de la cuenta. El lugar elegido (nombre y coordenadas) se guarda en los ajustes del usuario para no tener que pedirlo cada vez.
 
 Cuánto tiempo: mientras la cuenta exista o hasta que el usuario cambie el lugar.
 

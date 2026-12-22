@@ -3,6 +3,7 @@ const { expect } = require('@playwright/test');
 async function preparar(page) {
   await page.route('**/api.open-meteo.com/**', (r) => r.fulfill({ json: {} }));
   await page.route('**/geocoding-api.open-meteo.com/**', (r) => r.fulfill({ json: { results: [] } }));
+  await page.route('**/archive-api.open-meteo.com/**', (r) => r.fulfill({ json: {} }));
   await page.goto('/');
 }
 

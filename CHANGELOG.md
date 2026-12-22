@@ -6,6 +6,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Añadido
 
+- El calendario de siembra se adapta al clima del huerto. Con la ciudad puesta, la app mira las heladas de los últimos cinco años en ese sitio y adelanta o retrasa los meses de cada cultivo. En Mi cuenta se puede elegir a mano clima frío, templado o cálido.
+- La guía, el resumen y el formulario de siembra dicen hasta qué día se puede sembrar cada cultivo, y avisan si está fuera de época o si todavía puede helar.
 - Entrada y registro nuevos, con el paisaje del huerto y, en el ordenador, la pantalla partida en dos. Se puede ver la contraseña que escribes, cambiar el idioma antes de entrar y saber qué hacer si no la recuerdas.
 - El registro avisa en cada campo de lo que falta, marca las reglas de la contraseña según se cumplen y lleva el cursor al primer fallo.
 - Al escribir la contraseña se ve si es fácil de adivinar, tanto en el registro como al cambiarla.

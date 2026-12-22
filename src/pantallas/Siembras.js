@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { hoy, useDatos } from '../datos';
 import { claveCultivo, cultivosDe, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { estadoSiembra } from '../cultivos';
+import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
 import { crecimiento } from '../crecimiento';
 import { colores, nivel } from '../estilos';
@@ -23,7 +24,7 @@ export default function Siembras({ abrirNuevo }) {
       tipo: 'texto',
       obligatorio: true,
       ejemplo: t('Ej: Tomate'),
-      sugerencias: (texto) => sugerirCultivos(texto, Number(hoy().slice(5, 7)), idioma()),
+      sugerencias: (texto) => sugerirCultivos(texto, Number(hoy().slice(5, 7)), idioma(), zonaDe(datos.ajustes)),
     },
     {
       clave: 'parcelaId',

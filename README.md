@@ -151,6 +151,7 @@ Versión de PC (pantallas de 1000 px o más): menú lateral, inicio en dos colum
 | Dato | Fuente | Cómo se usa |
 | --- | --- | --- |
 | Tiempo y lluvia | [Open-Meteo](https://open-meteo.com/) (modelo AROME de Meteo-France) | Previsión de 3 días y lluvia de los 3 días anteriores. Gratis, sin clave y solo recibe coordenadas. |
+| Clima de la zona | [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) (histórico) | Mínimas y máximas de los últimos 5 años en la ciudad elegida, para saber cuándo hiela y ajustar los meses de siembra (`src/clima.js`). |
 | Precios mayoristas | [Mercasa](https://www.mercasa.es/precios-y-mercados-mayoristas/) (Mercamadrid) | Tomate, lechuga, pimiento, cebolla, patata, judía verde, coliflor, berenjena y sandía. |
 | Precios en origen | [Ministerio de Agricultura](https://www.mapa.gob.es/es/agricultura/temas/producciones-agricolas/frutas-y-hortalizas/boletin_semanal_precios.aspx) (informe semanal de coyuntura) | Calabacín, zanahoria, pepino, espinaca, acelga, ajo, brócoli, puerro y melón. |
 | Calendario de cultivos | Datos propios en `src/cultivos.js` | Días hasta la cosecha, meses de siembra y familia de cada cultivo. |
@@ -292,6 +293,7 @@ src/
   ejemplo.js              Huerto de ejemplo para demostraciones
   precios.js              Precios de mercado reales con su fuente y fecha
   cultivos.js             Días hasta cosecha, meses de siembra y familia
+  clima.js                Zona fría, templada o cálida, heladas y hasta qué día se puede sembrar
   consejos.js             Rotación de cultivos y plantas amigas y enemigas
   tiempo.js               Previsión de Open-Meteo, lluvia de los últimos días y consejo de riego
   ubicacion.js            GPS con expo-location
@@ -360,7 +362,7 @@ Foto        id, datos (JPEG en base64), fecha. En la nube van aparte de los dato
 Siembra     id, cultivo, parcelaId, temporadaId, fecha, cantidad, notas
 Riego       id, parcelaId, fecha, metodo, minutos, regaderas, litros, auto (si | no)
 Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, notas
-Ajustes     ciudad (nombre, latitud, longitud), lluvias (mm por día, últimos 30 días)
+Ajustes     ciudad (nombre, latitud, longitud), clima (zona y heladas), zona (elegida a mano), lluvias (mm por día, últimos 30 días)
 Config      precios (EUR/kg por cultivo), versionPrecios, precioAgua (EUR/m3), impuestos (%)
 ```
 

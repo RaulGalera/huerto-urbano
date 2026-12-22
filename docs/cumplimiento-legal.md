@@ -79,3 +79,7 @@ Al añadir el huerto compartido se actualizó la política de privacidad (`VERSI
 - Se explica qué ve cada uno (el miembro ve los datos del huerto y el nombre del dueño; el dueño ve el nombre de los miembros) y qué no se comparte (perfil, ajustes, ubicación del tiempo y sensores).
 - Se puede cortar en cualquier momento (quitar el código, sacar a alguien o salir) y al borrar la cuenta se quita de todos los huertos.
 - Minimización: los miembros no pueden cambiar parcelas ni temporadas, y el código caduca a los 7 días.
+
+## Clima del huerto (22/12/2026)
+
+Para ajustar las fechas de siembra se piden a Open-Meteo las temperaturas de los últimos cinco años de la ciudad elegida. Se mandan las mismas coordenadas que ya se usaban para el tiempo, sin nombre ni cuenta, y solo si la persona ha puesto una ubicación. Como cambia para qué se usa la ubicación, se actualizó la política de privacidad (`VERSION_LEGAL` pasa a 2026-12-22 y se vuelve a pedir aceptarla) y el tratamiento 3 del registro.

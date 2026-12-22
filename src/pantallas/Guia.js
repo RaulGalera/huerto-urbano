@@ -4,8 +4,10 @@ import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { basicos, fichasGuia } from '../guia';
-import { nombreMes } from '../cultivos';
-import { filtrar } from '../util';
+import { filtrar, fechaCorta } from '../util';
+import { epocaSiembra, textoZona, zonaDe } from '../clima';
+import { textoMeses } from '../consejos';
+import { hoy, useDatos } from '../datos';
 import { idioma, t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
 import Chips from '../componentes/Chips';
@@ -27,7 +29,7 @@ function Dato({ icono, texto }) {
   );
 }
 
-function Ficha({ f }) {
+function Ficha({ f, epoca }) {
   const d = DIFICULTAD[f.dificultad];
   return (
     <View style={estilos.tarjeta}>
@@ -55,7 +57,10 @@ function Ficha({ f }) {
           </Text>
         </View>
       </View>
-      <Dato icono="calendar-outline" texto={t('Siembra en') + ' ' + f.meses.map((m) => t(nombreMes(m))).join(', ')} />
+      <Dato icono="calendar-outline" texto={t('Siembra en') + ' ' + textoMeses(f.meses)} />
+      {epoca.hasta ? (
+        <Dato icono="hourglass-outline" texto={t('Ahora se puede sembrar, hasta el') + ' ' + fechaCorta(epoca.hasta)} />
+      ) : null}
       <Dato icono="time-outline" texto={t('Se cosecha en unos') + ' ' + f.dias + ' ' + t('días')} />
       <Dato
         icono={f.sol === 'pleno' ? 'sunny-outline' : 'partly-sunny-outline'}
@@ -85,7 +90,9 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
   const [filtro, setFiltro] = useState('todos');
   const lengua = idioma();
   const [busqueda, setBusqueda] = useState('');
-  const fichas = filtrar(fichasGuia(filtro, mes, lengua), busqueda, (f) => f.nombre);
+  const contexto = useDatos();
+  const zona = zonaDe(contexto && contexto.datos.ajustes);
+  const fichas = filtrar(fichasGuia(filtro, mes, lengua, zona), busqueda, (f) => f.nombre);
   return (
     <Pagina titulo={t('Guía de cultivos')} onCerrar={onCerrar}>
       <Text style={{ fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 16 }}>
@@ -113,6 +120,14 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
       >
         {t('Cultivos')}
       </Text>
+      <Text style={[estilos.tarjetaTexto, { marginTop: 0, marginBottom: 10 }]}>
+        {t('Fechas para')} {t(textoZona(zona.zona)).toLowerCase()}.{' '}
+        {t(
+          zona.origen === 'defecto'
+            ? 'Pon tu ciudad en Mi cuenta y se ajustan a tu zona.'
+            : 'Puedes cambiarlo en Mi cuenta, en Ubicación del huerto.',
+        )}
+      </Text>
       <View dataSet={{ caja: '' }} style={[estilos.fila, estilos.input, { gap: 8, marginBottom: 10 }]}>
         <Ionicons name="search" size={18} color={colores.gris} />
         <TextInput
@@ -134,7 +149,7 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
         onCambiar={setFiltro}
       />
       {fichas.length ? (
-        fichas.map((f) => <Ficha key={f.clave} f={f} />)
+        fichas.map((f) => <Ficha key={f.clave} f={f} epoca={epocaSiembra(f, hoy(), zona)} />)
       ) : (
         <Text style={estilos.vacio}>
           {t(busqueda.trim() ? 'No está en la guía con ese nombre.' : 'Este mes no toca sembrar ninguno de la guía.')}
