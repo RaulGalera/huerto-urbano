@@ -167,9 +167,10 @@ describe('Riegos', () => {
   test('muestra minutos, regaderas y litros de cada riego', async () => {
     await montar(<Riegos />);
     expect(await screen.findByText('3 riegos - 138 litros en total')).toBeTruthy();
-    expect(screen.getByText('01/04/2001 - 10 min, 120 litros')).toBeTruthy();
-    expect(screen.getByText('02/04/2001 - 1 regadera, 10 litros')).toBeTruthy();
-    expect(screen.getByText('03/04/2001 - 7,5 litros')).toBeTruthy();
+    expect(screen.getByText('Domingo, 1 de abril de 2001')).toBeTruthy();
+    expect(screen.getByText('10 min, 120 litros')).toBeTruthy();
+    expect(screen.getByText('1 regadera, 10 litros')).toBeTruthy();
+    expect(screen.getByText('7,5 litros')).toBeTruthy();
   });
 
   test('calcula los litros segun el metodo mientras se rellena', async () => {

@@ -27,6 +27,7 @@ import Mas from './src/pantallas/Mas';
 import FotoPerfil from './src/componentes/FotoPerfil';
 import AvisoRechazos from './src/componentes/AvisoRechazos';
 import Transicion from './src/componentes/Transicion';
+import { NotificacionProvider } from './src/componentes/Notificacion';
 import { FestejoProvider } from './src/componentes/Festejo';
 import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, textoDe } from './src/modo';
 import { ponerIdioma, t } from './src/idioma';
@@ -87,11 +88,13 @@ function Contenido({ perfil, setPerfil }) {
       ) : null}
       <AvisoHuerto />
       <AvisoRechazos />
-      <FestejoProvider>
-        <Transicion key={actual + abrir.vez}>
-          <Pantalla abrirNuevo={abrir.clave === actual} onPerfil={() => setPerfil(true)} onIr={ir} />
-        </Transicion>
-      </FestejoProvider>
+      <NotificacionProvider>
+        <FestejoProvider>
+          <Transicion key={actual + abrir.vez}>
+            <Pantalla abrirNuevo={abrir.clave === actual} onPerfil={() => setPerfil(true)} onIr={ir} />
+          </Transicion>
+        </FestejoProvider>
+      </NotificacionProvider>
     </View>
   );
 
@@ -298,7 +301,7 @@ function crearEstilos() {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    marcaTexto: { fontSize: tam(20), fontFamily: fuentes.titulo, color: colores.heroTexto },
+    marcaTexto: { flexShrink: 1, fontSize: 20, fontFamily: fuentes.titulo, color: colores.heroTexto },
     opcionMenu: {
       flexDirection: 'row',
       alignItems: 'center',

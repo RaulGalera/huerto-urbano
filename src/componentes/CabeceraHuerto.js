@@ -6,6 +6,7 @@ import { useCuenta } from '../cuenta';
 import { crecimiento } from '../crecimiento';
 import { cieloDe, estacionDe, momentoDe } from '../paisaje';
 import { fechaLarga, temporadaActual } from '../util';
+import { useEscritorio } from '../ancho';
 import { t } from '../idioma';
 import { useTiempo } from '../useTiempo';
 import FotoPerfil from './FotoPerfil';
@@ -24,6 +25,7 @@ export default function CabeceraHuerto({ onPerfil, children }) {
   const { usuario, esAdmin } = useCuenta();
   const ciudad = datos.ajustes && datos.ajustes.ciudad;
   const tiempo = useTiempo(ciudad);
+  const { ancho } = useEscritorio();
   const dia = hoy();
   const estacion = estacionDe(dia, ciudad ? ciudad.latitud : undefined);
   const momento = momentoDe(new Date().getHours(), estacion);
@@ -35,6 +37,7 @@ export default function CabeceraHuerto({ onPerfil, children }) {
         momento={momento}
         cielo={cieloDe(tiempo ? tiempo.codigo : null)}
         plantas={plantasVivas(datos, dia)}
+        alto={ancho < 600 ? 136 : 168}
       />
       {tiempo ? (
         <View style={est.tiempo}>

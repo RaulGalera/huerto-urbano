@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
-import { hoy, useDatos } from '../datos';
+import { hoy, nuevoId, useDatos } from '../datos';
 import { sinRegar, textoSiembra } from '../avisos';
 import { tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
@@ -85,10 +85,10 @@ function textoPlanta(e) {
 
 export default function Inicio({ onPerfil, onIr }) {
   const est = crearEstilos();
-  const { datos, guardar } = useDatos();
+  const { datos, guardar, borrar } = useDatos();
   const { festejar } = useFestejo();
   const [regar, setRegar] = useState(false);
-  const [aviso, setAviso] = useState('');
+  const [aviso, setAviso] = useState(null);
   const [guia, setGuia] = useState(false);
   const dia = hoy();
   const racha = calcularRacha(datos, dia);
@@ -104,10 +104,11 @@ export default function Inicio({ onPerfil, onIr }) {
   const temporada = datos.parcelas.length ? recordatorioSiembra(datos, dia) : [];
 
   function apuntarRiego(parcela) {
-    guardar('riegos', { parcelaId: parcela.id, fecha: dia, litros: '', metodo: 'Manguera' });
+    const id = nuevoId();
+    guardar('riegos', { id, parcelaId: parcela.id, fecha: dia, litros: '', metodo: 'Manguera' });
     festejar('riego');
     setRegar(false);
-    setAviso(t('¡Apuntado! Has regado') + ' ' + parcela.nombre + '.');
+    setAviso({ id, texto: t('¡Apuntado! Has regado') + ' ' + parcela.nombre + '.' });
   }
 
   function pulsarRegar() {
@@ -145,7 +146,19 @@ export default function Inicio({ onPerfil, onIr }) {
           style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verdeClaro, borderWidth: 0 }]}
         >
           <Ionicons name="checkmark-circle" size={26} color={colores.verde} />
-          <Text style={est.avisoTexto}>{aviso}</Text>
+          <Text style={est.avisoTexto}>{aviso.texto}</Text>
+          {aviso.id ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                borrar('riegos', aviso.id);
+                setAviso({ texto: t('Riego quitado.') });
+              }}
+              style={est.deshacer}
+            >
+              <Text style={est.deshacerTexto}>{t('Deshacer')}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
@@ -339,6 +352,8 @@ function crearEstilos() {
     tarjetaTexto: { flex: 1, fontSize: tam(15), color: colores.texto },
     rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
     fondoModal: { flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 24 },
+    deshacer: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+    deshacerTexto: { color: colores.verde, fontSize: tam(15), fontWeight: '800', textDecorationLine: 'underline' },
     opcion: { paddingVertical: 12, alignItems: 'center' },
     opcionTexto: { color: colores.verde, fontSize: tam(15), fontWeight: '600' },
   });

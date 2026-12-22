@@ -3,6 +3,7 @@ import { useFestejo } from '../componentes/Festejo';
 import { hoy, useDatos } from '../datos';
 import { colores } from '../estilos';
 import { enTemporada, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
+import { tituloDia } from '../grupos';
 import { t } from '../idioma';
 import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, sumaLitros } from '../riego';
 
@@ -47,7 +48,7 @@ export default function Riegos({ abrirNuevo }) {
       detalle,
       litros > 0 ? numero(litros, Number.isInteger(litros) ? 0 : 1) + ' ' + t('litros') : '',
     ].filter(Boolean);
-    return partes.length ? ' - ' + partes.join(', ') : '';
+    return partes.join(', ');
   }
   function resumen(lista) {
     const litros = sumaLitros(lista, datos.parcelas);
@@ -136,6 +137,8 @@ export default function Riegos({ abrirNuevo }) {
       alCrear={() => festejar('riego')}
       tipo="riegos"
       icono="water"
+      grupo={(r) => tituloDia(r.fecha)}
+      buscarEn={(r) => verFecha(r.fecha)}
       titulo={t('Riegos')}
       textoNuevo={t('Registrar riego')}
       tituloEditar={t('Editar riego')}
@@ -151,7 +154,7 @@ export default function Riegos({ abrirNuevo }) {
       })}
       items={ordenarPorFecha(datos.riegos)}
       renderTitulo={(r) => nombrePor(datos.parcelas, r.parcelaId)}
-      renderTexto={(r) => [verFecha(r.fecha) + textoLitros(r) + (r.auto === 'si' ? ' - ' + t('automático') : '')]}
+      renderTexto={(r) => [[textoLitros(r), r.auto === 'si' ? t('automático') : ''].filter(Boolean).join(' - ')]}
       renderDato={(r) => (r.metodo ? { texto: t(r.metodo), color: colores.gris } : null)}
     />
   );

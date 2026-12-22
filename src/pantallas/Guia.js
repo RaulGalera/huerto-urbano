@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { basicos, fichasGuia } from '../guia';
 import { nombreMes } from '../cultivos';
+import { filtrar } from '../util';
 import { idioma, t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
 import Chips from '../componentes/Chips';
@@ -83,7 +84,8 @@ function Ficha({ f }) {
 export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
   const [filtro, setFiltro] = useState('todos');
   const lengua = idioma();
-  const fichas = fichasGuia(filtro, mes, lengua);
+  const [busqueda, setBusqueda] = useState('');
+  const fichas = filtrar(fichasGuia(filtro, mes, lengua), busqueda, (f) => f.nombre);
   return (
     <Pagina titulo={t('Guía de cultivos')} onCerrar={onCerrar}>
       <Text style={{ fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 16 }}>
@@ -111,6 +113,17 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
       >
         {t('Cultivos')}
       </Text>
+      <View dataSet={{ caja: '' }} style={[estilos.fila, estilos.input, { gap: 8, marginBottom: 10 }]}>
+        <Ionicons name="search" size={18} color={colores.gris} />
+        <TextInput
+          style={{ flex: 1, minHeight: 44, fontSize: tam(15), color: colores.texto }}
+          value={busqueda}
+          onChangeText={setBusqueda}
+          accessibilityLabel={t('Buscar un cultivo')}
+          placeholder={t('Buscar un cultivo')}
+          placeholderTextColor={colores.gris}
+        />
+      </View>
       <Chips
         opciones={[
           { id: 'todos', texto: t('Todos') },
@@ -123,7 +136,9 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
       {fichas.length ? (
         fichas.map((f) => <Ficha key={f.clave} f={f} />)
       ) : (
-        <Text style={estilos.vacio}>{t('Este mes no toca sembrar ninguno de la guía.')}</Text>
+        <Text style={estilos.vacio}>
+          {t(busqueda.trim() ? 'No está en la guía con ese nombre.' : 'Este mes no toca sembrar ninguno de la guía.')}
+        </Text>
       )}
     </Pagina>
   );

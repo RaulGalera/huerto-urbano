@@ -11,7 +11,14 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - En el ordenador los formularios, la guía, el plano y los ODS se abren en una ventana centrada encima de la pantalla.
 - Los botones Guardar y Cancelar y el de Volver están siempre a la vista. El campo que falta se marca en rojo y, si sales con cambios sin guardar, la app pregunta antes.
 - Al sembrar salen los cultivos del mes con su dibujo para elegirlos sin escribir, y al regar hay botones con los minutos y las regaderas más habituales.
-- Cada ficha de la guía lleva el dibujo de su cultivo.
+- Cada ficha de la guía lleva el dibujo de su cultivo y hay un buscador.
+- Los riegos salen agrupados por día (hoy, ayer, domingo 20...) y las cosechas por mes.
+- Al guardar o borrar sale un aviso. Los riegos, las cosechas y las plagas borrados se recuperan con Deshacer, y también el riego apuntado desde el inicio.
+- En el ordenador, Más y Mi cuenta aprovechan el ancho con dos columnas.
+
+### Cambiado
+
+- El paisaje del inicio ocupa menos en el móvil para que los botones se vean antes.
 
 ### Corregido
 
