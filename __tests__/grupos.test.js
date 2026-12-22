@@ -70,5 +70,5 @@ test('el aviso deja deshacer', async () => {
   expect(screen.getByText('Borrado')).toBeTruthy();
   await fireEvent.press(screen.getByText('Deshacer'));
   expect(deshacer).toHaveBeenCalledTimes(1);
-  expect(screen.getByText('Recuperado')).toBeTruthy();
+  expect(screen.getByText('Deshecho')).toBeTruthy();
 });

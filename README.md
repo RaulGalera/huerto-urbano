@@ -104,7 +104,7 @@ Cuentas
 - Registro e inicio de sesión con usuario y contraseña, o con Google cuando la nube lo tiene activado. Cada usuario ve solo sus datos.
 - Modo sencillo por defecto, pensado para personas mayores: menos pestañas, letra y botones grandes. El modo completo enseña todo.
 - Guía de bienvenida de tres pasos la primera vez que se entra.
-- Idioma elegible al registrarse (español por defecto o inglés) y cambiable después.
+- Idioma elegible antes de entrar (español por defecto o inglés) y cambiable después.
 - Modo oscuro: como el móvil, claro u oscuro.
 - Tamaño del texto: normal, grande o muy grande, para toda la app.
 - Avisos de riego en el móvil: si una parcela lleva más días sin regar de lo que piden sus cultivos te llega una notificación a las 9:00. Se activan en Mi cuenta y tienen un botón para probarlos.
@@ -131,11 +131,14 @@ Modo admin
 | <img src="docs/capturas/agua.png" width="220" alt="Gráfica de agua por parcela" /> | <img src="docs/capturas/precios.png" width="220" alt="Precios de mercado con fuente y fecha" /> | <img src="docs/capturas/texto.png" width="220" alt="Opción de tamaño del texto" /> |
 | **Más (modo sencillo)** | **Huerto Urbano y los ODS** | **Siembras** |
 | <img src="docs/capturas/mas.png" width="220" alt="Pantalla Más del modo sencillo" /> | <img src="docs/capturas/ods.png" width="220" alt="Pantalla de los ODS" /> | <img src="docs/capturas/siembras.png" width="220" alt="Siembras con su planta y su barra hasta la cosecha" /> |
-| **Plano del huerto** | | |
-| <img src="docs/capturas/plano.png" width="220" alt="Plano del huerto con los cultivos dibujados sobre la tierra" /> | | |
+| **Plano del huerto** | **Entrada** | **Riegos por día** |
+| <img src="docs/capturas/plano.png" width="220" alt="Plano del huerto con los cultivos dibujados sobre la tierra" /> | <img src="docs/capturas/entrada.png" width="220" alt="Pantalla de entrada con el paisaje del huerto" /> | <img src="docs/capturas/riegos.png" width="220" alt="Riegos agrupados por día" /> |
 
 Versión de PC (pantallas de 1000 px o más): menú lateral, inicio en dos columnas y listas en cuadrícula.
 
+<p align="center">
+  <img src="docs/capturas/escritorio-entrada.png" width="800" alt="Entrada en la versión de PC" />
+</p>
 <p align="center">
   <img src="docs/capturas/escritorio.png" width="800" alt="Inicio en la versión de PC" />
 </p>

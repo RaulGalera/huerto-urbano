@@ -24,7 +24,7 @@ export function NotificacionProvider({ children }) {
 
   function deshacer() {
     actual.deshacer();
-    setActual({ texto: t('Recuperado') });
+    setActual({ texto: t('Deshecho') });
   }
 
   return (

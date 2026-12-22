@@ -71,7 +71,7 @@ const textos = {
     'Para sembrar este mes': 'To sow this month',
     Guardado: 'Saved',
     Borrado: 'Deleted',
-    Recuperado: 'Restored',
+    Deshecho: 'Undone',
     Deshacer: 'Undo',
     'Riego quitado.': 'Watering removed.',
     Ayer: 'Yesterday',

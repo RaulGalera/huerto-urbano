@@ -14,6 +14,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Cada ficha de la guía lleva el dibujo de su cultivo y hay un buscador.
 - Los riegos salen agrupados por día (hoy, ayer, domingo 20...) y las cosechas por mes.
 - Al guardar o borrar sale un aviso. Los riegos, las cosechas y las plagas borrados se recuperan con Deshacer, y también el riego apuntado desde el inicio.
+- En Parcelas hay un botón para apuntar el riego de hoy sin abrir el formulario, también con Deshacer.
+- En las tablets las listas van en dos columnas.
 - En el ordenador, Más y Mi cuenta aprovechan el ancho con dos columnas.
 
 ### Cambiado

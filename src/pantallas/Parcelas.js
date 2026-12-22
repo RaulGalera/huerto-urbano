@@ -5,7 +5,9 @@ import ListaEditable from '../componentes/ListaEditable';
 import Sensores from './Sensores';
 import Plano from './Plano';
 import { estadoHumedad, HUMEDAD_MINIMA, minimoDe, textoLectura, useIot } from '../iot';
-import { hoy, useDatos } from '../datos';
+import { useFestejo } from '../componentes/Festejo';
+import { useNotificacion } from '../componentes/Notificacion';
+import { hoy, nuevoId, useDatos } from '../datos';
 import { colores, estilos, nivel, tam } from '../estilos';
 import { numero, temporadaActual } from '../util';
 import { ultimaAgua } from '../avisos';
@@ -31,7 +33,9 @@ export function estadoRiego(agua, cada = 3) {
 }
 
 export default function Parcelas({ abrirNuevo }) {
-  const { datos, subirFoto, quitarFoto } = useDatos();
+  const { datos, guardar, borrar, subirFoto, quitarFoto, puedeCambiar } = useDatos();
+  const { festejar } = useFestejo();
+  const { notificar } = useNotificacion();
   const actual = temporadaActual(datos.temporadas, hoy());
   const iot = useIot();
   const [verSensores, setVerSensores] = useState(false);
@@ -206,9 +210,43 @@ export default function Parcelas({ abrirNuevo }) {
       : estadoRiego(ultimaAgua(datos, p, hoy()), diasParaRegar(datos, p, hoy()) || 3);
   }
 
+  function regar(p) {
+    const id = nuevoId();
+    guardar('riegos', { id, parcelaId: p.id, fecha: hoy(), litros: '', metodo: 'Manguera' });
+    festejar('riego');
+    notificar(t('¡Apuntado! Has regado') + ' ' + p.nombre + '.', () => borrar('riegos', id));
+  }
+
+  function botonRegar(p) {
+    const agua = ultimaAgua(datos, p, hoy());
+    if (tieneGoteoAuto(p) || !puedeCambiar('riegos') || (agua && agua.dias <= 0)) return null;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Ya he regado') + ' ' + p.nombre}
+        onPress={() => regar(p)}
+        style={({ pressed }) => [
+          estilos.fila,
+          {
+            gap: 8,
+            minHeight: 44,
+            justifyContent: 'center',
+            borderRadius: 14,
+            backgroundColor: colores.agua + '1f',
+            opacity: pressed ? 0.7 : 1,
+          },
+        ]}
+      >
+        <Ionicons name="water" size={18} color={colores.agua} />
+        <Text style={{ color: colores.texto, fontWeight: '700', fontSize: tam(14) }}>{t('Ya he regado')}</Text>
+      </Pressable>
+    );
+  }
+
   return (
     <>
       <ListaEditable
+        renderAccion={botonRegar}
         abrirNuevo={abrirNuevo}
         tipo="parcelas"
         icono="grid"
