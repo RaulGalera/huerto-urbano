@@ -1,10 +1,11 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { useDatos } from '../datos';
 import Admin from './Admin';
+import { useEscritorio } from '../ancho';
 import { IDIOMAS, t } from '../idioma';
 import { programarAvisos } from '../avisos';
 import { esModoSencillo, textoDe } from '../modo';
@@ -20,6 +21,8 @@ export default function Perfil({ onCerrar, incrustado }) {
   const { usuario, esAdmin, salir, cambiarIdioma, cambiarTema, cambiarTexto, cambiarModo } = useCuenta();
   const { datos } = useDatos();
   const conGoogle = usuario.proveedor === 'google';
+  const { ancho } = useEscritorio();
+  const dosColumnas = Boolean(incrustado) && ancho >= 1200;
   const e = crearEstilos();
 
   function quitarAvisos() {
@@ -33,49 +36,55 @@ export default function Perfil({ onCerrar, incrustado }) {
 
   const contenido = (
     <>
-      <TarjetaFoto />
-      <TarjetaNombre />
-      <TarjetaOpciones
-        titulo={t('Idioma de la app')}
-        opciones={IDIOMAS}
-        valor={usuario.idioma || 'es'}
-        onCambiar={(i) => cambiarIdioma(usuario.id, i)}
-      />
-      <TarjetaOpciones
-        titulo={t('Modo de la app')}
-        texto={t('El modo sencillo enseña solo lo básico, con letras y botones grandes.')}
-        opciones={[
-          { id: 'sencillo', texto: t('Sencillo') },
-          { id: 'completo', texto: t('Completo') },
-        ]}
-        valor={esModoSencillo(usuario) ? 'sencillo' : 'completo'}
-        onCambiar={(v) => cambiarModo(usuario.id, v)}
-      />
-      <TarjetaOpciones
-        titulo={t('Apariencia')}
-        opciones={[
-          { id: 'sistema', texto: t('Como el sistema') },
-          { id: 'claro', texto: t('Claro') },
-          { id: 'oscuro', texto: t('Oscuro') },
-        ]}
-        valor={usuario.tema || 'sistema'}
-        onCambiar={(v) => cambiarTema(usuario.id, v)}
-      />
-      <TarjetaOpciones
-        titulo={t('Tamaño del texto')}
-        texto={t('Agranda las letras de toda la app.')}
-        opciones={[
-          { id: 'normal', texto: t('Normal') },
-          { id: 'grande', texto: t('Grande') },
-          { id: 'enorme', texto: t('Muy grande') },
-        ]}
-        valor={textoDe(usuario)}
-        onCambiar={(v) => cambiarTexto(usuario.id, v)}
-      />
-      <TarjetaAvisos />
-      {conGoogle ? null : <TarjetaContrasena />}
-      <TarjetaUbicacion />
-      <TarjetaPrivacidad onBorrada={quitarAvisos} />
+      <View style={dosColumnas ? e.columnas : null}>
+        <View style={dosColumnas ? e.columna : null}>
+          <TarjetaFoto />
+          <TarjetaNombre />
+          <TarjetaOpciones
+            titulo={t('Idioma de la app')}
+            opciones={IDIOMAS}
+            valor={usuario.idioma || 'es'}
+            onCambiar={(i) => cambiarIdioma(usuario.id, i)}
+          />
+          <TarjetaOpciones
+            titulo={t('Modo de la app')}
+            texto={t('El modo sencillo enseña solo lo básico, con letras y botones grandes.')}
+            opciones={[
+              { id: 'sencillo', texto: t('Sencillo') },
+              { id: 'completo', texto: t('Completo') },
+            ]}
+            valor={esModoSencillo(usuario) ? 'sencillo' : 'completo'}
+            onCambiar={(v) => cambiarModo(usuario.id, v)}
+          />
+          <TarjetaOpciones
+            titulo={t('Apariencia')}
+            opciones={[
+              { id: 'sistema', texto: t('Como el sistema') },
+              { id: 'claro', texto: t('Claro') },
+              { id: 'oscuro', texto: t('Oscuro') },
+            ]}
+            valor={usuario.tema || 'sistema'}
+            onCambiar={(v) => cambiarTema(usuario.id, v)}
+          />
+          <TarjetaOpciones
+            titulo={t('Tamaño del texto')}
+            texto={t('Agranda las letras de toda la app.')}
+            opciones={[
+              { id: 'normal', texto: t('Normal') },
+              { id: 'grande', texto: t('Grande') },
+              { id: 'enorme', texto: t('Muy grande') },
+            ]}
+            valor={textoDe(usuario)}
+            onCambiar={(v) => cambiarTexto(usuario.id, v)}
+          />
+        </View>
+        <View style={dosColumnas ? e.columna : null}>
+          <TarjetaAvisos />
+          {conGoogle ? null : <TarjetaContrasena />}
+          <TarjetaUbicacion />
+          <TarjetaPrivacidad onBorrada={quitarAvisos} />
+        </View>
+      </View>
 
       {esAdmin ? <Admin /> : null}
 
@@ -107,12 +116,14 @@ function crearEstilos() {
     pantalla: { flex: 1, backgroundColor: colores.fondo },
     contenido: {
       width: '100%',
-      maxWidth: 900,
+      maxWidth: 1100,
       alignSelf: 'center',
       padding: 16,
       paddingTop: 24,
       paddingBottom: 40,
     },
+    columnas: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+    columna: { flex: 1, minWidth: 0 },
     salir: { ...estilos.boton, ...estilos.fila, gap: 8, backgroundColor: colores.rojo, marginTop: 10 },
   });
 }

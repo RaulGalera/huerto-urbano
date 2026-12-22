@@ -4,6 +4,7 @@ import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { esModoSencillo, ICONOS } from '../modo';
+import { useEscritorio } from '../ancho';
 import { t } from '../idioma';
 import Guia from './Guia';
 import Plano from './Plano';
@@ -11,12 +12,19 @@ import Ods from './Ods';
 import Compartir from './Compartir';
 
 function Opcion({ icono, titulo, texto, onPress }) {
+  const { escritorio } = useEscritorio();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={Platform.OS === 'web' ? undefined : titulo}
       onPress={onPress}
-      style={({ pressed }) => [estilos.tarjeta, estilos.fila, { gap: 14, opacity: pressed ? 0.7 : 1 }]}
+      style={({ hovered, pressed }) => [
+        estilos.tarjeta,
+        estilos.fila,
+        { gap: 14, opacity: pressed ? 0.7 : 1 },
+        escritorio ? { flexBasis: '45%', flexGrow: 1 } : null,
+        hovered ? { borderColor: colores.verde } : null,
+      ]}
     >
       <View
         style={{
@@ -42,6 +50,7 @@ function Opcion({ icono, titulo, texto, onPress }) {
 export default function Mas({ onPerfil, onIr }) {
   const { usuario, cambiarModo, nube } = useCuenta();
   const sencillo = esModoSencillo(usuario);
+  const { escritorio } = useEscritorio();
   const [guia, setGuia] = useState(false);
   const [plano, setPlano] = useState(false);
   const [ods, setOds] = useState(false);
@@ -55,76 +64,78 @@ export default function Mas({ onPerfil, onIr }) {
       <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
         {t('Más')}
       </Text>
-      {sencillo ? (
+      <View style={escritorio ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 } : null}>
+        {sencillo ? (
+          <Opcion
+            icono={ICONOS.parcelas + '-outline'}
+            titulo={t('Parcelas')}
+            texto={t('Tus bancales y macetas, y los sensores si tienes.')}
+            onPress={() => onIr('parcelas')}
+          />
+        ) : null}
         <Opcion
-          icono={ICONOS.parcelas + '-outline'}
-          titulo={t('Parcelas')}
-          texto={t('Tus bancales y macetas, y los sensores si tienes.')}
-          onPress={() => onIr('parcelas')}
+          icono={ICONOS.temporadas + '-outline'}
+          titulo={t('Temporadas')}
+          texto={t('Primavera, verano... y lo que sacaste en cada una.')}
+          onPress={() => onIr('temporadas')}
         />
-      ) : null}
-      <Opcion
-        icono={ICONOS.temporadas + '-outline'}
-        titulo={t('Temporadas')}
-        texto={t('Primavera, verano... y lo que sacaste en cada una.')}
-        onPress={() => onIr('temporadas')}
-      />
-      <Opcion
-        icono={ICONOS.plagas + '-outline'}
-        titulo={t('Plagas y tratamientos')}
-        texto={t('Apunta los bichos o enfermedades que veas y si el remedio funcionó.')}
-        onPress={() => onIr('plagas')}
-      />
-      <Opcion
-        icono={ICONOS.plano + '-outline'}
-        titulo={t('Plano del huerto')}
-        texto={t('Dibuja dónde va cada planta y mira cuáles se llevan bien.')}
-        onPress={() => setPlano(true)}
-      />
-      {nube ? (
         <Opcion
-          icono={ICONOS.compartir + '-outline'}
-          titulo={t('Huerto compartido')}
-          texto={t('Invita a otras personas a tu huerto o únete al de alguien con un código.')}
-          onPress={() => setCompartir(true)}
+          icono={ICONOS.plagas + '-outline'}
+          titulo={t('Plagas y tratamientos')}
+          texto={t('Apunta los bichos o enfermedades que veas y si el remedio funcionó.')}
+          onPress={() => onIr('plagas')}
         />
-      ) : null}
-      {sencillo ? (
         <Opcion
-          icono={ICONOS.estadisticas + '-outline'}
-          titulo={t('Estadísticas y dinero')}
-          texto={t('El tiempo, las gráficas y el beneficio de la temporada.')}
-          onPress={() => onIr('resumen')}
+          icono={ICONOS.plano + '-outline'}
+          titulo={t('Plano del huerto')}
+          texto={t('Dibuja dónde va cada planta y mira cuáles se llevan bien.')}
+          onPress={() => setPlano(true)}
         />
-      ) : null}
-      <Opcion
-        icono={ICONOS.guia + '-outline'}
-        titulo={t('Guía de cultivos')}
-        texto={t('Consejos para principiantes y una ficha de cada cultivo.')}
-        onPress={() => setGuia(true)}
-      />
-      <Opcion
-        icono={ICONOS.ods + '-outline'}
-        titulo={t('Huerto Urbano y los ODS')}
-        texto={t('Cómo ayuda tu huerto a los Objetivos de Desarrollo Sostenible.')}
-        onPress={() => setOds(true)}
-      />
-      <Opcion
-        icono={ICONOS.cuenta + '-outline'}
-        titulo={t('Mi cuenta')}
-        texto={t('Tu nombre, el tamaño de la letra, los avisos y la contraseña.')}
-        onPress={onPerfil}
-      />
-      <Opcion
-        icono={ICONOS.modo + '-outline'}
-        titulo={t(sencillo ? 'Cambiar a modo completo' : 'Cambiar a modo sencillo')}
-        texto={t(
-          sencillo
-            ? 'Enseña todas las pestañas y los datos a la vez.'
-            : 'Solo lo básico, con letras y botones grandes.',
-        )}
-        onPress={() => cambiarModo(usuario.id, sencillo ? 'completo' : 'sencillo')}
-      />
+        {nube ? (
+          <Opcion
+            icono={ICONOS.compartir + '-outline'}
+            titulo={t('Huerto compartido')}
+            texto={t('Invita a otras personas a tu huerto o únete al de alguien con un código.')}
+            onPress={() => setCompartir(true)}
+          />
+        ) : null}
+        {sencillo ? (
+          <Opcion
+            icono={ICONOS.estadisticas + '-outline'}
+            titulo={t('Estadísticas y dinero')}
+            texto={t('El tiempo, las gráficas y el beneficio de la temporada.')}
+            onPress={() => onIr('resumen')}
+          />
+        ) : null}
+        <Opcion
+          icono={ICONOS.guia + '-outline'}
+          titulo={t('Guía de cultivos')}
+          texto={t('Consejos para principiantes y una ficha de cada cultivo.')}
+          onPress={() => setGuia(true)}
+        />
+        <Opcion
+          icono={ICONOS.ods + '-outline'}
+          titulo={t('Huerto Urbano y los ODS')}
+          texto={t('Cómo ayuda tu huerto a los Objetivos de Desarrollo Sostenible.')}
+          onPress={() => setOds(true)}
+        />
+        <Opcion
+          icono={ICONOS.cuenta + '-outline'}
+          titulo={t('Mi cuenta')}
+          texto={t('Tu nombre, el tamaño de la letra, los avisos y la contraseña.')}
+          onPress={onPerfil}
+        />
+        <Opcion
+          icono={ICONOS.modo + '-outline'}
+          titulo={t(sencillo ? 'Cambiar a modo completo' : 'Cambiar a modo sencillo')}
+          texto={t(
+            sencillo
+              ? 'Enseña todas las pestañas y los datos a la vez.'
+              : 'Solo lo básico, con letras y botones grandes.',
+          )}
+          onPress={() => cambiarModo(usuario.id, sencillo ? 'completo' : 'sencillo')}
+        />
+      </View>
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
       {plano ? <Plano onCerrar={() => setPlano(false)} /> : null}
       {ods ? <Ods onCerrar={() => setOds(false)} /> : null}

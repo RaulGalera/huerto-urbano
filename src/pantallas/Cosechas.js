@@ -12,6 +12,7 @@ import {
   textoSiembra,
   verFecha,
 } from '../util';
+import { tituloMes } from '../grupos';
 import { t } from '../idioma';
 import { colores } from '../estilos';
 
@@ -96,6 +97,8 @@ export default function Cosechas({ abrirNuevo }) {
       renderIcono={(c) => <IconoCultivo cultivo={siembra(c) ? siembra(c).cultivo : ''} />}
       tipo="cosechas"
       icono="basket"
+      celebra
+      grupo={(c) => tituloMes(c.fecha)}
       titulo={t('Cosechas')}
       textoNuevo={t('Nueva cosecha')}
       tituloEditar={t('Editar cosecha')}

@@ -131,3 +131,37 @@ test('se apunta una plaga con su tratamiento desde Mas', async ({ page }) => {
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Tratamiento: Jabón potásico')).toBeVisible();
 });
+
+test('un riego borrado se puede recuperar', async ({ page }) => {
+  await registrar(page, 'Ana', 'ana', 'clave12345');
+  await page.getByRole('button', { name: 'Crear mi parcela' }).click();
+  await page.getByLabel('Nombre').fill('Bancal uno');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Guardado')).toBeVisible();
+  await pestana(page, 'Inicio');
+  await page.getByRole('button', { name: 'Regar' }).click();
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(page.getByText('Riego quitado.')).toBeVisible();
+  await page.getByRole('button', { name: 'Regar' }).click();
+  await pestana(page, 'Riegos');
+  await expect(page.getByRole('heading', { name: /^Hoy, / })).toBeVisible();
+  await page.getByRole('button', { name: /Bancal uno/ }).click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Borrar' }).click();
+  await expect(page.getByRole('button', { name: /Bancal uno/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(page.getByRole('button', { name: /Bancal uno/ })).toBeVisible();
+});
+
+test('un formulario con cambios pregunta antes de cerrarse', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await pestana(page, 'Parcelas');
+  await page.getByRole('button', { name: /Nueva parcela/ }).click();
+  await page.getByLabel('Nombre').fill('A medias');
+  page.once('dialog', (d) => d.dismiss());
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Nombre')).toHaveValue('A medias');
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

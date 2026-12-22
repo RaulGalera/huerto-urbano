@@ -9,7 +9,11 @@ import { filtrar } from '../util';
 import PanelFiltros, { aplicarFiltros, BotonFiltros, Pastillas, valoresFiltros } from './Filtros';
 import { confirmar } from '../confirmar';
 import { t } from '../idioma';
+import { hacerFilas } from '../grupos';
+import { useNotificacion } from './Notificacion';
 import { useEscritorio } from '../ancho';
+
+const SUELTOS = ['riegos', 'cosechas', 'plagas'];
 
 export default function ListaEditable({
   tipo,
@@ -35,9 +39,13 @@ export default function ListaEditable({
   renderPie,
   alCrear,
   abrirNuevo,
+  grupo,
+  buscarEn,
+  celebra,
 }) {
   const { guardar, borrar, puedeCambiar } = useDatos();
   const editable = !puedeCambiar || puedeCambiar(tipo);
+  const { notificar } = useNotificacion();
   const [editando, setEditando] = useState(() => (abrirNuevo && editable ? nuevo(valoresFiltros(filtros, {})) : null));
   const [busqueda, setBusqueda] = useState('');
   const [elegidos, setElegidos] = useState({});
@@ -47,7 +55,10 @@ export default function ListaEditable({
   const valores = valoresFiltros(filtros, elegidos);
   const activos = usables.filter((f) => valores[f.clave] !== 'todas').length;
   const filtrados = aplicarFiltros(items, usables, valores);
-  const visibles = filtrar(filtrados, busqueda, (x) => [renderTitulo(x), ...renderTexto(x)].filter(Boolean).join(' '));
+  const visibles = filtrar(filtrados, busqueda, (x) =>
+    [renderTitulo(x), ...renderTexto(x), buscarEn ? buscarEn(x) : ''].filter(Boolean).join(' '),
+  );
+  const filas = hacerFilas(visibles, columnas, grupo);
   const verBarra = items.length > 3 || usables.length > 0;
 
   function cambiar(clave, id) {
@@ -77,6 +88,83 @@ export default function ListaEditable({
     </Pressable>
   );
 
+  function tarjeta(item) {
+    const dato = renderDato ? renderDato(item) : null;
+    const contenido = (
+      <>
+        <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
+          <Text style={[estilos.tarjetaTitulo, { flex: 1 }]}>{renderTitulo(item)}</Text>
+          {dato ? (
+            <View
+              style={[
+                estilos.fila,
+                {
+                  gap: 4,
+                  marginLeft: 8,
+                  flexShrink: 1,
+                  backgroundColor: colores.grisClaro,
+                  borderRadius: 999,
+                  paddingHorizontal: 10,
+                  paddingVertical: 3,
+                },
+              ]}
+            >
+              {dato.icono ? <Ionicons name={dato.icono} size={14} color={dato.color} /> : null}
+              <Text style={{ fontSize: tam(12), fontWeight: '700', color: dato.color, flexShrink: 1 }}>
+                {dato.texto}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        {renderTexto(item)
+          .filter(Boolean)
+          .map((linea, i) => (
+            <Text key={i} style={estilos.tarjetaTexto}>
+              {linea}
+            </Text>
+          ))}
+        {renderPie ? renderPie(item) : null}
+      </>
+    );
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          Platform.OS === 'web'
+            ? undefined
+            : [renderTitulo(item), dato && dato.texto, ...renderTexto(item)].filter(Boolean).join('. ')
+        }
+        style={({ hovered, pressed }) => [
+          estilos.tarjeta,
+          { flex: 1 },
+          (hovered || pressed) && editable ? { borderColor: colores.verde } : null,
+        ]}
+        disabled={!editable}
+        onPress={() => setEditando(item)}
+      >
+        <View style={[estilos.fila, { gap: 14, alignItems: 'flex-start' }]}>
+          {renderIcono ? (
+            renderIcono(item)
+          ) : (
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 14,
+                backgroundColor: colores.verdeClaro,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name={(icono || 'leaf') + '-outline'} size={22} color={colores.verde} />
+            </View>
+          )}
+          <View style={{ flex: 1 }}>{contenido}</View>
+        </View>
+      </Pressable>
+    );
+  }
+
   return (
     <View style={estilos.pantalla}>
       <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 14 }]}>
@@ -87,10 +175,10 @@ export default function ListaEditable({
       </View>
       {verBarra ? (
         <View style={[estilos.fila, { gap: 8, marginBottom: 10 }]}>
-          <View style={[estilos.fila, estilos.input, { flex: 1, gap: 8 }]}>
+          <View dataSet={{ caja: '' }} style={[estilos.fila, estilos.input, { flex: 1, gap: 8 }]}>
             <Ionicons name="search" size={18} color={colores.gris} />
             <TextInput
-              style={{ flex: 1, minHeight: 40, fontSize: tam(15), color: colores.texto, outlineStyle: 'none' }}
+              style={{ flex: 1, minHeight: 40, fontSize: tam(15), color: colores.texto }}
               value={busqueda}
               onChangeText={setBusqueda}
               accessibilityLabel={t('Buscar')}
@@ -116,12 +204,10 @@ export default function ListaEditable({
         <Text style={[estilos.tarjetaTexto, { marginTop: 0, marginBottom: 10 }]}>{resumen(visibles)}</Text>
       ) : null}
       <FlatList
-        data={visibles}
+        data={filas}
         keyExtractor={(x) => x.id}
-        key={'c' + columnas}
-        numColumns={columnas}
         style={{ flex: 1 }}
-        contentContainerStyle={columnas > 1 ? { marginHorizontal: -6 } : undefined}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           <View style={{ alignItems: 'center', marginTop: 24, paddingBottom: 16 }}>
             <Dibujo tipo={items.length ? 'busqueda' : tipo} />
@@ -150,80 +236,28 @@ export default function ListaEditable({
             ) : null}
           </View>
         }
-        renderItem={({ item }) => {
-          const dato = renderDato ? renderDato(item) : null;
-          const contenido = (
-            <>
-              <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
-                <Text style={[estilos.tarjetaTitulo, { flex: 1 }]}>{renderTitulo(item)}</Text>
-                {dato ? (
-                  <View
-                    style={[
-                      estilos.fila,
-                      {
-                        gap: 4,
-                        marginLeft: 8,
-                        flexShrink: 1,
-                        backgroundColor: colores.grisClaro,
-                        borderRadius: 999,
-                        paddingHorizontal: 10,
-                        paddingVertical: 3,
-                      },
-                    ]}
-                  >
-                    {dato.icono ? <Ionicons name={dato.icono} size={14} color={dato.color} /> : null}
-                    <Text style={{ fontSize: tam(12), fontWeight: '700', color: dato.color, flexShrink: 1 }}>
-                      {dato.texto}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              {renderTexto(item)
-                .filter(Boolean)
-                .map((linea, i) => (
-                  <Text key={i} style={estilos.tarjetaTexto}>
-                    {linea}
-                  </Text>
-                ))}
-              {renderPie ? renderPie(item) : null}
-            </>
-          );
-          const tarjeta = (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                Platform.OS === 'web'
-                  ? undefined
-                  : [renderTitulo(item), dato && dato.texto, ...renderTexto(item)].filter(Boolean).join('. ')
-              }
-              style={[estilos.tarjeta, columnas > 1 ? { flex: 1 } : null]}
-              disabled={!editable}
-              onPress={() => setEditando(item)}
+        renderItem={({ item: fila }) =>
+          fila.titulo ? (
+            <Text
+              accessibilityRole="header"
+              aria-level={2}
+              style={[estilos.tarjetaTitulo, { marginTop: 8, marginBottom: 8 }]}
             >
-              <View style={[estilos.fila, { gap: 14, alignItems: 'flex-start' }]}>
-                {renderIcono ? (
-                  renderIcono(item)
-                ) : (
-                  <View
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 14,
-                      backgroundColor: colores.verdeClaro,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Ionicons name={(icono || 'leaf') + '-outline'} size={22} color={colores.verde} />
-                  </View>
-                )}
-                <View style={{ flex: 1 }}>{contenido}</View>
-              </View>
-            </Pressable>
-          );
-          if (columnas === 1) return tarjeta;
-          return <View style={{ width: 100 / columnas + '%', paddingHorizontal: 6 }}>{tarjeta}</View>;
-        }}
+              {fila.titulo}
+            </Text>
+          ) : (
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              {fila.items.map((x) => (
+                <View key={x.id} style={{ flex: 1 }}>
+                  {tarjeta(x)}
+                </View>
+              ))}
+              {Array.from({ length: columnas - fila.items.length }, (_, i) => (
+                <View key={i} style={{ flex: 1 }} />
+              ))}
+            </View>
+          )
+        }
       />
       {editable ? (
         items.length ? (
@@ -255,13 +289,19 @@ export default function ListaEditable({
           onGuardar={(v) => {
             guardar(tipo, preparar ? preparar(v) : v);
             if (!editando.id && alCrear) alCrear(v);
+            if (editando.id || !celebra) notificar(t('Guardado'));
             setEditando(null);
           }}
           onBorrar={
             editando.id
               ? () =>
                   confirmar(avisoBorrar || t('¿Seguro que quieres borrarlo?'), () => {
+                    const quitado = items.find((x) => x.id === editando.id);
                     borrar(tipo, editando.id);
+                    notificar(
+                      t('Borrado'),
+                      SUELTOS.includes(tipo) && quitado ? () => guardar(tipo, quitado) : undefined,
+                    );
                     setEditando(null);
                   })
               : null
