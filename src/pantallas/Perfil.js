@@ -1,6 +1,7 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { colores, estilos, tam } from '../estilos';
+import Pagina from '../componentes/Pagina';
+import { colores, estilos } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { useDatos } from '../datos';
 import Admin from './Admin';
@@ -19,7 +20,7 @@ export default function Perfil({ onCerrar, incrustado }) {
   const { usuario, esAdmin, salir, cambiarIdioma, cambiarTema, cambiarTexto, cambiarModo } = useCuenta();
   const { datos } = useDatos();
   const conGoogle = usuario.proveedor === 'google';
-  const e = crearEstilos(incrustado);
+  const e = crearEstilos();
 
   function quitarAvisos() {
     if (usuario.avisos) programarAvisos(datos, false).catch(() => {});
@@ -31,17 +32,7 @@ export default function Perfil({ onCerrar, incrustado }) {
   }
 
   const contenido = (
-    <ScrollView style={e.pantalla} contentContainerStyle={e.contenido}>
-      {incrustado ? null : (
-        <Pressable accessibilityRole="button" onPress={onCerrar} hitSlop={10} style={e.volver}>
-          <Ionicons name="chevron-back" size={18} color={colores.verde} />
-          <Text style={e.volverTexto}>{t('Volver')}</Text>
-        </Pressable>
-      )}
-      <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
-        {t('Mi cuenta')}
-      </Text>
-
+    <>
       <TarjetaFoto />
       <TarjetaNombre />
       <TarjetaOpciones
@@ -92,18 +83,26 @@ export default function Perfil({ onCerrar, incrustado }) {
         <Ionicons name="log-out-outline" size={20} color={colores.blanco} />
         <Text style={estilos.botonTexto}>{t('Cerrar sesión')}</Text>
       </Pressable>
-    </ScrollView>
+    </>
   );
 
-  if (incrustado) return contenido;
+  if (incrustado)
+    return (
+      <ScrollView style={e.pantalla} contentContainerStyle={e.contenido}>
+        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
+          {t('Mi cuenta')}
+        </Text>
+        {contenido}
+      </ScrollView>
+    );
   return (
-    <Modal aria-label={t('Mi cuenta')} visible animationType="none" onRequestClose={onCerrar}>
+    <Pagina titulo={t('Mi cuenta')} onCerrar={onCerrar}>
       {contenido}
-    </Modal>
+    </Pagina>
   );
 }
 
-function crearEstilos(incrustado) {
+function crearEstilos() {
   return StyleSheet.create({
     pantalla: { flex: 1, backgroundColor: colores.fondo },
     contenido: {
@@ -111,11 +110,9 @@ function crearEstilos(incrustado) {
       maxWidth: 900,
       alignSelf: 'center',
       padding: 16,
-      paddingTop: incrustado ? 24 : 48,
+      paddingTop: 24,
       paddingBottom: 40,
     },
-    volver: { ...estilos.fila, marginBottom: 8, alignSelf: 'flex-start' },
-    volverTexto: { color: colores.verde, fontSize: tam(14) },
     salir: { ...estilos.boton, ...estilos.fila, gap: 8, backgroundColor: colores.rojo, marginTop: 10 },
   });
 }

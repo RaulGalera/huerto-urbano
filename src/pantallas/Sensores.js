@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
+import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { useDatos } from '../datos';
 import Chips from '../componentes/Chips';
@@ -235,93 +236,76 @@ export default function Sensores({ iot, onCerrar }) {
   const conDispositivos = datos.parcelas.filter(tieneDispositivos).sort((a, b) => a.nombre.localeCompare(b.nombre));
 
   return (
-    <Modal aria-label={t('Sensores y riego')} visible animationType="none" onRequestClose={onCerrar}>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: colores.fondo }}
-        contentContainerStyle={{ width: '100%', maxWidth: 900, alignSelf: 'center', padding: 16, paddingTop: 48 }}
-      >
-        <Pressable
-          accessibilityRole="button"
-          onPress={onCerrar}
-          hitSlop={10}
-          style={[estilos.fila, { marginBottom: 8, alignSelf: 'flex-start' }]}
-        >
-          <Ionicons name="chevron-back" size={18} color={colores.verde} />
-          <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
-        </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
-          {t('Sensores y riego')}
+    <Pagina titulo={t('Sensores y riego')} onCerrar={onCerrar}>
+      {iot.error ? (
+        <Text accessibilityRole="alert" style={{ color: colores.rojo, marginBottom: 10 }}>
+          {iot.error}
         </Text>
-        {iot.error ? (
-          <Text accessibilityRole="alert" style={{ color: colores.rojo, marginBottom: 10 }}>
-            {iot.error}
+      ) : null}
+      {!iot.disponible ? (
+        <View style={estilos.tarjeta}>
+          <Text style={estilos.tarjetaTexto}>
+            {t('Los sensores se conectan a través del servidor, así que necesitas entrar con una cuenta en la nube.')}
           </Text>
-        ) : null}
-        {!iot.disponible ? (
-          <View style={estilos.tarjeta}>
-            <Text style={estilos.tarjetaTexto}>
-              {t('Los sensores se conectan a través del servidor, así que necesitas entrar con una cuenta en la nube.')}
-            </Text>
-          </View>
-        ) : !info ? (
-          iot.ocupado ? (
-            <ActivityIndicator color={colores.verde} size="large" style={{ marginTop: 30 }} />
-          ) : (
-            <Boton icono="refresh" texto={t('Reintentar')} onPress={iot.recargar} />
-          )
-        ) : !info.modo ? (
-          <Conectar iot={iot} />
+        </View>
+      ) : !info ? (
+        iot.ocupado ? (
+          <ActivityIndicator color={colores.verde} size="large" style={{ marginTop: 30 }} />
         ) : (
-          <>
-            <View style={estilos.tarjeta}>
-              <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
-                {info.modo === 'demo' ? t('Modo demostración') : 'Tuya Cloud'}
-              </Text>
-              <Text style={estilos.tarjetaTexto}>
-                {info.modo === 'demo'
-                  ? t('Los datos de los sensores son simulados.')
-                  : t('Conectado') +
-                    ' · ' +
-                    t((REGIONES_TUYA.find((r) => r.id === info.region) || { texto: info.region }).texto) +
-                    ' · ' +
-                    info.accessId}
-              </Text>
-              <Text style={estilos.tarjetaTexto}>
-                {t('El servidor lee los sensores cada 10 minutos y, si lo activas en la parcela, riega solo.')}
-              </Text>
-              <View style={[estilos.fila, { gap: 10, flexWrap: 'wrap' }]}>
-                <Boton icono="refresh" texto={t('Leer ahora')} desactivado={iot.ocupado} onPress={iot.leer} />
-                <Boton
-                  icono="unlink-outline"
-                  texto={t('Desconectar')}
-                  peligro
-                  desactivado={iot.ocupado}
-                  onPress={iot.desconectar}
-                />
-              </View>
+          <Boton icono="refresh" texto={t('Reintentar')} onPress={iot.recargar} />
+        )
+      ) : !info.modo ? (
+        <Conectar iot={iot} />
+      ) : (
+        <>
+          <View style={estilos.tarjeta}>
+            <Text style={estilos.tarjetaTitulo} accessibilityRole="header">
+              {info.modo === 'demo' ? t('Modo demostración') : 'Tuya Cloud'}
+            </Text>
+            <Text style={estilos.tarjetaTexto}>
+              {info.modo === 'demo'
+                ? t('Los datos de los sensores son simulados.')
+                : t('Conectado') +
+                  ' · ' +
+                  t((REGIONES_TUYA.find((r) => r.id === info.region) || { texto: info.region }).texto) +
+                  ' · ' +
+                  info.accessId}
+            </Text>
+            <Text style={estilos.tarjetaTexto}>
+              {t('El servidor lee los sensores cada 10 minutos y, si lo activas en la parcela, riega solo.')}
+            </Text>
+            <View style={[estilos.fila, { gap: 10, flexWrap: 'wrap' }]}>
+              <Boton icono="refresh" texto={t('Leer ahora')} desactivado={iot.ocupado} onPress={iot.leer} />
+              <Boton
+                icono="unlink-outline"
+                texto={t('Desconectar')}
+                peligro
+                desactivado={iot.ocupado}
+                onPress={iot.desconectar}
+              />
             </View>
-            {conDispositivos.length ? (
-              conDispositivos.map((p) => (
-                <TarjetaParcela
-                  key={p.id}
-                  parcela={p}
-                  lectura={info.lecturas[p.id]}
-                  iot={iot}
-                  onRiego={(r) => guardar('riegos', r)}
-                />
-              ))
-            ) : (
-              <View style={estilos.tarjeta}>
-                <Text style={estilos.tarjetaTexto}>
-                  {t(
-                    'Ninguna parcela tiene dispositivos todavía. Edita una parcela y escribe el ID del sensor o de la válvula (en el modo demostración vale cualquier nombre, por ejemplo «sensor1»).',
-                  )}
-                </Text>
-              </View>
-            )}
-          </>
-        )}
-      </ScrollView>
-    </Modal>
+          </View>
+          {conDispositivos.length ? (
+            conDispositivos.map((p) => (
+              <TarjetaParcela
+                key={p.id}
+                parcela={p}
+                lectura={info.lecturas[p.id]}
+                iot={iot}
+                onRiego={(r) => guardar('riegos', r)}
+              />
+            ))
+          ) : (
+            <View style={estilos.tarjeta}>
+              <Text style={estilos.tarjetaTexto}>
+                {t(
+                  'Ninguna parcela tiene dispositivos todavía. Edita una parcela y escribe el ID del sensor o de la válvula (en el modo demostración vale cualquier nombre, por ejemplo «sensor1»).',
+                )}
+              </Text>
+            </View>
+          )}
+        </>
+      )}
+    </Pagina>
   );
 }

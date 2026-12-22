@@ -8,6 +8,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Entrada y registro nuevos, con el paisaje del huerto y, en el ordenador, la pantalla partida en dos. Se puede ver la contraseña que escribes, cambiar el idioma antes de entrar y saber qué hacer si no la recuerdas.
 - El registro avisa en cada campo de lo que falta, marca las reglas de la contraseña según se cumplen y lleva el cursor al primer fallo.
+- En el ordenador los formularios, la guía, el plano y los ODS se abren en una ventana centrada encima de la pantalla.
+- Los botones Guardar y Cancelar y el de Volver están siempre a la vista. El campo que falta se marca en rojo y, si sales con cambios sin guardar, la app pregunta antes.
+- Al sembrar salen los cultivos del mes con su dibujo para elegirlos sin escribir, y al regar hay botones con los minutos y las regaderas más habituales.
+- Cada ficha de la guía lleva el dibujo de su cultivo.
 
 ### Corregido
 

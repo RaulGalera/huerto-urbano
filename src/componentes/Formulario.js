@@ -1,10 +1,13 @@
-import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { leerFecha, verFecha } from '../util';
 import SelectorFecha from './SelectorFecha';
 import CampoFotos from './CampoFotos';
+import { confirmar } from '../confirmar';
+import Pagina from './Pagina';
+import IconoCultivo from './IconoCultivo';
 import { t } from '../idioma';
 import { marcado } from '../web';
 import { AVISO_CODIGO, pareceCodigo } from '../seguro';
@@ -35,7 +38,8 @@ function Desplegable({ opciones, valor, onCambio, etiqueta }) {
             backgroundColor: colores.superficie,
             borderWidth: 1,
             borderColor: colores.borde,
-            borderRadius: 8,
+            borderRadius: 14,
+            overflow: 'hidden',
             marginTop: 4,
           }}
         >
@@ -49,16 +53,68 @@ function Desplegable({ opciones, valor, onCambio, etiqueta }) {
                 setAbierto(false);
               }}
               style={{
-                paddingVertical: 12,
-                paddingHorizontal: 12,
+                minHeight: 48,
+                justifyContent: 'center',
+                paddingHorizontal: 14,
                 backgroundColor: o.valor === valor ? colores.verdeClaro : 'transparent',
               }}
             >
-              <Text style={{ color: colores.texto }}>{o.texto}</Text>
+              <Text style={{ fontSize: tam(15), color: colores.texto }}>{o.texto}</Text>
             </Pressable>
           ))}
         </View>
       ) : null}
+    </View>
+  );
+}
+
+function Sugerencias({ lista, valor, onElegir }) {
+  if (!lista.opciones.length) return null;
+  return (
+    <View style={{ marginTop: 10 }}>
+      <Text style={[estilos.tarjetaTexto, { marginTop: 0, marginBottom: 6 }]}>{lista.titulo}</Text>
+      <View role="group" aria-label={lista.titulo} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {lista.opciones.map((o) => {
+          const e = estiloChip(o.texto === valor);
+          return (
+            <Pressable
+              key={o.clave}
+              accessibilityRole="button"
+              {...marcado(o.texto === valor)}
+              style={[e.caja, estilos.fila, { gap: 6, minHeight: 44, paddingLeft: 8 }]}
+              onPress={() => onElegir(o.texto)}
+            >
+              <IconoCultivo cultivo={o.clave} tamano={30} fondo={false} />
+              <Text style={e.texto}>{o.texto}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function Rapidos({ opciones, unidad, valor, onElegir }) {
+  return (
+    <View
+      role="group"
+      aria-label={t('Cantidades rápidas')}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}
+    >
+      {opciones.map((n) => {
+        const e = estiloChip(String(valor) === String(n));
+        return (
+          <Pressable
+            key={n}
+            accessibilityRole="button"
+            {...marcado(String(valor) === String(n))}
+            style={[e.caja, { minHeight: 44, minWidth: 52, alignItems: 'center' }]}
+            onPress={() => onElegir(String(n))}
+          >
+            <Text style={e.texto}>{unidad ? n + ' ' + unidad : n}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -98,10 +154,31 @@ function prepararInicial(campos, inicial) {
 export default function Formulario({ titulo, campos, inicial, onGuardar, onCerrar, onBorrar, ayuda, validar }) {
   const [valores, setValores] = useState(() => prepararInicial(campos, inicial));
   const [error, setError] = useState('');
+  const [malo, setMalo] = useState(null);
+  const [inicio] = useState(() => JSON.stringify(valores));
+  const refs = useRef({});
+  const alturas = useRef({});
+  const refScroll = useRef(null);
 
   function cambiar(clave, valor) {
     setValores((v) => ({ ...v, [clave]: valor }));
     setError('');
+    setMalo(null);
+  }
+
+  function fallar(clave, texto) {
+    setError(texto);
+    setMalo(clave);
+    const scroll = refScroll.current;
+    if (scroll && scroll.scrollTo && alturas.current[clave] !== undefined)
+      scroll.scrollTo({ y: Math.max(0, alturas.current[clave] - 8), animated: false });
+    const campo = refs.current[clave];
+    if (campo && campo.focus) campo.focus();
+  }
+
+  function cerrar() {
+    if (JSON.stringify(valores) === inicio) onCerrar();
+    else confirmar(t('Tienes cambios sin guardar. ¿Quieres salir?'), onCerrar, 'Salir sin guardar');
   }
 
   function enviar() {
@@ -114,18 +191,18 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
       const v = valores[c.clave];
       const vacio = v === undefined || v === null || String(v).trim() === '';
       if (c.obligatorio && vacio) {
-        setError(t('Falta rellenar:') + ' ' + c.etiqueta);
+        fallar(c.clave, t('Falta rellenar:') + ' ' + c.etiqueta);
         return;
       }
       if (vacio) continue;
       if (typeof v === 'string' && pareceCodigo(v)) {
-        setError(c.etiqueta + ' ' + t(AVISO_CODIGO));
+        fallar(c.clave, c.etiqueta + ' ' + t(AVISO_CODIGO));
         return;
       }
       if (c.tipo === 'numero') {
         const n = Number(String(v).replace(',', '.'));
         if (isNaN(n) || n < 0) {
-          setError(c.etiqueta + ' ' + t('tiene que ser un número'));
+          fallar(c.clave, c.etiqueta + ' ' + t('tiene que ser un número'));
           return;
         }
         limpio[c.clave] = n;
@@ -133,7 +210,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
       if (c.tipo === 'fecha') {
         const f = leerFecha(v);
         if (!f) {
-          setError(c.etiqueta + ' ' + t('tiene que ser una fecha DD/MM/AAAA'));
+          fallar(c.clave, c.etiqueta + ' ' + t('tiene que ser una fecha DD/MM/AAAA'));
           return;
         }
         limpio[c.clave] = f;
@@ -171,101 +248,113 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
     </View>
   ));
 
-  return (
-    <Modal aria-label={titulo} visible animationType="none" onRequestClose={onCerrar}>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: colores.fondo }}
-        contentContainerStyle={{ width: '100%', maxWidth: 900, alignSelf: 'center', padding: 16, paddingTop: 48 }}
-      >
-        <Pressable
-          accessibilityRole="button"
-          onPress={onCerrar}
-          hitSlop={10}
-          style={[estilos.fila, { marginBottom: 8, alignSelf: 'flex-start' }]}
-        >
-          <Ionicons name="chevron-back" size={18} color={colores.verde} />
-          <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
-        </Pressable>
-        <Text style={[estilos.titulo, { marginBottom: 4 }]} accessibilityRole="header" aria-level={1}>
-          {titulo}
-        </Text>
-        {campos
-          .filter((c) => !c.visible || c.visible(valores))
-          .map((c) => (
-            <View key={c.clave}>
-              <Text style={estilos.etiqueta}>
-                {c.etiqueta}
-                {c.obligatorio ? ' *' : ''}
-              </Text>
-              {c.tipo === 'desplegable' ? (
-                <Desplegable
-                  etiqueta={c.etiqueta}
-                  opciones={c.opciones}
-                  valor={valores[c.clave]}
-                  onCambio={(v) => cambiar(c.clave, v)}
-                />
-              ) : c.tipo === 'fecha' ? (
-                <SelectorFecha
-                  etiqueta={c.etiqueta}
-                  valor={valores[c.clave]}
-                  desde={c.desde ? valores[c.desde] : null}
-                  onCambio={(v) => cambiar(c.clave, v)}
-                />
-              ) : c.tipo === 'fotos' ? (
-                <CampoFotos etiqueta={c.etiqueta} valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
-              ) : c.tipo === 'chips' ? (
-                <Chips
-                  etiqueta={c.etiqueta}
-                  opciones={c.opciones}
-                  valor={valores[c.clave]}
-                  onCambio={(v) => cambiar(c.clave, v)}
-                />
-              ) : (
-                <TextInput
-                  accessibilityLabel={c.etiqueta}
-                  style={[
-                    estilos.input,
-                    c.tipo === 'largo' ? { height: 96, paddingTop: 12, textAlignVertical: 'top' } : null,
-                  ]}
-                  value={valores[c.clave] === undefined || valores[c.clave] === null ? '' : String(valores[c.clave])}
-                  onChangeText={(v) => cambiar(c.clave, v)}
-                  keyboardType={
-                    c.tipo === 'numero' ? 'decimal-pad' : c.tipo === 'fecha' ? 'numbers-and-punctuation' : 'default'
-                  }
-                  placeholder={c.tipo === 'fecha' ? t('DD/MM/AAAA') : c.ejemplo || ''}
-                  placeholderTextColor={colores.gris}
-                  multiline={c.tipo === 'largo'}
-                />
-              )}
-              {c.pista && c.pista(valores) ? (
-                <Text style={[estilos.tarjetaTexto, { marginTop: 6 }]}>{c.pista(valores)}</Text>
-              ) : null}
-              {c.ayudaAqui ? consejos : null}
-            </View>
-          ))}
-        {campos.some((c) => c.ayudaAqui) ? null : consejos}
-        {error ? (
-          <Text accessibilityRole="alert" style={{ color: colores.rojo, marginTop: 14 }}>
-            {error}
-          </Text>
-        ) : null}
-        <Pressable accessibilityRole="button" style={[estilos.boton, { marginTop: 30 }]} onPress={enviar}>
-          <Text style={estilos.botonTexto}>{t('Guardar')}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { marginTop: 12 }]} onPress={onCerrar}>
+  const pie = (
+    <>
+      {error ? (
+        <View accessibilityRole="alert" style={[estilos.fila, { gap: 8, marginBottom: 10 }]}>
+          <Ionicons name="alert-circle" size={20} color={colores.rojo} />
+          <Text style={{ flex: 1, color: colores.rojo, fontSize: tam(15), fontWeight: '600' }}>{error}</Text>
+        </View>
+      ) : null}
+      <View style={[estilos.fila, { gap: 12 }]}>
+        <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { flex: 1 }]} onPress={cerrar}>
           <Text style={estilos.botonSecundarioTexto}>{t('Cancelar')}</Text>
         </Pressable>
-        {onBorrar ? (
-          <Pressable
-            accessibilityRole="button"
-            style={[estilos.fila, { marginTop: 20, justifyContent: 'center', padding: 8, gap: 6 }]}
-            onPress={onBorrar}
-          >
-            <Ionicons name="trash-outline" size={18} color={colores.rojo} />
-            <Text style={{ color: colores.rojo, fontWeight: '600' }}>{t('Borrar')}</Text>
-          </Pressable>
-        ) : null}
-      </ScrollView>
-    </Modal>
+        <Pressable accessibilityRole="button" style={[estilos.boton, { flex: 2 }]} onPress={enviar}>
+          <Text style={estilos.botonTexto}>{t('Guardar')}</Text>
+        </Pressable>
+      </View>
+    </>
+  );
+
+  return (
+    <Pagina titulo={titulo} onCerrar={cerrar} refScroll={refScroll} ancho={720} pie={pie}>
+      {campos
+        .filter((c) => !c.visible || c.visible(valores))
+        .map((c) => (
+          <View key={c.clave} onLayout={(e) => (alturas.current[c.clave] = e.nativeEvent.layout.y)}>
+            <Text style={[estilos.etiqueta, malo === c.clave && { color: colores.rojo }]}>
+              {c.etiqueta}
+              {c.obligatorio ? ' *' : ''}
+            </Text>
+            {c.tipo === 'desplegable' ? (
+              <Desplegable
+                etiqueta={c.etiqueta}
+                opciones={c.opciones}
+                valor={valores[c.clave]}
+                onCambio={(v) => cambiar(c.clave, v)}
+              />
+            ) : c.tipo === 'fecha' ? (
+              <SelectorFecha
+                etiqueta={c.etiqueta}
+                valor={valores[c.clave]}
+                desde={c.desde ? valores[c.desde] : null}
+                onCambio={(v) => cambiar(c.clave, v)}
+              />
+            ) : c.tipo === 'fotos' ? (
+              <CampoFotos etiqueta={c.etiqueta} valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
+            ) : c.tipo === 'chips' ? (
+              <Chips
+                etiqueta={c.etiqueta}
+                opciones={c.opciones}
+                valor={valores[c.clave]}
+                onCambio={(v) => cambiar(c.clave, v)}
+              />
+            ) : (
+              <TextInput
+                ref={(r) => {
+                  refs.current[c.clave] = r;
+                }}
+                accessibilityLabel={c.etiqueta}
+                aria-invalid={malo === c.clave ? true : undefined}
+                style={[
+                  estilos.input,
+                  malo === c.clave ? { borderColor: colores.rojo, borderWidth: 2 } : null,
+                  c.tipo === 'largo' ? { height: 96, paddingTop: 12, textAlignVertical: 'top' } : null,
+                ]}
+                value={valores[c.clave] === undefined || valores[c.clave] === null ? '' : String(valores[c.clave])}
+                onChangeText={(v) => cambiar(c.clave, v)}
+                keyboardType={
+                  c.tipo === 'numero' ? 'decimal-pad' : c.tipo === 'fecha' ? 'numbers-and-punctuation' : 'default'
+                }
+                placeholder={c.tipo === 'fecha' ? t('DD/MM/AAAA') : c.ejemplo || ''}
+                placeholderTextColor={colores.gris}
+                multiline={c.tipo === 'largo'}
+              />
+            )}
+            {c.sugerencias ? (
+              <Sugerencias
+                lista={c.sugerencias(valores[c.clave] || '')}
+                valor={valores[c.clave]}
+                onElegir={(v) => cambiar(c.clave, v)}
+              />
+            ) : null}
+            {c.rapidos ? (
+              <Rapidos
+                etiqueta={c.etiqueta}
+                opciones={c.rapidos}
+                unidad={c.unidad}
+                valor={valores[c.clave]}
+                onElegir={(v) => cambiar(c.clave, v)}
+              />
+            ) : null}
+            {c.pista && c.pista(valores) ? (
+              <Text style={[estilos.tarjetaTexto, { marginTop: 6 }]}>{c.pista(valores)}</Text>
+            ) : null}
+            {c.ayudaAqui ? consejos : null}
+          </View>
+        ))}
+      {campos.some((c) => c.ayudaAqui) ? null : consejos}
+      {onBorrar ? (
+        <Pressable
+          accessibilityRole="button"
+          style={[estilos.fila, { marginTop: 20, justifyContent: 'center', padding: 8, gap: 6 }]}
+          onPress={onBorrar}
+        >
+          <Ionicons name="trash-outline" size={18} color={colores.rojo} />
+          <Text style={{ color: colores.rojo, fontWeight: '600' }}>{t('Borrar')}</Text>
+        </Pressable>
+      ) : null}
+    </Pagina>
   );
 }
