@@ -129,8 +129,10 @@ Modo admin
 | <img src="docs/capturas/consejos.png" width="220" alt="Consejos al sembrar" /> | <img src="docs/capturas/filtros.png" width="220" alt="Filtros" /> | <img src="docs/capturas/oscuro.png" width="220" alt="Modo oscuro" /> |
 | **Agua por parcela y coste** | **Precios reales con su fuente** | **Tamaño del texto** |
 | <img src="docs/capturas/agua.png" width="220" alt="Gráfica de agua por parcela" /> | <img src="docs/capturas/precios.png" width="220" alt="Precios de mercado con fuente y fecha" /> | <img src="docs/capturas/texto.png" width="220" alt="Opción de tamaño del texto" /> |
-| **Más (modo sencillo)** | **Huerto Urbano y los ODS** | |
-| <img src="docs/capturas/mas.png" width="220" alt="Pantalla Más del modo sencillo" /> | <img src="docs/capturas/ods.png" width="220" alt="Pantalla de los ODS" /> | |
+| **Más (modo sencillo)** | **Huerto Urbano y los ODS** | **Siembras** |
+| <img src="docs/capturas/mas.png" width="220" alt="Pantalla Más del modo sencillo" /> | <img src="docs/capturas/ods.png" width="220" alt="Pantalla de los ODS" /> | <img src="docs/capturas/siembras.png" width="220" alt="Siembras con su planta y su barra hasta la cosecha" /> |
+| **Plano del huerto** | | |
+| <img src="docs/capturas/plano.png" width="220" alt="Plano del huerto con los cultivos dibujados sobre la tierra" /> | | |
 
 Versión de PC (pantallas de 1000 px o más): menú lateral, inicio en dos columnas y listas en cuadrícula.
 
