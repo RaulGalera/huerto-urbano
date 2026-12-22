@@ -294,6 +294,7 @@ src/
   ejemplo.js              Huerto de ejemplo para demostraciones
   precios.js              Precios de mercado reales con su fuente y fecha
   cultivos.js             Días hasta cosecha, meses de siembra y familia
+  repetir.js              Copiar las siembras de otra temporada rotando de parcela
   clima.js                Zona fría, templada o cálida, heladas y hasta qué día se puede sembrar
   consejos.js             Rotación de cultivos y plantas amigas y enemigas
   tiempo.js               Previsión de Open-Meteo, lluvia de los últimos días y consejo de riego

@@ -156,3 +156,22 @@ test('el inicio, las siembras, el plano y el resumen con datos cumplen WCAG AA',
   await expect(page.getByRole('button', { name: /Fila 1, columna 1\. tomate/ })).toBeVisible();
   await revisar(page);
 });
+
+test('repetir siembras, la guia y el clima del huerto cumplen WCAG AA', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await page.getByLabel('Mi cuenta').click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+  await page.getByRole('button', { name: 'Frío' }).click();
+  await expect(page.getByText(/Ahora: clima frío/)).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await page.getByRole('button', { name: 'Guía de cultivos' }).click();
+  await expect(page.getByText(/Fechas para clima frío/)).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await pestana(page, 'Siembras');
+  await page.getByRole('button', { name: 'Repetir siembras de otra temporada' }).click();
+  await page.getByRole('checkbox', { name: /^Cebolla/ }).waitFor();
+  await revisar(page);
+});
