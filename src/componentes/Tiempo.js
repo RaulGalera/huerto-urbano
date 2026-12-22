@@ -2,10 +2,11 @@ import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
-import { CIUDAD_POR_DEFECTO, consejoRiego, describirCodigo, lluviaReciente, obtenerTiempo } from '../tiempo';
+import { CIUDAD_POR_DEFECTO, consejoRiego, describirCodigo, lluviaReciente } from '../tiempo';
 import { numero, verFecha } from '../util';
 import { ubicacionActual } from '../ubicacion';
 import { t } from '../idioma';
+import { tiempoGuardado } from '../useTiempo';
 
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
@@ -41,15 +42,18 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
       .catch(() => setAvisoGps(t('No se pudo usar el GPS. Revisa el permiso de ubicación.')));
   }
 
-  const cargar = useCallback(() => {
-    setEstado({ cargando: true });
-    obtenerTiempo(lugar.latitud, lugar.longitud)
-      .then((r) => setEstado({ tiempo: r }))
-      .catch(() => setEstado({ error: true }));
-  }, [lugar.latitud, lugar.longitud]);
+  const cargar = useCallback(
+    (otraVez) => {
+      setEstado({ cargando: true });
+      tiempoGuardado(lugar.latitud, lugar.longitud, { otraVez })
+        .then((r) => setEstado({ tiempo: r }))
+        .catch(() => setEstado({ error: true }));
+    },
+    [lugar.latitud, lugar.longitud],
+  );
 
   useEffect(() => {
-    cargar();
+    cargar(false);
   }, [cargar]);
 
   const avisarLluvias = useEffectEvent((lluvias) => {
@@ -79,7 +83,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
           </Text>
         </View>
         <Pressable
-          onPress={cargar}
+          onPress={() => cargar(true)}
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel={t('Actualizar el tiempo')}

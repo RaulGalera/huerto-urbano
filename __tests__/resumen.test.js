@@ -7,6 +7,7 @@ import * as Sharing from 'expo-sharing';
 import { mockFicheros } from 'expo-file-system';
 import { leer, montar } from './ayuda/montar';
 import { fechaLocal } from '../src/util';
+import { olvidarTiempo } from '../src/useTiempo';
 import Resumen from '../src/pantallas/Resumen';
 
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
@@ -72,6 +73,7 @@ function prevision({ lluvia = [0, 0, 0, 0], maxima = 20 } = {}) {
 }
 
 function responder(cuerpo) {
+  olvidarTiempo();
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => cuerpo }));
 }
 

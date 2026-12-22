@@ -4,13 +4,20 @@ import { CIUDAD_POR_DEFECTO, describirCodigo, obtenerTiempo } from './tiempo';
 const VALIDEZ = 15 * 60 * 1000;
 const guardados = new Map();
 
-export function tiempoGuardado(latitud, longitud, ahora = Date.now()) {
+export function olvidarTiempo() {
+  guardados.clear();
+}
+
+export function tiempoGuardado(latitud, longitud, { ahora = Date.now(), otraVez = false } = {}) {
   const clave = latitud + ',' + longitud;
   const previo = guardados.get(clave);
-  if (previo && ahora - previo.hora < VALIDEZ) return previo.promesa;
+  if (!otraVez && previo && ahora - previo.hora < VALIDEZ) return previo.promesa;
   const promesa = obtenerTiempo(latitud, longitud);
   guardados.set(clave, { hora: ahora, promesa });
-  promesa.catch(() => guardados.delete(clave));
+  promesa.catch(() => {
+    const actual = guardados.get(clave);
+    if (actual && actual.promesa === promesa) guardados.delete(clave);
+  });
   return promesa;
 }
 

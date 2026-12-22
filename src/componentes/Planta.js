@@ -1,7 +1,6 @@
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
-import { MaterialCommunityIcons } from './Icono';
-import { iconoCultivo, imagenCultivo } from '../iconosCultivo';
+import FiguraCultivo from './FiguraCultivo';
 import { formaDe } from '../crecimiento';
 import { hoja } from '../dibujo';
 
@@ -133,8 +132,6 @@ const FRUTOS = {
 export default function Planta({ cultivo, fase = 'lista', tamano = 56, tierra = true, estilo }) {
   const forma = formaDe(cultivo);
   const Dibujo = DIBUJOS[forma];
-  const { icono, color, imagen } = iconoCultivo(cultivo);
-  const fuente = imagen === 'brote' ? null : imagenCultivo(imagen);
   const frutos = fase === 'lista' ? FRUTOS[forma] : fase === 'casi' ? FRUTOS[forma].slice(0, 1) : [];
   const escala = (tamano / 64) * (fase === 'casi' ? 0.75 : 1);
   return (
@@ -169,18 +166,9 @@ export default function Planta({ cultivo, fase = 'lista', tamano = 56, tierra = 
       </Svg>
       {frutos.map(([x, y, lado], i) => {
         const caja = { position: 'absolute', left: (x / 64) * tamano, top: (y / 64) * tamano };
-        const medida = Math.round(lado * escala);
-        return fuente ? (
-          <Image
-            key={i}
-            source={fuente}
-            accessible={false}
-            resizeMode="contain"
-            style={[caja, { width: medida, height: medida }]}
-          />
-        ) : (
+        return (
           <View key={i} style={caja}>
-            <MaterialCommunityIcons name={icono} size={medida} color={color} />
+            <FiguraCultivo cultivo={cultivo} tamano={Math.round(lado * escala)} />
           </View>
         );
       })}

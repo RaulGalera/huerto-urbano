@@ -1,10 +1,9 @@
-import { Image, View } from 'react-native';
-import { MaterialCommunityIcons } from './Icono';
-import { iconoCultivo, imagenCultivo } from '../iconosCultivo';
+import { View } from 'react-native';
+import { iconoCultivo } from '../iconosCultivo';
+import FiguraCultivo from './FiguraCultivo';
 
 export default function IconoCultivo({ cultivo, tamano = 40, fondo = true }) {
-  const { icono, color, imagen } = iconoCultivo(cultivo);
-  const fuente = imagenCultivo(imagen);
+  const { color } = iconoCultivo(cultivo);
   return (
     <View
       accessible={false}
@@ -18,16 +17,7 @@ export default function IconoCultivo({ cultivo, tamano = 40, fondo = true }) {
         justifyContent: 'center',
       }}
     >
-      {fuente ? (
-        <Image
-          source={fuente}
-          accessible={false}
-          style={{ width: Math.round(tamano * 0.72), height: Math.round(tamano * 0.72) }}
-          resizeMode="contain"
-        />
-      ) : (
-        <MaterialCommunityIcons name={icono} size={Math.round(tamano * 0.58)} color={color} />
-      )}
+      <FiguraCultivo cultivo={cultivo} tamano={Math.round(tamano * 0.72)} />
     </View>
   );
 }

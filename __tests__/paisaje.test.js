@@ -3,6 +3,8 @@ import { cieloDe, coloresCielo, estacionDe, momentoDe } from '../src/paisaje';
 import { crecimiento, FASES, formaDe, textoFase } from '../src/crecimiento';
 import { cultivos } from '../src/cultivos';
 import { resumirTiempo, tiempoGuardado } from '../src/useTiempo';
+import { iconoCultivo } from '../src/iconosCultivo';
+import IconoCultivo from '../src/componentes/IconoCultivo';
 import Paisaje from '../src/componentes/Paisaje';
 import Planta from '../src/componentes/Planta';
 import BarraCrecer from '../src/componentes/BarraCrecer';
@@ -95,6 +97,24 @@ describe('crecimiento', () => {
   });
 });
 
+describe('dibujos de los cultivos', () => {
+  test('cada cultivo del catalogo tiene su figura y ninguno usa la de otro', async () => {
+    const vistas = {};
+    Object.keys(cultivos).forEach((c) => {
+      const { imagen, dibujo } = iconoCultivo(c);
+      const figura = dibujo || imagen;
+      expect(figura).toBeTruthy();
+      if (!['hoja', 'vaina'].includes(figura)) expect([c, vistas[figura]]).toEqual([c, undefined]);
+      vistas[figura] = c;
+    });
+    for (const c of ['Rábano', 'Calabaza', 'Calabacín', 'Puerro', 'Coliflor']) {
+      await render(<IconoCultivo cultivo={c} />);
+      expect(screen.getByTestId('figura-' + iconoCultivo(c).dibujo, oculto)).toBeTruthy();
+      await screen.unmount();
+    }
+  });
+});
+
 describe('tiempo de la cabecera', () => {
   const real = global.fetch;
   afterEach(() => (global.fetch = real));
@@ -112,12 +132,12 @@ describe('tiempo de la cabecera', () => {
       },
     };
     global.fetch = jest.fn(() => Promise.resolve({ ok: false }));
-    await expect(tiempoGuardado(1, 2, 0)).rejects.toThrow();
+    await expect(tiempoGuardado(1, 2, { ahora: 0 })).rejects.toThrow();
     global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(json) }));
-    const r = await tiempoGuardado(1, 2, 0);
-    await tiempoGuardado(1, 2, 1000);
+    const r = await tiempoGuardado(1, 2, { ahora: 0 });
+    await tiempoGuardado(1, 2, { ahora: 1000 });
     expect(global.fetch).toHaveBeenCalledTimes(2);
-    await tiempoGuardado(1, 2, 16 * 60 * 1000);
+    await tiempoGuardado(1, 2, { ahora: 1000, otraVez: true });
     expect(global.fetch).toHaveBeenCalledTimes(4);
     expect(resumirTiempo({ nombre: 'Madrid', actual: r.actual })).toMatchObject({ grados: 8, texto: 'Lluvia' });
     expect(resumirTiempo(null)).toBeNull();
