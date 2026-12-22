@@ -7,6 +7,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Añadido
 
 - El calendario de siembra se adapta al clima del huerto. Con la ciudad puesta, la app mira las heladas de los últimos cinco años en ese sitio y adelanta o retrasa los meses de cada cultivo. En Mi cuenta se puede elegir a mano clima frío, templado o cálido.
+- En Siembras, el botón Repetir copia las siembras de otra temporada a la actual. Propone el mismo día del año, cambia de parcela si hace falta para rotar y avisa de lo que ya está sembrado o fuera de época. Se puede deshacer.
 - La guía pasa de 23 a 50 cultivos: col, kale, remolacha, nabo, rúcula, escarola, alcachofa, apio, perejil, albahaca, maíz, boniato, espárrago y otros, cada uno con su calendario, consejo, compañeros, precio y dibujo.
 - Los cultivos se reconocen también por otros nombres (repollo, batata, judías verdes) y en inglés.
 - La guía, el resumen y el formulario de siembra dicen hasta qué día se puede sembrar cada cultivo, y avisan si está fuera de época o si todavía puede helar.

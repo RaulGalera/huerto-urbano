@@ -1,19 +1,24 @@
 import ListaEditable from '../componentes/ListaEditable';
 import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Ionicons } from '../componentes/Icono';
+import Repetir from './Repetir';
+import { temporadaDestino, temporadasOrigen } from '../repetir';
 import { hoy, useDatos } from '../datos';
 import { claveCultivo, cultivosDe, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { estadoSiembra } from '../cultivos';
 import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
 import { crecimiento } from '../crecimiento';
-import { colores, nivel } from '../estilos';
+import { colores, estilos, nivel } from '../estilos';
 import { idioma, t } from '../idioma';
 import { sugerirCultivos } from '../sugerencias';
 
 export default function Siembras({ abrirNuevo }) {
-  const { datos } = useDatos();
+  const { datos, puedeCambiar } = useDatos();
+  const [repetir, setRepetir] = useState(false);
   const actual = temporadaActual(datos.temporadas, hoy());
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
 
@@ -92,42 +97,61 @@ export default function Siembras({ abrirNuevo }) {
     return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + numero(kilos) + ' kg';
   }
 
+  const puedeRepetir =
+    (!puedeCambiar || puedeCambiar('siembras')) && temporadasOrigen(datos, temporadaDestino(datos, hoy())).length > 0;
+
   return (
-    <ListaEditable
-      abrirNuevo={abrirNuevo}
-      renderIcono={(s) => (
-        <View style={{ borderRadius: 16, backgroundColor: colores.verdeClaro, padding: 3 }}>
-          <Planta cultivo={s.cultivo} fase={crecimiento(s, datos.cosechas, hoy()).fase} tamano={54} />
-        </View>
-      )}
-      renderPie={(s) => <BarraCrecer avance={crecimiento(s, datos.cosechas, hoy()).avance} />}
-      tipo="siembras"
-      icono="leaf"
-      titulo={t('Siembras')}
-      textoNuevo={t('Nueva siembra')}
-      tituloEditar={t('Editar siembra')}
-      campos={campos}
-      ayuda={(v) => consejosSiembra(datos, v)}
-      filtros={filtros}
-      resumen={(lista) => lista.length + ' ' + t(lista.length === 1 ? 'siembra' : 'siembras')}
-      nuevo={(f) => ({
-        cultivo: '',
-        parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined,
-        temporadaId: f.temporada !== 'todas' ? f.temporada : actual ? actual.id : undefined,
-        fecha: hoy(),
-        cantidad: '',
-        notas: '',
-      })}
-      items={ordenarPorFecha(datos.siembras)}
-      renderTitulo={(s) => s.cultivo}
-      renderTexto={(s) => [
-        [nombrePor(datos.parcelas, s.parcelaId), verFecha(s.fecha), s.cantidad ? s.cantidad + ' ' + t('plantas') : '']
-          .filter(Boolean)
-          .join(' - '),
-        cosechaEstimada(s) + ' - ' + cosechado(s.id),
-      ]}
-      renderDato={estimacion}
-      avisoBorrar={t('Se borrarán también sus cosechas. ¿Continuar?')}
-    />
+    <>
+      <ListaEditable
+        accion={
+          puedeRepetir ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('Repetir siembras de otra temporada')}
+              onPress={() => setRepetir(true)}
+              style={[estilos.botonSecundario, estilos.fila, { gap: 6, minHeight: 44, paddingHorizontal: 14 }]}
+            >
+              <Ionicons name="repeat-outline" size={18} color={colores.verde} />
+              <Text style={estilos.botonSecundarioTexto}>{t('Repetir')}</Text>
+            </Pressable>
+          ) : null
+        }
+        abrirNuevo={abrirNuevo}
+        renderIcono={(s) => (
+          <View style={{ borderRadius: 16, backgroundColor: colores.verdeClaro, padding: 3 }}>
+            <Planta cultivo={s.cultivo} fase={crecimiento(s, datos.cosechas, hoy()).fase} tamano={54} />
+          </View>
+        )}
+        renderPie={(s) => <BarraCrecer avance={crecimiento(s, datos.cosechas, hoy()).avance} />}
+        tipo="siembras"
+        icono="leaf"
+        titulo={t('Siembras')}
+        textoNuevo={t('Nueva siembra')}
+        tituloEditar={t('Editar siembra')}
+        campos={campos}
+        ayuda={(v) => consejosSiembra(datos, v)}
+        filtros={filtros}
+        resumen={(lista) => lista.length + ' ' + t(lista.length === 1 ? 'siembra' : 'siembras')}
+        nuevo={(f) => ({
+          cultivo: '',
+          parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined,
+          temporadaId: f.temporada !== 'todas' ? f.temporada : actual ? actual.id : undefined,
+          fecha: hoy(),
+          cantidad: '',
+          notas: '',
+        })}
+        items={ordenarPorFecha(datos.siembras)}
+        renderTitulo={(s) => s.cultivo}
+        renderTexto={(s) => [
+          [nombrePor(datos.parcelas, s.parcelaId), verFecha(s.fecha), s.cantidad ? s.cantidad + ' ' + t('plantas') : '']
+            .filter(Boolean)
+            .join(' - '),
+          cosechaEstimada(s) + ' - ' + cosechado(s.id),
+        ]}
+        renderDato={estimacion}
+        avisoBorrar={t('Se borrarán también sus cosechas. ¿Continuar?')}
+      />
+      {repetir ? <Repetir onCerrar={() => setRepetir(false)} /> : null}
+    </>
   );
 }
