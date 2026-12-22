@@ -5,6 +5,7 @@ import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { esModoSencillo, ICONOS } from '../modo';
 import { useEscritorio } from '../ancho';
+import { useDatos } from '../datos';
 import { t } from '../idioma';
 import Guia from './Guia';
 import Plano from './Plano';
@@ -49,7 +50,9 @@ function Opcion({ icono, titulo, texto, onPress }) {
 
 export default function Mas({ onPerfil, onIr }) {
   const { usuario, cambiarModo, nube } = useCuenta();
+  const { datos, huerto } = useDatos();
   const sencillo = esModoSencillo(usuario);
+  const conSemillas = !huerto && (!sencillo || datos.semillas.length > 0);
   const { escritorio } = useEscritorio();
   const [guia, setGuia] = useState(false);
   const [plano, setPlano] = useState(false);
@@ -85,6 +88,14 @@ export default function Mas({ onPerfil, onIr }) {
           texto={t('Apunta los bichos o enfermedades que veas y si el remedio funcionó.')}
           onPress={() => onIr('plagas')}
         />
+        {conSemillas ? (
+          <Opcion
+            icono={ICONOS.semillas + '-outline'}
+            titulo={t('Mis semillas')}
+            texto={t('Los sobres que tienes en casa, cuáles puedes sembrar ya y cuáles caducan.')}
+            onPress={() => onIr('semillas')}
+          />
+        ) : null}
         <Opcion
           icono={ICONOS.plano + '-outline'}
           titulo={t('Plano del huerto')}

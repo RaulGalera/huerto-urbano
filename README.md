@@ -101,6 +101,7 @@ Pantalla de inicio
 
 Cuentas
 
+- Mis semillas: qué sobres hay en casa, cuántas quedan, cuáles se pueden sembrar ya y cuáles caducan pronto. Al sembrarlas se descuentan.
 - Probar sin cuenta: se usa la app sin registrarse, con los datos solo en el dispositivo. Al crear la cuenta se puede llevar todo lo apuntado, también las fotos.
 - Registro e inicio de sesión con usuario y contraseña, o con Google cuando la nube lo tiene activado. Cada usuario ve solo sus datos.
 - Modo sencillo por defecto, pensado para personas mayores: menos pestañas, letra y botones grandes. El modo completo enseña todo.
@@ -279,6 +280,7 @@ App.js                    Sesión, idioma, pestañas y navegación
 src/
   cuenta.js               Elige modo local o nube. Modo local: usuarios, sesión, precios
   cuentaNube.js           Modo nube: cuenta con Cognito, perfil y precios desde la API
+  invitado.js             Probar sin cuenta y pasar lo apuntado a la cuenta nueva
   nube.js                 Login con Cognito, renovar el token y llamar a la API
   google.js               Entrar con Google: OAuth con PKCE contra el dominio de Cognito
   estilos.js              Paletas clara y oscura, letra, tarjetas, botones y campos
@@ -296,6 +298,7 @@ src/
   precios.js              Precios de mercado reales con su fuente y fecha
   cultivos.js             Días hasta cosecha, meses de siembra y familia
   repetir.js              Copiar las siembras de otra temporada rotando de parcela
+  semillas.js             Estado de las semillas guardadas y descuento al sembrar
   clima.js                Zona fría, templada o cálida, heladas y hasta qué día se puede sembrar
   consejos.js             Rotación de cultivos y plantas amigas y enemigas
   tiempo.js               Previsión de Open-Meteo, lluvia de los últimos días y consejo de riego

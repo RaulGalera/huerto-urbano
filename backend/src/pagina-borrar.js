@@ -35,7 +35,7 @@ p { line-height: 1.5; }
 <body>
 <main>
 <h1>Borrar mi cuenta de Huerto Urbano</h1>
-<p>Escribe tu usuario y tu contraseña. Se borrará tu cuenta y todos tus datos (temporadas, parcelas, siembras, riegos, cosechas y plagas). No se puede deshacer.</p>
+<p>Escribe tu usuario y tu contraseña. Se borrará tu cuenta y todos tus datos (temporadas, parcelas, siembras, riegos, cosechas, plagas y semillas). No se puede deshacer.</p>
 <p lang="en">Enter your username and password to delete your account and all your data. This cannot be undone.</p>
 <form id="formulario">
 <label for="usuario">Usuario</label>

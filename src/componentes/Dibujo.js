@@ -98,6 +98,20 @@ const DIBUJOS = {
       <Circle cx={97} cy={62} r={3.5} fill="#2b2b2b" />
     </>
   ),
+  semillas: () => (
+    <>
+      <Path d="M40 40 h42 v66 h-42 Z" fill={MIEL} />
+      <Rect x={40} y={32} width={42} height={11} rx={3} fill={MADERA} />
+      <Path d={hoja(61, 88, -90, 28, 13)} fill={VERDE} />
+      <Path d="M94 48 h42 v58 h-42 Z" fill={VERDE_CLARO} />
+      <Rect x={94} y={40} width={42} height={11} rx={3} fill={MADERA_OSCURA} />
+      <Circle cx={115} cy={78} r={12} fill={ROJO} />
+      <Path d={hoja(115, 68, -60, 10, 4)} fill={VERDE} />
+      <Ellipse cx={64} cy={115} rx={5} ry={3} fill={TIERRA} />
+      <Ellipse cx={86} cy={118} rx={5} ry={3} fill={TIERRA} />
+      <Ellipse cx={110} cy={115} rx={5} ry={3} fill={TIERRA} />
+    </>
+  ),
   busqueda: () => (
     <>
       <Ellipse cx={90} cy={112} rx={56} ry={7} fill={TIERRA} />

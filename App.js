@@ -23,6 +23,7 @@ import Riegos from './src/pantallas/Riegos';
 import Cosechas from './src/pantallas/Cosechas';
 import Temporadas from './src/pantallas/Temporadas';
 import Plagas from './src/pantallas/Plagas';
+import Semillas from './src/pantallas/Semillas';
 import Inicio from './src/pantallas/Inicio';
 import Mas from './src/pantallas/Mas';
 import FotoPerfil from './src/componentes/FotoPerfil';
@@ -38,7 +39,7 @@ import { useEscritorio } from './src/ancho';
 import { conEspacio, enfocar, estiloFoco } from './src/web';
 
 const PANTALLAS = { inicio: Inicio, resumen: Resumen, parcelas: Parcelas, siembras: Siembras, riegos: Riegos };
-Object.assign(PANTALLAS, { cosechas: Cosechas, temporadas: Temporadas, plagas: Plagas, mas: Mas });
+Object.assign(PANTALLAS, { cosechas: Cosechas, temporadas: Temporadas, plagas: Plagas, semillas: Semillas, mas: Mas });
 
 function Saltar() {
   const [foco, setFoco] = useState(false);
@@ -70,15 +71,15 @@ function Contenido({ perfil, setPerfil }) {
   const sencillo = esModoSencillo(usuario);
   const pestanas = sencillo ? PESTANAS_SENCILLO : PESTANAS_COMPLETO;
   const [actual, setActual] = useState(pestanas[0].clave);
-  const [abrir, setAbrir] = useState({ clave: null, vez: 0 });
+  const [abrir, setAbrir] = useState({ clave: null, vez: 0, inicial: null });
   const { escritorio } = useEscritorio();
   const Pantalla = PANTALLAS[actual];
   const e = crearEstilos();
   const marcada = pestanaMarcada(pestanas, actual);
 
-  function ir(clave, nuevo) {
+  function ir(clave, nuevo, inicial = null) {
     setActual(clave);
-    setAbrir((a) => ({ clave: nuevo ? clave : null, vez: a.vez + 1 }));
+    setAbrir((a) => ({ clave: nuevo ? clave : null, vez: a.vez + 1, inicial }));
   }
 
   const pantalla = (
@@ -95,7 +96,12 @@ function Contenido({ perfil, setPerfil }) {
       <NotificacionProvider>
         <FestejoProvider>
           <Transicion key={actual + abrir.vez}>
-            <Pantalla abrirNuevo={abrir.clave === actual} onPerfil={() => setPerfil(true)} onIr={ir} />
+            <Pantalla
+              abrirNuevo={abrir.clave === actual}
+              inicial={abrir.inicial}
+              onPerfil={() => setPerfil(true)}
+              onIr={ir}
+            />
           </Transicion>
         </FestejoProvider>
       </NotificacionProvider>

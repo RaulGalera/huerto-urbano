@@ -105,6 +105,19 @@ test('en un huerto compartido no se puede tocar lo personal del dueño', async (
   assert.equal((await pedir('GET', '/fotos/f1?huerto=a<b', undefined, luis)).estado, 400);
 });
 
+test('las semillas son privadas y no salen en el huerto compartido', async () => {
+  const { pedir } = await preparar();
+  await pedir('POST', '/compartir/unirse', { codigo: 'ABCD2345' }, luis);
+  const q = '?huerto=ana';
+  const semilla = { cultivo: 'Tomate', variedad: 'Raf', cantidad: 30, caducidad: '2028-01-01' };
+  assert.equal((await pedir('PUT', '/semillas/e1', semilla, ana)).estado, 200);
+  assert.deepEqual((await pedir('GET', '/yo/datos' + q, undefined, luis)).datos.semillas, []);
+  assert.equal((await pedir('GET', '/semillas' + q, undefined, luis)).estado, 403);
+  assert.equal((await pedir('PUT', '/semillas/e2' + q, semilla, luis)).estado, 403);
+  assert.equal((await pedir('DELETE', '/semillas/e1' + q, undefined, luis)).estado, 403);
+  assert.equal((await pedir('GET', '/yo/datos', undefined, ana)).datos.semillas.length, 1);
+});
+
 test('sin ser miembro no se entra en el huerto de otro', async () => {
   const { pedir } = await preparar();
   assert.equal((await pedir('GET', '/yo/datos?huerto=ana', undefined, eva)).estado, 403);

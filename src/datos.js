@@ -10,7 +10,7 @@ import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
-const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas'];
+const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas', 'semillas'];
 
 const ESPERA_COPIA = 3000;
 const REINTENTAR = [401, 408, 429];
@@ -108,6 +108,7 @@ export const vacio = {
   riegos: [],
   cosechas: [],
   plagas: [],
+  semillas: [],
   ajustes: {},
 };
 

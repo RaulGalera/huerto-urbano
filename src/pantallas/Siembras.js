@@ -27,9 +27,10 @@ import { colores, estilos, nivel } from '../estilos';
 import { idioma, t } from '../idioma';
 import { sugerirCultivos } from '../sugerencias';
 import { sugerirVariedades } from '../variedades';
+import { gastar } from '../semillas';
 
-export default function Siembras({ abrirNuevo }) {
-  const { datos, puedeCambiar, subirFoto, quitarFoto, huerto } = useDatos();
+export default function Siembras({ abrirNuevo, inicial }) {
+  const { datos, guardar, puedeCambiar, subirFoto, quitarFoto, huerto } = useDatos();
   const [repetir, setRepetir] = useState(false);
   const actual = temporadaActual(datos.temporadas, hoy());
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
@@ -48,7 +49,7 @@ export default function Siembras({ abrirNuevo }) {
       etiqueta: t('Variedad'),
       tipo: 'texto',
       ejemplo: t('Ej: Raf. Si no la sabes, déjalo vacío'),
-      sugerencias: (_, valores) => sugerirVariedades(datos.siembras, valores.cultivo),
+      sugerencias: (_, valores) => sugerirVariedades(datos.siembras, valores.cultivo, datos.semillas),
     },
     {
       clave: 'parcelaId',
@@ -123,6 +124,14 @@ export default function Siembras({ abrirNuevo }) {
     return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + numero(kilos) + ' kg';
   }
 
+  function gastarSemillas(siembra, partida) {
+    const sobre = partida && datos.semillas.find((x) => x.id === partida.semillaId);
+    const gastado = sobre ? gastar(sobre, siembra) : null;
+    if (!gastado) return null;
+    guardar('semillas', gastado);
+    return t('Guardado. Semillas que te quedan:') + ' ' + numero(gastado.cantidad, 0);
+  }
+
   const puedeRepetir =
     (!puedeCambiar || puedeCambiar('siembras')) && temporadasOrigen(datos, temporadaDestino(datos, hoy())).length > 0;
 
@@ -143,6 +152,8 @@ export default function Siembras({ abrirNuevo }) {
           ) : null
         }
         abrirNuevo={abrirNuevo}
+        inicial={inicial}
+        alCrear={gastarSemillas}
         renderIcono={(s) => (
           <View style={{ borderRadius: 16, backgroundColor: colores.verdeClaro, padding: 3 }}>
             <Planta cultivo={s.cultivo} fase={crecimiento(s, datos.cosechas, hoy()).fase} tamano={54} />

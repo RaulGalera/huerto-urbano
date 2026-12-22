@@ -27,7 +27,7 @@ Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET 
 | PATCH | /yo | Cambiar nombre, idioma, tema, tamaño de texto, avisos, bienvenida, foto de perfil o aceptación legal |
 | DELETE | /yo | Borrar mi cuenta y todos mis datos |
 | GET | /yo/datos | Todos mis datos en JSON (para cargar la app) |
-| GET, POST | /temporadas, /parcelas, /siembras, /riegos, /cosechas, /plagas | Listar y crear |
+| GET, POST | /temporadas, /parcelas, /siembras, /riegos, /cosechas, /plagas, /semillas | Listar y crear |
 | PUT, DELETE | /<lista>/<id> | Editar y borrar (al borrar se borra lo que cuelga, igual que en la app) |
 | GET, PUT, DELETE | /fotos/<id> | Leer, subir o borrar una foto (JPEG, PNG o WebP en base64, 350 KB como mucho). Van en la partición `F#<usuario>` de la tabla |
 | PUT | /ajustes | Guardar los ajustes (ciudad, lluvias) |
