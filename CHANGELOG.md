@@ -25,6 +25,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Corregido
 
+- El consejo de helada mira la temperatura mínima de la noche. Antes miraba la máxima del día, así que no avisaba de casi ninguna helada.
 - Importar datos guarda primero los nuevos y después quita los viejos, para no perder nada si se corta a medias.
 - Si el servidor pide ir más despacio, los cambios se vuelven a mandar luego en vez de darse por rechazados, y la sesión ya no se cierra.
 - Una petición que se queda colgada se corta a los 30 segundos en lugar de dejar la app esperando.

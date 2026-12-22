@@ -1,6 +1,6 @@
 import { combinarPrevision, consejoRiego, describirCodigo, juntarLluvias, lluviaReciente } from '../src/tiempo';
 
-const dia = (lluvia, maxima) => ({ lluvia, maxima, minima: 5 });
+const dia = (lluvia, maxima, minima = 5) => ({ lluvia, maxima, minima });
 
 test('aconseja no regar si va a llover bastante', () => {
   expect(consejoRiego([dia(1, 20), dia(2.5, 18), dia(10, 18)]).tipo).toBe('lluvia');
@@ -10,9 +10,19 @@ test('solo mira los dos proximos dias', () => {
   expect(consejoRiego([dia(0, 20), dia(0, 20), dia(30, 20)]).tipo).toBe('normal');
 });
 
-test('avisa de calor y de helada', () => {
+test('avisa de calor', () => {
   expect(consejoRiego([dia(0, 33), dia(0, 25)]).tipo).toBe('calor');
-  expect(consejoRiego([dia(0, 1), dia(0, 2)]).tipo).toBe('helada');
+});
+
+test('avisa de helada mirando la minima de la noche', () => {
+  expect(consejoRiego([dia(0, 14, 4), dia(0, 13, -2)]).tipo).toBe('helada');
+  expect(consejoRiego([dia(0, 12, 2), dia(0, 13, 6)]).tipo).toBe('helada');
+  expect(consejoRiego([dia(0, 12, 3), dia(0, 13, 6)]).tipo).toBe('normal');
+  expect(consejoRiego([dia(0, 12, 6), dia(0, 13, 6), dia(0, 9, -4)]).tipo).toBe('normal');
+});
+
+test('la helada va antes que la lluvia', () => {
+  expect(consejoRiego([dia(4, 8, 0), dia(3, 9, 3)]).tipo).toBe('helada');
 });
 
 test('traduce los codigos del tiempo', () => {

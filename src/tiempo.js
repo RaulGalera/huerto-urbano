@@ -99,6 +99,7 @@ export async function obtenerTiempo(latitud, longitud) {
 
 export const LLUVIA_SUFICIENTE = 3;
 export const LLUVIA_COMO_RIEGO = 5;
+export const MINIMA_HELADA = 2;
 const DIAS_GUARDADOS = 30;
 
 export function juntarLluvias(antes, nuevas, hoy) {
@@ -127,6 +128,10 @@ export function consejoRiego(dias) {
   const proximos = dias.slice(0, 2);
   const lluvia = proximos.reduce((a, d) => a + d.lluvia, 0);
   const maxima = Math.max(...proximos.map((d) => d.maxima));
+  const minima = Math.min(...proximos.map((d) => d.minima));
+  if (minima <= MINIMA_HELADA) {
+    return { tipo: 'helada', texto: 'Puede helar. Protege los cultivos y riega poco.' };
+  }
   if (lluvia >= LLUVIA_SUFICIENTE) {
     return {
       tipo: 'lluvia',
@@ -136,9 +141,6 @@ export function consejoRiego(dias) {
   }
   if (maxima >= 30) {
     return { tipo: 'calor', texto: 'Hace calor. Riega a primera hora o al atardecer.' };
-  }
-  if (maxima <= 2) {
-    return { tipo: 'helada', texto: 'Puede helar. Protege los cultivos y riega poco.' };
   }
   return { tipo: 'normal', texto: 'No se espera lluvia. Sigue con el riego normal.' };
 }
