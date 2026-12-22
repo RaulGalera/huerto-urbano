@@ -1,4 +1,6 @@
-import { cultivos } from './cultivos';
+import { cultivos, infoCultivo, nombreMes } from './cultivos';
+import { epocaSiembra, mesesEnZona, puedeHelar, zonaDe } from './clima';
+import { fechaCorta, leerFecha } from './util';
 import { claveEnCatalogo } from './precios';
 import { fichasGuia } from './guia';
 import { idioma, t } from './idioma';
@@ -151,7 +153,7 @@ export function siguienteRotacion(datos, parcelaId, temporadaId, mes) {
     const grupo = masRepetido(grupos);
     const siguiente = ORDEN_ROTACION[(ORDEN_ROTACION.indexOf(grupo) + 1) % ORDEN_ROTACION.length];
     const delGrupo = Object.keys(cultivos).filter((k) => GRUPOS[cultivos[k].familia] === siguiente);
-    const deMes = delGrupo.filter((k) => cultivos[k].meses.includes(mes));
+    const deMes = delGrupo.filter((k) => mesesEnZona(cultivos[k], zonaDe(datos.ajustes)).includes(mes));
     return { grupo, siguiente, temporada: tem.nombre, cultivos: (deMes.length ? deMes : delGrupo).slice(0, 4) };
   }
   return null;
@@ -180,8 +182,13 @@ export function textoRotacion(sig) {
   );
 }
 
+function aIso(fecha) {
+  const texto = String(fecha || '');
+  return /^\d{4}-\d{2}-\d{2}$/.test(texto) ? texto : leerFecha(texto);
+}
+
 function mesDe(fecha) {
-  const m = Number(String(fecha || '').slice(5, 7));
+  const m = Number((aIso(fecha) || '').slice(5, 7));
   return m >= 1 && m <= 12 ? m : new Date().getMonth() + 1;
 }
 
@@ -202,11 +209,37 @@ function yaEsta(lista) {
   return t(lista.length === 1 ? 'que ya está en esta parcela.' : 'que ya están en esta parcela.');
 }
 
+export function textoMeses(meses) {
+  return meses.length === 12 ? t('todo el año') : meses.map((m) => t(nombreMes(m))).join(', ');
+}
+
+export function consejosEpoca(datos, siembra) {
+  const info = infoCultivo(siembra.cultivo);
+  const fecha = aIso(siembra.fecha);
+  if (!info || !fecha || siembra.id) return [];
+  const zona = zonaDe(datos.ajustes);
+  const epoca = epocaSiembra(info, fecha, zona);
+  if (epoca.todoElAnio) return [];
+  if (!epoca.enEpoca)
+    return [
+      { tono: 'mal', texto: t('Fuera de época: en tu clima se siembra en') + ' ' + textoMeses(epoca.meses) + '.' },
+    ];
+  const lista = [
+    {
+      tono: 'bien',
+      texto: t('Buen momento: en tu clima se puede sembrar hasta el') + ' ' + fechaCorta(epoca.hasta) + '.',
+    },
+  ];
+  if (info.heladiza && puedeHelar(fecha, zona))
+    lista.push({ tono: 'mal', texto: t('En tu zona todavía puede helar: siémbralo en semillero o a cubierto.') });
+  return lista;
+}
+
 export function consejosSiembra(datos, siembra) {
   if (!siembra || !siembra.parcelaId) return [];
   const sig = siguienteRotacion(datos, siembra.parcelaId, siembra.temporadaId, mesDe(siembra.fecha));
   if (!siembra.cultivo) return sig ? [{ tono: 'bien', texto: textoRotacion(sig) }] : [];
-  const lista = [];
+  const lista = consejosEpoca(datos, siembra);
   const rep = repiteFamilia(datos, siembra);
   if (rep) {
     lista.push({

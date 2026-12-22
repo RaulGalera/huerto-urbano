@@ -32,6 +32,7 @@ import { FestejoProvider } from './src/componentes/Festejo';
 import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, textoDe } from './src/modo';
 import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
+import { useClima } from './src/useClima';
 import { useEscritorio } from './src/ancho';
 import { conEspacio, enfocar, estiloFoco } from './src/web';
 
@@ -56,7 +57,8 @@ function Saltar() {
 }
 
 function Contenido({ perfil, setPerfil }) {
-  const { cargado, datos } = useDatos();
+  const { cargado, datos, guardarAjustes } = useDatos();
+  useClima(datos, guardarAjustes, cargado);
   const { usuario, marcarBienvenida } = useCuenta();
   const avisos = usuario ? usuario.avisos : undefined;
 

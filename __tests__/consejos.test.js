@@ -151,7 +151,30 @@ test('consejos de rotacion en el formulario', () => {
   expect(vacio[0].tono).toBe('bien');
   expect(vacio[0].texto).toMatch(/^Rotación: después de legumbres toca hojas y coles/);
   const buena = consejosSiembra(largo, { cultivo: 'Lechuga', parcelaId: 'p1', temporadaId: 'e', fecha: '2027-03-10' });
-  expect(buena).toEqual([{ tono: 'bien', texto: 'Buena rotación: después de legumbres toca hojas y coles.' }]);
+  expect(buena).toEqual([
+    { tono: 'bien', texto: 'Buen momento: en tu clima se puede sembrar hasta el 31 de octubre.' },
+    { tono: 'bien', texto: 'Buena rotación: después de legumbres toca hojas y coles.' },
+  ]);
   expect(consejosSiembra(largo, { cultivo: 'Zanahoria', parcelaId: 'p1', temporadaId: 'e' })).toEqual([]);
   expect(consejosSiembra(largo, { cultivo: '', parcelaId: 'p1', temporadaId: 'a' })).toEqual([]);
+});
+
+test('dice si la fecha es buena para el clima del huerto', () => {
+  const con = (cultivo, fecha, ajustes = {}, id) =>
+    consejosSiembra({ ...largo, ajustes }, { id, cultivo, fecha, parcelaId: 'p9', temporadaId: 'e' });
+  expect(con('Tomate', '10/05/2027')).toEqual([
+    { tono: 'bien', texto: 'Buen momento: en tu clima se puede sembrar hasta el 31 de mayo.' },
+  ]);
+  expect(con('Tomate', '10/02/2027')[1]).toEqual({
+    tono: 'mal',
+    texto: 'En tu zona todavía puede helar: siémbralo en semillero o a cubierto.',
+  });
+  expect(con('Tomate', '10/02/2027', { zona: 'fria' })).toEqual([
+    { tono: 'mal', texto: 'Fuera de época: en tu clima se siembra en marzo, abril, mayo.' },
+  ]);
+  expect(con('Tomate', '10/02/2027', { zona: 'calida' })).toHaveLength(1);
+  expect(con('Rábano', '10/12/2027', { zona: 'calida' })).toEqual([]);
+  expect(con('Kiwi', '10/02/2027')).toEqual([]);
+  expect(con('Tomate', '10/02/2027', {}, 's9')).toEqual([]);
+  expect(con('Tomate', '')).toEqual([]);
 });

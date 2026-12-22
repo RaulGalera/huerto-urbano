@@ -8,9 +8,9 @@ function mayuscula(texto) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-export function sugerirCultivos(texto, mes, idioma) {
+export function sugerirCultivos(texto, mes, idioma, zona) {
   const escrito = texto.trim();
-  const fichas = fichasGuia(escrito ? 'todos' : 'mes', mes, idioma).map((f) => ({
+  const fichas = fichasGuia(escrito ? 'todos' : 'mes', mes, idioma, zona).map((f) => ({
     clave: f.clave,
     texto: mayuscula(f.nombre),
   }));

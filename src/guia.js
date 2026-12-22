@@ -1,5 +1,6 @@
 import { cultivos } from './cultivos';
 import { nombreCultivo } from './precios';
+import { mesesEnZona } from './clima';
 
 export const BASICOS = [
   {
@@ -282,17 +283,18 @@ export const FICHAS = {
 
 const ORDEN = { facil: 0, media: 1, dificil: 2 };
 
-export function fichasGuia(filtro, mes, idioma = 'es') {
+export function fichasGuia(filtro, mes, idioma = 'es', zona) {
   return Object.keys(FICHAS)
     .filter((k) => cultivos[k])
     .filter((k) => filtro !== 'faciles' || FICHAS[k].dificultad === 'facil')
-    .filter((k) => filtro !== 'mes' || cultivos[k].meses.includes(mes))
+    .filter((k) => filtro !== 'mes' || mesesEnZona(cultivos[k], zona).includes(mes))
     .map((k) => ({
       clave: k,
       nombre: idioma === 'en' ? FICHAS[k].nombreEn : nombreCultivo(k),
       consejo: idioma === 'en' ? FICHAS[k].en_consejo : FICHAS[k].es_consejo,
       ...cultivos[k],
       ...FICHAS[k],
+      meses: mesesEnZona(cultivos[k], zona),
     }))
     .sort((a, b) => ORDEN[a.dificultad] - ORDEN[b.dificultad] || a.nombre.localeCompare(b.nombre));
 }

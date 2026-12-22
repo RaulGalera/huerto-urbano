@@ -15,7 +15,7 @@ export function crearEstilos() {
     aviso: { marginTop: 8 },
     avisoSuave: { ...estilos.tarjetaTexto, marginTop: 10 },
     buscador: { ...estilos.fila, gap: 8, marginTop: 10 },
-    campoBuscar: { ...estilos.input, flex: 1 },
+    campoBuscar: { ...estilos.input, flex: 1, minWidth: 0 },
     botonBuscar: { ...estilos.boton, paddingHorizontal: 14, minHeight: 44 },
     resultado: { ...estilos.fila, gap: 8, paddingVertical: 10 },
     resultadoTexto: { color: colores.texto },
