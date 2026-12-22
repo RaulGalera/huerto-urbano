@@ -7,7 +7,7 @@ import IconoCultivo from '../componentes/IconoCultivo';
 import { useNotificacion } from '../componentes/Notificacion';
 import { colores, estilos, tam } from '../estilos';
 import { hoy, nuevoId, useDatos } from '../datos';
-import { nombrePor, verFecha } from '../util';
+import { nombrePor, nombreSiembra, verFecha } from '../util';
 import { marcadasAlAbrir, propuestas, temporadaDestino, temporadasOrigen } from '../repetir';
 import { t } from '../idioma';
 
@@ -96,7 +96,7 @@ export default function Repetir({ onCerrar }) {
               <Casilla
                 marcada={marcada(x)}
                 onCambiar={(v) => setCambios({ ...cambios, [x.clave]: v })}
-                texto={x.siembra.cultivo + ', ' + parcela + ', ' + verFecha(x.siembra.fecha)}
+                texto={nombreSiembra(x.siembra) + ', ' + parcela + ', ' + verFecha(x.siembra.fecha)}
               />
               {cambia ? (
                 <Text style={[estilos.tarjetaTexto, { marginTop: 0 }]}>

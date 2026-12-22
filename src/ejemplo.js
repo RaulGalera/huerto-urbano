@@ -23,11 +23,12 @@ export function crearDatosEjemplo(hoy) {
     {
       id: id(),
       cultivo: 'Tomate',
+      variedad: 'Cherry',
       parcelaId: b1.id,
       temporadaId: actual.id,
       fecha: dia(hoy, -80),
       cantidad: 10,
-      notas: 'Variedad cherry',
+      notas: '',
     },
     {
       id: id(),

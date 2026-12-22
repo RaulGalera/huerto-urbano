@@ -86,8 +86,14 @@ export function numero(n, decimales = 1) {
     .replace('.', ',');
 }
 
+export function nombreSiembra(s) {
+  const variedad = String(s.variedad || '').trim();
+  if (!variedad) return s.cultivo;
+  return claveCultivo(variedad).startsWith(claveCultivo(s.cultivo)) ? variedad : s.cultivo + ' ' + variedad;
+}
+
 export function textoSiembra(s, parcelas) {
-  return s.cultivo + ' - ' + nombrePor(parcelas, s.parcelaId);
+  return nombreSiembra(s) + ' - ' + nombrePor(parcelas, s.parcelaId);
 }
 
 export function enTemporada(fecha, temporada) {

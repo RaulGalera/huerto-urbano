@@ -31,6 +31,7 @@ const ESQUEMAS = {
   },
   siembras: {
     cultivo: ['texto', true],
+    variedad: ['texto'],
     parcelaId: ['id', true],
     temporadaId: ['id', true],
     fecha: ['fecha', true],

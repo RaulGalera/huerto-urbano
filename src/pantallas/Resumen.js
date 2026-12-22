@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '../componentes/Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
-import { fechaCorta, nombrePor, numero, ordenarPorFecha, temporadaActual } from '../util';
+import { fechaCorta, nombrePor, nombreSiembra, numero, ordenarPorFecha, temporadaActual } from '../util';
 import { sinRegar } from '../avisos';
 import { useCuenta } from '../cuenta';
 import { calcularBeneficio, euros } from '../calculos';
@@ -127,7 +127,7 @@ export default function Resumen({ onPerfil, onIr }) {
             <View key={s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
               <IconoCultivo cultivo={s.cultivo} tamano={30} />
               <Text style={est.textoFila}>
-                {s.cultivo} ({nombrePor(datos.parcelas, s.parcelaId)}) {t('lista para cosechar')}
+                {nombreSiembra(s)} ({nombrePor(datos.parcelas, s.parcelaId)}) {t('lista para cosechar')}
               </Text>
             </View>
           ))
@@ -138,7 +138,7 @@ export default function Resumen({ onPerfil, onIr }) {
           <View key={x.s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>
             <IconoCultivo cultivo={x.s.cultivo} tamano={30} />
             <Text style={est.textoFila}>
-              {x.s.cultivo} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'día' : 'días')}
+              {nombreSiembra(x.s)} {t('en')} {x.e.faltan} {t(x.e.faltan === 1 ? 'día' : 'días')}
             </Text>
           </View>
         ))}

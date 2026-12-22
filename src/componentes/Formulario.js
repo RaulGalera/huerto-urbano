@@ -81,10 +81,10 @@ function Sugerencias({ lista, valor, onElegir }) {
               key={o.clave}
               accessibilityRole="button"
               {...marcado(o.texto === valor)}
-              style={[e.caja, estilos.fila, { gap: 6, minHeight: 44, paddingLeft: 8 }]}
+              style={[e.caja, estilos.fila, { gap: 6, minHeight: 44 }, lista.sinIcono ? null : { paddingLeft: 8 }]}
               onPress={() => onElegir(o.texto)}
             >
-              <IconoCultivo cultivo={o.clave} tamano={30} fondo={false} />
+              {lista.sinIcono ? null : <IconoCultivo cultivo={o.clave} tamano={30} fondo={false} />}
               <Text style={e.texto}>{o.texto}</Text>
             </Pressable>
           );
@@ -324,7 +324,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
             )}
             {c.sugerencias ? (
               <Sugerencias
-                lista={c.sugerencias(valores[c.clave] || '')}
+                lista={c.sugerencias(valores[c.clave] || '', valores)}
                 valor={valores[c.clave]}
                 onElegir={(v) => cambiar(c.clave, v)}
               />

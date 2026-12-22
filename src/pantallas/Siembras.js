@@ -7,7 +7,16 @@ import { Ionicons } from '../componentes/Icono';
 import Repetir from './Repetir';
 import { temporadaDestino, temporadasOrigen } from '../repetir';
 import { hoy, useDatos } from '../datos';
-import { claveCultivo, cultivosDe, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
+import {
+  claveCultivo,
+  cultivosDe,
+  nombrePor,
+  nombreSiembra,
+  numero,
+  ordenarPorFecha,
+  temporadaActual,
+  verFecha,
+} from '../util';
 import { estadoSiembra } from '../cultivos';
 import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
@@ -15,6 +24,7 @@ import { crecimiento } from '../crecimiento';
 import { colores, estilos, nivel } from '../estilos';
 import { idioma, t } from '../idioma';
 import { sugerirCultivos } from '../sugerencias';
+import { sugerirVariedades } from '../variedades';
 
 export default function Siembras({ abrirNuevo }) {
   const { datos, puedeCambiar } = useDatos();
@@ -30,6 +40,13 @@ export default function Siembras({ abrirNuevo }) {
       obligatorio: true,
       ejemplo: t('Ej: Tomate'),
       sugerencias: (texto) => sugerirCultivos(texto, Number(hoy().slice(5, 7)), idioma(), zonaDe(datos.ajustes)),
+    },
+    {
+      clave: 'variedad',
+      etiqueta: t('Variedad'),
+      tipo: 'texto',
+      ejemplo: t('Ej: Raf. Si no la sabes, déjalo vacío'),
+      sugerencias: (_, valores) => sugerirVariedades(datos.siembras, valores.cultivo),
     },
     {
       clave: 'parcelaId',
@@ -134,6 +151,7 @@ export default function Siembras({ abrirNuevo }) {
         resumen={(lista) => lista.length + ' ' + t(lista.length === 1 ? 'siembra' : 'siembras')}
         nuevo={(f) => ({
           cultivo: '',
+          variedad: '',
           parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined,
           temporadaId: f.temporada !== 'todas' ? f.temporada : actual ? actual.id : undefined,
           fecha: hoy(),
@@ -141,7 +159,7 @@ export default function Siembras({ abrirNuevo }) {
           notas: '',
         })}
         items={ordenarPorFecha(datos.siembras)}
-        renderTitulo={(s) => s.cultivo}
+        renderTitulo={nombreSiembra}
         renderTexto={(s) => [
           [nombrePor(datos.parcelas, s.parcelaId), verFecha(s.fecha), s.cantidad ? s.cantidad + ' ' + t('plantas') : '']
             .filter(Boolean)

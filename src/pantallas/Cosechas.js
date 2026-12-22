@@ -6,6 +6,7 @@ import {
   claveCultivo,
   cultivosDe,
   nombrePor,
+  nombreSiembra,
   numero,
   ordenarPorFecha,
   temporadaActual,
@@ -113,7 +114,9 @@ export default function Cosechas({ abrirNuevo }) {
           : null;
       }}
       items={ordenarPorFecha(datos.cosechas)}
-      renderTitulo={(c) => (siembra(c) ? siembra(c).cultivo : t('Siembra borrada')) + ' - ' + numero(c.kilos) + ' kg'}
+      renderTitulo={(c) =>
+        (siembra(c) ? nombreSiembra(siembra(c)) : t('Siembra borrada')) + ' - ' + numero(c.kilos) + ' kg'
+      }
       renderTexto={(c) => [
         (siembra(c) ? nombrePor(datos.parcelas, siembra(c).parcelaId) + ' - ' : '') + verFecha(c.fecha),
       ]}

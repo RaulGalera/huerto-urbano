@@ -76,7 +76,7 @@ Gestión del huerto
 - Parcelas con superficie, ubicación, gastos (por temporada, al mes, al año o pago único), caudal de la manguera, litros de la regadera, goteros y estado del riego.
 - Goteo automático: si la parcela tiene programador, el riego de cada día se apunta solo con los minutos de goteo.
 - Sensores IoT opcionales con Tuya Cloud: humedad y temperatura de cada parcela, aviso de tierra seca, abrir la válvula desde la app y riego automático cuando la humedad baja del mínimo. Tiene modo demostración para probarlo sin hardware.
-- Siembras con cultivo, parcela, temporada, fecha y cantidad. Fecha de cosecha estimada según el cultivo.
+- Siembras con cultivo, variedad, parcela, temporada, fecha y cantidad. Fecha de cosecha estimada según el cultivo.
 - Al sembrar avisa de la rotación de cultivos (si en esa parcela hubo la misma familia la temporada anterior) y de las plantas amigas y enemigas que ya hay en la parcela.
 - Riegos con método (manguera, regadera o goteo). No hace falta saber los litros: se ponen los minutos de manguera o goteo o el número de regaderas y la app los calcula con los datos de la parcela. Si llueve 5 mm o más cuenta como riego en las parcelas al aire libre.
 - Cosechas con kilos por siembra, para consumo propio o para venta (con su precio de venta).
@@ -361,7 +361,7 @@ Parcela     id, nombre, metros, ubicacion, aireLibre (si | no), caudal, regadera
             goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, impuestos,
             fotos (ids, hasta 6), notas
 Foto        id, datos (JPEG en base64), fecha. En la nube van aparte de los datos del huerto para que cargar la app siga siendo rápido
-Siembra     id, cultivo, parcelaId, temporadaId, fecha, cantidad, notas
+Siembra     id, cultivo, variedad, parcelaId, temporadaId, fecha, cantidad, notas
 Riego       id, parcelaId, fecha, metodo, minutos, regaderas, litros, auto (si | no)
 Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, notas
 Ajustes     ciudad (nombre, latitud, longitud), clima (zona y heladas), zona (elegida a mano), lluvias (mm por día, últimos 30 días)
