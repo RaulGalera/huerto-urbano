@@ -16,8 +16,15 @@ Huerto Urbano sigue las pautas WCAG 2.2 nivel AA, que son las que pide la norma 
 - Todos los botones tienen rol y nombre. Los iconos son decorativos y el lector no los lee.
 - Las pestañas dicen cuál está elegida, las opciones tipo chip dicen si están pulsadas, las casillas si están marcadas, y los desplegables si están abiertos.
 - Cada campo tiene su etiqueta, también la fecha y los desplegables.
+- En la entrada, el registro y los formularios, el campo que falla queda marcado (también para el lector) y el cursor va a él.
 - Los errores se leen solos al aparecer y los mensajes de "guardado" se anuncian sin cortar lo que se está leyendo.
 - Contraste de 4,5:1 o más en el tema claro y en el oscuro, y tamaño de letra ajustable. La paleta del rediseño (verde bosque, crema, terracota, miel y agua) se eligió comprobando cada pareja de colores, también los números de los ODS sobre su color.
+
+## Equivocarse sin miedo
+
+- Los riegos, las cosechas y las plagas borrados se recuperan con Deshacer durante 9 segundos. Lo demás pide confirmación antes de borrar.
+- Un formulario con cambios pregunta antes de cerrarse.
+- La contraseña se puede ver mientras se escribe.
 
 ## Personas a las que les molesta el movimiento
 

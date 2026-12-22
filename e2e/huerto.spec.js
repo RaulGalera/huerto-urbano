@@ -165,3 +165,16 @@ test('un formulario con cambios pregunta antes de cerrarse', async ({ page }) =>
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('se riega desde la tarjeta de la parcela', async ({ page }) => {
+  await registrar(page, 'Ana', 'ana', 'clave12345');
+  await page.getByRole('button', { name: 'Crear mi parcela' }).click();
+  await page.getByLabel('Nombre').fill('Bancal dos');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  const regar = page.getByRole('button', { name: 'Ya he regado Bancal dos' });
+  await regar.click();
+  await expect(page.getByText('Regada hoy')).toBeVisible();
+  await expect(regar).toHaveCount(0);
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(regar).toBeVisible();
+});

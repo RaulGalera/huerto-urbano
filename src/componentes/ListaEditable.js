@@ -42,6 +42,7 @@ export default function ListaEditable({
   grupo,
   buscarEn,
   celebra,
+  renderAccion,
 }) {
   const { guardar, borrar, puedeCambiar } = useDatos();
   const editable = !puedeCambiar || puedeCambiar(tipo);
@@ -88,7 +89,18 @@ export default function ListaEditable({
     </Pressable>
   );
 
-  function tarjeta(item) {
+  function conAccion(item) {
+    const boton = renderAccion && editable ? renderAccion(item) : null;
+    if (!boton) return tarjeta(item);
+    return (
+      <View style={[estilos.tarjeta, { flex: 1, paddingHorizontal: 0, paddingVertical: 0 }]}>
+        {tarjeta(item, true)}
+        <View style={{ paddingHorizontal: 16, paddingBottom: 14 }}>{boton}</View>
+      </View>
+    );
+  }
+
+  function tarjeta(item, dentro) {
     const dato = renderDato ? renderDato(item) : null;
     const contenido = (
       <>
@@ -137,6 +149,7 @@ export default function ListaEditable({
         style={({ hovered, pressed }) => [
           estilos.tarjeta,
           { flex: 1 },
+          dentro ? { marginBottom: 0, borderColor: 'transparent', boxShadow: undefined } : null,
           (hovered || pressed) && editable ? { borderColor: colores.verde } : null,
         ]}
         disabled={!editable}
@@ -249,7 +262,7 @@ export default function ListaEditable({
             <View style={{ flexDirection: 'row', gap: 12 }}>
               {fila.items.map((x) => (
                 <View key={x.id} style={{ flex: 1 }}>
-                  {tarjeta(x)}
+                  {conAccion(x)}
                 </View>
               ))}
               {Array.from({ length: columnas - fila.items.length }, (_, i) => (

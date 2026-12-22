@@ -41,7 +41,7 @@ test('una parcela guarda sus fotos y siguen al recargar', async ({ page }) => {
 
   await page.reload();
   await pestana(page, 'Parcelas');
-  await page.getByRole('button', { name: /Bancal con fotos/ }).click();
+  await page.getByRole('button', { name: /^Bancal con fotos/ }).click();
   await expect(page.getByRole('img', { name: 'Foto 1 de 1' })).toBeVisible();
   const fotos = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('huerto_foto_')).length);
   expect(fotos).toBe(1);
