@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useDatos } from '../datos';
@@ -7,19 +7,9 @@ import Formulario from './Formulario';
 import Dibujo from './Dibujo';
 import { filtrar } from '../util';
 import PanelFiltros, { aplicarFiltros, BotonFiltros, Pastillas, valoresFiltros } from './Filtros';
+import { confirmar } from '../confirmar';
 import { t } from '../idioma';
 import { useEscritorio } from '../ancho';
-
-function confirmar(mensaje, accion) {
-  if (Platform.OS === 'web') {
-    if (window.confirm(mensaje)) accion();
-    return;
-  }
-  Alert.alert(t('Confirmar'), mensaje, [
-    { text: t('Cancelar'), style: 'cancel' },
-    { text: t('Borrar'), style: 'destructive', onPress: accion },
-  ]);
-}
 
 export default function ListaEditable({
   tipo,

@@ -8,7 +8,8 @@ import { estadoSiembra } from '../cultivos';
 import { consejosSiembra } from '../consejos';
 import { crecimiento } from '../crecimiento';
 import { colores, nivel } from '../estilos';
-import { t } from '../idioma';
+import { idioma, t } from '../idioma';
+import { sugerirCultivos } from '../sugerencias';
 
 export default function Siembras({ abrirNuevo }) {
   const { datos } = useDatos();
@@ -16,7 +17,14 @@ export default function Siembras({ abrirNuevo }) {
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
 
   const campos = [
-    { clave: 'cultivo', etiqueta: t('Cultivo'), tipo: 'texto', obligatorio: true, ejemplo: t('Ej: Tomate') },
+    {
+      clave: 'cultivo',
+      etiqueta: t('Cultivo'),
+      tipo: 'texto',
+      obligatorio: true,
+      ejemplo: t('Ej: Tomate'),
+      sugerencias: (texto) => sugerirCultivos(texto, Number(hoy().slice(5, 7)), idioma()),
+    },
     {
       clave: 'parcelaId',
       etiqueta: t('Parcela'),

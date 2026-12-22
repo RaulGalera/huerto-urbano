@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
+import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { codigoValido, crearCompartir, useHuerto, verCodigo } from '../compartir';
@@ -122,142 +123,122 @@ export default function Compartir({ onCerrar }) {
   const invitacion = estado && estado.invitacion;
 
   return (
-    <Modal aria-label={t('Huerto compartido')} visible animationType="none" onRequestClose={onCerrar}>
-      <ScrollView style={e.pantalla} contentContainerStyle={e.contenido}>
-        <Pressable
-          onPress={onCerrar}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel={t('Volver')}
-          style={[estilos.fila, { marginBottom: 8, alignSelf: 'flex-start', minHeight: 44 }]}
-        >
-          <Ionicons name="chevron-back" size={18} color={colores.verde} />
-          <Text style={e.volverTexto}>{t('Volver')}</Text>
-        </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
-          {t('Huerto compartido')}
-        </Text>
-        <Text style={e.explicacion}>
-          {t(
-            'Para huertos comunitarios o familiares: invita a otras personas con un código y podréis apuntar entre todos los riegos, siembras, cosechas y plagas.',
-          )}
-        </Text>
-        {!api ? (
-          <Text style={estilos.vacio}>
-            {t('Para compartir el huerto tienes que entrar con una cuenta en la nube.')}
-          </Text>
-        ) : (
-          <>
-            {aviso ? (
-              <Text accessibilityRole="alert" style={e.aviso}>
-                {aviso}
-              </Text>
-            ) : null}
-
-            <Text style={estilos.seccion} accessibilityRole="header">
-              {t('Invitar a mi huerto')}
-            </Text>
-            <Text style={e.explicacion}>
-              {t(
-                'Quien tenga el código verá tus parcelas y temporadas y podrá apuntar riegos, siembras, cosechas y plagas. No verá tu perfil, tus ajustes ni tus sensores. El código dura 7 días.',
-              )}
-            </Text>
-            {invitacion ? (
-              <View style={[estilos.tarjeta, { alignItems: 'center' }]}>
-                <Text
-                  style={e.codigo}
-                  selectable
-                  accessibilityLabel={t('Código') + ' ' + invitacion.codigo.split('').join(' ')}
-                >
-                  {verCodigo(invitacion.codigo)}
-                </Text>
-                <Text style={estilos.tarjetaTexto}>
-                  {t('Caduca el')} {verFecha(invitacion.caduca.slice(0, 10))}
-                </Text>
-                <View style={e.botones}>
-                  <Boton secundario icono="refresh" texto={t('Código nuevo')} onPress={() => intentar(api.invitar)} />
-                  <Boton
-                    secundario
-                    icono="close"
-                    texto={t('Quitar código')}
-                    onPress={() => intentar(api.quitarInvitacion)}
-                  />
-                </View>
-              </View>
-            ) : (
-              <Boton icono="key-outline" texto={t('Crear código')} onPress={() => intentar(api.invitar)} />
-            )}
-
-            <Text style={estilos.seccion} accessibilityRole="header">
-              {t('Personas en mi huerto')}
-            </Text>
-            {estado && estado.miembros.length ? (
-              estado.miembros.map((m) => (
-                <Persona
-                  key={m.id}
-                  nombre={m.nombre}
-                  texto={t('Desde el') + ' ' + verFecha(m.desde.slice(0, 10))}
-                  boton={t('Sacar')}
-                  onBoton={() => sacar(m)}
-                />
-              ))
-            ) : (
-              <Text style={estilos.tarjetaTexto}>{t('Todavía no hay nadie más.')}</Text>
-            )}
-
-            <Text style={estilos.seccion} accessibilityRole="header">
-              {t('Huertos en los que estoy')}
-            </Text>
-            {huerto ? (
-              <Boton secundario icono="home-outline" texto={t('Volver a mi huerto')} onPress={() => abrir(null)} />
-            ) : null}
-            {estado && estado.huertos.length ? (
-              estado.huertos.map((h) => (
-                <Persona
-                  key={h.id}
-                  nombre={t('Huerto de') + ' ' + h.nombre}
-                  texto={huerto && huerto.id === h.id ? t('Lo estás viendo ahora') : null}
-                  otroBoton={huerto && huerto.id === h.id ? null : t('Abrir')}
-                  onOtro={() => abrir(h)}
-                  boton={t('Salir')}
-                  onBoton={() => salir(h)}
-                />
-              ))
-            ) : (
-              <Text style={estilos.tarjetaTexto}>{t('No estás en el huerto de nadie.')}</Text>
-            )}
-
-            <Text style={estilos.seccion} accessibilityRole="header">
-              {t('Unirme a un huerto')}
-            </Text>
-            <Text style={estilos.etiqueta} nativeID="etiquetaCodigo">
-              {t('Código que te han pasado')}
-            </Text>
-            <TextInput
-              style={[estilos.input, e.campoCodigo]}
-              value={codigo}
-              onChangeText={setCodigo}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              maxLength={12}
-              placeholder="ABCD-2345"
-              accessibilityLabel={t('Código que te han pasado')}
-              aria-labelledby="etiquetaCodigo"
-              onSubmitEditing={unirse}
-            />
-            <Boton icono="enter-outline" texto={t('Unirme')} onPress={unirse} />
-          </>
+    <Pagina titulo={t('Huerto compartido')} onCerrar={onCerrar}>
+      <Text style={e.explicacion}>
+        {t(
+          'Para huertos comunitarios o familiares: invita a otras personas con un código y podréis apuntar entre todos los riegos, siembras, cosechas y plagas.',
         )}
-      </ScrollView>
-    </Modal>
+      </Text>
+      {!api ? (
+        <Text style={estilos.vacio}>{t('Para compartir el huerto tienes que entrar con una cuenta en la nube.')}</Text>
+      ) : (
+        <>
+          {aviso ? (
+            <Text accessibilityRole="alert" style={e.aviso}>
+              {aviso}
+            </Text>
+          ) : null}
+
+          <Text style={estilos.seccion} accessibilityRole="header">
+            {t('Invitar a mi huerto')}
+          </Text>
+          <Text style={e.explicacion}>
+            {t(
+              'Quien tenga el código verá tus parcelas y temporadas y podrá apuntar riegos, siembras, cosechas y plagas. No verá tu perfil, tus ajustes ni tus sensores. El código dura 7 días.',
+            )}
+          </Text>
+          {invitacion ? (
+            <View style={[estilos.tarjeta, { alignItems: 'center' }]}>
+              <Text
+                style={e.codigo}
+                selectable
+                accessibilityLabel={t('Código') + ' ' + invitacion.codigo.split('').join(' ')}
+              >
+                {verCodigo(invitacion.codigo)}
+              </Text>
+              <Text style={estilos.tarjetaTexto}>
+                {t('Caduca el')} {verFecha(invitacion.caduca.slice(0, 10))}
+              </Text>
+              <View style={e.botones}>
+                <Boton secundario icono="refresh" texto={t('Código nuevo')} onPress={() => intentar(api.invitar)} />
+                <Boton
+                  secundario
+                  icono="close"
+                  texto={t('Quitar código')}
+                  onPress={() => intentar(api.quitarInvitacion)}
+                />
+              </View>
+            </View>
+          ) : (
+            <Boton icono="key-outline" texto={t('Crear código')} onPress={() => intentar(api.invitar)} />
+          )}
+
+          <Text style={estilos.seccion} accessibilityRole="header">
+            {t('Personas en mi huerto')}
+          </Text>
+          {estado && estado.miembros.length ? (
+            estado.miembros.map((m) => (
+              <Persona
+                key={m.id}
+                nombre={m.nombre}
+                texto={t('Desde el') + ' ' + verFecha(m.desde.slice(0, 10))}
+                boton={t('Sacar')}
+                onBoton={() => sacar(m)}
+              />
+            ))
+          ) : (
+            <Text style={estilos.tarjetaTexto}>{t('Todavía no hay nadie más.')}</Text>
+          )}
+
+          <Text style={estilos.seccion} accessibilityRole="header">
+            {t('Huertos en los que estoy')}
+          </Text>
+          {huerto ? (
+            <Boton secundario icono="home-outline" texto={t('Volver a mi huerto')} onPress={() => abrir(null)} />
+          ) : null}
+          {estado && estado.huertos.length ? (
+            estado.huertos.map((h) => (
+              <Persona
+                key={h.id}
+                nombre={t('Huerto de') + ' ' + h.nombre}
+                texto={huerto && huerto.id === h.id ? t('Lo estás viendo ahora') : null}
+                otroBoton={huerto && huerto.id === h.id ? null : t('Abrir')}
+                onOtro={() => abrir(h)}
+                boton={t('Salir')}
+                onBoton={() => salir(h)}
+              />
+            ))
+          ) : (
+            <Text style={estilos.tarjetaTexto}>{t('No estás en el huerto de nadie.')}</Text>
+          )}
+
+          <Text style={estilos.seccion} accessibilityRole="header">
+            {t('Unirme a un huerto')}
+          </Text>
+          <Text style={estilos.etiqueta} nativeID="etiquetaCodigo">
+            {t('Código que te han pasado')}
+          </Text>
+          <TextInput
+            style={[estilos.input, e.campoCodigo]}
+            value={codigo}
+            onChangeText={setCodigo}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={12}
+            placeholder="ABCD-2345"
+            accessibilityLabel={t('Código que te han pasado')}
+            aria-labelledby="etiquetaCodigo"
+            onSubmitEditing={unirse}
+          />
+          <Boton icono="enter-outline" texto={t('Unirme')} onPress={unirse} />
+        </>
+      )}
+    </Pagina>
   );
 }
 
 function crearEstilos() {
   return StyleSheet.create({
-    pantalla: { flex: 1, backgroundColor: colores.fondo },
-    contenido: { width: '100%', maxWidth: 900, alignSelf: 'center', padding: 16, paddingTop: 48, paddingBottom: 40 },
-    volverTexto: { color: colores.verde, fontSize: tam(14) },
     explicacion: { fontSize: tam(15), color: colores.gris, marginBottom: 12 },
     aviso: { color: colores.rojo, fontSize: tam(15), fontWeight: '600', marginBottom: 8 },
     codigo: { fontSize: tam(32), fontWeight: '700', letterSpacing: 4, color: colores.texto },

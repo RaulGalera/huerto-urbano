@@ -1,17 +1,8 @@
 import { useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { marcado } from '../web';
+import Pagina from '../componentes/Pagina';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { cultivos } from '../cultivos';
@@ -210,222 +201,197 @@ export default function Plano({ onCerrar, parcelaId }) {
   const pos = posicion(plano, actual);
 
   return (
-    <Modal aria-label={t('Plano del huerto')} visible animationType="none" onRequestClose={onCerrar}>
-      <ScrollView
-        style={est.pantalla}
-        contentContainerStyle={{
-          width: '100%',
-          maxWidth: 900,
-          alignSelf: 'center',
-          padding: 16,
-          paddingTop: 48,
-          paddingBottom: 40,
-        }}
-      >
-        <Pressable
-          onPress={onCerrar}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel={t('Volver')}
-          style={[estilos.fila, { marginBottom: 8, alignSelf: 'flex-start', minHeight: 44 }]}
-        >
-          <Ionicons name="chevron-back" size={18} color={colores.verde} />
-          <Text style={est.volverTexto}>{t('Volver')}</Text>
-        </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
-          {t('Plano del huerto')}
-        </Text>
-        {!parcela ? (
-          <Text style={estilos.vacio}>{t('Primero crea una parcela para dibujar su plano.')}</Text>
-        ) : (
-          <>
-            <Text style={est.explicacion}>
-              {t(
-                'Elige una casilla y luego el cultivo que va ahí. Te avisamos si pones juntas plantas que se llevan mal.',
-              )}
+    <Pagina titulo={t('Plano del huerto')} onCerrar={onCerrar}>
+      {!parcela ? (
+        <Text style={estilos.vacio}>{t('Primero crea una parcela para dibujar su plano.')}</Text>
+      ) : (
+        <>
+          <Text style={est.explicacion}>
+            {t(
+              'Elige una casilla y luego el cultivo que va ahí. Te avisamos si pones juntas plantas que se llevan mal.',
+            )}
+          </Text>
+          {!editable ? (
+            <Text style={est.explicacion}>{t('Solo quien comparte el huerto puede cambiar esto.')}</Text>
+          ) : null}
+          {parcelas.length > 1 ? (
+            <View style={est.chipsSeparados}>
+              {parcelas.map((p) => {
+                const e = estiloChip(p.id === parcela.id);
+                return (
+                  <Pressable
+                    key={p.id}
+                    accessibilityRole="button"
+                    {...marcado(p.id === parcela.id)}
+                    accessibilityState={{ selected: p.id === parcela.id }}
+                    onPress={() => elegirParcela(p.id)}
+                    style={[e.caja, { minHeight: 44 }]}
+                  >
+                    <Text style={e.texto}>{p.nombre}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+          {rotacion ? (
+            <View style={est.rotacion}>
+              <Ionicons name="sync" size={16} color={colores.verde} />
+              <Text style={est.rotacionTexto}>{textoRotacion(rotacion)}</Text>
+            </View>
+          ) : null}
+          <View style={est.filaLeyenda}>
+            <Contador
+              texto={t('Filas')}
+              valor={plano.filas}
+              menos={t('Quitar una fila')}
+              mas={t('Añadir una fila')}
+              onCambiar={(n) => guardarPlano(cambiarTamano(plano, n, plano.columnas))}
+            />
+            <Contador
+              texto={t('Columnas')}
+              valor={plano.columnas}
+              menos={t('Quitar una columna')}
+              mas={t('Añadir una columna')}
+              onCambiar={(n) => guardarPlano(cambiarTamano(plano, plano.filas, n))}
+            />
+          </View>
+          {Platform.OS === 'web' ? (
+            <Text style={est.pista}>
+              {t('Con el teclado: flechas para moverte, Intro para elegir y Supr para vaciar.')}
             </Text>
-            {!editable ? (
-              <Text style={est.explicacion}>{t('Solo quien comparte el huerto puede cambiar esto.')}</Text>
-            ) : null}
-            {parcelas.length > 1 ? (
-              <View style={est.chipsSeparados}>
-                {parcelas.map((p) => {
-                  const e = estiloChip(p.id === parcela.id);
+          ) : null}
+          <View accessibilityLabel={t('Plano de') + ' ' + parcela.nombre} style={est.cuadricula}>
+            {Array.from({ length: plano.filas }, (_, f) => (
+              <View key={f} style={est.fila}>
+                {Array.from({ length: plano.columnas }, (_, c) => {
+                  const i = f * plano.columnas + c;
+                  const cultivo = plano.celdas[i];
+                  const mal = enConflicto.has(i);
+                  const elegida = i === actual;
                   return (
                     <Pressable
-                      key={p.id}
+                      key={c}
+                      ref={(r) => (refs.current[i] = r)}
                       accessibilityRole="button"
-                      {...marcado(p.id === parcela.id)}
-                      accessibilityState={{ selected: p.id === parcela.id }}
-                      onPress={() => elegirParcela(p.id)}
-                      style={[e.caja, { minHeight: 44 }]}
+                      accessibilityLabel={describir(i)}
+                      accessibilityState={{ selected: elegida }}
+                      {...marcado(elegida)}
+                      tabIndex={elegida ? 0 : -1}
+                      onPress={() => setCelda(i)}
+                      onKeyDown={(e) => tecla(e, i)}
+                      style={{
+                        width: lado,
+                        height: lado,
+                        margin: 2,
+                        borderRadius: 8,
+                        borderWidth: elegida ? 3 : mal ? 2 : 1,
+                        borderStyle: mal && !elegida ? 'dashed' : 'solid',
+                        borderColor: elegida ? BANCAL.elegida : mal ? BANCAL.bordeMal : BANCAL.borde,
+                        backgroundColor: mal ? BANCAL.mal : BANCAL.casilla,
+                        overflow: 'hidden',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: 2,
+                      }}
                     >
-                      <Text style={e.texto}>{p.nombre}</Text>
+                      {mal || lado < 30 ? null : <Tierra lado={lado} semilla={i} />}
+                      {cultivo ? (
+                        <>
+                          {lado >= 44 ? (
+                            <Planta cultivo={cultivo} tamano={Math.round(lado * (conNombre ? 0.68 : 0.84))} />
+                          ) : (
+                            <IconoCultivo cultivo={cultivo} tamano={Math.max(16, lado * 0.8)} fondo={false} />
+                          )}
+                          {conNombre ? (
+                            <Text numberOfLines={1} style={est.textoCelda}>
+                              {nombre(cultivo)}
+                            </Text>
+                          ) : null}
+                        </>
+                      ) : (
+                        <Ionicons name="add" size={Math.min(24, lado * 0.4)} color={BANCAL.texto} />
+                      )}
+                      {mal ? (
+                        <View style={est.marcaCelda}>
+                          <Ionicons name="warning" size={14} color={BANCAL.bordeMal} />
+                        </View>
+                      ) : null}
                     </Pressable>
                   );
                 })}
               </View>
-            ) : null}
-            {rotacion ? (
-              <View style={est.rotacion}>
-                <Ionicons name="sync" size={16} color={colores.verde} />
-                <Text style={est.rotacionTexto}>{textoRotacion(rotacion)}</Text>
+            ))}
+          </View>
+
+          <View accessibilityLiveRegion="polite" aria-live="polite">
+            {parejasMalas.map((p) => (
+              <View
+                key={p.cultivos.join()}
+                style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.rojoClaro }]}
+              >
+                <Ionicons name="warning" size={22} color={colores.rojo} />
+                <Text style={est.textoAviso}>
+                  {mayuscula(lista(p.cultivos.map(nombre))) +
+                    ' ' +
+                    t('están juntos y se llevan mal. Sepáralos al menos una casilla.')}
+                </Text>
+              </View>
+            ))}
+            {parejasBuenas.length ? (
+              <View style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verdeClaro }]}>
+                <Ionicons name="heart" size={22} color={colores.verde} />
+                <Text style={est.textoAviso}>
+                  {t('Buenas parejas en tu plano:') +
+                    ' ' +
+                    parejasBuenas.map((p) => lista(p.cultivos.map(nombre))).join('; ') +
+                    '.'}
+                </Text>
               </View>
             ) : null}
-            <View style={est.filaLeyenda}>
-              <Contador
-                texto={t('Filas')}
-                valor={plano.filas}
-                menos={t('Quitar una fila')}
-                mas={t('Añadir una fila')}
-                onCambiar={(n) => guardarPlano(cambiarTamano(plano, n, plano.columnas))}
-              />
-              <Contador
-                texto={t('Columnas')}
-                valor={plano.columnas}
-                menos={t('Quitar una columna')}
-                mas={t('Añadir una columna')}
-                onCambiar={(n) => guardarPlano(cambiarTamano(plano, plano.filas, n))}
-              />
-            </View>
-            {Platform.OS === 'web' ? (
-              <Text style={est.pista}>
-                {t('Con el teclado: flechas para moverte, Intro para elegir y Supr para vaciar.')}
-              </Text>
+            {ocupadas > 1 && !parejasMalas.length ? (
+              <Text style={est.textoBien}>{t('Todo bien: no hay plantas juntas que se lleven mal.')}</Text>
             ) : null}
-            <View accessibilityLabel={t('Plano de') + ' ' + parcela.nombre} style={est.cuadricula}>
-              {Array.from({ length: plano.filas }, (_, f) => (
-                <View key={f} style={est.fila}>
-                  {Array.from({ length: plano.columnas }, (_, c) => {
-                    const i = f * plano.columnas + c;
-                    const cultivo = plano.celdas[i];
-                    const mal = enConflicto.has(i);
-                    const elegida = i === actual;
-                    return (
-                      <Pressable
-                        key={c}
-                        ref={(r) => (refs.current[i] = r)}
-                        accessibilityRole="button"
-                        accessibilityLabel={describir(i)}
-                        accessibilityState={{ selected: elegida }}
-                        {...marcado(elegida)}
-                        tabIndex={elegida ? 0 : -1}
-                        onPress={() => setCelda(i)}
-                        onKeyDown={(e) => tecla(e, i)}
-                        style={{
-                          width: lado,
-                          height: lado,
-                          margin: 2,
-                          borderRadius: 8,
-                          borderWidth: elegida ? 3 : mal ? 2 : 1,
-                          borderStyle: mal && !elegida ? 'dashed' : 'solid',
-                          borderColor: elegida ? BANCAL.elegida : mal ? BANCAL.bordeMal : BANCAL.borde,
-                          backgroundColor: mal ? BANCAL.mal : BANCAL.casilla,
-                          overflow: 'hidden',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: 2,
-                        }}
-                      >
-                        {mal || lado < 30 ? null : <Tierra lado={lado} semilla={i} />}
-                        {cultivo ? (
-                          <>
-                            {lado >= 44 ? (
-                              <Planta cultivo={cultivo} tamano={Math.round(lado * (conNombre ? 0.68 : 0.84))} />
-                            ) : (
-                              <IconoCultivo cultivo={cultivo} tamano={Math.max(16, lado * 0.8)} fondo={false} />
-                            )}
-                            {conNombre ? (
-                              <Text numberOfLines={1} style={est.textoCelda}>
-                                {nombre(cultivo)}
-                              </Text>
-                            ) : null}
-                          </>
-                        ) : (
-                          <Ionicons name="add" size={Math.min(24, lado * 0.4)} color={BANCAL.texto} />
-                        )}
-                        {mal ? (
-                          <View style={est.marcaCelda}>
-                            <Ionicons name="warning" size={14} color={BANCAL.bordeMal} />
-                          </View>
-                        ) : null}
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              ))}
-            </View>
+          </View>
 
-            <View accessibilityLiveRegion="polite" aria-live="polite">
-              {parejasMalas.map((p) => (
-                <View
-                  key={p.cultivos.join()}
-                  style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.rojoClaro }]}
-                >
-                  <Ionicons name="warning" size={22} color={colores.rojo} />
-                  <Text style={est.textoAviso}>
-                    {mayuscula(lista(p.cultivos.map(nombre))) +
-                      ' ' +
-                      t('están juntos y se llevan mal. Sepáralos al menos una casilla.')}
-                  </Text>
-                </View>
-              ))}
-              {parejasBuenas.length ? (
-                <View style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verdeClaro }]}>
-                  <Ionicons name="heart" size={22} color={colores.verde} />
-                  <Text style={est.textoAviso}>
-                    {t('Buenas parejas en tu plano:') +
-                      ' ' +
-                      parejasBuenas.map((p) => lista(p.cultivos.map(nombre))).join('; ') +
-                      '.'}
-                  </Text>
-                </View>
-              ) : null}
-              {ocupadas > 1 && !parejasMalas.length ? (
-                <Text style={est.textoBien}>{t('Todo bien: no hay plantas juntas que se lleven mal.')}</Text>
-              ) : null}
-            </View>
-
-            <View style={estilos.tarjeta}>
-              <Text style={[estilos.tarjetaTitulo, { fontSize: tam(16) }]} accessibilityRole="header">
-                {t('Fila') + ' ' + pos.fila + ', ' + t('columna') + ' ' + pos.columna}
-                {plano.celdas[actual] ? ': ' + nombre(plano.celdas[actual]) : ''}
-              </Text>
-              {plano.celdas[actual] ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => poner('')}
-                  style={[estilos.fila, { gap: 6, marginTop: 8, minHeight: 44, alignSelf: 'flex-start' }]}
-                >
-                  <Ionicons name="trash-outline" size={18} color={colores.rojo} />
-                  <Text style={est.textoMal}>{t('Vaciar casilla')}</Text>
-                </Pressable>
-              ) : null}
-              <Opciones
-                titulo={t('Buenas para esta casilla')}
-                claves={sug.buenas}
-                nombre={nombre}
-                marca="bien"
-                onElegir={poner}
-              />
-              <Opciones
-                titulo={sug.buenas.length || sug.malas.length ? t('Otros cultivos') : t('Elige un cultivo')}
-                claves={resto}
-                nombre={nombre}
-                onElegir={poner}
-              />
-              <Opciones
-                titulo={t('Mejor no ponerlos aquí')}
-                claves={sug.malas}
-                nombre={nombre}
-                marca="mal"
-                onElegir={poner}
-              />
-            </View>
-          </>
-        )}
-      </ScrollView>
-    </Modal>
+          <View style={estilos.tarjeta}>
+            <Text style={[estilos.tarjetaTitulo, { fontSize: tam(16) }]} accessibilityRole="header">
+              {t('Fila') + ' ' + pos.fila + ', ' + t('columna') + ' ' + pos.columna}
+              {plano.celdas[actual] ? ': ' + nombre(plano.celdas[actual]) : ''}
+            </Text>
+            {plano.celdas[actual] ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => poner('')}
+                style={[estilos.fila, { gap: 6, marginTop: 8, minHeight: 44, alignSelf: 'flex-start' }]}
+              >
+                <Ionicons name="trash-outline" size={18} color={colores.rojo} />
+                <Text style={est.textoMal}>{t('Vaciar casilla')}</Text>
+              </Pressable>
+            ) : null}
+            <Opciones
+              titulo={t('Buenas para esta casilla')}
+              claves={sug.buenas}
+              nombre={nombre}
+              marca="bien"
+              onElegir={poner}
+            />
+            <Opciones
+              titulo={sug.buenas.length || sug.malas.length ? t('Otros cultivos') : t('Elige un cultivo')}
+              claves={resto}
+              nombre={nombre}
+              onElegir={poner}
+            />
+            <Opciones
+              titulo={t('Mejor no ponerlos aquí')}
+              claves={sug.malas}
+              nombre={nombre}
+              marca="mal"
+              onElegir={poner}
+            />
+          </View>
+        </>
+      )}
+    </Pagina>
   );
 }
 
@@ -434,8 +400,6 @@ function crearEstilos() {
     nombreFila: { fontSize: tam(15), color: colores.texto, minWidth: tam(120) },
     subtitulo: { fontSize: tam(14), fontWeight: '700', color: colores.texto, marginTop: 10, marginBottom: 6 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    pantalla: { flex: 1, backgroundColor: colores.fondo },
-    volverTexto: { color: colores.verde, fontSize: tam(14) },
     rotacion: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginBottom: 12 },
     rotacionTexto: { flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) },
     explicacion: { fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 12 },

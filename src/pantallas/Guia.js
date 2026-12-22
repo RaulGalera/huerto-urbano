@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
+import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { basicos, fichasGuia } from '../guia';
 import { nombreMes } from '../cultivos';
 import { idioma, t } from '../idioma';
+import IconoCultivo from '../componentes/IconoCultivo';
 import Chips from '../componentes/Chips';
 
 const DIFICULTAD = {
@@ -29,6 +31,7 @@ function Ficha({ f }) {
   return (
     <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { justifyContent: 'space-between', gap: 8 }]}>
+        <IconoCultivo cultivo={f.clave} tamano={48} />
         <Text
           style={[estilos.tarjetaTitulo, { flex: 1, fontSize: tam(17), textTransform: 'capitalize' }]}
           accessibilityRole="header"
@@ -82,71 +85,46 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
   const lengua = idioma();
   const fichas = fichasGuia(filtro, mes, lengua);
   return (
-    <Modal aria-label={t('Guía de cultivos')} visible animationType="none" onRequestClose={onCerrar}>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: colores.fondo }}
-        contentContainerStyle={{
-          width: '100%',
-          maxWidth: 900,
-          alignSelf: 'center',
-          padding: 16,
-          paddingTop: 48,
-          paddingBottom: 40,
-        }}
-      >
-        <Pressable
-          onPress={onCerrar}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel={t('Volver')}
-          style={[estilos.fila, { marginBottom: 8, alignSelf: 'flex-start' }]}
-        >
-          <Ionicons name="chevron-back" size={18} color={colores.verde} />
-          <Text style={{ color: colores.verde, fontSize: tam(14) }}>{t('Volver')}</Text>
-        </Pressable>
-        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
-          {t('Guía de cultivos')}
-        </Text>
-        <Text style={{ fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 16 }}>
-          {t('Si es tu primer huerto, empieza por aquí: lo básico y una ficha sencilla de cada cultivo.')}
-        </Text>
+    <Pagina titulo={t('Guía de cultivos')} onCerrar={onCerrar}>
+      <Text style={{ fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 16 }}>
+        {t('Si es tu primer huerto, empieza por aquí: lo básico y una ficha sencilla de cada cultivo.')}
+      </Text>
 
-        <Text style={[estilos.tarjetaTitulo, { fontSize: tam(18), marginBottom: 10 }]} accessibilityRole="header">
-          {t('Lo básico')}
-        </Text>
-        {basicos(lengua).map((b) => (
-          <View key={b.titulo} style={[estilos.tarjeta, estilos.fila, { gap: 12, alignItems: 'flex-start' }]}>
-            <Ionicons name={b.icono} size={22} color={colores.verde} />
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.tarjetaTitulo}>{b.titulo}</Text>
-              <Text style={{ fontSize: tam(14), color: colores.texto, lineHeight: tam(20), marginTop: 4 }}>
-                {b.texto}
-              </Text>
-            </View>
+      <Text style={[estilos.tarjetaTitulo, { fontSize: tam(18), marginBottom: 10 }]} accessibilityRole="header">
+        {t('Lo básico')}
+      </Text>
+      {basicos(lengua).map((b) => (
+        <View key={b.titulo} style={[estilos.tarjeta, estilos.fila, { gap: 12, alignItems: 'flex-start' }]}>
+          <Ionicons name={b.icono} size={22} color={colores.verde} />
+          <View style={{ flex: 1 }}>
+            <Text style={estilos.tarjetaTitulo}>{b.titulo}</Text>
+            <Text style={{ fontSize: tam(14), color: colores.texto, lineHeight: tam(20), marginTop: 4 }}>
+              {b.texto}
+            </Text>
           </View>
-        ))}
+        </View>
+      ))}
 
-        <Text
-          style={[estilos.tarjetaTitulo, { fontSize: tam(18), marginTop: 10, marginBottom: 10 }]}
-          accessibilityRole="header"
-        >
-          {t('Cultivos')}
-        </Text>
-        <Chips
-          opciones={[
-            { id: 'todos', texto: t('Todos') },
-            { id: 'faciles', texto: t('Fáciles') },
-            { id: 'mes', texto: t('Para sembrar ahora') },
-          ]}
-          valor={filtro}
-          onCambiar={setFiltro}
-        />
-        {fichas.length ? (
-          fichas.map((f) => <Ficha key={f.clave} f={f} />)
-        ) : (
-          <Text style={estilos.vacio}>{t('Este mes no toca sembrar ninguno de la guía.')}</Text>
-        )}
-      </ScrollView>
-    </Modal>
+      <Text
+        style={[estilos.tarjetaTitulo, { fontSize: tam(18), marginTop: 10, marginBottom: 10 }]}
+        accessibilityRole="header"
+      >
+        {t('Cultivos')}
+      </Text>
+      <Chips
+        opciones={[
+          { id: 'todos', texto: t('Todos') },
+          { id: 'faciles', texto: t('Fáciles') },
+          { id: 'mes', texto: t('Para sembrar ahora') },
+        ]}
+        valor={filtro}
+        onCambiar={setFiltro}
+      />
+      {fichas.length ? (
+        fichas.map((f) => <Ficha key={f.clave} f={f} />)
+      ) : (
+        <Text style={estilos.vacio}>{t('Este mes no toca sembrar ninguno de la guía.')}</Text>
+      )}
+    </Pagina>
   );
 }

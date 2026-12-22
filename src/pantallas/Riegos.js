@@ -107,6 +107,8 @@ export default function Riegos({ abrirNuevo }) {
       etiqueta: t('Minutos que estuvo abierta'),
       tipo: 'numero',
       ejemplo: t('Ej: 20'),
+      rapidos: [5, 10, 15, 20, 30],
+      unidad: 'min',
       visible: (v) => v.metodo === 'Manguera',
     },
     {
@@ -114,6 +116,8 @@ export default function Riegos({ abrirNuevo }) {
       etiqueta: t('Minutos de goteo'),
       tipo: 'numero',
       ejemplo: t('Ej: 30'),
+      rapidos: [15, 30, 45, 60],
+      unidad: 'min',
       visible: (v) => v.metodo === 'Goteo',
     },
     {
@@ -121,6 +125,7 @@ export default function Riegos({ abrirNuevo }) {
       etiqueta: t('Número de regaderas'),
       tipo: 'numero',
       ejemplo: t('Ej: 3'),
+      rapidos: [1, 2, 3, 4, 5],
       visible: (v) => v.metodo === 'Regadera',
     },
     { clave: 'litros', etiqueta: t('Litros (solo si los sabes)'), tipo: 'numero', pista: pistaLitros },
