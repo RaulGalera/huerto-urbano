@@ -21,6 +21,8 @@ import { fichasGuia } from '../guia';
 import { nombreCultivo } from '../precios';
 import { idioma, t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
+import Planta from '../componentes/Planta';
+import Tierra, { BANCAL } from '../componentes/Tierra';
 import {
   cambiarTamano,
   conflictos,
@@ -34,6 +36,8 @@ import {
   relacionesDe,
   sugerencias,
 } from '../plano';
+
+const MARCO = 8;
 
 function crearNombres() {
   const lengua = idioma();
@@ -200,7 +204,7 @@ export default function Plano({ onCerrar, parcelaId }) {
   const resto = Object.keys(cultivos)
     .filter((k) => !sug.buenas.includes(k) && !sug.malas.includes(k))
     .sort((a, b) => nombre(a).localeCompare(nombre(b)));
-  const ancho = Math.min(width - 32, 680);
+  const ancho = Math.min(width - 32, 680) - 2 * MARCO;
   const lado = Math.min(120, Math.floor(ancho / plano.columnas) - 4);
   const conNombre = lado >= 64;
   const pos = posicion(plano, actual);
@@ -314,17 +318,23 @@ export default function Plano({ onCerrar, parcelaId }) {
                           margin: 2,
                           borderRadius: 8,
                           borderWidth: elegida ? 3 : mal ? 2 : 1,
-                          borderStyle: cultivo || elegida ? 'solid' : 'dashed',
-                          borderColor: elegida ? colores.verde : mal ? colores.rojo : colores.bordeCampo,
-                          backgroundColor: mal ? colores.rojoClaro : cultivo ? colores.superficie : colores.fondo,
+                          borderStyle: mal && !elegida ? 'dashed' : 'solid',
+                          borderColor: elegida ? BANCAL.elegida : mal ? BANCAL.bordeMal : BANCAL.borde,
+                          backgroundColor: mal ? BANCAL.mal : BANCAL.casilla,
+                          overflow: 'hidden',
                           alignItems: 'center',
                           justifyContent: 'center',
                           padding: 2,
                         }}
                       >
+                        {mal || lado < 30 ? null : <Tierra lado={lado} semilla={i} />}
                         {cultivo ? (
                           <>
-                            <IconoCultivo cultivo={cultivo} tamano={Math.min(40, Math.max(18, lado * 0.55))} />
+                            {lado >= 44 ? (
+                              <Planta cultivo={cultivo} tamano={Math.round(lado * (conNombre ? 0.68 : 0.84))} />
+                            ) : (
+                              <IconoCultivo cultivo={cultivo} tamano={Math.max(16, lado * 0.8)} fondo={false} />
+                            )}
                             {conNombre ? (
                               <Text numberOfLines={1} style={est.textoCelda}>
                                 {nombre(cultivo)}
@@ -332,11 +342,11 @@ export default function Plano({ onCerrar, parcelaId }) {
                             ) : null}
                           </>
                         ) : (
-                          <Ionicons name="add" size={Math.min(24, lado * 0.4)} color={colores.gris} />
+                          <Ionicons name="add" size={Math.min(24, lado * 0.4)} color={BANCAL.texto} />
                         )}
                         {mal ? (
                           <View style={est.marcaCelda}>
-                            <Ionicons name="warning" size={14} color={colores.rojo} />
+                            <Ionicons name="warning" size={14} color={BANCAL.bordeMal} />
                           </View>
                         ) : null}
                       </Pressable>
@@ -432,9 +442,23 @@ function crearEstilos() {
     chipsSeparados: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
     filaLeyenda: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 6 },
     pista: { fontSize: tam(12), color: colores.gris, marginBottom: 8 },
-    cuadricula: { alignSelf: 'center', marginBottom: 14 },
+    cuadricula: {
+      alignSelf: 'center',
+      marginBottom: 14,
+      backgroundColor: BANCAL.tierra,
+      borderWidth: MARCO - 2,
+      borderColor: BANCAL.madera,
+      borderRadius: 16,
+      padding: 2,
+    },
     fila: { flexDirection: 'row' },
-    textoCelda: { fontSize: tam(11), color: colores.texto, marginTop: 2, textTransform: 'capitalize' },
+    textoCelda: {
+      fontSize: tam(11),
+      fontWeight: '700',
+      color: BANCAL.texto,
+      marginTop: 1,
+      textTransform: 'capitalize',
+    },
     marcaCelda: { position: 'absolute', top: 2, right: 2 },
     textoAviso: { flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) },
     textoBien: { fontSize: tam(14), color: colores.verde, marginBottom: 10 },

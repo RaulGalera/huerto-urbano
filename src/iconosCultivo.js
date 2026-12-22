@@ -27,7 +27,7 @@ export const IMAGEN_FUEGO = require('../assets/cultivos/fuego.png');
 const PROPIOS = {
   tomate: { imagen: 'tomate', icono: 'fruit-cherries', color: '#e0503f' },
   fresa: { imagen: 'fresa', icono: 'fruit-cherries', color: '#e34d6f' },
-  pimiento: { imagen: 'pimiento', icono: 'chili-mild', color: '#d84a2b' },
+  pimiento: { imagen: 'pimiento', icono: 'chili-mild', color: '#4f9d45' },
   berenjena: { imagen: 'berenjena', icono: 'fruit-pear', color: '#8a4fb5' },
   zanahoria: { imagen: 'zanahoria', icono: 'carrot', color: '#ef8a1f' },
   rabano: { imagen: 'zanahoria', icono: 'carrot', color: '#d6457a' },

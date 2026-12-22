@@ -13,6 +13,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Animaciones suaves: gotas al regar, hojas y un cartel al apuntar una cosecha y un pequeño movimiento al cambiar de pantalla. Si el dispositivo pide reducir el movimiento, no salen.
 - Las pantallas sin datos tienen un dibujo y el botón para empezar justo debajo. Si una búsqueda no encuentra nada, hay un botón para ver todo otra vez.
 - Bienvenida con dibujos la primera vez que se abre la app.
+- El plano del huerto parece un bancal de verdad: marco de madera, tierra con surcos y los cultivos dibujados encima.
+- Las gráficas llevan el dibujo y el color de cada cultivo, y las cifras del resumen tienen su icono.
 
 ### Corregido
 
