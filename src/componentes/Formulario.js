@@ -292,7 +292,12 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
                 onCambio={(v) => cambiar(c.clave, v)}
               />
             ) : c.tipo === 'fotos' ? (
-              <CampoFotos etiqueta={c.etiqueta} valor={valores[c.clave]} onCambio={(v) => cambiar(c.clave, v)} />
+              <CampoFotos
+                soloVer={c.soloVer}
+                etiqueta={c.etiqueta}
+                valor={valores[c.clave]}
+                onCambio={(v) => cambiar(c.clave, v)}
+              />
             ) : c.tipo === 'chips' ? (
               <Chips
                 etiqueta={c.etiqueta}

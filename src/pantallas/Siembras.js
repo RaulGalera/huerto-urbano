@@ -1,6 +1,8 @@
 import ListaEditable from '../componentes/ListaEditable';
 import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
+import MiniFotos from '../componentes/MiniFotos';
+import { prepararFotos } from '../fotos';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
@@ -27,7 +29,7 @@ import { sugerirCultivos } from '../sugerencias';
 import { sugerirVariedades } from '../variedades';
 
 export default function Siembras({ abrirNuevo }) {
-  const { datos, puedeCambiar } = useDatos();
+  const { datos, puedeCambiar, subirFoto, quitarFoto, huerto } = useDatos();
   const [repetir, setRepetir] = useState(false);
   const actual = temporadaActual(datos.temporadas, hoy());
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
@@ -65,6 +67,13 @@ export default function Siembras({ abrirNuevo }) {
     },
     { clave: 'fecha', etiqueta: t('Fecha de siembra'), tipo: 'fecha', obligatorio: true },
     { clave: 'cantidad', etiqueta: t('Plantas o semillas'), tipo: 'numero' },
+    {
+      clave: 'fotos',
+      etiqueta: t('Fotos de la siembra'),
+      tipo: 'fotos',
+      soloVer: Boolean(huerto),
+      visible: (v) => !huerto || Boolean(v.fotos && v.fotos.length),
+    },
     { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
   ];
 
@@ -139,7 +148,21 @@ export default function Siembras({ abrirNuevo }) {
             <Planta cultivo={s.cultivo} fase={crecimiento(s, datos.cosechas, hoy()).fase} tamano={54} />
           </View>
         )}
-        renderPie={(s) => <BarraCrecer avance={crecimiento(s, datos.cosechas, hoy()).avance} />}
+        renderPie={(s) => (
+          <>
+            <BarraCrecer avance={crecimiento(s, datos.cosechas, hoy()).avance} />
+            <MiniFotos fotos={s.fotos} />
+          </>
+        )}
+        preparar={(v) =>
+          huerto
+            ? v
+            : prepararFotos(
+                v,
+                datos.siembras.find((x) => x.id === v.id),
+                { subirFoto, quitarFoto },
+              )
+        }
         tipo="siembras"
         icono="leaf"
         titulo={t('Siembras')}

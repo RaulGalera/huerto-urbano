@@ -1,5 +1,7 @@
 import ListaEditable from '../componentes/ListaEditable';
 import IconoCultivo from '../componentes/IconoCultivo';
+import MiniFotos from '../componentes/MiniFotos';
+import { prepararFotos } from '../fotos';
 import { useFestejo } from '../componentes/Festejo';
 import { hoy, useDatos } from '../datos';
 import {
@@ -18,7 +20,7 @@ import { t } from '../idioma';
 import { colores } from '../estilos';
 
 export default function Cosechas({ abrirNuevo }) {
-  const { datos } = useDatos();
+  const { datos, subirFoto, quitarFoto, huerto } = useDatos();
   const { festejar } = useFestejo();
   const campos = [
     {
@@ -46,6 +48,13 @@ export default function Cosechas({ abrirNuevo }) {
       tipo: 'numero',
       ejemplo: t('Si lo dejas vacío usamos el precio de mercado'),
       visible: (v) => v.destino === 'venta',
+    },
+    {
+      clave: 'fotos',
+      etiqueta: t('Fotos de la cosecha'),
+      tipo: 'fotos',
+      soloVer: Boolean(huerto),
+      visible: (v) => !huerto || Boolean(v.fotos && v.fotos.length),
     },
     { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
   ];
@@ -96,6 +105,16 @@ export default function Cosechas({ abrirNuevo }) {
       abrirNuevo={abrirNuevo}
       alCrear={(v) => festejar('cosecha', siembra(v) ? siembra(v).cultivo : '')}
       renderIcono={(c) => <IconoCultivo cultivo={siembra(c) ? siembra(c).cultivo : ''} />}
+      renderPie={(c) => <MiniFotos fotos={c.fotos} />}
+      preparar={(v) =>
+        huerto
+          ? v
+          : prepararFotos(
+              v,
+              datos.cosechas.find((x) => x.id === v.id),
+              { subirFoto, quitarFoto },
+            )
+      }
       tipo="cosechas"
       icono="basket"
       celebra

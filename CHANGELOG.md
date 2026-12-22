@@ -8,6 +8,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - El calendario de siembra se adapta al clima del huerto. Con la ciudad puesta, la app mira las heladas de los últimos cinco años en ese sitio y adelanta o retrasa los meses de cada cultivo. En Mi cuenta se puede elegir a mano clima frío, templado o cálido.
 - En Siembras, el botón Repetir copia las siembras de otra temporada a la actual. Propone el mismo día del año, cambia de parcela si hace falta para rotar y avisa de lo que ya está sembrado o fuera de época. Se puede deshacer.
+- Fotos en las siembras y en las cosechas, hasta 6 en cada una, desde la galería o con la cámara. Al tocar una foto se ve en grande, también las de las parcelas. En un huerto compartido las ven todos, pero solo las pone y las quita el dueño. Hay que volver a desplegar el backend; mientras tanto se guardan en el dispositivo.
 - Al sembrar se puede apuntar la variedad (Raf, Cherry, Romana...), con las que ya has usado de ese cultivo a mano para elegirlas. Sale junto al nombre en las listas, el inicio y las cosechas, y se puede buscar por ella. Hay que volver a desplegar el backend; mientras tanto la variedad se guarda en el dispositivo y se sube sola después.
 - La guía pasa de 23 a 50 cultivos: col, kale, remolacha, nabo, rúcula, escarola, alcachofa, apio, perejil, albahaca, maíz, boniato, espárrago y otros, cada uno con su calendario, consejo, compañeros, precio y dibujo.
 - Los cultivos se reconocen también por otros nombres (repollo, batata, judías verdes) y en inglés.
@@ -31,6 +32,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Corregido
 
+- Si el dispositivo se queda sin sitio, la app con cuenta en la nube quita las copias de las fotos, que siguen en la nube, para que no se pierda ningún cambio sin enviar.
 - El consejo de helada mira la temperatura mínima de la noche. Antes miraba la máxima del día, así que no avisaba de casi ninguna helada.
 - Importar datos guarda primero los nuevos y después quita los viejos, para no perder nada si se corta a medias.
 - Si el servidor pide ir más despacio, los cambios se vuelven a mandar luego en vez de darse por rechazados, y la sesión ya no se cierra.

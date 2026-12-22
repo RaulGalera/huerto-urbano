@@ -1,4 +1,4 @@
-const CAMPOS_NUEVOS = { siembras: ['variedad'] };
+const CAMPOS_NUEVOS = { siembras: ['variedad', 'fotos'], cosechas: ['fotos'] };
 
 function campoDesconocido(e) {
   const m = e && e.estado === 400 ? /^Campo no permitido: (\w+)$/.exec(e.message) : null;

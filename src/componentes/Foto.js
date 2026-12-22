@@ -5,7 +5,7 @@ import { colores } from '../estilos';
 import { useDatos } from '../datos';
 import { fotoEnMemoria } from '../fotos';
 
-export default function Foto({ id, datos, etiqueta, style, icono = 'image-outline' }) {
+export default function Foto({ id, datos, etiqueta, style, icono = 'image-outline', ajuste = 'cover' }) {
   const { leerFoto } = useDatos();
   const [uri, setUri] = useState(() => datos || fotoEnMemoria(id));
 
@@ -41,6 +41,7 @@ export default function Foto({ id, datos, etiqueta, style, icono = 'image-outlin
   return (
     <Image
       source={{ uri }}
+      resizeMode={ajuste}
       style={style}
       accessible={Boolean(etiqueta)}
       accessibilityLabel={etiqueta}

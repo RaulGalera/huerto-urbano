@@ -80,6 +80,10 @@ Al añadir el huerto compartido se actualizó la política de privacidad (`VERSI
 - Se puede cortar en cualquier momento (quitar el código, sacar a alguien o salir) y al borrar la cuenta se quita de todos los huertos.
 - Minimización: los miembros no pueden cambiar parcelas ni temporadas, y el código caduca a los 7 días.
 
+## Fotos en siembras y cosechas (22/12/2026)
+
+Las fotos se pueden poner también en siembras y cosechas, y en un huerto compartido las ven los miembros. Se actualizó la política de privacidad (`VERSION_LEGAL` pasa a 2026-12-22.1 y se vuelve a pedir aceptarla) y los tratamientos 2 y 2 bis del registro. Los miembros no pueden poner ni quitar fotos, así que nadie guarda fotos en la cuenta de otra persona.
+
 ## Clima del huerto (22/12/2026)
 
 Para ajustar las fechas de siembra se piden a Open-Meteo las temperaturas de los últimos cinco años de la ciudad elegida. Se mandan las mismas coordenadas que ya se usaban para el tiempo, sin nombre ni cuenta, y solo si la persona ha puesto una ubicación. Como cambia para qué se usa la ubicación, se actualizó la política de privacidad (`VERSION_LEGAL` pasa a 2026-12-22 y se vuelve a pedir aceptarla) y el tratamiento 3 del registro.

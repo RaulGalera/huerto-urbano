@@ -72,7 +72,7 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
 Gestión del huerto
 
 - Temporadas con fecha de inicio y fin. Cada temporada muestra sus siembras, kilos y beneficio.
-- Fotos: foto de perfil y hasta 6 fotos por parcela, desde la galería o con la cámara del móvil. Se reducen a 1000 px antes de subirlas (unos 50 KB cada una).
+- Fotos: foto de perfil y hasta 6 fotos por parcela, siembra o cosecha, desde la galería o con la cámara del móvil. Se reducen a 1000 px antes de subirlas (unos 50 KB cada una).
 - Parcelas con superficie, ubicación, gastos (por temporada, al mes, al año o pago único), caudal de la manguera, litros de la regadera, goteros y estado del riego.
 - Goteo automático: si la parcela tiene programador, el riego de cada día se apunta solo con los minutos de goteo.
 - Sensores IoT opcionales con Tuya Cloud: humedad y temperatura de cada parcela, aviso de tierra seca, abrir la válvula desde la app y riego automático cuando la humedad baja del mínimo. Tiene modo demostración para probarlo sin hardware.
@@ -240,7 +240,7 @@ Están en `e2e/`. Abren la versión web en un navegador con tamaño de móvil y 
 - La gráfica de agua por mes muestra el total, el coste y los litros por m2.
 - El texto de la app se puede agrandar.
 - La app se puede cambiar a inglés.
-- Fotos: poner y quitar la foto de perfil, y añadir fotos a una parcela que siguen ahí al recargar.
+- Fotos: poner y quitar la foto de perfil, y añadir fotos a una parcela, una siembra o una cosecha que siguen ahí al recargar.
 - Accesibilidad: revisión con axe-core (WCAG 2.2 AA) de las pantallas principales y del inicio y los ODS en modo claro y oscuro, alta de una parcela solo con el teclado, casillas con la barra espaciadora y Escape para cerrar.
 
 ## Versiones, APK y Windows
@@ -361,9 +361,9 @@ Parcela     id, nombre, metros, ubicacion, aireLibre (si | no), caudal, regadera
             goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, impuestos,
             fotos (ids, hasta 6), notas
 Foto        id, datos (JPEG en base64), fecha. En la nube van aparte de los datos del huerto para que cargar la app siga siendo rápido
-Siembra     id, cultivo, variedad, parcelaId, temporadaId, fecha, cantidad, notas
+Siembra     id, cultivo, variedad, parcelaId, temporadaId, fecha, cantidad, fotos (ids, hasta 6), notas
 Riego       id, parcelaId, fecha, metodo, minutos, regaderas, litros, auto (si | no)
-Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, notas
+Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, fotos (ids, hasta 6), notas
 Ajustes     ciudad (nombre, latitud, longitud), clima (zona y heladas), zona (elegida a mano), lluvias (mm por día, últimos 30 días)
 Config      precios (EUR/kg por cultivo), versionPrecios, precioAgua (EUR/m3), impuestos (%)
 ```
@@ -450,7 +450,7 @@ Hecho
 Pendiente
 
 - [ ] Fórmulas de beneficio definitivas.
-- [ ] Fotos en siembras y cosechas.
+- [x] Fotos en siembras y cosechas.
 - [ ] Recordatorio de siembra según el calendario de cultivos.
 
 ## Convenciones del proyecto

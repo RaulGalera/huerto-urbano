@@ -36,6 +36,7 @@ const ESQUEMAS = {
     temporadaId: ['id', true],
     fecha: ['fecha', true],
     cantidad: ['numero'],
+    fotos: ['fotos'],
     notas: ['largo'],
   },
   riegos: {
@@ -54,6 +55,7 @@ const ESQUEMAS = {
     kilos: ['numero', true],
     destino: ['opcion', false, ['consumo', 'venta']],
     precioVenta: ['numero'],
+    fotos: ['fotos'],
     notas: ['largo'],
   },
   plagas: {

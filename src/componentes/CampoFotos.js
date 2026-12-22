@@ -2,14 +2,21 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import Foto from './Foto';
+import { useDatos } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { t } from '../idioma';
-import { elegirFoto, MAX_FOTOS, mensajeFoto, puedeUsarCamara } from '../fotos';
+import { elegirFoto, fotosEnUso, MAX_FOTOS, MAX_FOTOS_CUENTA, mensajeFoto, puedeUsarCamara } from '../fotos';
 
-export default function CampoFotos({ valor, onCambio, etiqueta }) {
+export default function CampoFotos({ valor, onCambio, etiqueta, soloVer }) {
+  const contexto = useDatos();
+  const [grande, setGrande] = useState(null);
   const lista = Array.isArray(valor) ? valor : [];
   const [aviso, setAviso] = useState('');
+  const ampliada = lista.includes(grande) ? grande : null;
   const lleno = lista.length >= MAX_FOTOS;
+  const nuevas = lista.filter((f) => typeof f !== 'string').length;
+  const enUso = contexto && contexto.datos ? fotosEnUso(contexto.datos).length : 0;
+  const cuentaLlena = enUso + nuevas >= MAX_FOTOS_CUENTA - 1;
 
   async function anadir(camara) {
     setAviso('');
@@ -41,23 +48,41 @@ export default function CampoFotos({ valor, onCambio, etiqueta }) {
                 />
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={t('Quitar') + ' ' + nombre}
-                  onPress={() => quitar(i)}
-                  hitSlop={6}
+                  accessibilityLabel={t('Ver en grande') + ': ' + nombre}
+                  aria-expanded={f === ampliada}
+                  onPress={() => setGrande(f === ampliada ? null : f)}
                   style={{
                     position: 'absolute',
-                    top: 4,
-                    right: 4,
-                    width: 28,
-                    height: 28,
-                    borderRadius: 14,
-                    backgroundColor: colores.rojo,
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    left: 0,
+                    borderRadius: 8,
+                    borderWidth: f === ampliada ? 3 : 0,
+                    borderColor: colores.verde,
                   }}
-                >
-                  <Ionicons name="close" size={18} color={colores.blanco} />
-                </Pressable>
+                />
+                {soloVer ? null : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('Quitar') + ' ' + nombre}
+                    onPress={() => quitar(i)}
+                    hitSlop={6}
+                    style={{
+                      position: 'absolute',
+                      top: 4,
+                      right: 4,
+                      width: 28,
+                      height: 28,
+                      borderRadius: 14,
+                      backgroundColor: colores.rojo,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name="close" size={18} color={colores.blanco} />
+                  </Pressable>
+                )}
               </View>
             );
           })}
@@ -65,7 +90,20 @@ export default function CampoFotos({ valor, onCambio, etiqueta }) {
       ) : (
         <Text style={[estilos.tarjetaTexto, { marginTop: 0, marginBottom: 8 }]}>{t('Todavía no hay fotos.')}</Text>
       )}
-      {lleno ? (
+      {ampliada ? (
+        <Foto
+          id={typeof ampliada === 'string' ? ampliada : null}
+          datos={typeof ampliada === 'string' ? null : ampliada.datos}
+          etiqueta={etiqueta + '. ' + t('Foto en grande')}
+          ajuste="contain"
+          style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 14, marginBottom: 10 }}
+        />
+      ) : null}
+      {soloVer ? null : cuentaLlena && !lleno ? (
+        <Text style={estilos.tarjetaTexto}>
+          {t('Has llegado al máximo de fotos de tu cuenta. Quita alguna para añadir más.')}
+        </Text>
+      ) : lleno ? (
         <Text style={estilos.tarjetaTexto}>{t('Máximo') + ' ' + MAX_FOTOS + ' ' + t('fotos')}</Text>
       ) : (
         <View style={[estilos.fila, { gap: 10, flexWrap: 'wrap' }]}>

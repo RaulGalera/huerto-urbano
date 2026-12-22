@@ -28,7 +28,7 @@ Base legal: ejecución del servicio (art. 6.1.b RGPD).
 
 Personas afectadas: usuarios registrados.
 
-Datos: temporadas, parcelas (nombre, metros, ubicación escrita por el usuario, si es al aire libre, gastos, notas), siembras, riegos, cosechas, plagas y tratamientos, las fotos que el usuario elige para su perfil o sus parcelas y los ajustes de la app (por ejemplo la ciudad elegida para el tiempo). Las fotos se reducen en el móvil antes de subirlas y solo las ve su dueño. Pueden salir personas o lugares, así que se tratan como datos personales y se borran al quitarlas, al borrar la parcela o al borrar la cuenta. No son datos sensibles, pero las notas y la ubicación de la parcela las escribe el usuario libremente, así que se tratan como datos personales.
+Datos: temporadas, parcelas (nombre, metros, ubicación escrita por el usuario, si es al aire libre, gastos, notas), siembras, riegos, cosechas, plagas y tratamientos, las fotos que el usuario elige para su perfil, sus parcelas, sus siembras o sus cosechas y los ajustes de la app (por ejemplo la ciudad elegida para el tiempo). Las fotos se reducen en el móvil antes de subirlas y solo las ven su dueño y las personas que invite a su huerto (la de perfil, solo el dueño). Pueden salir personas o lugares, así que se tratan como datos personales y se borran al quitarlas, al borrar la parcela, la siembra o la cosecha, o al borrar la cuenta. No son datos sensibles, pero las notas y la ubicación de la parcela las escribe el usuario libremente, así que se tratan como datos personales.
 
 Dónde: DynamoDB, filas con la clave del usuario (U#id). En el móvil, AsyncStorage guarda una copia y la cola de cambios pendientes cuando no hay conexión.
 
@@ -42,7 +42,7 @@ Base legal: consentimiento (art. 6.1.a RGPD). Solo pasa si el dueño crea un có
 
 Personas afectadas: el dueño del huerto y las personas que invita.
 
-Datos: el dueño ve el nombre que se muestra de cada miembro y la fecha en que entró; el miembro ve el nombre del dueño. Los miembros ven los datos del huerto del dueño (temporadas, parcelas con su plano y fotos, siembras, riegos, cosechas y plagas) y pueden apuntar riegos, siembras, cosechas y plagas. No ven el perfil, los ajustes, la ubicación del tiempo ni los sensores del dueño, y no pueden cambiar parcelas ni temporadas. Lo que apunta un miembro se guarda en el huerto del dueño.
+Datos: el dueño ve el nombre que se muestra de cada miembro y la fecha en que entró; el miembro ve el nombre del dueño. Los miembros ven los datos del huerto del dueño (temporadas, parcelas con su plano, siembras, riegos, cosechas y plagas, con sus fotos) y pueden apuntar riegos, siembras, cosechas y plagas. No ven el perfil, los ajustes, la ubicación del tiempo ni los sensores del dueño, y no pueden cambiar parcelas ni temporadas ni poner o quitar fotos. Lo que apunta un miembro se guarda en el huerto del dueño.
 
 Dónde: DynamoDB. En la partición del dueño, filas MIEMBRO#id e INVITACION; en la del miembro, HUERTO#id; el código en INV#código. En el móvil del miembro, AsyncStorage guarda una copia del huerto compartido para usarlo sin conexión.
 

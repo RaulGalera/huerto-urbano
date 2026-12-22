@@ -14,6 +14,7 @@ import { ultimaAgua } from '../avisos';
 import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, tieneGoteoAuto } from '../riego';
 import { t } from '../idioma';
 import Foto from '../componentes/Foto';
+import { prepararFotos } from '../fotos';
 
 export function estadoRiego(agua, cada = 3) {
   if (!agua) return { texto: t('Sin riegos'), ...nivel('mal') };
@@ -180,14 +181,6 @@ export default function Parcelas({ abrirNuevo }) {
     { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
   ];
 
-  function prepararFotos(p) {
-    const antes = (datos.parcelas.find((x) => x.id === p.id) || {}).fotos || [];
-    const fotos = (p.fotos || []).map((f) => (typeof f === 'string' ? f : subirFoto(f.datos)));
-    antes.filter((id) => !fotos.includes(id)).forEach(quitarFoto);
-    if (fotos.length) p.fotos = fotos;
-    else delete p.fotos;
-  }
-
   function validarParcela(v) {
     const ids = ['sensor', 'valvula'].filter((k) => String(v[k] || '').trim());
     if (ids.some((k) => !/^[A-Za-z0-9_-]{1,64}$/.test(String(v[k]).trim())))
@@ -290,8 +283,11 @@ export default function Parcelas({ abrirNuevo }) {
           } else {
             delete p.goteoDesde;
           }
-          prepararFotos(p);
-          return p;
+          return prepararFotos(
+            p,
+            datos.parcelas.find((x) => x.id === p.id),
+            { subirFoto, quitarFoto },
+          );
         }}
         items={[...datos.parcelas].sort((a, b) => a.nombre.localeCompare(b.nombre))}
         renderTitulo={(p) => p.nombre}

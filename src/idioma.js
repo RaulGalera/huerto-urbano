@@ -422,6 +422,13 @@ const textos = {
     'Mes siguiente': 'Next month',
     Quitar: 'Remove',
     'Fotos de la parcela': 'Plot photos',
+    'Fotos de la siembra': 'Sowing photos',
+    'Fotos de la cosecha': 'Harvest photos',
+    'Ver en grande': 'View larger',
+    'Foto en grande': 'Large photo',
+    'Has llegado al máximo de fotos de tu cuenta. Quita alguna para añadir más.':
+      'You have reached the maximum number of photos for your account. Remove some to add more.',
+    foto: 'photo',
     Foto: 'Photo',
     de: 'of',
     'Todavía no hay fotos.': 'No photos yet.',

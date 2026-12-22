@@ -192,6 +192,8 @@ async function comprobarHueco(almacen, pk) {
     throw new Fallo(409, 'Has llegado al máximo de ' + MAX_FILAS_USUARIO + ' registros');
 }
 
+const CON_FOTOS = ['parcelas', 'siembras', 'cosechas'];
+
 const PADRES = {
   siembras: { parcelaId: 'parcelas', temporadaId: 'temporadas' },
   riegos: { parcelaId: 'parcelas' },
@@ -287,7 +289,21 @@ async function atenderIot(metodo, b, c, yo, cuerpo, deps) {
   throw new Fallo(404, 'Ruta no encontrada');
 }
 
-async function atenderTipo(metodo, a, b, pk, cuerpo, deps) {
+function fotosDe(datos, sks) {
+  return sks.flatMap((sk) => {
+    const [tipo, id] = sk.split('#');
+    const elemento = CON_FOTOS.includes(tipo) && datos[tipo].find((x) => x.id === id);
+    return (elemento && elemento.fotos) || [];
+  });
+}
+
+function conFotosDelDueno(elemento, antes) {
+  const resto = { ...elemento };
+  delete resto.fotos;
+  return antes && antes.fotos ? { ...resto, fotos: antes.fotos } : resto;
+}
+
+async function atenderTipo(metodo, a, b, pk, cuerpo, deps, invitado = false) {
   const { almacen, nuevoId } = deps;
   if (!b && metodo === 'GET') {
     const filas = await almacen.leerTodo(pk);
@@ -304,7 +320,7 @@ async function atenderTipo(metodo, a, b, pk, cuerpo, deps) {
     if (id === undefined) id = nuevoId();
     else if (await almacen.leer(pk, a + '#' + id)) throw new Fallo(409, 'Ya existe un elemento con ese id');
     await comprobarHueco(almacen, pk);
-    const elemento = { id, ...limpio };
+    const elemento = invitado ? conFotosDelDueno({ id, ...limpio }) : { id, ...limpio };
     await comprobarPadres(almacen, pk, a, elemento);
     await almacen.escribir(pk, a + '#' + id, elemento);
     return respuesta(201, elemento);
@@ -314,27 +330,29 @@ async function atenderTipo(metodo, a, b, pk, cuerpo, deps) {
     const datos = cuerpo();
     if (datos && datos.id !== undefined && datos.id !== b)
       throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
-    const elemento = { id: b, ...validarElemento(a, datos) };
-    await comprobarPadres(almacen, pk, a, elemento);
-    if (!(await almacen.leer(pk, a + '#' + b))) await comprobarHueco(almacen, pk);
+    const pedido = { id: b, ...validarElemento(a, datos) };
+    await comprobarPadres(almacen, pk, a, pedido);
+    const antes = await almacen.leer(pk, a + '#' + b);
+    if (!antes) await comprobarHueco(almacen, pk);
+    const elemento = invitado ? conFotosDelDueno(pedido, antes) : pedido;
     await almacen.escribir(pk, a + '#' + b, elemento);
     return respuesta(200, elemento);
   }
   if (b && metodo === 'DELETE') {
     if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
     const datos = agrupar(await almacen.leerTodo(pk));
-    await almacen.borrarVarios(pk, arrastrados(datos, a, b));
-    const parcela = a === 'parcelas' ? datos.parcelas.find((p) => p.id === b) : null;
-    if (parcela && Array.isArray(parcela.fotos) && parcela.fotos.length)
-      await almacen.borrarVarios(pkFotos(pk), parcela.fotos);
+    const sks = arrastrados(datos, a, b);
+    const fotos = fotosDe(datos, sks);
+    await almacen.borrarVarios(pk, sks);
+    if (fotos.length) await almacen.borrarVarios(pkFotos(pk), [...new Set(fotos)]);
     return respuesta(204);
   }
   throw new Fallo(404, 'Ruta no encontrada');
 }
 
-async function fotoDeParcela(almacen, pkDueno, id) {
+async function esFotoDelHuerto(almacen, pkDueno, id) {
   const filas = await almacen.leerTodo(pkDueno);
-  return filas.some((f) => f.sk.startsWith('parcelas#') && (f.datos.fotos || []).includes(id));
+  return filas.some((f) => CON_FOTOS.includes(f.sk.split('#')[0]) && (f.datos.fotos || []).includes(id));
 }
 
 async function atenderHuerto(metodo, [a, b, c, d], pkDueno, cuerpo, deps) {
@@ -345,7 +363,7 @@ async function atenderHuerto(metodo, [a, b, c, d], pkDueno, cuerpo, deps) {
   }
   if (a === 'fotos' && b && !c && metodo === 'GET') {
     if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
-    const foto = (await fotoDeParcela(almacen, pkDueno, b)) && (await almacen.leer(pkFotos(pkDueno), b));
+    const foto = (await esFotoDelHuerto(almacen, pkDueno, b)) && (await almacen.leer(pkFotos(pkDueno), b));
     if (!foto) throw new Fallo(404, 'Esa foto no existe');
     return respuesta(200, foto);
   }
@@ -356,7 +374,7 @@ async function atenderHuerto(metodo, [a, b, c, d], pkDueno, cuerpo, deps) {
       const { parcelas } = agrupar(await almacen.leerTodo(pkDueno));
       return respuesta(200, parcelas.map(sinDispositivos));
     }
-    return atenderTipo(metodo, a, b, pkDueno, cuerpo, deps);
+    return atenderTipo(metodo, a, b, pkDueno, cuerpo, deps, true);
   }
   throw new Fallo(403, 'Eso no se puede hacer en un huerto compartido');
 }
