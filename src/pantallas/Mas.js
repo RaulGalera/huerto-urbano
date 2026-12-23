@@ -11,6 +11,7 @@ import Guia from './Guia';
 import Plano from './Plano';
 import Calendario from './Calendario';
 import Cantidades from './Cantidades';
+import Diario from './Diario';
 import Ods from './Ods';
 import Compartir from './Compartir';
 
@@ -60,6 +61,7 @@ export default function Mas({ onPerfil, onIr }) {
   const [plano, setPlano] = useState(false);
   const [calendario, setCalendario] = useState(false);
   const [cantidades, setCantidades] = useState(false);
+  const [diario, setDiario] = useState(false);
   const [ods, setOds] = useState(false);
   const [compartir, setCompartir] = useState(false);
 
@@ -120,6 +122,12 @@ export default function Mas({ onPerfil, onIr }) {
               texto={t('Cuántas plantas poner según los que sois en casa, y si te caben.')}
               onPress={() => setCantidades(true)}
             />
+            <Opcion
+              icono={ICONOS.diario + '-outline'}
+              titulo={t('Diario del huerto')}
+              texto={t('Todo lo que ha pasado en el huerto, día a día y con tus fotos.')}
+              onPress={() => setDiario(true)}
+            />
           </>
         ) : null}
         {nube ? (
@@ -171,6 +179,7 @@ export default function Mas({ onPerfil, onIr }) {
       {plano ? <Plano onCerrar={() => setPlano(false)} /> : null}
       {calendario ? <Calendario onCerrar={() => setCalendario(false)} onIr={onIr} /> : null}
       {cantidades ? <Cantidades onCerrar={() => setCantidades(false)} onIr={onIr} /> : null}
+      {diario ? <Diario onCerrar={() => setDiario(false)} /> : null}
       {ods ? <Ods onCerrar={() => setOds(false)} /> : null}
       {compartir ? <Compartir onCerrar={() => setCompartir(false)} /> : null}
     </ScrollView>

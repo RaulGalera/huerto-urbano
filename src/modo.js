@@ -21,6 +21,7 @@ export const ICONOS = {
   plano: 'apps',
   calendario: 'calendar-number',
   cantidades: 'calculator',
+  diario: 'journal',
   guia: 'book',
   ods: 'earth',
   compartir: 'people',
