@@ -197,6 +197,8 @@ const PRIVADOS = ['semillas'];
 
 const CON_FOTOS = ['parcelas', 'siembras', 'cosechas'];
 
+const CON_HIJOS = ['parcelas', 'temporadas', 'siembras'];
+
 const PADRES = {
   siembras: { parcelaId: 'parcelas', temporadaId: 'temporadas' },
   riegos: { parcelaId: 'parcelas' },
@@ -300,6 +302,17 @@ function fotosDe(datos, sks) {
   });
 }
 
+async function queBorrar(almacen, pk, tipo, id) {
+  if (CON_HIJOS.includes(tipo)) {
+    const datos = agrupar(await almacen.leerTodo(pk));
+    const sks = arrastrados(datos, tipo, id);
+    return { sks, fotos: fotosDe(datos, sks) };
+  }
+  const sk = tipo + '#' + id;
+  const elemento = CON_FOTOS.includes(tipo) ? await almacen.leer(pk, sk) : null;
+  return { sks: [sk], fotos: (elemento && elemento.fotos) || [] };
+}
+
 function conFotosDelDueno(elemento, antes) {
   const resto = { ...elemento };
   delete resto.fotos;
@@ -343,9 +356,7 @@ async function atenderTipo(metodo, a, b, pk, cuerpo, deps, invitado = false) {
   }
   if (b && metodo === 'DELETE') {
     if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
-    const datos = agrupar(await almacen.leerTodo(pk));
-    const sks = arrastrados(datos, a, b);
-    const fotos = fotosDe(datos, sks);
+    const { sks, fotos } = await queBorrar(almacen, pk, a, b);
     await almacen.borrarVarios(pk, sks);
     if (fotos.length) await almacen.borrarVarios(pkFotos(pk), [...new Set(fotos)]);
     return respuesta(204);
