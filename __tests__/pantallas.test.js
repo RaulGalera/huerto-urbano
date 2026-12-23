@@ -14,7 +14,6 @@ import { DatosProvider } from '../src/datos';
 import Perfil from '../src/pantallas/Perfil';
 import * as Notificaciones from 'expo-notifications';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(),

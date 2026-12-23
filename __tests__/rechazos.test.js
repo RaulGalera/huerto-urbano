@@ -6,7 +6,6 @@ import { CuentaContext } from '../src/contextoCuenta';
 import { ErrorNube } from '../src/nube';
 import AvisoRechazos from '../src/componentes/AvisoRechazos';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

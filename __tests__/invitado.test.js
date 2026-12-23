@@ -10,7 +10,6 @@ import { vaciarCopiasDeFotos } from '../src/fotos';
 import Login from '../src/pantallas/Login';
 import AvisoPrueba from '../src/componentes/AvisoPrueba';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

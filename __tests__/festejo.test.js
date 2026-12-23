@@ -8,7 +8,6 @@ import Dibujo from '../src/componentes/Dibujo';
 import Cosechas from '../src/pantallas/Cosechas';
 import Siembras from '../src/pantallas/Siembras';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

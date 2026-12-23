@@ -10,7 +10,6 @@ import Riegos from '../src/pantallas/Riegos';
 import Cosechas from '../src/pantallas/Cosechas';
 import Parcelas, { estadoRiego } from '../src/pantallas/Parcelas';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

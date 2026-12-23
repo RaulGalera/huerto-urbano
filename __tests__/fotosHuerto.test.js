@@ -12,7 +12,6 @@ import CampoFotos from '../src/componentes/CampoFotos';
 import Cosechas from '../src/pantallas/Cosechas';
 import Siembras from '../src/pantallas/Siembras';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

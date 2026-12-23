@@ -9,8 +9,6 @@ import Paisaje from '../src/componentes/Paisaje';
 import Planta from '../src/componentes/Planta';
 import BarraCrecer from '../src/componentes/BarraCrecer';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
-
 const ESTACIONES = ['primavera', 'verano', 'otono', 'invierno'];
 const oculto = { includeHiddenElements: true };
 

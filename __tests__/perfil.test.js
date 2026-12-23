@@ -6,7 +6,6 @@ import * as Location from 'expo-location';
 import { leer, montar } from './ayuda/montar';
 import Perfil from '../src/pantallas/Perfil';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

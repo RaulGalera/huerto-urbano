@@ -1,7 +1,5 @@
 import { aplicarFiltros, valoresFiltros } from '../src/componentes/Filtros';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
-
 const filtros = [
   { clave: 'parcela', opciones: [{ id: 'p1' }, { id: 'p2' }], aplica: (x, id) => x.parcela === id },
   { clave: 'temporada', opciones: [{ id: 't1' }, { id: 't2' }], defecto: 't2', aplica: (x, id) => x.temporada === id },

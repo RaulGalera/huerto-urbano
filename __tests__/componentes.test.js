@@ -3,8 +3,6 @@ import SelectorFecha from '../src/componentes/SelectorFecha';
 import Legal from '../src/pantallas/Legal';
 import { fechaLocal, verFecha } from '../src/util';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
-
 describe('SelectorFecha', () => {
   test('abre el mes de la fecha y devuelve el dia elegido en DD/MM/AAAA', async () => {
     const onCambio = jest.fn();

@@ -6,7 +6,6 @@ import { useCuenta } from '../src/cuenta';
 import Login from '../src/pantallas/Login';
 import Condiciones from '../src/pantallas/Condiciones';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

@@ -1,4 +1,5 @@
-import { Ionicons as IoniconsBase, MaterialCommunityIcons as MaterialBase } from '@expo/vector-icons';
+import IoniconsBase from '@expo/vector-icons/Ionicons';
+import MaterialBase from '@expo/vector-icons/MaterialCommunityIcons';
 
 const oculto = { 'aria-hidden': true, accessible: false, importantForAccessibility: 'no-hide-descendants' };
 

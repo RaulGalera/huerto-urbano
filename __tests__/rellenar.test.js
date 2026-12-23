@@ -7,7 +7,6 @@ import { cuantosCultivos, elegirCompatibles, proponer, rellenar } from '../src/r
 import Plano from '../src/pantallas/Plano';
 import { leer, montar } from './ayuda/montar';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

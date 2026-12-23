@@ -7,7 +7,6 @@ import { DatosProvider, vacio } from '../src/datos';
 import { configInicial } from '../src/precios';
 import { leer, montar } from './ayuda/montar';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
