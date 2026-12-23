@@ -10,6 +10,7 @@ import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 import { crearCola, esPasajero } from './cola';
 import { leerJson, leerTexto } from './lectura';
+import { alCambiarEnOtra } from './otraPestana';
 import { alVolver, esperaDe, REFRESCO } from './reconectar';
 
 export { crearCola };
@@ -457,6 +458,18 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   useEffect(() => {
     if (cargado) guardarCopia();
   }, [datos, cargado, claveLocal]);
+
+  const traerDeOtraPestana = useEffectEvent((texto) => {
+    if (nube || !cargado) return;
+    try {
+      const nuevos = { ...vacio, ...JSON.parse(texto) };
+      setDatos((d) => (JSON.stringify(d) === JSON.stringify(nuevos) ? d : nuevos));
+    } catch {
+      return;
+    }
+  });
+
+  useEffect(() => alCambiarEnOtra(claveLocal, (texto) => traerDeOtraPestana(texto)), [claveLocal]);
 
   const regarAutomaticamente = useEffectEvent(() => {
     if (huerto) return;
