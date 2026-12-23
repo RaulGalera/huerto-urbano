@@ -84,3 +84,25 @@ test('sin siembras se puede consultar igual, también en inglés', async () => {
   await fireEvent.press(screen.getByText('See what it could be'));
   expect(screen.getByText('Powdery mildew')).toBeTruthy();
 });
+
+test('con muchas siembras se elige por cultivo y no se da por hecha la parcela', async () => {
+  const siembras = Array.from({ length: 30 }, (_, i) => ({
+    ...datos.siembras[i % 2],
+    id: 'm' + i,
+  }));
+  const onIr = await abrir({ siembras });
+  expect(screen.getAllByText('Tomate')).toHaveLength(1);
+  await fireEvent.press(screen.getByText('Tomate'));
+  await fireEvent.press(screen.getByLabelText('Polvo blanco por encima'));
+  await fireEvent.press(screen.getByText('Ver qué puede ser'));
+  await fireEvent.press(screen.getByLabelText('Apuntarlo: Oídio'));
+  expect(onIr.mock.calls[0][2].valores).toEqual({ clase: 'enfermedad', problema: 'Oídio', tratamiento: 'Azufre' });
+});
+
+test('sin parcelas se puede consultar pero no apuntar', async () => {
+  await abrir({ parcelas: [], siembras: [] });
+  await fireEvent.press(screen.getByLabelText('Polvo blanco por encima'));
+  await fireEvent.press(screen.getByText('Ver qué puede ser'));
+  expect(screen.getByText('Oídio')).toBeTruthy();
+  expect(screen.queryByText('Apuntarlo')).toBeNull();
+});

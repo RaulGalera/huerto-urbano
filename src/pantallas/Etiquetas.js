@@ -21,9 +21,10 @@ function Qr({ texto, tamano }) {
   );
 }
 
-export default function Etiquetas({ onCerrar }) {
+export default function Etiquetas({ onCerrar, onIr }) {
   const est = crearEstilos();
-  const { datos } = useDatos();
+  const { datos, huerto } = useDatos();
+  const vacio = datos.parcelas.length === 0;
   const base = direccionWeb();
   const [quitadas, setQuitadas] = useState([]);
   const elegidas = datos.parcelas.filter((p) => !quitadas.includes(p.id));
@@ -43,6 +44,25 @@ export default function Etiquetas({ onCerrar }) {
       </Text>
     </Pressable>
   ) : null;
+
+  if (vacio)
+    return (
+      <Pagina titulo={t('Etiquetas de las parcelas')} onCerrar={onCerrar}>
+        <Text style={est.texto}>
+          {t('Un código QR para cada bancal: lo escaneas y ves qué hay plantado.')}{' '}
+          {t(huerto ? 'Este huerto todavía no tiene parcelas.' : 'Primero crea una parcela.')}
+        </Text>
+        {huerto ? null : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onIr('parcelas', true)}
+            style={[estilos.boton, est.crear]}
+          >
+            <Text style={estilos.botonTexto}>{t('Crear mi parcela')}</Text>
+          </Pressable>
+        )}
+      </Pagina>
+    );
 
   return (
     <Pagina titulo={t('Etiquetas de las parcelas')} onCerrar={onCerrar} pie={pie}>
@@ -64,7 +84,6 @@ export default function Etiquetas({ onCerrar }) {
           </View>
         </View>
       ))}
-      {datos.parcelas.length ? null : <Text style={est.texto}>{t('Primero crea una parcela.')}</Text>}
     </Pagina>
   );
 }
@@ -72,6 +91,7 @@ export default function Etiquetas({ onCerrar }) {
 function crearEstilos() {
   return StyleSheet.create({
     lleno: { flex: 1 },
+    crear: { marginTop: 16 },
     texto: { fontSize: tam(15), color: colores.texto, lineHeight: tam(22) },
     suave: { fontSize: tam(13), color: colores.gris, lineHeight: tam(19), marginTop: 8, marginBottom: 14 },
     fila: { gap: 14 },

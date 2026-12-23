@@ -10,7 +10,7 @@ const DIAS_SIN_COGER = 30;
 
 export const RENDIMIENTO = {
   acelga: { plantas: 3, kilos: 2.5 },
-  ajo: { plantas: 14, kilos: 1 },
+  ajo: { plantas: 10, kilos: 1.5 },
   albahaca: { plantas: 2, kilos: 1 },
   apio: { plantas: 5, kilos: 1.5 },
   berenjena: { plantas: 2, kilos: 2 },
@@ -18,7 +18,7 @@ export const RENDIMIENTO = {
   brocoli: { plantas: 3, kilos: 3 },
   calabacin: { plantas: 1, kilos: 2.5 },
   calabaza: { plantas: 1, kilos: 2 },
-  cebolla: { plantas: 20, kilos: 4 },
+  cebolla: { plantas: 15, kilos: 4 },
   col: { plantas: 4, kilos: 2 },
   coliflor: { plantas: 2, kilos: 3 },
   escarola: { plantas: 3, kilos: 3 },

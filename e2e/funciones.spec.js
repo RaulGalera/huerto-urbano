@@ -33,7 +33,7 @@ test('cuánto siembro cumple WCAG AA y lleva la cantidad al formulario', async (
   await page.getByRole('button', { name: 'Añadir uno: Personas' }).click();
   await revisar(page);
   await page.getByRole('checkbox', { name: 'Ajo' }).click();
-  await expect(page.getByLabel(/^Plantas de Ajo: 42/)).toBeVisible();
+  await expect(page.getByLabel(/^Plantas de Ajo: 30/)).toBeVisible();
 });
 
 test('el diario cumple WCAG AA y filtra por parcela', async ({ page }) => {

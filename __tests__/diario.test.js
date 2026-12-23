@@ -110,4 +110,5 @@ test('los días antiguos salen al pedirlos', async () => {
 test('sin nada apuntado explica para qué sirve', async () => {
   await montar(<Diario onCerrar={jest.fn()} />, {});
   expect(await screen.findByText(/^Aquí irá saliendo/)).toBeTruthy();
+  expect(screen.queryByLabelText('Ver también los riegos')).toBeNull();
 });
