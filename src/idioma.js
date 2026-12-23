@@ -341,7 +341,6 @@ const textos = {
     'Cosecha en': 'Harvest in',
     'Cosecha estimada:': 'Estimated harvest:',
     'Cultivo sin fecha de cosecha conocida': 'Crop without a known harvest date',
-    'Sin cosechas': 'No harvests',
     cosecha: 'harvest',
     cosechas: 'harvests',
     'Se borrarán también sus cosechas. ¿Continuar?': 'Its harvests will also be deleted. Continue?',

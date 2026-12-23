@@ -129,7 +129,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
 
   function cosechado(id) {
     const lista = datos.cosechas.filter((c) => c.siembraId === id);
-    if (!lista.length) return t('Sin cosechas');
+    if (!lista.length) return '';
     const kilos = lista.reduce((a, c) => a + (Number(c.kilos) || 0), 0);
     return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + numero(kilos) + ' kg';
   }
@@ -209,7 +209,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
           [nombrePor(datos.parcelas, s.parcelaId), verFecha(s.fecha), s.cantidad ? s.cantidad + ' ' + t('plantas') : '']
             .filter(Boolean)
             .join(' - '),
-          cosechaEstimada(s) + ' - ' + cosechado(s.id),
+          cosechado(s.id) || cosechaEstimada(s),
           textoTiempo(s),
         ]}
         renderDato={estimacion}

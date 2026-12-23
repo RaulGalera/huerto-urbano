@@ -77,7 +77,7 @@ function Contenido({ perfil, setPerfil }) {
   const [actual, setActual] = useState(pestanas[0].clave);
   const [abrir, setAbrir] = useState({ clave: null, vez: 0, inicial: null });
   const [escaneada, setEscaneada] = useState(parcelaEscaneada);
-  const { escritorio } = useEscritorio();
+  const { escritorio, ancho } = useEscritorio();
   const Pantalla = PANTALLAS[actual];
   const e = crearEstilos();
   const marcada = pestanaMarcada(pestanas, actual);
@@ -225,7 +225,7 @@ function Contenido({ perfil, setPerfil }) {
               <Text
                 maxFontSizeMultiplier={1.3}
                 numberOfLines={1}
-                style={[e.pestanaTexto, activo && e.pestanaTextoActiva]}
+                style={[e.pestanaTexto, ancho < 360 && e.pestanaEstrecha, activo && e.pestanaTextoActiva]}
               >
                 {t(p.texto)}
               </Text>
@@ -320,6 +320,7 @@ function crearEstilos() {
       gap: 6,
       minHeight: 48,
       marginTop: 6,
+      marginBottom: -14,
       paddingHorizontal: 12,
     },
     volverTexto: { color: colores.verde, fontSize: tam(16), fontWeight: '700' },
@@ -366,6 +367,7 @@ function crearEstilos() {
     },
     pestanaIconoActivo: { backgroundColor: colores.verdeClaro },
     pestanaTexto: { fontSize: sencillo ? 13 : tam(11), marginTop: 4, fontWeight: '500', color: colores.gris },
+    pestanaEstrecha: { fontSize: 11 },
     pestanaTextoActiva: { fontWeight: '700', color: colores.verde },
   });
 }

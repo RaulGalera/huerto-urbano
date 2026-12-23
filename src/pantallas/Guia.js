@@ -131,7 +131,7 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
       <View dataSet={{ caja: '' }} style={[estilos.fila, estilos.input, { gap: 8, marginBottom: 10 }]}>
         <Ionicons name="search" size={18} color={colores.gris} />
         <TextInput
-          style={{ flex: 1, minHeight: 44, fontSize: tam(15), color: colores.texto }}
+          style={{ flex: 1, minWidth: 0, minHeight: 44, fontSize: tam(15), color: colores.texto }}
           value={busqueda}
           onChangeText={setBusqueda}
           accessibilityLabel={t('Buscar un cultivo')}

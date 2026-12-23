@@ -119,7 +119,8 @@ describe('Siembras', () => {
     expect(await screen.findByText('Tomate')).toBeTruthy();
     expect(screen.getByText('Bancal Norte - 10/03/2001 - 6 plantas')).toBeTruthy();
     expect(screen.getByText(/2 cosechas - 4,5 kg$/)).toBeTruthy();
-    expect(screen.getByText(/Sin cosechas$/)).toBeTruthy();
+    expect(screen.queryByText(/Sin cosechas/)).toBeNull();
+    expect(screen.getAllByText(/^Cosecha estimada: /)).toHaveLength(1);
     expect(screen.getByText('2 siembras')).toBeTruthy();
   });
 
@@ -212,7 +213,7 @@ describe('Cosechas', () => {
     expect(screen.queryByText('Siembra borrada - 1,0 kg')).toBeNull();
     await fireEvent.press(screen.getByText('Siempre'));
     expect(screen.getByText('Siembra borrada - 1,0 kg')).toBeTruthy();
-    expect(screen.getAllByText('Consumo propio').length).toBe(2);
+    expect(screen.queryByText('Consumo propio')).toBeNull();
     expect(screen.getByText('3 cosechas - 5,5 kg en total')).toBeTruthy();
   });
 
