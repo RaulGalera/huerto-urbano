@@ -167,4 +167,8 @@ export const funciones = {
   'hay sitio': 'there is room',
   'Sin pegas': 'No drawbacks',
   hubo: 'had',
+  '¿De qué semillas tuyas?': 'From which of your seeds?',
+  'De ninguna': 'None of them',
+  quedan: 'left:',
+  'Se descuentan las que siembres, si pones cuántas.': 'The ones you sow are deducted, if you enter how many.',
 };
