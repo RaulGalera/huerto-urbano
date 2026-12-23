@@ -43,18 +43,26 @@ export function rutaDe(op) {
   return { tipo, id };
 }
 
+function conElemento(datos, op) {
+  const { tipo, id } = rutaDe(op);
+  if (op.metodo !== 'PUT' || !LISTAS.includes(tipo) || !op.cuerpo || op.cuerpo.id !== id) return datos;
+  const lista = datos[tipo] || [];
+  const nueva = lista.some((x) => x.id === id) ? lista.map((x) => (x.id === id ? op.cuerpo : x)) : [...lista, op.cuerpo];
+  return { ...datos, [tipo]: nueva };
+}
+
 export function conRechazados(datos, rechazos) {
-  let r = datos;
-  rechazos.forEach((op) => {
+  return rechazos.reduce(conElemento, datos);
+}
+
+export function conPendientes(datos, ops) {
+  return ops.reduce((d, op) => {
     const { tipo, id } = rutaDe(op);
-    if (op.metodo !== 'PUT' || !LISTAS.includes(tipo) || !op.cuerpo || op.cuerpo.id !== id) return;
-    const lista = r[tipo] || [];
-    const nueva = lista.some((x) => x.id === id)
-      ? lista.map((x) => (x.id === id ? op.cuerpo : x))
-      : [...lista, op.cuerpo];
-    r = { ...r, [tipo]: nueva };
-  });
-  return r;
+    if (tipo === 'importar') return { ...d, ...soloDatos(op.cuerpo) };
+    if (tipo === 'ajustes') return { ...d, ajustes: op.cuerpo };
+    if (op.metodo === 'DELETE' && LISTAS.includes(tipo)) return sinElemento({ ...vacio, ...d }, tipo, id);
+    return conElemento(d, op);
+  }, datos);
 }
 
 export function claveDatos(usuarioId) {
@@ -151,8 +159,18 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     if (Object.keys(nuevos).length) await guardarSinSubir(juntarGuardados(await leerSinSubir(), nuevos));
   }
 
+  async function traerRemotos() {
+    const parar = cola.current.grabar();
+    try {
+      const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+      return conPendientes(remotos, parar());
+    } finally {
+      parar();
+    }
+  }
+
   async function traerCompletos() {
-    const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+    const remotos = await traerRemotos();
     const { datos: completos, quedan, pendientes } = completar(remotos, await leerSinSubir());
     await guardarSinSubir(quedan);
     const [primero, ...resto] = pendientes;
