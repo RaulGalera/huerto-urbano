@@ -54,7 +54,9 @@ export default function Temporadas({ abrirNuevo, inicial, onIr }) {
       ]}
       renderDato={(tem) => (enTemporada(f, tem) ? { texto: t('Actual'), color: colores.verde } : null)}
       avisoBorrar={t('Se borrarán también las siembras y cosechas de esta temporada. ¿Continuar?')}
-      validar={(v) => (v.fin < v.inicio ? t('La fecha de fin no puede ser anterior a la de inicio') : null)}
+      validar={(v) =>
+        v.fin < v.inicio ? { clave: 'fin', texto: t('La fecha de fin no puede ser anterior a la de inicio') } : null
+      }
     />
   );
 }

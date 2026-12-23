@@ -167,7 +167,10 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
       validar={(v) => {
         const s = siembra(v);
         return s && v.fecha < s.fecha
-          ? t('La cosecha no puede ser anterior a la siembra') + ' (' + verFecha(s.fecha) + ')'
+          ? {
+              clave: 'fecha',
+              texto: t('La cosecha no puede ser anterior a la siembra') + ' (' + verFecha(s.fecha) + ')',
+            }
           : null;
       }}
       items={ordenarPorFecha(datos.cosechas)}

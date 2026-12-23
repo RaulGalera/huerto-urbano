@@ -204,15 +204,14 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
   ];
 
   function validarParcela(v) {
-    const ids = ['sensor', 'valvula'].filter((k) => String(v[k] || '').trim());
-    if (ids.some((k) => !/^[A-Za-z0-9_-]{1,64}$/.test(String(v[k]).trim())))
-      return t('El ID del dispositivo solo puede tener letras, números, - y _');
+    const malo = ['sensor', 'valvula'].find((k) => !/^[A-Za-z0-9_-]{0,64}$/.test(String(v[k] || '').trim()));
+    if (malo) return { clave: malo, texto: t('El ID del dispositivo solo puede tener letras, números, - y _') };
     const h = Number(String(v.humedadMin || '').replace(',', '.'));
     if (String(v.humedadMin || '').trim() && (isNaN(h) || h < 0 || h > 100))
-      return t('La humedad mínima tiene que estar entre 0 y 100');
+      return { clave: 'humedadMin', texto: t('La humedad mínima tiene que estar entre 0 y 100') };
     const m = Number(String(v.riegoMinutos || '').replace(',', '.'));
     if (String(v.riegoMinutos || '').trim() && (isNaN(m) || m < 1 || m > 120))
-      return t('Los minutos de riego tienen que estar entre 1 y 120');
+      return { clave: 'riegoMinutos', texto: t('Los minutos de riego tienen que estar entre 1 y 120') };
     return null;
   }
 

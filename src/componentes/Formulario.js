@@ -262,7 +262,8 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
     }
     const fallo = validar ? validar(limpio) : null;
     if (fallo) {
-      setError(fallo);
+      if (fallo.clave) fallar(fallo.clave, fallo.texto);
+      else setError(fallo);
       return;
     }
     onGuardar(limpio);
@@ -294,7 +295,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
 
   const pie = (
     <>
-      {error ? (
+      {error && !malo ? (
         <View accessibilityRole="alert" style={[estilos.fila, { gap: 8, marginBottom: 10 }]}>
           <Ionicons name="alert-circle" size={20} color={colores.rojo} />
           <Text style={{ flex: 1, color: colores.rojo, fontSize: tam(15), fontWeight: '600' }}>{error}</Text>
@@ -321,6 +322,12 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         {c.etiqueta}
         {c.obligatorio ? ' *' : ''}
       </Text>
+      {error && malo === c.clave ? (
+        <View accessibilityRole="alert" style={[estilos.fila, { gap: 6, marginBottom: 8 }]}>
+          <Ionicons name="alert-circle" size={18} color={colores.rojo} />
+          <Text style={{ flex: 1, color: colores.rojo, fontSize: tam(14), fontWeight: '600' }}>{error}</Text>
+        </View>
+      ) : null}
       {c.tipo === 'desplegable' && !aBotones(c) ? (
         <Desplegable
           etiqueta={c.etiqueta}
