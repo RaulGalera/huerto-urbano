@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from './Icono';
-import { colores, estiloChip, estilos, tam } from '../estilos';
+import { colores, esSencillo, estiloChip, estilos, tam } from '../estilos';
 import { leerFecha, verFecha } from '../util';
 import SelectorFecha from './SelectorFecha';
 import CampoFotos from './CampoFotos';
@@ -151,11 +151,37 @@ function prepararInicial(campos, inicial) {
   return v;
 }
 
+function estaVacio(v) {
+  return v === undefined || v === null || String(v).trim() === '';
+}
+
+export function tieneExtras(campos, valores) {
+  return campos.some((c) => c.extra && !estaVacio(valores[c.clave]) && valores[c.clave] !== c.defecto);
+}
+
+function BotonExtras({ abierto, onPress }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      aria-expanded={abierto}
+      onPress={onPress}
+      style={[estilos.fila, { gap: 8, minHeight: 48, marginTop: 16, alignSelf: 'flex-start', paddingRight: 12 }]}
+    >
+      <Ionicons name={abierto ? 'chevron-up' : 'chevron-down'} size={20} color={colores.verde} />
+      <Text style={{ color: colores.verde, fontSize: tam(15), fontWeight: '700' }}>
+        {t(abierto ? 'Menos datos' : 'Más datos (opcional)')}
+      </Text>
+    </Pressable>
+  );
+}
+
 export default function Formulario({ titulo, campos, inicial, onGuardar, onCerrar, onBorrar, ayuda, validar }) {
   const [valores, setValores] = useState(() => prepararInicial(campos, inicial));
   const [error, setError] = useState('');
   const [malo, setMalo] = useState(null);
   const [inicio] = useState(() => JSON.stringify(valores));
+  const [corto] = useState(() => esSencillo() && campos.some((c) => c.extra));
+  const [extras, setExtras] = useState(() => tieneExtras(campos, valores));
   const refs = useRef({});
   const alturas = useRef({});
   const refScroll = useRef(null);
@@ -169,12 +195,26 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
   function fallar(clave, texto) {
     setError(texto);
     setMalo(clave);
+    if (corto && !extras && campos.some((c) => c.clave === clave && c.extra)) {
+      setExtras(true);
+      return;
+    }
+    llevarA(clave);
+  }
+
+  function llevarA(clave) {
     const scroll = refScroll.current;
     if (scroll && scroll.scrollTo && alturas.current[clave] !== undefined)
       scroll.scrollTo({ y: Math.max(0, alturas.current[clave] - 8), animated: false });
     const campo = refs.current[clave];
     if (campo && campo.focus) campo.focus();
   }
+
+  useEffect(() => {
+    if (!extras || !malo) return undefined;
+    const espera = setTimeout(() => llevarA(malo), 50);
+    return () => clearTimeout(espera);
+  }, [extras, malo]);
 
   function cerrar() {
     if (JSON.stringify(valores) === inicio) onCerrar();
@@ -189,7 +229,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
     });
     for (const c of visibles) {
       const v = valores[c.clave];
-      const vacio = v === undefined || v === null || String(v).trim() === '';
+      const vacio = estaVacio(v);
       if (c.obligatorio && vacio) {
         fallar(c.clave, t('Falta rellenar:') + ' ' + c.etiqueta);
         return;
@@ -267,88 +307,94 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
     </>
   );
 
+  const mostrados = campos.filter((c) => !c.visible || c.visible(valores));
+  const basicos = corto ? mostrados.filter((c) => !c.extra) : mostrados;
+  const resto = corto ? mostrados.filter((c) => c.extra) : [];
+
+  const pintar = (c) => (
+    <View key={c.clave} onLayout={(e) => (alturas.current[c.clave] = e.nativeEvent.layout.y)}>
+      <Text style={[estilos.etiqueta, malo === c.clave && { color: colores.rojo }]}>
+        {c.etiqueta}
+        {c.obligatorio ? ' *' : ''}
+      </Text>
+      {c.tipo === 'desplegable' ? (
+        <Desplegable
+          etiqueta={c.etiqueta}
+          opciones={c.opciones}
+          valor={valores[c.clave]}
+          onCambio={(v) => cambiar(c.clave, v)}
+        />
+      ) : c.tipo === 'fecha' ? (
+        <SelectorFecha
+          etiqueta={c.etiqueta}
+          valor={valores[c.clave]}
+          desde={c.desde ? valores[c.desde] : null}
+          onCambio={(v) => cambiar(c.clave, v)}
+        />
+      ) : c.tipo === 'fotos' ? (
+        <CampoFotos
+          soloVer={c.soloVer}
+          etiqueta={c.etiqueta}
+          valor={valores[c.clave]}
+          onCambio={(v) => cambiar(c.clave, v)}
+        />
+      ) : c.tipo === 'chips' ? (
+        <Chips
+          etiqueta={c.etiqueta}
+          opciones={c.opciones}
+          valor={valores[c.clave]}
+          onCambio={(v) => cambiar(c.clave, v)}
+        />
+      ) : (
+        <TextInput
+          ref={(r) => {
+            refs.current[c.clave] = r;
+          }}
+          accessibilityLabel={c.etiqueta}
+          aria-invalid={malo === c.clave ? true : undefined}
+          style={[
+            estilos.input,
+            malo === c.clave ? { borderColor: colores.rojo, borderWidth: 2 } : null,
+            c.tipo === 'largo' ? { height: 96, paddingTop: 12, textAlignVertical: 'top' } : null,
+          ]}
+          value={valores[c.clave] === undefined || valores[c.clave] === null ? '' : String(valores[c.clave])}
+          onChangeText={(v) => cambiar(c.clave, v)}
+          keyboardType={
+            c.tipo === 'numero' ? 'decimal-pad' : c.tipo === 'fecha' ? 'numbers-and-punctuation' : 'default'
+          }
+          placeholder={c.tipo === 'fecha' ? t('DD/MM/AAAA') : c.ejemplo || ''}
+          placeholderTextColor={colores.gris}
+          multiline={c.tipo === 'largo'}
+        />
+      )}
+      {c.sugerencias ? (
+        <Sugerencias
+          lista={c.sugerencias(valores[c.clave] || '', valores)}
+          valor={valores[c.clave]}
+          onElegir={(v) => cambiar(c.clave, v)}
+        />
+      ) : null}
+      {c.rapidos ? (
+        <Rapidos
+          etiqueta={c.etiqueta}
+          opciones={c.rapidos}
+          unidad={c.unidad}
+          valor={valores[c.clave]}
+          onElegir={(v) => cambiar(c.clave, v)}
+        />
+      ) : null}
+      {c.pista && c.pista(valores) ? (
+        <Text style={[estilos.tarjetaTexto, { marginTop: 6 }]}>{c.pista(valores)}</Text>
+      ) : null}
+      {c.ayudaAqui ? consejos : null}
+    </View>
+  );
+
   return (
     <Pagina titulo={titulo} onCerrar={cerrar} refScroll={refScroll} ancho={720} pie={pie}>
-      {campos
-        .filter((c) => !c.visible || c.visible(valores))
-        .map((c) => (
-          <View key={c.clave} onLayout={(e) => (alturas.current[c.clave] = e.nativeEvent.layout.y)}>
-            <Text style={[estilos.etiqueta, malo === c.clave && { color: colores.rojo }]}>
-              {c.etiqueta}
-              {c.obligatorio ? ' *' : ''}
-            </Text>
-            {c.tipo === 'desplegable' ? (
-              <Desplegable
-                etiqueta={c.etiqueta}
-                opciones={c.opciones}
-                valor={valores[c.clave]}
-                onCambio={(v) => cambiar(c.clave, v)}
-              />
-            ) : c.tipo === 'fecha' ? (
-              <SelectorFecha
-                etiqueta={c.etiqueta}
-                valor={valores[c.clave]}
-                desde={c.desde ? valores[c.desde] : null}
-                onCambio={(v) => cambiar(c.clave, v)}
-              />
-            ) : c.tipo === 'fotos' ? (
-              <CampoFotos
-                soloVer={c.soloVer}
-                etiqueta={c.etiqueta}
-                valor={valores[c.clave]}
-                onCambio={(v) => cambiar(c.clave, v)}
-              />
-            ) : c.tipo === 'chips' ? (
-              <Chips
-                etiqueta={c.etiqueta}
-                opciones={c.opciones}
-                valor={valores[c.clave]}
-                onCambio={(v) => cambiar(c.clave, v)}
-              />
-            ) : (
-              <TextInput
-                ref={(r) => {
-                  refs.current[c.clave] = r;
-                }}
-                accessibilityLabel={c.etiqueta}
-                aria-invalid={malo === c.clave ? true : undefined}
-                style={[
-                  estilos.input,
-                  malo === c.clave ? { borderColor: colores.rojo, borderWidth: 2 } : null,
-                  c.tipo === 'largo' ? { height: 96, paddingTop: 12, textAlignVertical: 'top' } : null,
-                ]}
-                value={valores[c.clave] === undefined || valores[c.clave] === null ? '' : String(valores[c.clave])}
-                onChangeText={(v) => cambiar(c.clave, v)}
-                keyboardType={
-                  c.tipo === 'numero' ? 'decimal-pad' : c.tipo === 'fecha' ? 'numbers-and-punctuation' : 'default'
-                }
-                placeholder={c.tipo === 'fecha' ? t('DD/MM/AAAA') : c.ejemplo || ''}
-                placeholderTextColor={colores.gris}
-                multiline={c.tipo === 'largo'}
-              />
-            )}
-            {c.sugerencias ? (
-              <Sugerencias
-                lista={c.sugerencias(valores[c.clave] || '', valores)}
-                valor={valores[c.clave]}
-                onElegir={(v) => cambiar(c.clave, v)}
-              />
-            ) : null}
-            {c.rapidos ? (
-              <Rapidos
-                etiqueta={c.etiqueta}
-                opciones={c.rapidos}
-                unidad={c.unidad}
-                valor={valores[c.clave]}
-                onElegir={(v) => cambiar(c.clave, v)}
-              />
-            ) : null}
-            {c.pista && c.pista(valores) ? (
-              <Text style={[estilos.tarjetaTexto, { marginTop: 6 }]}>{c.pista(valores)}</Text>
-            ) : null}
-            {c.ayudaAqui ? consejos : null}
-          </View>
-        ))}
+      {basicos.map(pintar)}
+      {resto.length ? <BotonExtras abierto={extras} onPress={() => setExtras(!extras)} /> : null}
+      {extras ? resto.map(pintar) : null}
       {campos.some((c) => c.ayudaAqui) ? null : consejos}
       {onBorrar ? (
         <Pressable

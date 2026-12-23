@@ -2,6 +2,7 @@ import { Alert } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Formulario from '../src/componentes/Formulario';
 import { sugerirCultivos } from '../src/sugerencias';
+import { ponerTema } from '../src/estilos';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -70,4 +71,56 @@ test('sin cambios se cierra sin preguntar', async () => {
   const { onCerrar } = await abrir();
   await fireEvent.press(screen.getByText('Cancelar'));
   expect(onCerrar).toHaveBeenCalledTimes(1);
+});
+
+describe('modo sencillo', () => {
+  beforeEach(() => ponerTema('claro', 'normal', true));
+  afterEach(() => ponerTema('claro', 'normal', false));
+
+  const conExtras = [
+    { clave: 'nombre', etiqueta: 'Nombre', tipo: 'texto', obligatorio: true },
+    { clave: 'metros', etiqueta: 'Metros', tipo: 'numero', extra: true },
+    { clave: 'notas', etiqueta: 'Notas', tipo: 'texto', extra: true },
+  ];
+
+  async function abrirCon(inicial) {
+    const onGuardar = jest.fn();
+    await render(
+      <Formulario titulo="Prueba" campos={conExtras} inicial={inicial} onGuardar={onGuardar} onCerrar={() => {}} />,
+    );
+    return onGuardar;
+  }
+
+  test('los datos opcionales estan plegados y se pueden abrir y cerrar', async () => {
+    const onGuardar = await abrirCon({ nombre: 'Bancal' });
+    expect(screen.queryByLabelText('Metros')).toBeNull();
+    await fireEvent.press(screen.getByText('Más datos (opcional)'));
+    await fireEvent.changeText(screen.getByLabelText('Metros'), '4');
+    await fireEvent.press(screen.getByText('Menos datos'));
+    expect(screen.queryByLabelText('Metros')).toBeNull();
+    await fireEvent.press(screen.getByText('Guardar'));
+    expect(onGuardar).toHaveBeenCalledWith({ nombre: 'Bancal', metros: 4 });
+  });
+
+  test('si un dato opcional ya esta puesto se abre desplegado', async () => {
+    await abrirCon({ nombre: 'Bancal', notas: 'Con compost' });
+    expect(screen.getByLabelText('Notas').props.value).toBe('Con compost');
+  });
+
+  test('si falla un dato plegado se despliega y se marca', async () => {
+    const onGuardar = await abrirCon({ nombre: 'Bancal' });
+    await fireEvent.press(screen.getByText('Más datos (opcional)'));
+    await fireEvent.changeText(screen.getByLabelText('Metros'), 'muchos');
+    await fireEvent.press(screen.getByText('Menos datos'));
+    await fireEvent.press(screen.getByText('Guardar'));
+    expect(onGuardar).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Metros').props['aria-invalid']).toBe(true);
+  });
+});
+
+test('en el modo completo se ven todos los datos sin plegar', async () => {
+  const lista = [{ clave: 'notas', etiqueta: 'Notas', tipo: 'texto', extra: true }];
+  await render(<Formulario titulo="Prueba" campos={lista} inicial={{}} onGuardar={() => {}} onCerrar={() => {}} />);
+  expect(screen.getByLabelText('Notas')).toBeTruthy();
+  expect(screen.queryByText('Más datos (opcional)')).toBeNull();
 });
