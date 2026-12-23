@@ -3,7 +3,6 @@ import { compararVariedades } from '../src/compararVariedades';
 import CompararVariedades from '../src/componentes/CompararVariedades';
 import { crearDatosEjemplo } from '../src/ejemplo';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
