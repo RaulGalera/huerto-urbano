@@ -1,4 +1,12 @@
-import { combinarPrevision, consejoRiego, describirCodigo, juntarLluvias, lluviaReciente } from '../src/tiempo';
+import {
+  buscarCiudad,
+  combinarPrevision,
+  consejoRiego,
+  describirCodigo,
+  juntarLluvias,
+  lluviaReciente,
+} from '../src/tiempo';
+import { olvidarTiempo, tiempoGuardado } from '../src/useTiempo';
 
 const dia = (lluvia, maxima, minima = 5) => ({ lluvia, maxima, minima });
 
@@ -94,4 +102,65 @@ test('junta las lluvias guardadas y borra las de hace mas de un mes', () => {
   expect(r).toEqual({ '2026-11-20': 6, '2026-11-25': 0 });
   expect(lluviaReciente(r)).toEqual({ fecha: '2026-11-20', mm: 6 });
   expect(lluviaReciente({ '2026-11-25': 2 })).toBeNull();
+});
+
+test('un dia sin temperaturas no se toma por helada y la lluvia que falta no se apunta', () => {
+  const sinDatos = {
+    current: { time: '2026-11-26T10:00', temperature_2m: 9, weather_code: 1 },
+    daily: {
+      time: ['2026-11-25', '2026-11-26', '2026-11-27'],
+      weather_code: [1, 1, 1],
+      temperature_2m_max: [12, 14, null],
+      temperature_2m_min: [5, 7, null],
+      precipitation_sum: [null, null, 1],
+    },
+  };
+  const r = combinarPrevision(sinDatos, null);
+  expect(r.dias.map((d) => [d.fecha, d.lluvia])).toEqual([['2026-11-26', 0]]);
+  expect(r.lluvias).toEqual({});
+  expect(consejoRiego(r.dias).tipo).toBe('normal');
+  const vacio = { ...sinDatos, daily: { ...sinDatos.daily, temperature_2m_min: [null, null, null] } };
+  expect(() => combinarPrevision(vacio, null)).toThrow('No se pudo obtener el tiempo');
+});
+
+describe('pedirJson', () => {
+  const real = global.fetch;
+  afterEach(() => {
+    global.fetch = real;
+    jest.useRealTimers();
+  });
+
+  test('deja de esperar si la red no contesta', async () => {
+    jest.useFakeTimers();
+    global.fetch = jest.fn(
+      (url, { signal }) => new Promise((_, mal) => signal.addEventListener('abort', () => mal(new Error('Aborted')))),
+    );
+    const pedido = expect(buscarCiudad('Sevilla')).rejects.toThrow('No se pudo buscar la ciudad');
+    await jest.advanceTimersByTimeAsync(15000);
+    await pedido;
+  });
+
+  test('una respuesta que no es JSON da el error de siempre', async () => {
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      json: async () => {
+        throw new SyntaxError('Unexpected token <');
+      },
+    }));
+    await expect(buscarCiudad('Sevilla')).rejects.toThrow('No se pudo buscar la ciudad');
+  });
+});
+
+test('si el reloj se atrasa no se queda con el tiempo viejo', async () => {
+  const real = global.fetch;
+  global.fetch = jest.fn(async () => ({ ok: true, json: async () => precisa }));
+  olvidarTiempo();
+  const dia = 86400000;
+  await tiempoGuardado(1, 2, { ahora: 10 * dia });
+  await tiempoGuardado(1, 2, { ahora: 10 * dia + 1000 });
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  await tiempoGuardado(1, 2, { ahora: 9 * dia });
+  expect(global.fetch).toHaveBeenCalledTimes(4);
+  olvidarTiempo();
+  global.fetch = real;
 });

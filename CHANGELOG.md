@@ -11,6 +11,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Lo que se borra del todo en un dispositivo ya no vuelve a aparecer al abrir la app en otro.
 - Con el almacenamiento lleno ya no se avisa de que falta la conexión cuando sí la hay.
 - Unas cuentas locales dañadas ya no impiden sincronizar una cuenta nueva.
+- El tiempo y el clima dejan de cargar a los 15 segundos si la red no contesta, en vez de quedarse esperando.
+- Si faltan las temperaturas de un día ya no se avisa de helada por error.
+- Al hacer varios cambios seguidos, los avisos del móvil corresponden siempre al último.
 
 ## [1.16.0] - 2026-12-23
 
