@@ -35,8 +35,9 @@ async function llamar(pedir, url, opciones) {
   const reloj = setTimeout(() => corte.abort(), ESPERA);
   try {
     const r = await pedir(url, { ...opciones, signal: corte.signal });
-    const datos = r.status === 204 ? null : await r.json().catch(() => null);
+    const datos = r.status === 204 ? null : await r.json().catch(() => undefined);
     if (corte.signal.aborted) throw new Error('tiempo agotado');
+    if (r.ok && datos === undefined) throw new Error('la respuesta no es del servidor');
     return { r, datos };
   } catch {
     throw new ErrorNube('No hay conexión con el servidor', 0);

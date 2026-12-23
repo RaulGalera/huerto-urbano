@@ -406,3 +406,14 @@ test('un cambio de perfil hecho mientras carga no se pisa con el antiguo', async
   await soltar();
   expect(c.actual.usuario.tema).toBe('oscuro');
 });
+
+test('unas cuentas locales dañadas no impiden entrar ni sincronizar', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await AsyncStorage.setItem('huerto_usuarios', '[{"id":"loc1"');
+  const nube = crearNubeFalsa();
+  await entrar(nube);
+  expect(await screen.findByText('ana tiene 0 parcelas')).toBeTruthy();
+  expect(await AsyncStorage.getItem('huerto_usuarios_danado')).toBe('[{"id":"loc1"');
+  await waitFor(async () => expect(await AsyncStorage.getItem('huerto_al_dia_sub1')).toBe('1'));
+  console.warn.mockRestore();
+});
