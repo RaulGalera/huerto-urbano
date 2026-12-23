@@ -13,6 +13,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Diario del huerto, en Más (modo completo): siembras, cosechas, plagas y, si quieres, riegos, día a día con sus fotos y notas. Se puede ver una sola parcela y recuerda qué hacías hace un año por estas fechas.
 - Etiquetas con código QR para las parcelas, en Más (modo completo, desde la web). Se imprimen y se ponen en cada bancal. Al escanear una con la cámara del móvil se abre esa parcela: cuándo se regó, qué hay plantado y botones para apuntar el riego, la cosecha o una plaga.
 - Comparar variedades, en el resumen del modo completo. Si has cosechado dos variedades del mismo cultivo, dice cuántos kilos da cada una por planta, lo que tarda y los problemas que ha tenido. Los datos de ejemplo traen dos tomates para verlo.
+- Logros, dentro del diario: 12 metas del huerto (primera cosecha, 10 kilos, una semana seguida, cosechar en las cuatro estaciones y otras), con el día en que se consiguieron o lo que falta.
 
 ### Cambiado
 
