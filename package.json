@@ -45,6 +45,7 @@
     "web": "expo start --web",
     "test": "jest",
     "e2e": "expo export --platform web && node scripts/proteger-web.js dist && playwright test",
+    "capturas": "node scripts/capturas.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint --fix ."
   },
