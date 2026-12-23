@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ID_INVITADO } from './contextoCuenta';
-import { claveDatos, leerDatos, tieneDatos } from './datos';
+import { claveDatos, leerDatos } from './copiaLocal';
+import { tieneDatos } from './modelo';
 import { borrarDatosLocales } from './limpiar';
 
 const CLAVE = 'huerto_invitado';

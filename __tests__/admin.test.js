@@ -3,7 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Admin from '../src/pantallas/Admin';
 import { CuentaContext } from '../src/contextoCuenta';
-import { DatosProvider, vacio } from '../src/datos';
+import { DatosProvider } from '../src/datos';
+import { vacio } from '../src/modelo';
 import { configInicial } from '../src/precios';
 import { leer, montar } from './ayuda/montar';
 

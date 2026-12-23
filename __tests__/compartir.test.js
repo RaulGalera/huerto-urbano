@@ -1,7 +1,9 @@
 import { Alert, Text } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { claveDatos, conRechazados, DatosProvider, useDatos } from '../src/datos';
+import { DatosProvider, useDatos } from '../src/datos';
+import { claveDatos } from '../src/copiaLocal';
+import { conRechazados } from '../src/modelo';
 import { CuentaContext } from '../src/contextoCuenta';
 import { ErrorNube } from '../src/nube';
 import {

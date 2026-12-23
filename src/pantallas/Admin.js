@@ -3,7 +3,9 @@ import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
-import { hoy, leerDatos, useDatos, vacio } from '../datos';
+import { hoy, useDatos } from '../datos';
+import { leerDatos } from '../copiaLocal';
+import { vacio } from '../modelo';
 import { crearDatosEjemplo } from '../ejemplo';
 import { nombreFicha } from '../guia';
 import { normalizar, origenPrecio, preciosIniciales } from '../precios';
