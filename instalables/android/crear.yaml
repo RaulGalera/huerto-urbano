@@ -23,7 +23,7 @@ appId: com.huertourbano.app
       - hideKeyboard
 - tapOn: 'Guardar'
 - extendedWaitUntil:
-    visible: 'Ya he regado Bancal de prueba'
+    visible: 'Crear la temporada|Apuntar una siembra|Ya he regado Bancal de prueba'
     timeout: 20000
 - tapOn: 'Inicio'
 - scrollUntilVisible:

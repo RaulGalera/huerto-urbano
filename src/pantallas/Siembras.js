@@ -54,7 +54,8 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       obligatorio: true,
       ejemplo: t('Ej: Tomate'),
       arrastra: (cultivo, v) => ({ semillaId: sobreUnico(semillas, { ...v, cultivo }, hoy()) }),
-      sugerencias: (texto) => sugerirCultivos(texto, Number(hoy().slice(5, 7)), idioma(), zonaDe(datos.ajustes)),
+      sugerencias: (texto) =>
+        sugerirCultivos(texto, Number(hoy().slice(5, 7)), idioma(), zonaDe(datos.ajustes), datos.siembras),
     },
     {
       clave: 'variedad',

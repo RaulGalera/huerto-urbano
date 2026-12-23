@@ -17,7 +17,7 @@ async function crearParcela(page) {
   await boton(page, 'Crear mi parcela').click();
   await page.getByLabel('Nombre').fill(PARCELA);
   await boton(page, 'Guardar').click();
-  await expect(boton(page, new RegExp('^' + PARCELA))).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
 async function ponerHoy(page, campo) {

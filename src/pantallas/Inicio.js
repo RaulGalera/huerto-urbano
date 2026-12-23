@@ -21,6 +21,8 @@ import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
 import { crecimiento, textoFase } from '../crecimiento';
 
+const VUELVE = { vuelve: 'inicio' };
+
 function BotonGrande({ icono, texto, color, onPress }) {
   const est = crearEstilos();
   return (
@@ -34,8 +36,8 @@ function BotonGrande({ icono, texto, color, onPress }) {
           flexBasis: '47%',
           flexGrow: 1,
           alignItems: 'flex-start',
-          paddingVertical: 18,
-          paddingHorizontal: 16,
+          paddingVertical: 14,
+          paddingHorizontal: 14,
           marginBottom: 0,
           borderWidth: 0,
           backgroundColor: color + '1f',
@@ -46,15 +48,15 @@ function BotonGrande({ icono, texto, color, onPress }) {
     >
       <View
         style={{
-          width: 56,
-          height: 56,
-          borderRadius: 18,
+          width: 46,
+          height: 46,
+          borderRadius: 15,
           backgroundColor: color,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Ionicons name={icono} size={30} color={colores.blanco} />
+        <Ionicons name={icono} size={26} color={colores.blanco} />
       </View>
       <Text style={est.botonGrandeTexto}>{texto}</Text>
     </Pressable>
@@ -131,19 +133,19 @@ export default function Inicio({ onPerfil, onIr }) {
   }
 
   function cosechar(s) {
-    onIr('cosechas', true, { valores: { siembraId: s.id } });
+    onIr('cosechas', true, { ...VUELVE, valores: { siembraId: s.id } });
   }
 
   function pulsarRegar() {
     if (regables.length === 1) apuntarRiego([regables[0]]);
     else if (regables.length > 1) setRegar(true);
-    else onIr('riegos', true);
+    else onIr('riegos', true, VUELVE);
   }
 
   return (
     <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
       <CabeceraHuerto onPerfil={onPerfil}>
-        {datos.parcelas.length ? (
+        {racha.dias > 0 ? (
           <View style={[estilos.fila, { gap: 12, marginTop: 18 }]}>
             <View style={est.rachaIcono}>
               <Image source={IMAGEN_FUEGO} accessible={false} style={est.imagenFuego} />
@@ -164,7 +166,7 @@ export default function Inicio({ onPerfil, onIr }) {
           titulo={t('Primer paso: tu parcela')}
           texto={t('Dinos dónde cultivas: un bancal, unas macetas o una mesa de cultivo.')}
           boton={t('Crear mi parcela')}
-          onPress={() => onIr('parcelas', true)}
+          onPress={() => onIr('parcelas', true, VUELVE)}
         />
       ) : datos.siembras.length === 0 ? (
         <PasoPendiente
@@ -172,7 +174,7 @@ export default function Inicio({ onPerfil, onIr }) {
           titulo={t('Segundo paso: qué has plantado')}
           texto={t('Apunta tu primera planta y te diremos cuándo se puede cosechar.')}
           boton={t('Apuntar una siembra')}
-          onPress={() => onIr('siembras', true)}
+          onPress={() => onIr('siembras', true, VUELVE)}
         />
       ) : null}
 
@@ -220,6 +222,29 @@ export default function Inicio({ onPerfil, onIr }) {
         </View>
       ) : null}
 
+      <Text style={[estilos.subtitulo, { marginTop: 8, marginBottom: 12 }]}>{t('¿Qué quieres hacer?')}</Text>
+      <View style={est.rejilla}>
+        <BotonGrande icono={ICONOS.riegos} texto={t('Regar')} color={colores.agua} onPress={pulsarRegar} />
+        <BotonGrande
+          icono={ICONOS.siembras}
+          texto={t('Sembrar')}
+          color={colores.verde}
+          onPress={() => onIr('siembras', true, VUELVE)}
+        />
+        <BotonGrande
+          icono={ICONOS.cosechas}
+          texto={t('Cosechar')}
+          color={colores.terracota}
+          onPress={() => onIr('cosechas', true, VUELVE)}
+        />
+        <BotonGrande
+          icono={ICONOS.guia}
+          texto={t('Guía de cultivos')}
+          color={colores.lila}
+          onPress={() => setGuia(true)}
+        />
+      </View>
+
       {temporada.length > 0 ? (
         <View
           style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verde + '14', borderWidth: 0 }]}
@@ -233,29 +258,6 @@ export default function Inicio({ onPerfil, onIr }) {
           </View>
         </View>
       ) : null}
-
-      <Text style={[estilos.subtitulo, { marginTop: 8, marginBottom: 12 }]}>{t('¿Qué quieres hacer?')}</Text>
-      <View style={est.rejilla}>
-        <BotonGrande icono={ICONOS.riegos} texto={t('Regar')} color={colores.agua} onPress={pulsarRegar} />
-        <BotonGrande
-          icono={ICONOS.siembras}
-          texto={t('Sembrar')}
-          color={colores.verde}
-          onPress={() => onIr('siembras', true)}
-        />
-        <BotonGrande
-          icono={ICONOS.cosechas}
-          texto={t('Cosechar')}
-          color={colores.terracota}
-          onPress={() => onIr('cosechas', true)}
-        />
-        <BotonGrande
-          icono={ICONOS.guia}
-          texto={t('Guía de cultivos')}
-          color={colores.lila}
-          onPress={() => setGuia(true)}
-        />
-      </View>
 
       <Text style={[estilos.subtitulo, { marginBottom: 12 }]}>{t('Mis plantas')}</Text>
       {plantas.length === 0 ? (
@@ -342,7 +344,7 @@ export default function Inicio({ onPerfil, onIr }) {
                 accessibilityRole="button"
                 onPress={() => {
                   setRegar(false);
-                  onIr('riegos', true);
+                  onIr('riegos', true, VUELVE);
                 }}
                 style={est.opcion}
               >
@@ -362,7 +364,7 @@ export default function Inicio({ onPerfil, onIr }) {
 
 function crearEstilos() {
   return StyleSheet.create({
-    botonGrandeTexto: { marginTop: 14, fontSize: tam(18), fontWeight: '700', color: colores.texto },
+    botonGrandeTexto: { marginTop: 10, fontSize: tam(18), fontWeight: '700', color: colores.texto },
     cuandoRegada: { fontSize: tam(13), color: colores.gris, marginTop: 2 },
     lleno: { flex: 1 },
     marcoPlanta: { borderRadius: 18, backgroundColor: colores.verdeClaro, padding: 4 },

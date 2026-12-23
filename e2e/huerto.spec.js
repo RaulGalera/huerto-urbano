@@ -175,6 +175,8 @@ test('se riega desde la tarjeta de la parcela', async ({ page }) => {
   await page.getByRole('button', { name: 'Crear mi parcela' }).click();
   await page.getByLabel('Nombre').fill('Bancal dos');
   await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('button', { name: 'Apuntar una siembra' })).toBeVisible();
+  await pestana(page, 'Parcelas');
   const regar = page.getByRole('button', { name: 'Ya he regado Bancal dos' });
   await regar.click();
   await expect(page.getByText('Regada hoy')).toBeVisible();
@@ -197,7 +199,7 @@ test('se prueba sin cuenta y al registrarse no se pierde nada', async ({ page })
   await page.getByRole('button', { name: 'Crear mi parcela' }).click();
   await page.getByLabel('Nombre').fill('Macetas del balcón');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Macetas del balcón')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Apuntar una siembra' })).toBeVisible();
   await page.reload();
   await expect(page.getByText(/Estás probando sin cuenta/)).toBeVisible();
   await revisar(page);
@@ -265,6 +267,8 @@ test('sembrar sin nada creado lleva paso a paso hasta la siembra', async ({ page
   await revisar(page);
   await page.getByLabel('Cultivo').fill('Lechuga');
   await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Tus plantas tienen sed')).toBeVisible();
+  await pestana(page, 'Siembras');
   await expect(page.getByRole('button', { name: /^Lechuga/ })).toBeVisible();
   await pestana(page, 'Temporadas');
   await expect(page.getByRole('button', { name: /1 siembra/ })).toBeVisible();
