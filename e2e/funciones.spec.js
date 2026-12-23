@@ -88,3 +88,20 @@ test('los logros del diario cumplen WCAG AA', async ({ page }) => {
   await expect(page.getByLabel(/^Cesta llena, 10 kilos cosechados, Conseguido el/)).toBeVisible();
   await revisar(page);
 });
+
+test('de lo que se ve en la planta al registro de la plaga', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, 'Plagas y tratamientos');
+  await page.getByRole('button', { name: '¿Qué le pasa?' }).click();
+  await page.getByRole('button', { name: 'Calabacín', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Polvo blanco por encima' }).click();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Ver qué puede ser' }).click();
+  await expect(page.getByRole('heading', { name: 'Oídio' })).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Apuntarlo: Oídio' }).click();
+  await expect(page.getByLabel('¿Qué has visto?')).toHaveValue('Oídio');
+  await expect(page.getByLabel('Tratamiento aplicado')).toHaveValue('Azufre');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Oídio - Calabacín')).toHaveCount(2);
+});
