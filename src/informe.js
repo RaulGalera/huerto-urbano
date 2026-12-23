@@ -1,4 +1,4 @@
-import { calcularBeneficio, euros } from './calculos';
+import { calcularBeneficio, euros, REPARTO } from './calculos';
 import { kilosPorCultivo } from './graficas';
 import { numero, verFecha } from './util';
 import { t } from './idioma';
@@ -37,6 +37,8 @@ export function htmlBalance(datos, config, temporada, nombre, fecha) {
   lineas.push(fila(t('Beneficio'), euros(c.beneficio), 'total'));
 
   const parcelas = c.porParcela.map((x) => fila(x.parcela.nombre, euros(x.beneficio))).join('');
+  const ganancias = c.porCultivo.map((x) => fila(x.nombre, euros(x.beneficio)));
+  if (c.sinSiembras > 0) ganancias.push(fila(t('Parcelas sin siembras'), euros(-c.sinSiembras)));
   const cultivos = kilos.map((x) => fila(x.nombre, numero(x.valor) + ' kg')).join('');
 
   return (
@@ -69,6 +71,15 @@ export function htmlBalance(datos, config, temporada, nombre, fecha) {
     lineas.join('') +
     '</table>' +
     (parcelas ? '<h2>' + escapar(t('Por parcela')) + '</h2><table>' + parcelas + '</table>' : '') +
+    (c.porCultivo.length
+      ? '<h2>' +
+        escapar(t('Por cultivo')) +
+        '</h2><table>' +
+        ganancias.join('') +
+        '</table><p>' +
+        escapar(t(REPARTO)) +
+        '</p>'
+      : '') +
     (cultivos ? '<h2>' + escapar(t('Kilos por cultivo')) + '</h2><table>' + cultivos + '</table>' : '') +
     '</body></html>'
   );
