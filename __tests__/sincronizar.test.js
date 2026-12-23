@@ -92,3 +92,51 @@ test('un cambio hecho con la red parada sigue ahi al volver a abrir la app', asy
   expect(await screen.findByText('parcelas: Bancal,Mesa,Maceta')).toBeTruthy();
   expect(nube.servidor.parcelas).toHaveLength(3);
 });
+
+test('las fotos sin subir no se guardan dos veces en el dispositivo y se mandan al volver la red', async () => {
+  const nube = crearNube();
+  nube.servidor.fotos = [];
+  await montar(nube);
+  await screen.findByText(/parcelas/);
+  nube.red.caida = true;
+  const datosFoto = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(500);
+  let id;
+  await act(async () => (id = d.subirFoto(datosFoto)));
+  await waitFor(async () => expect(await pendientes()).toHaveLength(1));
+  expect(JSON.stringify(await pendientes())).not.toContain('AAAA');
+  await screen.unmount();
+
+  nube.red.caida = false;
+  await montar(nube);
+  await waitFor(() => expect(nube.servidor.fotos).toEqual([{ datos: datosFoto }]));
+  expect(nube.llamadas).toContain('PUT /fotos/' + id);
+  await waitFor(async () => expect(await pendientes()).toEqual([]));
+});
+
+test('si la copia de la foto no cabe, la foto viaja en la cola', async () => {
+  const nube = crearNube();
+  await montar(nube);
+  await screen.findByText(/parcelas/);
+  nube.red.caida = true;
+  const guardar = AsyncStorage.setItem.getMockImplementation();
+  AsyncStorage.setItem.mockImplementation((k, v) =>
+    k.startsWith('huerto_foto_') ? Promise.reject(new Error('lleno')) : guardar(k, v),
+  );
+  await act(async () => d.subirFoto('data:image/jpeg;base64,/9j/BBBB'));
+  await waitFor(async () => expect(JSON.stringify(await pendientes())).toContain('BBBB'));
+  AsyncStorage.setItem.mockImplementation(guardar);
+});
+
+test('una foto quitada antes de subirse no atasca la cola', async () => {
+  const nube = crearNube();
+  await AsyncStorage.setItem(
+    'huerto_pendientes_u1',
+    JSON.stringify([
+      { metodo: 'PUT', ruta: '/fotos/perdida', foto: 'perdida' },
+      { metodo: 'PUT', ruta: '/parcelas/p1', cuerpo: { id: 'p1', nombre: 'Mesa' } },
+    ]),
+  );
+  await montar(nube);
+  expect(await screen.findByText('parcelas: Mesa')).toBeTruthy();
+  expect(nube.llamadas).not.toContain('PUT /fotos/perdida');
+});
