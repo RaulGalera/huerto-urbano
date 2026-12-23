@@ -72,5 +72,5 @@ Toda función nueva lleva sus tests. `npm run e2e` es obligatorio si se tocan pa
 1. Sube la rama y abre la pull request contra `master`.
 2. Rellena la plantilla y enlaza la issue con `Closes #numero` para que se cierre sola al hacer merge.
 3. GitHub Actions pasa el lint, los tests de la app, los de la API y las pruebas de principio a fin. Si algo falla, no se puede hacer merge.
-4. Se hace merge con squash y se borra la rama.
+4. Se hace merge y se borra la rama: con squash si es un solo cambio, o con merge commit si sus commits cuentan pasos distintos que merece la pena conservar.
 5. Si el cambio lo nota el usuario, se apunta en [CHANGELOG.md](CHANGELOG.md).
