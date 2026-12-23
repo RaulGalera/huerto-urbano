@@ -81,6 +81,10 @@ export default function ListaEditable({
     setPartida(null);
   }
 
+  function volver() {
+    if (partida && partida.vuelve && onIr) onIr(partida.vuelve);
+  }
+
   function limpiar() {
     const vacios = {};
     usables.forEach((f) => (vacios[f.clave] = 'todas'));
@@ -302,13 +306,17 @@ export default function ListaEditable({
           ayuda={ayuda}
           validar={validar}
           inicial={editando}
-          onCerrar={cerrar}
+          onCerrar={() => {
+            cerrar();
+            volver();
+          }}
           onGuardar={(v) => {
             guardar(tipo, preparar ? preparar(v) : v);
             const aviso = !editando.id && alCrear ? alCrear(v, partida) : null;
             if (editando.id || !celebra || aviso) notificar(aviso || t('Guardado'));
             cerrar();
-            if (!editando.id && partida && partida.despues && onIr) onIr(partida.despues, true, partida.siguiente);
+            if (partida && partida.despues && onIr) onIr(partida.despues, true, partida.siguiente);
+            else volver();
           }}
           onBorrar={
             editando.id

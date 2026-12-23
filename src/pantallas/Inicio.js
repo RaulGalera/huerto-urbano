@@ -21,6 +21,8 @@ import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
 import { crecimiento, textoFase } from '../crecimiento';
 
+const VUELVE = { vuelve: 'inicio' };
+
 function BotonGrande({ icono, texto, color, onPress }) {
   const est = crearEstilos();
   return (
@@ -131,13 +133,13 @@ export default function Inicio({ onPerfil, onIr }) {
   }
 
   function cosechar(s) {
-    onIr('cosechas', true, { valores: { siembraId: s.id } });
+    onIr('cosechas', true, { ...VUELVE, valores: { siembraId: s.id } });
   }
 
   function pulsarRegar() {
     if (regables.length === 1) apuntarRiego([regables[0]]);
     else if (regables.length > 1) setRegar(true);
-    else onIr('riegos', true);
+    else onIr('riegos', true, VUELVE);
   }
 
   return (
@@ -164,7 +166,7 @@ export default function Inicio({ onPerfil, onIr }) {
           titulo={t('Primer paso: tu parcela')}
           texto={t('Dinos dónde cultivas: un bancal, unas macetas o una mesa de cultivo.')}
           boton={t('Crear mi parcela')}
-          onPress={() => onIr('parcelas', true)}
+          onPress={() => onIr('parcelas', true, VUELVE)}
         />
       ) : datos.siembras.length === 0 ? (
         <PasoPendiente
@@ -172,7 +174,7 @@ export default function Inicio({ onPerfil, onIr }) {
           titulo={t('Segundo paso: qué has plantado')}
           texto={t('Apunta tu primera planta y te diremos cuándo se puede cosechar.')}
           boton={t('Apuntar una siembra')}
-          onPress={() => onIr('siembras', true)}
+          onPress={() => onIr('siembras', true, VUELVE)}
         />
       ) : null}
 
@@ -241,13 +243,13 @@ export default function Inicio({ onPerfil, onIr }) {
           icono={ICONOS.siembras}
           texto={t('Sembrar')}
           color={colores.verde}
-          onPress={() => onIr('siembras', true)}
+          onPress={() => onIr('siembras', true, VUELVE)}
         />
         <BotonGrande
           icono={ICONOS.cosechas}
           texto={t('Cosechar')}
           color={colores.terracota}
-          onPress={() => onIr('cosechas', true)}
+          onPress={() => onIr('cosechas', true, VUELVE)}
         />
         <BotonGrande
           icono={ICONOS.guia}
@@ -342,7 +344,7 @@ export default function Inicio({ onPerfil, onIr }) {
                 accessibilityRole="button"
                 onPress={() => {
                   setRegar(false);
-                  onIr('riegos', true);
+                  onIr('riegos', true, VUELVE);
                 }}
                 style={est.opcion}
               >

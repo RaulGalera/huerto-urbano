@@ -49,4 +49,30 @@ describe('navegacion entre pestanas', () => {
     expect(await screen.findByLabelText('Cultivo')).toBeTruthy();
     expect(screen.queryByText(/Temporada/)).toBeNull();
   });
+
+  test('lo que se empieza en el inicio vuelve al inicio al guardar o cancelar', async () => {
+    await entrar();
+    await fireEvent.press(await screen.findByText('Crear mi parcela'));
+    await fireEvent.changeText(await screen.findByLabelText('Nombre'), 'Patio');
+    await fireEvent.press(screen.getByText('Guardar'));
+    await fireEvent.press(await screen.findByText('Apuntar una siembra'));
+    await fireEvent.press(await screen.findByText('Cancelar'));
+    await fireEvent.press(await screen.findByText('Apuntar una siembra'));
+    await fireEvent.changeText(await screen.findByLabelText('Cultivo'), 'Lechuga');
+    await fireEvent.press(screen.getByText('Guardar'));
+    expect(await screen.findByText('Tus plantas tienen sed')).toBeTruthy();
+    expect(screen.getByText('Guardado')).toBeTruthy();
+  });
+
+  test('si se entra por la pestana se queda en su lista', async () => {
+    await entrar();
+    await fireEvent.press(await screen.findByText('Crear mi parcela'));
+    await fireEvent.changeText(await screen.findByLabelText('Nombre'), 'Patio');
+    await fireEvent.press(screen.getByText('Guardar'));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Siembras' }));
+    await fireEvent.press(await screen.findByText('Nueva siembra'));
+    await fireEvent.changeText(await screen.findByLabelText('Cultivo'), 'Lechuga');
+    await fireEvent.press(screen.getByText('Guardar'));
+    expect(await screen.findByText('1 siembra')).toBeTruthy();
+  });
 });
