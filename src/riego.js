@@ -1,5 +1,6 @@
 import { infoCultivo, sumarDias } from './cultivos';
 import { porId } from './indice';
+import { leerNumero } from './util';
 
 export const CAUDAL_MANGUERA = 12;
 export const LITROS_REGADERA = 10;
@@ -8,25 +9,19 @@ export const DIAS_SIN_CULTIVO = 3;
 export const MAX_DIAS_AUTO = 60;
 const DIAS_POR_NIVEL = { alta: 2, media: 3, baja: 5 };
 
-function num(v) {
-  if (v === '' || v === undefined || v === null) return null;
-  const n = Number(String(v).replace(',', '.'));
-  return isNaN(n) ? null : n;
-}
-
 export function litrosCalculados(riego, parcela) {
   const p = parcela || {};
-  const minutos = num(riego.minutos);
-  if (riego.metodo === 'Manguera' && minutos !== null) return minutos * (num(p.caudal) || CAUDAL_MANGUERA);
-  if (riego.metodo === 'Regadera' && num(riego.regaderas) !== null)
-    return num(riego.regaderas) * (num(p.regadera) || LITROS_REGADERA);
-  if (riego.metodo === 'Goteo' && minutos !== null && num(p.goteros))
-    return (minutos / 60) * num(p.goteros) * (num(p.litrosGotero) || LITROS_GOTERO);
+  const minutos = leerNumero(riego.minutos);
+  if (riego.metodo === 'Manguera' && minutos !== null) return minutos * (leerNumero(p.caudal) || CAUDAL_MANGUERA);
+  if (riego.metodo === 'Regadera' && leerNumero(riego.regaderas) !== null)
+    return leerNumero(riego.regaderas) * (leerNumero(p.regadera) || LITROS_REGADERA);
+  if (riego.metodo === 'Goteo' && minutos !== null && leerNumero(p.goteros))
+    return (minutos / 60) * leerNumero(p.goteros) * (leerNumero(p.litrosGotero) || LITROS_GOTERO);
   return null;
 }
 
 export function litrosDe(riego, parcelas) {
-  const manual = num(riego.litros);
+  const manual = leerNumero(riego.litros);
   if (manual !== null) return manual;
   const parcela = parcelas ? porId(parcelas, riego.parcelaId) : undefined;
   return litrosCalculados(riego, parcela) || 0;
@@ -41,7 +36,7 @@ export function idAuto(parcelaId, fecha) {
 }
 
 export function tieneGoteoAuto(parcela) {
-  return parcela.goteoAuto === 'si' && Boolean(parcela.goteoDesde) && num(parcela.goteoMinutos) > 0;
+  return parcela.goteoAuto === 'si' && Boolean(parcela.goteoDesde) && leerNumero(parcela.goteoMinutos) > 0;
 }
 
 export function riegosAutomaticos(datos, fecha) {
@@ -62,7 +57,7 @@ export function riegosAutomaticos(datos, fecha) {
         parcelaId: p.id,
         fecha: d,
         metodo: 'Goteo',
-        minutos: num(p.goteoMinutos),
+        minutos: leerNumero(p.goteoMinutos),
         auto: 'si',
       });
     }

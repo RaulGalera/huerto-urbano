@@ -1,4 +1,4 @@
-import { leerFecha, verFecha } from './util';
+import { leerFecha, leerNumero, verFecha } from './util';
 import { t } from './idioma';
 import { AVISO_CODIGO, pareceCodigo } from './seguro';
 
@@ -42,8 +42,8 @@ export function revisarCampos(campos, valores) {
       return { clave: c.clave, texto: c.etiqueta + ' ' + t(AVISO_CODIGO) };
     }
     if (c.tipo === 'numero') {
-      const n = Number(String(v).replace(',', '.'));
-      if (isNaN(n) || n < 0) {
+      const n = leerNumero(v);
+      if (n === null || n < 0) {
         return { clave: c.clave, texto: c.etiqueta + ' ' + t('tiene que ser un número') };
       }
       limpio[c.clave] = n;

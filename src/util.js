@@ -97,6 +97,12 @@ export function leerFecha(texto) {
   return f.toISOString().slice(0, 10);
 }
 
+export function leerNumero(v) {
+  if (v === '' || v === undefined || v === null) return null;
+  const n = Number(String(v).replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
 export function numero(n, decimales = 1) {
   const fijo = Number(n || 0).toFixed(decimales);
   const texto = decimales === 1 ? fijo.replace(/\.0$/, '') : fijo;

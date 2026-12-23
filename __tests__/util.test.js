@@ -1,4 +1,4 @@
-import { fechaLocal, leerFecha, numero, opcionesSiembra, verFecha } from '../src/util';
+import { fechaLocal, leerFecha, leerNumero, numero, opcionesSiembra, verFecha } from '../src/util';
 import { normalizar, precioDe } from '../src/precios';
 
 test('convierte fechas entre DD/MM/AAAA e ISO', () => {
@@ -61,4 +61,13 @@ test('al elegir una siembra, las que se llaman igual se distinguen por la fecha'
     { valor: 'b', texto: 'Fresa - Macetas' },
     { valor: 'c', texto: 'Rábano - Macetas (06/06/2026)' },
   ]);
+});
+
+test('lee numeros con coma o con punto y no inventa un cero', () => {
+  expect(leerNumero('1,5')).toBe(1.5);
+  expect(leerNumero('2.25')).toBe(2.25);
+  expect(leerNumero(0)).toBe(0);
+  expect(leerNumero('')).toBeNull();
+  expect(leerNumero(undefined)).toBeNull();
+  expect(leerNumero('dos')).toBeNull();
 });
