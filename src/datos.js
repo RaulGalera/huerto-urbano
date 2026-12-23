@@ -8,7 +8,8 @@ import { riegosAutomaticos } from './riego';
 import { olvidarHuerto } from './limpiar';
 import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
-import { crearCola } from './cola';
+import { crearCola, esPasajero } from './cola';
+import { alVolver, esperaDe, REFRESCO } from './reconectar';
 
 export { crearCola };
 
@@ -114,6 +115,11 @@ export function sinElemento(d, tipo, id) {
 }
 
 const DatosContext = createContext(null);
+const CONECTADO = { estado: 'bien', faltan: 0, intento: 0 };
+
+function estadoDe(error) {
+  return error.estado === 401 ? 'caducada' : 'sin-red';
+}
 
 export function nuevoId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -132,11 +138,27 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   const [rechazos, setRechazos] = useState([]);
   const cola = useRef(null);
   const copias = useRef(new Map());
+  const ultimos = useRef(vacio);
+  const enCurso = useRef(null);
+  const ultimaVez = useRef(0);
+  const [alDia, setAlDia] = useState(false);
+  const [sinSitio, setSinSitio] = useState(false);
+  const [fotoSinSitio, setFotoSinSitio] = useState(false);
+  const [conexion, setConexion] = useState(CONECTADO);
   const ajustesEnviados = useRef(null);
   const sufijo = sufijoHuerto(huerto);
   const claveRechazos = 'huerto_rechazados_' + usuarioId + sufijo;
   const claveSinSubir = 'huerto_sin_subir_' + usuarioId + sufijo;
   const claveLocal = claveDatos(usuarioId) + sufijo;
+  const claveAlDia = 'huerto_al_dia_' + usuarioId + sufijo;
+
+  function anotar(faltan, error) {
+    setConexion((c) => {
+      if (error) return { estado: estadoDe(error), faltan, intento: c.intento + 1 };
+      if (error === null || c.estado === 'bien') return CONECTADO;
+      return { ...c, faltan };
+    });
+  }
 
   async function leerRechazos() {
     return JSON.parse((await AsyncStorage.getItem(claveRechazos)) || '[]');
@@ -195,19 +217,14 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     if (Object.keys(nuevos).length) await guardarSinSubir(juntarGuardados(await leerSinSubir(), nuevos));
   }
 
-  async function traerRemotos() {
-    const parar = cola.current.grabar();
-    try {
-      const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
-      return conPendientes(remotos, parar());
-    } finally {
-      parar();
-    }
-  }
-
-  async function traerCompletos() {
-    const remotos = await traerRemotos();
-    const { datos: completos, quedan, pendientes } = completar(remotos, await leerSinSubir());
+  async function traerCompletos(grabacion) {
+    const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+    const vacia = !tieneDatos(remotos) && Object.keys(remotos.ajustes).length === 0;
+    const {
+      datos: completos,
+      quedan,
+      pendientes,
+    } = completar(conPendientes(remotos, grabacion.ver()), await leerSinSubir());
     await guardarSinSubir(quedan);
     const [primero, ...resto] = pendientes;
     if (primero) {
@@ -215,7 +232,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       const [, tipo, id] = primero.ruta.split('/');
       if (!(await leerSinSubir())[tipo + '/' + id]) resto.forEach((op) => enviar(op.metodo, op.ruta, op.cuerpo));
     }
-    return completos;
+    return { completos, vacia };
   }
 
   if (nube && !cola.current) {
@@ -224,6 +241,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       nube,
       mandar,
       paraGuardar: sinLaFoto,
+      alCambiar: anotar,
       leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
       guardar: (lista) => escribir(clave, lista),
       rechazar: async (op, e) =>
@@ -237,7 +255,9 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   function guardarYSubirFoto(id, datosFoto) {
-    copias.current.set(id, guardarFotoLocal(id, datosFoto));
+    const copia = guardarFotoLocal(id, datosFoto);
+    copias.current.set(id, copia);
+    if (!nube) copia.then((cabe) => setFotoSinSitio(!cabe));
     if (cola.current)
       cola.current.enviar({ metodo: 'PUT', ruta: '/fotos/' + id, foto: id, cuerpo: { datos: datosFoto } });
   }
@@ -248,29 +268,64 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     ids.forEach((id, i) => fotos[i] && guardarYSubirFoto(id, fotos[i]));
   }
 
-  async function traerDeLaNube(locales) {
-    const ok = await cola.current.vaciar();
-    if (!ok) return;
-    const remotos = await traerCompletos();
-    if (huerto) {
-      setDatos({ ...conRechazados(remotos, await leerRechazos()), ajustes: {} });
+  function recibir(remotos, grabacion) {
+    const nuevos = conPendientes(remotos, grabacion.ver());
+    if (huerto) nuevos.ajustes = {};
+    ajustesEnviados.current = JSON.stringify(nuevos.ajustes);
+    setDatos((d) => (JSON.stringify(d) === JSON.stringify(nuevos) ? d : nuevos));
+  }
+
+  async function descargar(grabacion) {
+    const { completos, vacia } = await traerCompletos(grabacion);
+    const locales = ultimos.current;
+    const paraSubir = !vacia || huerto || tieneDatos(locales) ? locales : await datosLocalesDe(nombreUsuario);
+    if (vacia && !huerto && tieneDatos(paraSubir)) {
+      const subir = soloDatos(paraSubir);
+      await mandar({ metodo: 'POST', ruta: '/importar', cuerpo: subir });
+      recibir({ ...vacio, ...subir }, grabacion);
+      await subirFotosLocales(subir);
       return;
     }
-    const vacioRemoto = !tieneDatos(remotos) && Object.keys(remotos.ajustes || {}).length === 0;
-    if (vacioRemoto) {
-      const paraSubir = tieneDatos(locales) ? locales : await datosLocalesDe(nombreUsuario);
-      if (tieneDatos(paraSubir)) {
-        const subir = soloDatos(paraSubir);
-        await mandar({ metodo: 'POST', ruta: '/importar', cuerpo: subir });
-        ajustesEnviados.current = JSON.stringify(subir.ajustes);
-        setDatos({ ...vacio, ...subir });
-        await subirFotosLocales(subir);
+    const apartados = await leerRechazos();
+    recibir(conRechazados(completos, apartados), grabacion);
+  }
+
+  async function traerDeLaNube() {
+    if (!(await cola.current.vaciar())) return false;
+    const grabacion = cola.current.grabar();
+    try {
+      await descargar(grabacion);
+    } finally {
+      grabacion.cerrar();
+    }
+    return true;
+  }
+
+  async function intentarSincronizar() {
+    try {
+      if (!(await traerDeLaNube())) return;
+      if (cola.current.pendientes().length === 0) anotar(0, null);
+      await AsyncStorage.setItem(claveAlDia, '1');
+      ultimaVez.current = Date.now();
+    } catch (e) {
+      if (huerto && e.estado === 403 && onSinAcceso) {
+        setDatos(vacio);
+        await olvidarHuerto(usuarioId, huerto.id);
+        onSinAcceso();
         return;
       }
+      if (esPasajero(e)) anotar(cola.current.pendientes().length, e);
+      console.warn('No se pudieron traer los datos de la nube: ' + e.message);
     }
-    const nuevos = conRechazados(remotos, await leerRechazos());
-    ajustesEnviados.current = JSON.stringify(nuevos.ajustes);
-    setDatos(nuevos);
+  }
+
+  function sincronizar() {
+    if (!enCurso.current) {
+      enCurso.current = intentarSincronizar().finally(() => {
+        enCurso.current = null;
+      });
+    }
+    return enCurso.current;
   }
 
   async function reintentarRechazos() {
@@ -282,15 +337,8 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   async function descartarRechazos() {
     await guardarRechazos([]);
     if (!nube) return;
-    try {
-      if (!(await cola.current.vaciar())) return;
-      const remotos = await traerCompletos();
-      if (huerto) remotos.ajustes = {};
-      ajustesEnviados.current = JSON.stringify(remotos.ajustes);
-      setDatos(remotos);
-    } catch (e) {
-      console.warn('No se pudieron traer los datos de la nube: ' + e.message);
-    }
+    await enCurso.current;
+    await sincronizar();
   }
 
   const cargarDatos = useEffectEvent(async () => {
@@ -302,21 +350,17 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       }
       const locales = texto ? { ...vacio, ...JSON.parse(texto) } : null;
       setRechazos(await leerRechazos());
-      if (locales) setDatos(locales);
+      if (locales) {
+        ultimos.current = locales;
+        setDatos(locales);
+      }
       if (nube) {
         ajustesEnviados.current = JSON.stringify((locales && locales.ajustes) || {});
-        try {
-          await traerDeLaNube(locales);
-        } catch (e) {
-          if (huerto && e.estado === 403 && onSinAcceso) {
-            setDatos(vacio);
-            await olvidarHuerto(usuarioId, huerto.id);
-            onSinAcceso();
-          }
-          console.warn('No se pudieron traer los datos de la nube: ' + e.message);
-        }
+        if (locales && (await AsyncStorage.getItem(claveAlDia))) setCargado(true);
+        await sincronizar();
       }
     } finally {
+      setAlDia(true);
       setCargado(true);
     }
   });
@@ -324,6 +368,23 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   useEffect(() => {
     cargarDatos();
   }, [usuarioId, migrar, sufijo]);
+
+  useEffect(() => {
+    ultimos.current = datos;
+  }, [datos]);
+
+  const volver = useEffectEvent(() => {
+    if (!nube || !alDia) return;
+    if (conexion.estado !== 'bien' || Date.now() - ultimaVez.current > REFRESCO) sincronizar();
+  });
+
+  useEffect(() => alVolver(() => volver()), []);
+
+  useEffect(() => {
+    if (conexion.estado !== 'sin-red') return undefined;
+    const reloj = setTimeout(() => volver(), esperaDe(conexion.intento));
+    return () => clearTimeout(reloj);
+  }, [conexion.estado, conexion.intento]);
 
   const subirAjustes = useEffectEvent((ajustes) => {
     if (!nube || huerto || ajustesEnviados.current === null) return;
@@ -338,7 +399,12 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }, [datos.ajustes, cargado]);
 
   const guardarCopia = useEffectEvent(() => {
-    escribir(claveLocal, datos).catch((e) => console.warn('No se pudo guardar en el dispositivo: ' + e.message));
+    escribir(claveLocal, datos)
+      .then(() => setSinSitio(false))
+      .catch((e) => {
+        setSinSitio(true);
+        console.warn('No se pudo guardar en el dispositivo: ' + e.message);
+      });
   });
 
   useEffect(() => {
@@ -351,8 +417,8 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   });
 
   useEffect(() => {
-    if (cargado) regarAutomaticamente();
-  }, [cargado, datos.parcelas]);
+    if (alDia) regarAutomaticamente();
+  }, [alDia, datos.parcelas]);
 
   function guardarAjustes(cambios) {
     setDatos((d) => ({ ...d, ajustes: { ...d.ajustes, ...cambios } }));
@@ -423,6 +489,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   function quitarFoto(id) {
     if (!id) return;
+    setFotoSinSitio(false);
     borrarFotoLocal(id).catch(() => {});
     enviar('DELETE', '/fotos/' + id, undefined, true);
   }
@@ -463,6 +530,9 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
         rechazos,
         reintentarRechazos,
         descartarRechazos,
+        conexion,
+        sinSitio: sinSitio || fotoSinSitio,
+        sincronizar,
         huerto,
         puedeCambiar: (tipo) => puedeCambiar(huerto, tipo),
       }}

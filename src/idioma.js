@@ -843,6 +843,15 @@ const textos = {
     'cambios no se han podido guardar en la nube': 'changes could not be saved to the cloud',
     'Siguen en este dispositivo.': 'They are still on this device.',
     Descartar: 'Discard',
+    'Sin conexión. Puedes seguir apuntando, se sube solo cuando vuelva.':
+      'No connection. You can keep adding things, they upload on their own when it is back.',
+    'Tu sesión ha caducado. Lo que apuntes se guarda aquí y se sube al volver a entrar.':
+      'Your session has expired. What you add is kept here and uploads when you log in again.',
+    'No queda sitio en este dispositivo y lo último no se ha podido guardar. Quita alguna foto.':
+      'There is no space left on this device and the last change could not be saved. Remove some photos.',
+    '1 cambio por subir.': '1 change to upload.',
+    'cambios por subir.': 'changes to upload.',
+    'Volver a entrar': 'Log in again',
     'en curso': 'ongoing',
     'ID de acceso (Access ID)': 'Access ID',
     'Clave secreta (Access Secret)': 'Access Secret',

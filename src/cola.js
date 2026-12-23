@@ -19,6 +19,7 @@ export function crearCola({
   guardar,
   rechazar,
   paraGuardar = (op) => op,
+  alCambiar = () => {},
 }) {
   const conocidas = new Set();
   const grabaciones = new Set();
@@ -73,18 +74,20 @@ export function crearCola({
       enVuelo = op;
       try {
         await mandar(sinClave(op));
+        grabaciones.forEach((g) => g.push(op));
       } catch (e) {
         if (esPasajero(e)) {
           enVuelo = null;
           corriendo = null;
+          alCambiar(ops.length, e);
           return false;
         }
         await apartar(op, e);
       }
       enVuelo = null;
       ops = ops.filter((o) => o !== op);
-      grabaciones.forEach((g) => g.push(op));
       aDisco();
+      alCambiar(ops.length, null);
     }
     corriendo = null;
     return true;
@@ -112,6 +115,7 @@ export function crearCola({
   return {
     async enviar(op) {
       apuntar(op);
+      alCambiar(ops.length);
       lista.then(aDisco);
       await vaciar();
     },
@@ -120,9 +124,9 @@ export function crearCola({
     grabar() {
       const hechas = [];
       grabaciones.add(hechas);
-      return () => {
-        grabaciones.delete(hechas);
-        return [...hechas, ...ops].map(sinClave);
+      return {
+        ver: () => [...hechas, ...ops].map(sinClave),
+        cerrar: () => grabaciones.delete(hechas),
       };
     },
   };

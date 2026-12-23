@@ -363,3 +363,45 @@ test('sin conexion se entra con el perfil guardado y si la sesion ya no vale se 
   expect(d.actual.usuario).toBe(null);
   expect(await caducada.haySesion()).toBe(false);
 });
+
+async function conPerfilGuardado() {
+  await AsyncStorage.setItem(
+    'huerto_nube_perfil',
+    JSON.stringify({ id: 'sub1', usuario: 'ana', nombre: 'Guardada', rol: 'usuario' }),
+  );
+  const nube = crearNubeFalsa();
+  await nube.entrar('ana', 'clave12345');
+  const api = nube.api;
+  let soltar;
+  const espera = new Promise((r) => (soltar = r));
+  nube.api = async function (metodo, ruta, cuerpo) {
+    if (ruta === '/yo' && metodo === 'GET') await espera;
+    return api.call(this, metodo, ruta, cuerpo);
+  };
+  return { nube, soltar: () => act(async () => soltar()) };
+}
+
+test('con el perfil guardado se entra sin esperar al servidor y luego se actualiza', async () => {
+  const { nube, soltar } = await conPerfilGuardado();
+  const c = await montarCuenta(nube);
+  expect(c.actual.usuario.nombre).toBe('Guardada');
+  await soltar();
+  await waitFor(() => expect(c.actual.usuario.nombre).toBe('ana'));
+});
+
+test('si se sale antes de que conteste el servidor no se vuelve a entrar solo', async () => {
+  const { nube, soltar } = await conPerfilGuardado();
+  const c = await montarCuenta(nube);
+  await act(async () => c.actual.salir());
+  await soltar();
+  expect(c.actual.usuario).toBe(null);
+  expect(await AsyncStorage.getItem('huerto_nube_perfil')).toBe(null);
+});
+
+test('un cambio de perfil hecho mientras carga no se pisa con el antiguo', async () => {
+  const { nube, soltar } = await conPerfilGuardado();
+  const c = await montarCuenta(nube);
+  await act(async () => c.actual.cambiarTema('sub1', 'oscuro'));
+  await soltar();
+  expect(c.actual.usuario.tema).toBe('oscuro');
+});

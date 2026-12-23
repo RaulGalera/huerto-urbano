@@ -29,6 +29,7 @@ import Inicio from './src/pantallas/Inicio';
 import Mas from './src/pantallas/Mas';
 import FichaParcela from './src/pantallas/FichaParcela';
 import FotoPerfil from './src/componentes/FotoPerfil';
+import AvisoConexion from './src/componentes/AvisoConexion';
 import AvisoRechazos from './src/componentes/AvisoRechazos';
 import Transicion from './src/componentes/Transicion';
 import { NotificacionProvider } from './src/componentes/Notificacion';
@@ -101,6 +102,7 @@ function Contenido({ perfil, setPerfil }) {
       ) : null}
       <AvisoHuerto />
       {actual === pestanas[0].clave ? <AvisoPrueba /> : null}
+      <AvisoConexion />
       <AvisoRechazos />
       <NotificacionProvider>
         <FestejoProvider>
