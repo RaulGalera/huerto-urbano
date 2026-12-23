@@ -11,7 +11,7 @@ version_de() { basename "$1" | sed -E 's/.*-v([0-9.]+)\.apk/\1/'; }
 instalada() { adb shell dumpsys package "$paquete" | sed -nE 's/.*versionName=([0-9.]+).*/\1/p' | head -1; }
 
 flujo() {
-  (cd "$salida" && maestro test --test-output-dir "$salida/registro" -e FOTO="$2" -e LIMPIAR="${3:-no}" "$flujos/$1.yaml")
+  (cd "$salida" && maestro test --test-output-dir "$salida/registro" -e FOTO="$2" "$flujos/$1.yaml")
 }
 
 comprobar_version() {
@@ -29,6 +29,10 @@ arranque() {
 }
 
 al_salir() {
+  if [ $? -ne 0 ]; then
+    echo "Lo que habia en pantalla al fallar:"
+    maestro hierarchy 2> /dev/null | grep -E '"(text|accessibilityText|hintText)" *: *"[^"]' | sort -u || true
+  fi
   adb logcat -d > "$salida/logcat.txt" || true
   adb logcat -b crash -d > "$salida/cierres.txt" || true
   adb exec-out screencap -p > "$salida/ultima.png" || true
@@ -37,7 +41,7 @@ trap al_salir EXIT
 
 adb logcat -c || true
 adb install "$anterior"
-flujo crear "actualizar" si
+flujo crear "actualizar"
 flujo comprobar "actualizar-antes"
 
 adb install -r "$nueva"
@@ -46,7 +50,7 @@ flujo comprobar "actualizar-despues"
 
 adb uninstall "$paquete"
 adb install "$nueva"
-flujo crear "nueva" si
+flujo crear "nueva"
 flujo comprobar "nueva-vuelve"
 tiempo=$(arranque)
 
