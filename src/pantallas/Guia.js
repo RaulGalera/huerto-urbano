@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
@@ -11,6 +11,7 @@ import { textoConservar } from '../conservar';
 import { hoy, useDatos } from '../datos';
 import { idioma, t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
+import Buscador from '../componentes/Buscador';
 import Chips from '../componentes/Chips';
 
 const DIFICULTAD = {
@@ -128,17 +129,7 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
             : 'Puedes cambiarlo en Mi cuenta, en Ubicación del huerto.',
         )}
       </Text>
-      <View dataSet={{ caja: '' }} style={[estilos.fila, estilos.input, { gap: 8, marginBottom: 10 }]}>
-        <Ionicons name="search" size={18} color={colores.gris} />
-        <TextInput
-          style={{ flex: 1, minWidth: 0, minHeight: 44, fontSize: tam(15), color: colores.texto }}
-          value={busqueda}
-          onChangeText={setBusqueda}
-          accessibilityLabel={t('Buscar un cultivo')}
-          placeholder={t('Buscar un cultivo')}
-          placeholderTextColor={colores.gris}
-        />
-      </View>
+      <Buscador valor={busqueda} onCambiar={setBusqueda} texto={t('Buscar un cultivo')} style={{ marginBottom: 10 }} />
       <Chips
         opciones={[
           { id: 'todos', texto: t('Todos') },
