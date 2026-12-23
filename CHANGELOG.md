@@ -40,6 +40,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Las etiquetas QR sin parcelas llevan a crear la primera, y el diario vacío ya no ofrece ver los riegos.
 - En el huerto de otra persona, el calendario ya no lo llama Mi huerto.
 - Cantidades y días de conservación más ajustados en ajo, cebolla, puerro, hinojo y achicoria, contrastados con más fuentes.
+- Si el archivo de datos del dispositivo se daña o no se puede leer, la app ya no empieza de cero encima: guarda una copia aparte, avisa y, con cuenta, vuelve a bajarlo todo de la nube.
+- Al corregir algo que el servidor había rechazado, la versión equivocada ya no reaparece al sincronizar.
+- El riego por goteo que la app apunta sola ya no pisa el que habías corregido desde otro dispositivo.
+- Sin cuenta, tener la web abierta en dos pestañas ya no hace que una borre lo que apuntas en la otra.
 
 ### Seguridad
 

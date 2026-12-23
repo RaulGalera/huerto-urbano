@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cambiosDe, conCambios, conPendientes, DatosProvider, useDatos, vacio } from '../src/datos';
 import { CuentaContext } from '../src/contextoCuenta';
 import { ErrorNube } from '../src/nube';
+import { idAuto } from '../src/riego';
+import { fechaLocal } from '../src/util';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -26,6 +28,10 @@ function crearNube(datos = {}) {
       if (ruta === '/yo/datos') return foto;
       const [, tipo, id] = ruta.split('/');
       if (tipo === 'ajustes') return (servidor.ajustes = cuerpo);
+      if (metodo === 'POST') {
+        if (servidor[tipo].some((x) => x.id === cuerpo.id)) throw new ErrorNube('Ya existe', 409);
+        servidor[tipo] = [...servidor[tipo], cuerpo];
+      }
       if (metodo === 'PUT') servidor[tipo] = [...servidor[tipo].filter((x) => x.id !== id), cuerpo];
       if (metodo === 'DELETE') servidor[tipo] = servidor[tipo].filter((x) => x.id !== id);
       return cuerpo;
@@ -169,4 +175,48 @@ test('dos dispositivos cambian ajustes distintos y se quedan los dos', async () 
     }),
   );
   expect(d.datos.ajustes.ciudad.nombre).toBe('Granada');
+});
+
+describe('riegos automaticos desde dos dispositivos', () => {
+  const hoy = fechaLocal();
+  const goteo = { id: 'p1', nombre: 'Bancal', goteoAuto: 'si', goteoDesde: hoy, goteoMinutos: 10 };
+  const id = idAuto('p1', hoy);
+
+  async function abrirSinRed(nube) {
+    await AsyncStorage.setItem('huerto_datos_u1', JSON.stringify({ ...vacio, parcelas: [goteo] }));
+    await AsyncStorage.setItem('huerto_al_dia_u1', '1');
+    nube.red.caida = true;
+    await montar(nube);
+    await waitFor(() => expect(d.datos.riegos.map((r) => r.id)).toEqual([id]));
+    await waitFor(() => expect(d.conexion.faltan).toBe(1));
+    nube.red.caida = false;
+    await act(async () => d.sincronizar());
+  }
+
+  test('no pisa el riego que ya se corrigio en el otro', async () => {
+    const corregido = { id, parcelaId: 'p1', fecha: hoy, metodo: 'Goteo', minutos: 45, auto: 'si' };
+    const nube = crearNube({ parcelas: [goteo], riegos: [corregido] });
+    await abrirSinRed(nube);
+    expect(nube.servidor.riegos).toEqual([corregido]);
+    await waitFor(() => expect(d.datos.riegos).toEqual([corregido]));
+  });
+
+  test('lo sube si nadie lo habia apuntado', async () => {
+    const nube = crearNube({ parcelas: [goteo] });
+    await abrirSinRed(nube);
+    expect(nube.servidor.riegos).toMatchObject([{ id, minutos: 10 }]);
+  });
+
+  test('si se corrige sin red antes de subirse, gana lo corregido', async () => {
+    const nube = crearNube({ parcelas: [goteo] });
+    await AsyncStorage.setItem('huerto_datos_u1', JSON.stringify({ ...vacio, parcelas: [goteo] }));
+    await AsyncStorage.setItem('huerto_al_dia_u1', '1');
+    nube.red.caida = true;
+    await montar(nube);
+    await waitFor(() => expect(d.datos.riegos).toHaveLength(1));
+    await act(async () => d.guardar('riegos', { ...d.datos.riegos[0], minutos: 30 }));
+    nube.red.caida = false;
+    await act(async () => d.sincronizar());
+    expect(nube.servidor.riegos).toMatchObject([{ id, minutos: 30 }]);
+  });
 });

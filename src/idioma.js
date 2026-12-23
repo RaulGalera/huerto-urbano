@@ -890,6 +890,8 @@ const textos = {
       'Your session has expired. What you add is kept here and uploads when you log in again.',
     'No queda sitio en este dispositivo y lo último no se ha podido guardar. Quita alguna foto.':
       'There is no space left on this device and the last change could not be saved. Remove some photos.',
+    'No se han podido leer tus datos. Siguen guardados: cierra la app, ábrela otra vez y no apuntes nada ahora.':
+      'Your data could not be read. It is still stored: close the app, open it again and do not add anything now.',
     '1 cambio por subir.': '1 change to upload.',
     'cambios por subir.': 'changes to upload.',
     'Volver a entrar': 'Log in again',

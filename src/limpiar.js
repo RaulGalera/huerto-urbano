@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DANADO } from './lectura';
 import { borrarFotoLocal, fotosEnUso } from './fotos';
 
 const PREFIJOS = ['huerto_datos_', 'huerto_pendientes_', 'huerto_rechazados_', 'huerto_sin_subir_', 'huerto_al_dia_'];
@@ -22,10 +23,11 @@ async function borrarClaves(claves) {
 export async function borrarDatosLocales(usuarioId, foto) {
   const propias = PREFIJOS.map((p) => p + usuarioId);
   const todas = await AsyncStorage.getAllKeys();
-  await borrarClaves(todas.filter((c) => propias.some((p) => c === p || c.startsWith(p + '_h_'))));
+  await borrarClaves(todas.filter((c) => propias.some((p) => c === p || c === p + DANADO || c.startsWith(p + '_h_'))));
   if (foto) await borrarFotoLocal(foto);
 }
 
 export async function olvidarHuerto(usuarioId, huertoId) {
-  await borrarClaves(PREFIJOS.map((p) => p + usuarioId + '_h_' + huertoId));
+  const claves = PREFIJOS.map((p) => p + usuarioId + '_h_' + huertoId);
+  await borrarClaves([...claves, ...claves.map((c) => c + DANADO)]);
 }

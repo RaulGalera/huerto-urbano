@@ -9,12 +9,16 @@ import { olvidarHuerto } from './limpiar';
 import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 import { crearCola, esPasajero } from './cola';
+import { leerJson, leerTexto } from './lectura';
+import { alCambiarEnOtra } from './otraPestana';
 import { alVolver, esperaDe, REFRESCO } from './reconectar';
 
 export { crearCola };
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas', 'semillas'];
+
+const PADRE = { parcelas: 'parcelaId', temporadas: 'temporadaId', siembras: 'siembraId' };
 
 const ESPERA_COPIA = 3000;
 
@@ -58,6 +62,15 @@ export function conRechazados(datos, rechazos) {
   return rechazos.reduce(conElemento, datos);
 }
 
+export function sinResueltos(rechazos, op) {
+  const { tipo, id } = rutaDe(op);
+  if (tipo === 'importar') return [];
+  if (!LISTAS.includes(tipo) || !id) return rechazos;
+  const deEse = (x) => rutaDe(x).tipo === tipo && rutaDe(x).id === id;
+  const colgado = ({ cuerpo }) => op.metodo === 'DELETE' && cuerpo && cuerpo[PADRE[tipo]] === id;
+  return rechazos.filter((x) => !deEse(x) && !colgado(x));
+}
+
 export function cambiosDe(antes, ahora) {
   const claves = [...new Set([...Object.keys(antes), ...Object.keys(ahora)])];
   const distintas = claves.filter((c) => JSON.stringify(antes[c]) !== JSON.stringify(ahora[c]));
@@ -73,6 +86,7 @@ export function conPendientes(datos, ops) {
     const { tipo, id } = rutaDe(op);
     if (tipo === 'importar') return { ...d, ...soloDatos(op.cuerpo) };
     if (tipo === 'ajustes') return { ...d, ajustes: op.cambios ? conCambios(d.ajustes, op.cambios) : op.cuerpo };
+    if (op.siFalta && (d[tipo] || []).some((x) => x.id === id)) return d;
     if (op.metodo === 'DELETE' && LISTAS.includes(tipo)) return sinElemento({ ...vacio, ...d }, tipo, id);
     return conElemento(d, op);
   }, datos);
@@ -83,8 +97,7 @@ export function claveDatos(usuarioId) {
 }
 
 export async function leerDatos(usuarioId) {
-  const texto = await AsyncStorage.getItem(claveDatos(usuarioId));
-  return texto ? { ...vacio, ...JSON.parse(texto) } : vacio;
+  return { ...vacio, ...(await leerJson(claveDatos(usuarioId))) };
 }
 
 export const vacio = {
@@ -146,6 +159,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   const [fotoSinSitio, setFotoSinSitio] = useState(false);
   const [conexion, setConexion] = useState(CONECTADO);
   const ajustesEnviados = useRef(null);
+  const [ilegible, setIlegible] = useState(false);
   const sufijo = sufijoHuerto(huerto);
   const claveRechazos = 'huerto_rechazados_' + usuarioId + sufijo;
   const claveSinSubir = 'huerto_sin_subir_' + usuarioId + sufijo;
@@ -161,12 +175,18 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function leerRechazos() {
-    return JSON.parse((await AsyncStorage.getItem(claveRechazos)) || '[]');
+    return leerJson(claveRechazos, []);
   }
 
   async function guardarRechazos(lista) {
     setRechazos(lista);
     await escribir(claveRechazos, lista);
+  }
+
+  async function quitarResueltos(op) {
+    const apartados = await leerRechazos();
+    const quedan = sinResueltos(apartados, op);
+    if (quedan.length !== apartados.length) await guardarRechazos(quedan);
   }
 
   async function escribir(clave, valor) {
@@ -181,7 +201,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function leerSinSubir() {
-    return JSON.parse((await AsyncStorage.getItem(claveSinSubir)) || '{}');
+    return leerJson(claveSinSubir, {});
   }
 
   async function guardarSinSubir(lista) {
@@ -210,11 +230,24 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     return { ...op, cuerpo: conCambios(ajustes, cambios) };
   }
 
+  async function crearSiFalta(op) {
+    try {
+      await nube.api('POST', '/' + rutaDe(op).tipo, op.cuerpo);
+    } catch (e) {
+      if (e.estado !== 409) throw e;
+    }
+  }
+
   async function mandar(pendiente) {
+    if (pendiente.siFalta) {
+      await crearSiFalta(pendiente);
+      return;
+    }
     const op = await conLaFoto(await conLosAjustesDeOtros(pendiente));
     if (!op) return;
     const nuevos = await mandarCompatible(nube, op);
     if (Object.keys(nuevos).length) await guardarSinSubir(juntarGuardados(await leerSinSubir(), nuevos));
+    await quitarResueltos(op);
   }
 
   async function traerCompletos(grabacion) {
@@ -251,7 +284,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   function enviar(metodo, ruta, cuerpo, propio) {
     const destino = propio ? ruta : conHuerto(ruta, huerto);
-    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo });
+    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo, siFalta: undefined });
   }
 
   function guardarYSubirFoto(id, datosFoto) {
@@ -341,14 +374,28 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     await sincronizar();
   }
 
+  async function leerLocales() {
+    setIlegible(false);
+    try {
+      if (!(await leerTexto(claveLocal)) && migrar && !huerto) {
+        const antiguo = await leerTexto(CLAVE_ANTIGUA);
+        if (antiguo) {
+          await AsyncStorage.setItem(claveLocal, antiguo);
+          await AsyncStorage.removeItem(CLAVE_ANTIGUA);
+        }
+      }
+      const guardados = await leerJson(claveLocal);
+      return guardados && { ...vacio, ...guardados };
+    } catch (e) {
+      setIlegible(!nube);
+      console.warn('No se pudieron leer los datos del dispositivo: ' + e.message);
+      return null;
+    }
+  }
+
   const cargarDatos = useEffectEvent(async () => {
     try {
-      let texto = await AsyncStorage.getItem(claveLocal);
-      if (!texto && migrar && !huerto) {
-        texto = await AsyncStorage.getItem(CLAVE_ANTIGUA);
-        if (texto) await AsyncStorage.removeItem(CLAVE_ANTIGUA);
-      }
-      const locales = texto ? { ...vacio, ...JSON.parse(texto) } : null;
+      const locales = await leerLocales();
       setRechazos(await leerRechazos());
       if (locales) {
         ultimos.current = locales;
@@ -399,6 +446,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }, [datos.ajustes, cargado]);
 
   const guardarCopia = useEffectEvent(() => {
+    if (ilegible) return;
     escribir(claveLocal, datos)
       .then(() => setSinSitio(false))
       .catch((e) => {
@@ -411,9 +459,25 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     if (cargado) guardarCopia();
   }, [datos, cargado, claveLocal]);
 
+  const traerDeOtraPestana = useEffectEvent((texto) => {
+    if (nube || !cargado) return;
+    try {
+      const nuevos = { ...vacio, ...JSON.parse(texto) };
+      setDatos((d) => (JSON.stringify(d) === JSON.stringify(nuevos) ? d : nuevos));
+    } catch {
+      return;
+    }
+  });
+
+  useEffect(() => alCambiarEnOtra(claveLocal, (texto) => traerDeOtraPestana(texto)), [claveLocal]);
+
   const regarAutomaticamente = useEffectEvent(() => {
     if (huerto) return;
-    riegosAutomaticos(datos, fechaLocal()).forEach((r) => guardar('riegos', r));
+    const nuevos = riegosAutomaticos(datos, fechaLocal());
+    if (!nuevos.length) return;
+    setDatos((d) => ({ ...d, riegos: [...d.riegos, ...nuevos.filter((n) => !d.riegos.some((r) => r.id === n.id))] }));
+    if (!cola.current) return;
+    nuevos.forEach((r) => cola.current.enviar({ metodo: 'PUT', ruta: '/riegos/' + r.id, cuerpo: r, siFalta: true }));
   });
 
   useEffect(() => {
@@ -532,6 +596,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
         descartarRechazos,
         conexion,
         sinSitio: sinSitio || fotoSinSitio,
+        ilegible,
         sincronizar,
         huerto,
         puedeCambiar: (tipo) => puedeCambiar(huerto, tipo),
