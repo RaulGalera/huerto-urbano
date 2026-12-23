@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { FlatList, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useDatos } from '../datos';
 import Formulario from './Formulario';
+import Buscador from './Buscador';
 import Dibujo from './Dibujo';
 import { filtrar } from '../util';
 import PanelFiltros, { aplicarFiltros, BotonFiltros, Pastillas, valoresFiltros } from './Filtros';
@@ -200,27 +201,7 @@ export default function ListaEditable({
       </View>
       {verBarra ? (
         <View style={[estilos.fila, { gap: 8, marginBottom: 10 }]}>
-          <View dataSet={{ caja: '' }} style={[estilos.fila, estilos.input, { flex: 1, gap: 8 }]}>
-            <Ionicons name="search" size={18} color={colores.gris} />
-            <TextInput
-              style={{ flex: 1, minWidth: 0, minHeight: 44, fontSize: tam(15), color: colores.texto }}
-              value={busqueda}
-              onChangeText={setBusqueda}
-              accessibilityLabel={t('Buscar')}
-              placeholder={t('Buscar')}
-              placeholderTextColor={colores.gris}
-            />
-            {busqueda ? (
-              <Pressable
-                onPress={() => setBusqueda('')}
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel={t('Borrar búsqueda')}
-              >
-                <Ionicons name="close-circle" size={18} color={colores.gris} />
-              </Pressable>
-            ) : null}
-          </View>
+          <Buscador valor={busqueda} onCambiar={setBusqueda} texto={t('Buscar')} style={{ flex: 1 }} />
           {usables.length ? <BotonFiltros cuantos={activos} onPress={() => setPanel(true)} /> : null}
         </View>
       ) : null}

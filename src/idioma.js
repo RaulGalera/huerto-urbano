@@ -173,6 +173,8 @@ const textos = {
     'parcela más': 'more plot',
     'parcelas más': 'more plots',
     'Primavera-verano': 'Spring-summer',
+    'Lo que has sembrado aquí': 'What you have sown here',
+    'Ver todos los cultivos': 'See all crops',
     'Más datos (opcional)': 'More details (optional)',
     'Menos datos': 'Fewer details',
     'Largo por ancho. Ej: 3': 'Length times width. E.g. 3',
