@@ -1,3 +1,5 @@
+import { pedirJson } from './pedir';
+
 export const ZONAS = ['fria', 'templada', 'calida'];
 export const ZONA_POR_DEFECTO = 'templada';
 export const ANIOS_CLIMA = 5;
@@ -187,9 +189,7 @@ export async function obtenerClima(latitud, longitud, anioActual = new Date().ge
     '-01-01&end_date=' +
     (anioActual - 1) +
     '-12-31&daily=temperature_2m_min,temperature_2m_max&timezone=auto';
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('No se pudo obtener el clima');
-  const clima = calcularClima((await r.json()).daily, latitud);
+  const clima = calcularClima((await pedirJson(url, 'No se pudo obtener el clima')).daily, latitud);
   if (!clima) throw new Error('No hay datos del clima');
   return { latitud, longitud, ...clima };
 }
