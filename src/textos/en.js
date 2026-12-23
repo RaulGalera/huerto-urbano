@@ -641,7 +641,6 @@ export const en = {
   'Impuestos sobre las ventas': 'Taxes on sales',
   'Impuestos sobre las ventas (%)': 'Taxes on sales (%)',
   'Vacío: el general de la app. 0 si no paga': 'Empty: the app default. 0 if it pays none',
-  'pide agua cada': 'needs water every',
   'si una parcela lleva más días sin regar de lo que piden sus cultivos en esta época del año.':
     'if a plot has gone longer without water than its crops need at this time of year.',
   'Guía de cultivos': 'Crop guide',

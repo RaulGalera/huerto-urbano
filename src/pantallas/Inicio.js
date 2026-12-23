@@ -277,9 +277,7 @@ export default function Inicio({ onPerfil, onIr }) {
 
       {plantas.length > MAX_PLANTAS ? (
         <Pressable accessibilityRole="button" onPress={() => onIr('siembras')} style={estilos.botonSecundario}>
-          <Text style={estilos.botonSecundarioTexto}>
-            {t('Ver todas mis plantas')} ({plantas.length})
-          </Text>
+          <Text style={estilos.botonSecundarioTexto}>{t('Ver todas mis plantas')}</Text>
         </Pressable>
       ) : null}
 

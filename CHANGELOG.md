@@ -18,7 +18,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - En el modo sencillo, lo que se empieza en el inicio vuelve al inicio al guardar o cancelar. Así el siguiente paso está siempre a la vista.
 - En el inicio sencillo, Regar, Sembrar, Cosechar y Guía salen más arriba, antes que el aviso de la época, y los días seguidos solo aparecen cuando hay alguno.
 - Al sembrar, las sugerencias empiezan por lo que más plantas y por los cultivos más comunes, como tomate, lechuga o pimiento. Antes iban por orden alfabético y el tomate no salía.
-- En el inicio completo, si varias parcelas piden agua, Las he regado todas las apunta de una vez, con Deshacer.
+- En el inicio completo, si varias parcelas piden agua, Las he regado todas las apunta de una vez, con Deshacer, y el aviso de cada parcela ocupa la mitad.
 - Al apuntar una cosecha salen primero las plantas que están listas y las que ya están dando.
 - Si estás en el huerto de otra persona, al volver a abrir la app sigues en él. Antes había que entrar cada vez en Más, Huerto compartido, Abrir. Volver a mi huerto sigue a un toque.
 - El consejo para principiantes del inicio completo desaparece a partir de la quinta siembra. La guía sigue en Más.
@@ -35,7 +35,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Al hacer varios cambios seguidos, los avisos del móvil corresponden siempre al último.
 - La pantalla de repetir siembras ya no falla si otra persona o dispositivo borra la temporada mientras está abierta.
 - Al acabar una temporada, las plantas que siguen en la tierra ya no desaparecen del inicio, y la app sigue avisando de regarlas. Antes, el 1 de septiembre decía que todo tenía agua, y un ajo sembrado en noviembre dejaba de contar en marzo.
-- La lista de siembras junta las de ahora con las que siguen de la temporada anterior, y una cosecha recién apuntada de una de ellas ya no queda escondida por el filtro.
+- La lista de siembras junta las de ahora con las que siguen de la temporada anterior, y una cosecha recién apuntada de una de ellas ya no queda escondida por el filtro. Al empezar una temporada tampoco se esconden las cosechas anteriores.
 - En el huerto de otra persona, el inicio dice de quién es en lugar de Mi huerto.
 - Repetir siembras sale también cuando la temporada acaba de terminar, y al cambiar de parcela reparte las plantas en lugar de juntarlas todas en la primera.
 - En el inicio sencillo, una tomatera o un calabacín ya no desaparecen tras la primera cosecha: siguen con su botón Cosechar mientras den. Si hay más de cuatro plantas, un botón lleva a verlas todas.
