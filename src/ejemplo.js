@@ -105,7 +105,26 @@ export function crearDatosEjemplo(hoy) {
       cantidad: 15,
       notas: '',
     },
+    {
+      id: id(),
+      cultivo: 'Rábano',
+      parcelaId: macetas.id,
+      temporadaId: anterior.id,
+      fecha: dia(hoy, -200),
+      cantidad: 15,
+      notas: '',
+    },
+    {
+      id: id(),
+      cultivo: 'Rábano',
+      parcelaId: macetas.id,
+      temporadaId: anterior.id,
+      fecha: dia(hoy, -160),
+      cantidad: 15,
+      notas: '',
+    },
   );
+  const [rabanos1, rabanos2] = siembras.slice(-2);
 
   const cosechas = [
     [tomate, -30, 3.5],
@@ -120,6 +139,8 @@ export function crearDatosEjemplo(hoy) {
     [fresa, -10, 0.9],
     [cebolla, -120, 6.5],
     [habas, -130, 4],
+    [rabanos1, -164, 0.6],
+    [rabanos2, -122, 0.5],
   ].map(([s, d, kilos]) => ({ id: id(), siembraId: s.id, fecha: dia(hoy, d), kilos, notas: '' }));
 
   Object.assign(cosechas[1], { destino: 'venta', precioVenta: 2.5 });
