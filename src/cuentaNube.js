@@ -1,6 +1,6 @@
 import { CONTRASENA_FLOJA, contrasenaFloja, contrasenaValida } from './contrasena';
 import { borrarDatosLocales } from './limpiar';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
 import { tieneDatos } from './datos';
@@ -61,8 +61,10 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
   const [lista, setLista] = useState([]);
   const [config, setConfig] = useState(configInicial);
   const [cargado, setCargado] = useState(false);
+  const cambio = useRef(0);
 
   function ponerPerfil(perfil) {
+    cambio.current++;
     setUsuario(perfil);
     if (perfil) AsyncStorage.setItem(CLAVE_PERFIL, JSON.stringify(perfil));
     else AsyncStorage.removeItem(CLAVE_PERFIL);
@@ -76,32 +78,53 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
     return nube.api('PATCH', '/yo', preferencias).catch(() => ({ ...perfil, ...preferencias }));
   }
 
-  async function cargar(conPrueba) {
+  async function cargarPerfil(conPrueba) {
+    const antes = cambio.current;
     try {
       const perfil = await nube.api('GET', '/yo');
-      ponerPerfil(conPrueba ? await pasarPrueba(perfil).catch(() => perfil) : perfil);
+      const listo = conPrueba ? await pasarPrueba(perfil).catch(() => perfil) : perfil;
+      if (antes === cambio.current) ponerPerfil(listo);
     } catch (e) {
+      if (antes !== cambio.current) return;
       if (e.estado === 401) {
-        await nube.salir();
         ponerPerfil(null);
+        await nube.salir();
         return;
       }
       const guardado = await leerJson(CLAVE_PERFIL);
-      if (guardado) setUsuario(guardado);
+      if (guardado && antes === cambio.current) setUsuario(guardado);
     }
+  }
+
+  async function ponerConfigGuardada() {
+    const guardada = await leerJson(CLAVE_CONFIG);
+    if (guardada) setConfig(mezclarConfig(guardada));
+  }
+
+  async function cargarConfig() {
     try {
       const remota = await nube.api('GET', '/config');
       setConfig(mezclarConfig(remota));
       AsyncStorage.setItem(CLAVE_CONFIG, JSON.stringify(remota));
     } catch {
-      const guardada = await leerJson(CLAVE_CONFIG);
-      if (guardada) setConfig(mezclarConfig(guardada));
+      await ponerConfigGuardada();
     }
+  }
+
+  async function cargar(conPrueba) {
+    await Promise.all([cargarPerfil(conPrueba), cargarConfig()]);
   }
 
   const iniciar = useEffectEvent(async () => {
     try {
-      if (await nube.haySesion()) await cargar();
+      if (!(await nube.haySesion())) return;
+      const guardado = await leerJson(CLAVE_PERFIL).catch(() => null);
+      if (guardado) {
+        await ponerConfigGuardada().catch(() => {});
+        setUsuario(guardado);
+        setCargado(true);
+      }
+      await cargar();
     } finally {
       setCargado(true);
     }
@@ -191,6 +214,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
 
   function cambiarPerfil(cambios) {
     if (!conCuenta) return Promise.resolve(invitado.cambiar(cambios));
+    cambio.current++;
     setUsuario((u) => (u ? { ...u, ...cambios } : u));
     return intentar(async () => ponerPerfil(await nube.api('PATCH', '/yo', cambios)));
   }
