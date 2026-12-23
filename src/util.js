@@ -85,7 +85,8 @@ export function leerFecha(texto) {
 }
 
 export function numero(n, decimales = 1) {
-  const texto = Number(n || 0).toFixed(decimales);
+  const fijo = Number(n || 0).toFixed(decimales);
+  const texto = decimales === 1 ? fijo.replace(/\.0$/, '') : fijo;
   return idioma() === 'en' ? texto : texto.replace('.', ',');
 }
 

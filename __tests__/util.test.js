@@ -11,6 +11,9 @@ test('convierte fechas entre DD/MM/AAAA e ISO', () => {
 test('formatea numeros con coma', () => {
   expect(numero(2.25, 1)).toBe('2,3');
   expect(numero(3, 0)).toBe('3');
+  expect(numero(4)).toBe('4');
+  expect(numero(10.04)).toBe('10');
+  expect(numero(4, 2)).toBe('4,00');
 });
 
 test('busca precios sin importar mayusculas, acentos ni plurales', () => {

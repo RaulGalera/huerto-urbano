@@ -75,7 +75,7 @@ describe('festejos', () => {
       </FestejoProvider>,
       { ...datos, cosechas: [{ id: 'c1', siembraId: 's1', fecha: '2026-06-01', kilos: '3', destino: 'consumo' }] },
     );
-    await fireEvent.press(await screen.findByText('Tomate - 3,0 kg'));
+    await fireEvent.press(await screen.findByText('Tomate - 3 kg'));
     await fireEvent.changeText(screen.getByLabelText('Kilos'), '4');
     await fireEvent.press(screen.getByText('Guardar'));
     expect(leer().cosechas[0].kilos).toBe(4);

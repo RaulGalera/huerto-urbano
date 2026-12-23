@@ -63,7 +63,7 @@ describe('Bienvenida', () => {
 describe('Gráficas', () => {
   test('cambia de grafica con los chips', async () => {
     await render(<Graficas datos={datos} config={config} temporada={datos.temporadas[0]} />);
-    expect(screen.getByText('12,0 kg')).toBeTruthy();
+    expect(screen.getByText('12 kg')).toBeTruthy();
     await fireEvent.press(screen.getByText('Agua por parcela'));
     expect(screen.getByText('Bancal 1')).toBeTruthy();
     expect(screen.getByText('300 L')).toBeTruthy();
@@ -161,8 +161,8 @@ test('el resumen compara la temporada con la anterior', async () => {
   expect(temporadaAnterior(dos.temporadas, primera.id)).toBeNull();
   await render(<FrenteAnterior datos={dos} config={config} temporada={otono} />);
   expect(screen.getByText('Frente a ' + primera.nombre)).toBeTruthy();
-  expect(screen.getByText('12,0 kg')).toBeTruthy();
-  expect(screen.getByText('6,0 kg')).toBeTruthy();
+  expect(screen.getByText('12 kg')).toBeTruthy();
+  expect(screen.getByText('6 kg')).toBeTruthy();
   expect(screen.getAllByText('-50%').length).toBeGreaterThan(0);
 });
 
