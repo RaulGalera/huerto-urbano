@@ -64,10 +64,7 @@ export default function Riegos({ abrirNuevo, inicial, onIr }) {
       lista.length +
       ' ' +
       t(lista.length === 1 ? 'riego' : 'riegos') +
-      ' - ' +
-      numero(litros, 0) +
-      ' ' +
-      t('litros en total')
+      (litros > 0 ? ' - ' + numero(litros, 0) + ' ' + t('litros en total') : '')
     );
   }
   function pistaLitros(v) {
