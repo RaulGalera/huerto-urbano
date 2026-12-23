@@ -1,6 +1,6 @@
 import { precioDe } from './precios';
 import { litrosDe } from './riego';
-import { claveCultivo, enTemporada, finDe } from './util';
+import { claveCultivo, enTemporada, finDe, numero } from './util';
 
 export const REPARTO = 'El agua y los gastos de cada parcela se reparten a partes iguales entre sus siembras.';
 
@@ -153,5 +153,5 @@ export function calcularBeneficio(datos, config, temporada) {
 
 export function euros(n) {
   const v = Number(n) || 0;
-  return (v < 0 ? '-' : '') + Math.abs(v).toFixed(2).replace('.', ',') + ' EUR';
+  return (v < 0 ? '-' : '') + numero(Math.abs(v), 2) + ' EUR';
 }

@@ -23,6 +23,10 @@ export function t(texto) {
   return d && d[texto] !== undefined ? d[texto] : texto;
 }
 
+export function tieneTraduccion(texto) {
+  return Object.keys(textos).every((x) => textos[x][texto] !== undefined);
+}
+
 const textos = {
   en: {
     ...textosFunciones.en,
@@ -315,6 +319,7 @@ const textos = {
     'Alquiler, IBI, abono, semillas...': 'Rent, taxes, fertilizer, seeds...',
     Notas: 'Notes',
     'Cultivos:': 'Crops:',
+    Cultivos: 'Crops',
     'Sin riegos': 'Not watered',
     'Regada hoy': 'Watered today',
     'Regada ayer': 'Watered yesterday',

@@ -140,7 +140,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
                   <View style={[estilos.fila, { gap: 2, marginTop: 4 }]}>
                     <Ionicons name="water-outline" size={12} color={colores.gris} />
                     <Text style={est.diaLluvia}>
-                      {d.lluvia.toFixed(1).replace('.', ',')} mm
+                      {numero(d.lluvia)} mm
                       {d.probabilidad === null ? '' : ' - ' + d.probabilidad + '%'}
                     </Text>
                   </View>

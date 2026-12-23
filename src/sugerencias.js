@@ -1,12 +1,8 @@
 import { fichasGuia } from './guia';
-import { filtrar } from './util';
+import { filtrar, mayuscula } from './util';
 import { t } from './idioma';
 
 const MAXIMO = 8;
-
-function mayuscula(texto) {
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
 
 export function sugerirCultivos(texto, mes, idioma, zona) {
   const escrito = texto.trim();

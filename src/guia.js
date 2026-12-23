@@ -1,5 +1,7 @@
 import { cultivos } from './cultivos';
 import { nombreCultivo } from './precios';
+import { idioma } from './idioma';
+import { mayuscula } from './util';
 import { mesesEnZona } from './clima';
 
 export const BASICOS = [
@@ -527,20 +529,19 @@ export const FICHAS = {
 
 const ORDEN = { facil: 0, media: 1, dificil: 2 };
 
-export function nombreFicha(clave, idioma = 'es') {
-  const nombre = idioma === 'en' && FICHAS[clave] ? FICHAS[clave].nombreEn : nombreCultivo(clave);
-  return nombre.charAt(0).toUpperCase() + nombre.slice(1);
+export function nombreFicha(clave, lengua = idioma()) {
+  return mayuscula(lengua === 'en' && FICHAS[clave] ? FICHAS[clave].nombreEn : nombreCultivo(clave));
 }
 
-export function fichasGuia(filtro, mes, idioma = 'es', zona) {
+export function fichasGuia(filtro, mes, lengua = 'es', zona) {
   return Object.keys(FICHAS)
     .filter((k) => cultivos[k])
     .filter((k) => filtro !== 'faciles' || FICHAS[k].dificultad === 'facil')
     .filter((k) => filtro !== 'mes' || mesesEnZona(cultivos[k], zona).includes(mes))
     .map((k) => ({
       clave: k,
-      nombre: idioma === 'en' ? FICHAS[k].nombreEn : nombreCultivo(k),
-      consejo: idioma === 'en' ? FICHAS[k].en_consejo : FICHAS[k].es_consejo,
+      nombre: lengua === 'en' ? FICHAS[k].nombreEn : nombreCultivo(k),
+      consejo: lengua === 'en' ? FICHAS[k].en_consejo : FICHAS[k].es_consejo,
       ...cultivos[k],
       ...FICHAS[k],
       meses: mesesEnZona(cultivos[k], zona),
@@ -548,6 +549,6 @@ export function fichasGuia(filtro, mes, idioma = 'es', zona) {
     .sort((a, b) => ORDEN[a.dificultad] - ORDEN[b.dificultad] || a.nombre.localeCompare(b.nombre));
 }
 
-export function basicos(idioma = 'es') {
-  return BASICOS.map((b) => ({ icono: b.icono, ...(idioma === 'en' ? b.en : b.es) }));
+export function basicos(lengua = 'es') {
+  return BASICOS.map((b) => ({ icono: b.icono, ...(lengua === 'en' ? b.en : b.es) }));
 }

@@ -13,7 +13,7 @@ import FrenteAnterior from '../componentes/FrenteAnterior';
 import CompararVariedades from '../componentes/CompararVariedades';
 import { estadoSiembra, nombreMes, paraSembrar, tiemposPropios, ultimosDias } from '../cultivos';
 import { zonaDe } from '../clima';
-import { nombreCultivo } from '../precios';
+import { nombreFicha } from '../guia';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
 import { metodoHabitual } from '../riego';
@@ -148,13 +148,13 @@ export default function Resumen({ onPerfil, onIr }) {
         <Text style={[estilos.etiqueta, { marginTop: 14 }]}>
           {t('Para sembrar en')} {t(nombreMes(mes))}
         </Text>
-        <Text style={est.mes}>{sembrarAhora.map(nombreCultivo).join(', ')}</Text>
+        <Text style={est.mes}>{sembrarAhora.map((k) => nombreFicha(k)).join(', ')}</Text>
         {seAcaba.length ? (
           <>
             <Text style={[estilos.etiqueta, { marginTop: 14 }]}>{t('Últimos días para sembrar')}</Text>
             <Text style={est.mes}>
               {seAcaba
-                .map((x) => nombreCultivo(x.clave) + ' (' + t('hasta el') + ' ' + fechaCorta(x.hasta) + ')')
+                .map((x) => nombreFicha(x.clave) + ' (' + t('hasta el') + ' ' + fechaCorta(x.hasta) + ')')
                 .join(', ')}
             </Text>
           </>
@@ -380,7 +380,7 @@ function crearEstilos() {
     botones: { flexDirection: 'row', gap: 6, marginTop: 16 },
     subtitulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto },
     textoFila: { color: colores.texto, fontSize: tam(14), flex: 1 },
-    mes: { color: colores.texto, fontSize: tam(14), textTransform: 'capitalize' },
+    mes: { color: colores.texto, fontSize: tam(14) },
     subtituloFila: { fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 },
     enlace: { color: colores.verde, fontSize: tam(13), fontWeight: '600' },
     separador: { height: 1, backgroundColor: colores.borde, marginTop: 10 },

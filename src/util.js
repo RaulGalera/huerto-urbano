@@ -1,5 +1,9 @@
 import { idioma, t } from './idioma';
 
+export function mayuscula(texto) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 export function fechaLocal(d = new Date()) {
   const dos = (n) => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
@@ -61,7 +65,7 @@ export function fechaLarga(iso) {
   const dia = new Date(a, m - 1, d).getDay();
   if (idioma() === 'en') return DIAS.en[dia] + ', ' + MESES.en[m - 1] + ' ' + d;
   const texto = DIAS.es[dia] + ', ' + d + ' de ' + MESES.es[m - 1];
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
+  return mayuscula(texto);
 }
 
 export function fechaCorta(iso) {
@@ -81,9 +85,8 @@ export function leerFecha(texto) {
 }
 
 export function numero(n, decimales = 1) {
-  return Number(n || 0)
-    .toFixed(decimales)
-    .replace('.', ',');
+  const texto = Number(n || 0).toFixed(decimales);
+  return idioma() === 'en' ? texto : texto.replace('.', ',');
 }
 
 export function nombreSiembra(s) {

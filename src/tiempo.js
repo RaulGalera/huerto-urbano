@@ -1,3 +1,5 @@
+import { numero } from './util';
+
 export const CIUDAD_POR_DEFECTO = { nombre: 'Madrid', latitud: 40.4168, longitud: -3.7038 };
 
 const CODIGOS = [
@@ -135,8 +137,8 @@ export function consejoRiego(dias) {
   if (lluvia >= LLUVIA_SUFICIENTE) {
     return {
       tipo: 'lluvia',
-      mm: lluvia.toFixed(1).replace('.', ','),
-      texto: 'Van a caer unos ' + lluvia.toFixed(1).replace('.', ',') + ' mm en dos días. Puedes saltarte el riego.',
+      mm: numero(lluvia),
+      texto: 'Van a caer unos ' + numero(lluvia) + ' mm en dos días. Puedes saltarte el riego.',
     };
   }
   if (maxima >= 30) {

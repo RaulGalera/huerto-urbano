@@ -4,7 +4,7 @@ import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { basicos, fichasGuia } from '../guia';
-import { filtrar, fechaCorta } from '../util';
+import { filtrar, fechaCorta, mayuscula } from '../util';
 import { epocaSiembra, textoZona, zonaDe } from '../clima';
 import { textoMeses } from '../consejos';
 import { textoConservar } from '../conservar';
@@ -37,11 +37,8 @@ function Ficha({ f, epoca }) {
     <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { justifyContent: 'space-between', gap: 8 }]}>
         <IconoCultivo cultivo={f.clave} tamano={48} />
-        <Text
-          style={[estilos.tarjetaTitulo, { flex: 1, fontSize: tam(17), textTransform: 'capitalize' }]}
-          accessibilityRole="header"
-        >
-          {f.nombre}
+        <Text style={[estilos.tarjetaTitulo, { flex: 1, fontSize: tam(17) }]} accessibilityRole="header">
+          {mayuscula(f.nombre)}
         </Text>
         <View
           accessible

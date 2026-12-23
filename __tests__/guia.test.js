@@ -53,10 +53,10 @@ test('la pantalla filtra y vuelve', async () => {
   await render(<Guia onCerrar={onCerrar} mes={1} />);
   expect(screen.getByText('Guía de cultivos')).toBeTruthy();
   expect(screen.getByText('Busca sol')).toBeTruthy();
-  expect(screen.getByText('tomate')).toBeTruthy();
+  expect(screen.getByText('Tomate')).toBeTruthy();
   await fireEvent.press(screen.getByText('Para sembrar ahora'));
   expect(screen.queryByText('tomate')).toBeNull();
-  expect(screen.getByText('ajo')).toBeTruthy();
+  expect(screen.getByText('Ajo')).toBeTruthy();
   expect(screen.getAllByLabelText('Dificultad: Fácil').length).toBeGreaterThan(0);
   await fireEvent.press(screen.getByLabelText('Volver'));
   expect(onCerrar).toHaveBeenCalled();
@@ -66,7 +66,7 @@ test('la pantalla sale en ingles', async () => {
   ponerIdioma('en');
   await render(<Guia onCerrar={() => {}} mes={1} />);
   expect(screen.getByText('Crop guide')).toBeTruthy();
-  expect(screen.getByText('tomato')).toBeTruthy();
+  expect(screen.getByText('Tomato')).toBeTruthy();
   expect(screen.getByText('Sow now')).toBeTruthy();
 });
 
@@ -75,7 +75,7 @@ test('la guia cambia los meses segun el clima y dice hasta cuando', async () => 
   await render(<Guia onCerrar={() => {}} mes={1} />);
   expect(screen.getByText(/Fechas para clima cálido/)).toBeTruthy();
   await fireEvent.press(screen.getByText('Para sembrar ahora'));
-  expect(screen.getByText('tomate')).toBeTruthy();
+  expect(screen.getByText('Tomate')).toBeTruthy();
   expect(screen.getAllByText('Ahora se puede sembrar, hasta el 31 de mayo').length).toBeGreaterThan(0);
 });
 
