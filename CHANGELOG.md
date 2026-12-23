@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Añadido
+
+- ¿Qué le pasa a mi planta?, dentro de Plagas y tratamientos. Eliges la planta, marcas lo que ves y te dice qué puede ser, cómo comprobarlo, qué hacer y cómo evitarlo. Con Apuntarlo se abre el registro relleno. Son 18 problemas con reglas fijas y remedios de huerto ecológico.
+
 ### Cambiado
 
 - Las listas vacías explican para qué sirve cada una. Si para sembrar, regar o cosechar falta algo antes, la app lo dice, lleva a crearlo y después vuelve a donde estabas. Antes se abría un formulario que no se podía guardar. El plano sin parcelas también lleva a crear la primera.
