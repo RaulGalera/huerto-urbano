@@ -53,12 +53,23 @@ function Opcion({ icono, titulo, texto, onPress }) {
   );
 }
 
+function Grupo({ titulo, children }) {
+  const { escritorio } = useEscritorio();
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <Text style={[estilos.subtitulo, { marginBottom: 10 }]} accessibilityRole="header" aria-level={2}>
+        {titulo}
+      </Text>
+      <View style={escritorio ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 } : null}>{children}</View>
+    </View>
+  );
+}
+
 export default function Mas({ onPerfil, onIr }) {
   const { usuario, cambiarModo, nube } = useCuenta();
   const { datos, huerto } = useDatos();
   const sencillo = esModoSencillo(usuario);
   const conSemillas = !huerto && (!sencillo || datos.semillas.length > 0);
-  const { escritorio } = useEscritorio();
   const [guia, setGuia] = useState(false);
   const [plano, setPlano] = useState(false);
   const [calendario, setCalendario] = useState(false);
@@ -76,7 +87,7 @@ export default function Mas({ onPerfil, onIr }) {
       <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
         {t('Más')}
       </Text>
-      <View style={escritorio ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 } : null}>
+      <Grupo titulo={t('Mi huerto')}>
         {sencillo ? (
           <Opcion
             icono={ICONOS.parcelas + '-outline'}
@@ -157,6 +168,8 @@ export default function Mas({ onPerfil, onIr }) {
             onPress={() => onIr('resumen')}
           />
         ) : null}
+      </Grupo>
+      <Grupo titulo={t('Aprender')}>
         <Opcion
           icono={ICONOS.guia + '-outline'}
           titulo={t('Guía de cultivos')}
@@ -169,6 +182,8 @@ export default function Mas({ onPerfil, onIr }) {
           texto={t('Cómo ayuda tu huerto a los Objetivos de Desarrollo Sostenible.')}
           onPress={() => setOds(true)}
         />
+      </Grupo>
+      <Grupo titulo={t('Ajustes')}>
         <Opcion
           icono={ICONOS.cuenta + '-outline'}
           titulo={t('Mi cuenta')}
@@ -185,7 +200,7 @@ export default function Mas({ onPerfil, onIr }) {
           )}
           onPress={() => cambiarModo(usuario.id, sencillo ? 'completo' : 'sencillo')}
         />
-      </View>
+      </Grupo>
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
       {plano ? <Plano onCerrar={() => setPlano(false)} onCrearParcela={() => onIr('parcelas', true)} /> : null}
       {calendario ? <Calendario onCerrar={() => setCalendario(false)} onIr={onIr} /> : null}

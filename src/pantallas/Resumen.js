@@ -15,7 +15,7 @@ import { estadoSiembra, nombreMes, paraSembrar, tiemposPropios, ultimosDias } fr
 import { zonaDe } from '../clima';
 import { nombreFicha } from '../guia';
 import { t } from '../idioma';
-import { ICONOS } from '../modo';
+import { esModoSencillo, ICONOS } from '../modo';
 import { metodoHabitual } from '../riego';
 import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
@@ -59,6 +59,7 @@ export default function Resumen({ onPerfil, onIr }) {
   const { festejar } = useFestejo();
   const guardarUbicacion = useCallback((ciudad) => guardarAjustes({ ciudad }), [guardarAjustes]);
   const { usuario, config, esAdmin } = useCuenta();
+  const completo = !esModoSencillo(usuario);
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
   const actual = temporadaActual(temporadas, hoy());
   const [elegidaGuardada, setElegida] = useState(null);
@@ -252,13 +253,19 @@ export default function Resumen({ onPerfil, onIr }) {
 
   return (
     <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
-      <CabeceraHuerto onPerfil={onPerfil} />
+      {completo ? (
+        <CabeceraHuerto onPerfil={onPerfil} />
+      ) : (
+        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
+          {t('Estadísticas y dinero')}
+        </Text>
+      )}
 
       <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Temporada')}</Text>
       {temporadas.length === 0 ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => onIr && onIr('temporadas')}
+          onPress={() => onIr && onIr('temporadas', true)}
           style={[
             estilos.tarjeta,
             estilos.fila,
@@ -290,7 +297,7 @@ export default function Resumen({ onPerfil, onIr }) {
         </FilaChips>
       )}
 
-      {avisos.length > 0 ? (
+      {completo && avisos.length > 0 ? (
         <View style={est.alerta}>
           <Ionicons name="alert-circle" size={22} color={colores.rojo} style={est.alertaIcono} />
           <View style={est.lleno}>
@@ -335,20 +342,22 @@ export default function Resumen({ onPerfil, onIr }) {
         </View>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setGuia(true)}
-        style={[estilos.tarjeta, estilos.fila, { gap: 12, marginTop: 16, marginBottom: 0 }]}
-      >
-        <Ionicons name="book-outline" size={24} color={colores.verde} />
-        <View style={est.lleno}>
-          <Text style={estilos.tarjetaTitulo}>{t('¿Empiezas en el huerto?')}</Text>
-          <Text style={[estilos.tarjetaTexto, { marginTop: 2 }]}>
-            {t('Guía de cultivos')}: {t('Consejos para principiantes y una ficha de cada cultivo.')}
-          </Text>
-        </View>
-        <Ionicons name="chevron-forward" size={20} color={colores.verde} />
-      </Pressable>
+      {completo ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setGuia(true)}
+          style={[estilos.tarjeta, estilos.fila, { gap: 12, marginTop: 16, marginBottom: 0 }]}
+        >
+          <Ionicons name="book-outline" size={24} color={colores.verde} />
+          <View style={est.lleno}>
+            <Text style={estilos.tarjetaTitulo}>{t('¿Empiezas en el huerto?')}</Text>
+            <Text style={[estilos.tarjetaTexto, { marginTop: 2 }]}>
+              {t('Guía de cultivos')}: {t('Consejos para principiantes y una ficha de cada cultivo.')}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colores.verde} />
+        </Pressable>
+      ) : null}
 
       {escritorio ? (
         <View style={est.columnas}>
