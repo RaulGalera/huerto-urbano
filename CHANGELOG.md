@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Si la app se queda abierta de un día para otro, la fecha, los avisos de riego y el goteo automático se ponen al día solos.
+
 ## [1.16.0] - 2026-12-23
 
 ### Seguridad
