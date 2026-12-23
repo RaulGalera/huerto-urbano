@@ -107,3 +107,7 @@ export function metodoUsado(datos, parcelaId) {
 export function metodoHabitual(datos, parcelaId) {
   return metodoUsado(datos, parcelaId) || 'Manguera';
 }
+
+export function riegoRapido(datos, parcelaId, fecha) {
+  return { parcelaId, fecha, litros: '', metodo: metodoHabitual(datos, parcelaId) };
+}

@@ -11,14 +11,7 @@ import { hoy, nuevoId, useDatos } from '../datos';
 import { colores, estilos, nivel, tam } from '../estilos';
 import { numero, temporadaActual } from '../util';
 import { ultimaAgua } from '../avisos';
-import {
-  CAUDAL_MANGUERA,
-  diasParaRegar,
-  LITROS_GOTERO,
-  LITROS_REGADERA,
-  metodoHabitual,
-  tieneGoteoAuto,
-} from '../riego';
+import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, riegoRapido, tieneGoteoAuto } from '../riego';
 import { t } from '../idioma';
 import Foto from '../componentes/Foto';
 import { prepararFotos } from '../fotos';
@@ -226,7 +219,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
 
   function regar(p) {
     const id = nuevoId();
-    guardar('riegos', { id, parcelaId: p.id, fecha: hoy(), litros: '', metodo: metodoHabitual(datos, p.id) });
+    guardar('riegos', { id, ...riegoRapido(datos, p.id, hoy()) });
     festejar('riego');
     notificar(t('¡Apuntado! Has regado') + ' ' + p.nombre + '.', () => borrar('riegos', id));
   }

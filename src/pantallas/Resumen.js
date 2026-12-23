@@ -17,7 +17,7 @@ import { zonaDe } from '../clima';
 import { nombreFicha } from '../guia';
 import { t } from '../idioma';
 import { esModoSencillo, ICONOS } from '../modo';
-import { metodoHabitual } from '../riego';
+import { riegoRapido } from '../riego';
 import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
 import { useEscritorio } from '../ancho';
@@ -343,12 +343,7 @@ export default function Resumen({ onPerfil, onIr }) {
                   accessibilityRole="button"
                   accessibilityLabel={t('Regar hoy') + ' ' + a.parcela.nombre}
                   onPress={() => {
-                    guardar('riegos', {
-                      parcelaId: a.parcela.id,
-                      fecha: hoy(),
-                      litros: '',
-                      metodo: metodoHabitual(datos, a.parcela.id),
-                    });
+                    guardar('riegos', riegoRapido(datos, a.parcela.id, hoy()));
                     festejar('riego');
                   }}
                   style={[
