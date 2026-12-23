@@ -3,7 +3,7 @@ import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { hoy, nuevoId, useDatos } from '../datos';
-import { sinRegar, textoSiembra } from '../avisos';
+import { sinRegar, textoSiembra, ultimaAgua } from '../avisos';
 import { metodoHabitual, tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra, tiemposPropios } from '../cultivos';
@@ -11,6 +11,7 @@ import { nombrePor, nombreSiembra, temporadaActual } from '../util';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
+import { estadoRiego } from './Parcelas';
 import Guia from './Guia';
 import { useNotificacion } from '../componentes/Notificacion';
 import { useFestejo } from '../componentes/Festejo';
@@ -109,7 +110,17 @@ export default function Inicio({ onPerfil, onIr }) {
   const regables = datos.parcelas.filter((p) => !tieneGoteoAuto(p));
   const temporada = datos.parcelas.length ? recordatorioSiembra(datos, dia) : [];
 
-  function apuntarRiego(parcelas) {
+  function regadaHoy(p) {
+    return datos.riegos.some((r) => r.parcelaId === p.id && r.fecha === dia);
+  }
+
+  function apuntarRiego(elegidas) {
+    const parcelas = elegidas.filter((p) => !regadaHoy(p));
+    setRegar(false);
+    if (!parcelas.length) {
+      notificar(t('El riego de hoy ya estaba apuntado.'));
+      return;
+    }
     const nuevos = parcelas.map((p) => ({
       id: nuevoId(),
       parcelaId: p.id,
@@ -119,7 +130,6 @@ export default function Inicio({ onPerfil, onIr }) {
     }));
     nuevos.forEach((r) => guardar('riegos', r));
     festejar('riego');
-    setRegar(false);
     const cuales = parcelas.length === 1 ? parcelas[0].nombre : parcelas.length + ' ' + t('parcelas');
     notificar(t('¡Apuntado! Has regado') + ' ' + cuales + '.', () => nuevos.forEach((r) => borrar('riegos', r.id)));
   }
@@ -316,17 +326,22 @@ export default function Inicio({ onPerfil, onIr }) {
                     ]}
                   >
                     <Ionicons name={ICONOS.riegos} size={24} color={colores.agua} />
-                    <Text style={[estilos.botonSecundarioTexto, { flex: 1, fontSize: tam(17) }]}>{p.nombre}</Text>
+                    <View style={est.lleno}>
+                      <Text style={[estilos.botonSecundarioTexto, { fontSize: tam(17) }]}>{p.nombre}</Text>
+                      <Text style={est.cuandoRegada}>{estadoRiego(ultimaAgua(datos, p, dia)).texto}</Text>
+                    </View>
                   </Pressable>
                 ))}
               </ScrollView>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => apuntarRiego(regables)}
-                style={[estilos.boton, { marginBottom: 6 }]}
-              >
-                <Text style={estilos.botonTexto}>{t('Todas')}</Text>
-              </Pressable>
+              {regables.every(regadaHoy) ? null : (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => apuntarRiego(regables)}
+                  style={[estilos.boton, { marginBottom: 6 }]}
+                >
+                  <Text style={estilos.botonTexto}>{t(regables.some(regadaHoy) ? 'Las que faltan' : 'Todas')}</Text>
+                </Pressable>
+              )}
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
@@ -352,6 +367,7 @@ export default function Inicio({ onPerfil, onIr }) {
 function crearEstilos() {
   return StyleSheet.create({
     botonGrandeTexto: { marginTop: 14, fontSize: tam(18), fontWeight: '700', color: colores.texto },
+    cuandoRegada: { fontSize: tam(13), color: colores.gris, marginTop: 2 },
     lleno: { flex: 1 },
     marcoPlanta: { borderRadius: 18, backgroundColor: colores.verdeClaro, padding: 4 },
     fase: { fontSize: tam(12), fontWeight: '700', color: colores.gris, marginTop: 4 },

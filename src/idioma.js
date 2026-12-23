@@ -821,6 +821,8 @@ const textos = {
       'Write down your first plant and we will tell you when it can be harvested.',
     'Crear la temporada': 'Create the season',
     'Tus plantas tienen sed': 'Your plants are thirsty',
+    'El riego de hoy ya estaba apuntado.': "Today's watering was already logged.",
+    'Las que faltan': 'The ones left',
     'todavía no la has regado': 'not watered yet',
     'días sin agua': 'days without water',
     'Ya he regado': 'I have watered',
