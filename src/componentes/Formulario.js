@@ -9,7 +9,7 @@ import { confirmar } from '../confirmar';
 import Pagina from './Pagina';
 import IconoCultivo from './IconoCultivo';
 import { t } from '../idioma';
-import { marcado } from '../web';
+import { conTeclado, marcado } from '../web';
 import { AVISO_CODIGO, pareceCodigo } from '../seguro';
 
 function Desplegable({ opciones, valor, onCambio, etiqueta }) {
@@ -69,7 +69,7 @@ function Desplegable({ opciones, valor, onCambio, etiqueta }) {
 }
 
 function Sugerencias({ lista, valor, onElegir }) {
-  if (!lista.opciones.length) return null;
+  if (lista.opciones.every((o) => o.texto === valor)) return null;
   return (
     <View style={{ marginTop: 10 }}>
       <Text style={[estilos.tarjetaTexto, { marginTop: 0, marginBottom: 6 }]}>{lista.titulo}</Text>
@@ -262,7 +262,8 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
     }
     const fallo = validar ? validar(limpio) : null;
     if (fallo) {
-      setError(fallo);
+      if (fallo.clave) fallar(fallo.clave, fallo.texto);
+      else setError(fallo);
       return;
     }
     onGuardar(limpio);
@@ -294,7 +295,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
 
   const pie = (
     <>
-      {error ? (
+      {error && !malo ? (
         <View accessibilityRole="alert" style={[estilos.fila, { gap: 8, marginBottom: 10 }]}>
           <Ionicons name="alert-circle" size={20} color={colores.rojo} />
           <Text style={{ flex: 1, color: colores.rojo, fontSize: tam(15), fontWeight: '600' }}>{error}</Text>
@@ -321,6 +322,12 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         {c.etiqueta}
         {c.obligatorio ? ' *' : ''}
       </Text>
+      {error && malo === c.clave ? (
+        <View accessibilityRole="alert" style={[estilos.fila, { gap: 6, marginBottom: 8 }]}>
+          <Ionicons name="alert-circle" size={18} color={colores.rojo} />
+          <Text style={{ flex: 1, color: colores.rojo, fontSize: tam(14), fontWeight: '600' }}>{error}</Text>
+        </View>
+      ) : null}
       {c.tipo === 'desplegable' && !aBotones(c) ? (
         <Desplegable
           etiqueta={c.etiqueta}
@@ -375,7 +382,10 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         <Sugerencias
           lista={c.sugerencias(valores[c.clave] || '', valores)}
           valor={valores[c.clave]}
-          onElegir={(v) => cambiar(c.clave, v)}
+          onElegir={(v) => {
+            cambiar(c.clave, v);
+            if (conTeclado() && refs.current[c.clave]) refs.current[c.clave].focus();
+          }}
         />
       ) : null}
       {c.rapidos ? (

@@ -55,6 +55,27 @@ test('el campo que falta queda marcado', async () => {
   expect(screen.getByLabelText('Cultivo').props['aria-invalid']).toBeUndefined();
 });
 
+test('el fallo sale junto a su campo aunque lo encuentre la pantalla', async () => {
+  const fallo = { clave: 'minutos', texto: 'Son demasiados minutos' };
+  const { onGuardar } = await abrir({ validar: (v) => (v.minutos > 60 ? fallo : null) });
+  await fireEvent.changeText(screen.getByLabelText('Cultivo'), 'Ajo');
+  await fireEvent.changeText(screen.getByLabelText('Minutos'), '90');
+  await fireEvent.press(screen.getByText('Guardar'));
+  expect(onGuardar).not.toHaveBeenCalled();
+  expect(screen.getAllByText('Son demasiados minutos')).toHaveLength(1);
+  expect(screen.getByLabelText('Minutos').props['aria-invalid']).toBe(true);
+  await fireEvent.changeText(screen.getByLabelText('Minutos'), '9');
+  expect(screen.queryByText('Son demasiados minutos')).toBeNull();
+});
+
+test('al elegir un cultivo desaparecen las sugerencias', async () => {
+  await abrir();
+  await fireEvent.changeText(screen.getByLabelText('Cultivo'), 'tomat');
+  expect(screen.getByText('Cultivos que coinciden')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Tomate'));
+  expect(screen.queryByText('Cultivos que coinciden')).toBeNull();
+});
+
 test('pregunta antes de perder los cambios', async () => {
   const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   const { onCerrar } = await abrir();

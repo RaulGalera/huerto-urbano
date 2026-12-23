@@ -112,7 +112,8 @@ export default function Plagas({ abrirNuevo, inicial, onIr }) {
       })}
       validar={(v) => {
         const s = siembra(v);
-        if (s && s.parcelaId !== v.parcelaId) return t('Esa planta está en otra parcela');
+        if (s && s.parcelaId !== v.parcelaId)
+          return { clave: 'siembraId', texto: t('Esa planta está en otra parcela') };
         return null;
       }}
       items={ordenarPorFecha(plagas)}
