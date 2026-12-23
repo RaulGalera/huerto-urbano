@@ -160,3 +160,10 @@ test('en el modo completo se ven todos los datos sin plegar', async () => {
   expect(screen.getByLabelText('Notas')).toBeTruthy();
   expect(screen.queryByText('Más datos (opcional)')).toBeNull();
 });
+
+test('las sugerencias del mes empiezan por lo que mas se planta', () => {
+  const claves = (siembras) => sugerirCultivos('', 4, 'es', undefined, siembras).opciones.map((o) => o.clave);
+  expect(claves().slice(0, 3)).toEqual(['tomate', 'lechuga', 'pimiento']);
+  const mias = [{ cultivo: 'Cilantro' }, { cultivo: 'Cilantro' }, { cultivo: 'Lechuga' }, { cultivo: 'Cosa rara' }];
+  expect(claves(mias).slice(0, 3)).toEqual(['cilantro', 'lechuga', 'tomate']);
+});
