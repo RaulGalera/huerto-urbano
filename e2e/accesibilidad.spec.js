@@ -83,9 +83,9 @@ test('las pantallas principales cumplen WCAG AA', async ({ page }) => {
 
 test('Escape cierra un formulario abierto', async ({ page }) => {
   await entrar(page, 'admin', 'admin123');
-  await pestana(page, 'Riegos');
-  await page.getByRole('button', { name: /Registrar riego/ }).click();
-  await expect(page.getByRole('dialog', { name: /riego/i })).toBeVisible();
+  await pestana(page, 'Temporadas');
+  await page.getByRole('button', { name: /Nueva temporada/ }).click();
+  await expect(page.getByRole('dialog', { name: /temporada/i })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });

@@ -33,7 +33,7 @@ export function estadoRiego(agua, cada = 3) {
   };
 }
 
-export default function Parcelas({ abrirNuevo }) {
+export default function Parcelas({ abrirNuevo, inicial, onIr }) {
   const { datos, guardar, borrar, subirFoto, quitarFoto, puedeCambiar } = useDatos();
   const { festejar } = useFestejo();
   const { notificar } = useNotificacion();
@@ -241,6 +241,8 @@ export default function Parcelas({ abrirNuevo }) {
       <ListaEditable
         renderAccion={botonRegar}
         abrirNuevo={abrirNuevo}
+        inicial={inicial}
+        onIr={onIr}
         tipo="parcelas"
         icono="grid"
         titulo={t('Parcelas')}

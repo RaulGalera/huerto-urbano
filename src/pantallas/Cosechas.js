@@ -20,7 +20,7 @@ import { tituloMes } from '../grupos';
 import { t } from '../idioma';
 import { colores } from '../estilos';
 
-export default function Cosechas({ abrirNuevo, inicial }) {
+export default function Cosechas({ abrirNuevo, inicial, onIr }) {
   const { datos, subirFoto, quitarFoto, huerto } = useDatos();
   const { festejar } = useFestejo();
   const campos = [
@@ -111,6 +111,7 @@ export default function Cosechas({ abrirNuevo, inicial }) {
     <ListaEditable
       abrirNuevo={abrirNuevo}
       inicial={inicial}
+      onIr={onIr}
       alCrear={celebrar}
       renderIcono={(c) => <IconoCultivo cultivo={siembra(c) ? siembra(c).cultivo : ''} />}
       renderPie={(c) => <MiniFotos fotos={c.fotos} />}

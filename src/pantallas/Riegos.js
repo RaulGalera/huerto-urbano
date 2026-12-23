@@ -7,7 +7,7 @@ import { tituloDia } from '../grupos';
 import { t } from '../idioma';
 import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, sumaLitros } from '../riego';
 
-export default function Riegos({ abrirNuevo }) {
+export default function Riegos({ abrirNuevo, inicial, onIr }) {
   const { datos } = useDatos();
   const { festejar } = useFestejo();
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
@@ -134,6 +134,8 @@ export default function Riegos({ abrirNuevo }) {
   return (
     <ListaEditable
       abrirNuevo={abrirNuevo}
+      inicial={inicial}
+      onIr={onIr}
       alCrear={() => festejar('riego')}
       tipo="riegos"
       icono="water"

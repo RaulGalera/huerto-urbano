@@ -112,6 +112,14 @@ describe('pantallas del modo sencillo', () => {
     expect(onIr).toHaveBeenCalledWith('siembras', true);
   });
 
+  test('el plano sin parcelas lleva a crear la primera', async () => {
+    const onIr = jest.fn();
+    await entrar(<Mas onIr={onIr} onPerfil={() => {}} />);
+    await fireEvent.press(await screen.findByLabelText('Plano del huerto'));
+    await fireEvent.press(await screen.findByText('Crear mi parcela'));
+    expect(onIr).toHaveBeenCalledWith('parcelas', true);
+  });
+
   test('Mas lleva a las pantallas avanzadas', async () => {
     const onIr = jest.fn();
     await entrar(<Mas onIr={onIr} onPerfil={() => {}} />);

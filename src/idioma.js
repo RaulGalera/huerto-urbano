@@ -143,7 +143,28 @@ const textos = {
     Cerrar: 'Close',
     Buscar: 'Search',
     '¿Seguro que quieres borrarlo?': 'Are you sure you want to delete it?',
-    'Todavía no hay nada. Pulsa el botón de abajo.': 'Nothing here yet. Tap the button below.',
+    'Una parcela es el sitio donde cultivas: un bancal, unas macetas o una mesa de cultivo.':
+      'A plot is where you grow: a raised bed, some pots or a grow table.',
+    'Una temporada junta lo que siembras en una época, como la primavera o el otoño.':
+      'A season groups what you sow in a time of year, like spring or autumn.',
+    'Apunta lo que plantas y la app te dirá cuándo se puede cosechar.':
+      'Log what you plant and the app will tell you when to harvest.',
+    'Apunta cuándo riegas y la app te avisará cuando vuelva a tocar.':
+      'Log when you water and the app will tell you when it is time again.',
+    'Apunta lo que recoges y verás cuántos kilos da tu huerto.':
+      'Log what you pick and see how many kilos your garden gives.',
+    'Si ves bichos o manchas en una planta, apúntalo aquí junto con el remedio que uses.':
+      'If you see bugs or spots on a plant, log it here with the treatment you use.',
+    'Apunta los sobres que tienes en casa y sabrás cuáles puedes sembrar ya.':
+      'Log the packets you have at home to know which you can sow now.',
+    'Para sembrar, primero dinos dónde: crea tu parcela.': 'To sow, first tell us where: create your plot.',
+    'Ya casi está. Crea la temporada y podrás apuntar lo que siembras.':
+      'Almost there. Create the season and you can log what you sow.',
+    'Para apuntar un riego, primero crea la parcela que riegas.': 'To log a watering, first create the plot you water.',
+    'Para apuntar una plaga, primero crea la parcela donde la has visto.':
+      'To log a pest, first create the plot where you saw it.',
+    'Para apuntar una cosecha, primero apunta lo que has sembrado.': 'To log a harvest, first log what you have sown.',
+    'Apuntar una siembra': 'Log a sowing',
     'No hay opciones. Crea primero el dato necesario.': 'No options. Create the needed item first.',
     'Falta rellenar:': 'Missing field:',
     'La fecha de fin no puede ser anterior a la de inicio': 'The end date cannot be before the start date',

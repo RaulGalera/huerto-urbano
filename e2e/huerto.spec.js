@@ -241,3 +241,15 @@ test('se apuntan semillas y al sembrarlas se descuentan', async ({ page }) => {
   await expect(page.getByText('Guardado. Semillas que te quedan: 42')).toBeVisible();
   await expect(page.getByText('Lechuga Romana').first()).toBeVisible();
 });
+
+test('sembrar sin nada creado lleva paso a paso hasta la siembra', async ({ page }) => {
+  await registrar(page, 'Ana', 'ana', 'clave12345');
+  await page.getByRole('button', { name: 'Sembrar', exact: true }).click();
+  await expect(page.getByText(/primero dinos dónde/)).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Crear mi parcela' }).click();
+  await page.getByLabel('Nombre').fill('Terraza');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('button', { name: 'Crear la temporada' }).click();
+  await expect(page.getByRole('dialog', { name: 'Nueva temporada' })).toBeVisible();
+});

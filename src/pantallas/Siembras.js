@@ -29,7 +29,7 @@ import { sugerirCultivos } from '../sugerencias';
 import { sugerirVariedades } from '../variedades';
 import { gastar } from '../semillas';
 
-export default function Siembras({ abrirNuevo, inicial }) {
+export default function Siembras({ abrirNuevo, inicial, onIr }) {
   const { datos, guardar, puedeCambiar, subirFoto, quitarFoto, huerto } = useDatos();
   const [repetir, setRepetir] = useState(false);
   const tiempos = tiemposPropios(datos);
@@ -160,6 +160,7 @@ export default function Siembras({ abrirNuevo, inicial }) {
         }
         abrirNuevo={abrirNuevo}
         inicial={inicial}
+        onIr={onIr}
         alCrear={gastarSemillas}
         renderIcono={(s) => (
           <View style={{ borderRadius: 16, backgroundColor: colores.verdeClaro, padding: 3 }}>

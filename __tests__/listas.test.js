@@ -354,7 +354,8 @@ describe('Parcelas', () => {
 
   test('sin parcelas invita a crear la primera', async () => {
     await montar(<Parcelas />, { ...base, parcelas: [] });
-    expect(await screen.findByText('Todavía no hay nada. Pulsa el botón de abajo.')).toBeTruthy();
+    expect(await screen.findByText(/Una parcela es el sitio donde cultivas/)).toBeTruthy();
     expect(screen.queryByText('Plano')).toBeNull();
+    expect(screen.queryByLabelText('Buscar')).toBeNull();
   });
 });

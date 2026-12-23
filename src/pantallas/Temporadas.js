@@ -6,7 +6,7 @@ import { useCuenta } from '../cuenta';
 import { calcularBeneficio, euros } from '../calculos';
 import { t } from '../idioma';
 
-export default function Temporadas({ abrirNuevo }) {
+export default function Temporadas({ abrirNuevo, inicial, onIr }) {
   const { datos } = useDatos();
   const { config } = useCuenta();
 
@@ -36,6 +36,8 @@ export default function Temporadas({ abrirNuevo }) {
   return (
     <ListaEditable
       abrirNuevo={abrirNuevo}
+      inicial={inicial}
+      onIr={onIr}
       tipo="temporadas"
       icono="calendar"
       titulo={t('Temporadas')}
