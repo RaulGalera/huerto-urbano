@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
@@ -413,6 +414,7 @@ function Marco() {
         <Sesion perfil={perfil} setPerfil={setPerfil} />
       </View>
       <StatusBar style={actual === 'oscuro' ? 'light' : 'dark'} />
+      <NavigationBar style={actual === 'oscuro' ? 'light' : 'dark'} />
     </SafeAreaView>
   );
 }
