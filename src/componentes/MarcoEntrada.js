@@ -32,7 +32,7 @@ const VENTAJAS = [
   { icono: 'shield-checkmark', texto: 'Sin anuncios y sin pedirte el correo' },
 ];
 
-function Marca({ grande }) {
+function Marca({ grande, estrecha }) {
   const est = crearEstilos();
   return (
     <View style={est.marca}>
@@ -45,16 +45,18 @@ function Marca({ grande }) {
         alt=""
       />
       <View style={est.encoger}>
-        <Text style={[est.nombre, grande && { fontSize: tam(38) }]}>Huerto Urbano</Text>
+        <Text style={[est.nombre, grande && { fontSize: tam(38) }, estrecha && { fontSize: tam(24) }]}>
+          Huerto Urbano
+        </Text>
         <Text style={est.lema}>{t('Tu huerto, siempre al día')}</Text>
       </View>
     </View>
   );
 }
 
-export default function MarcoEntrada({ children, bajo, refScroll }) {
+export default function MarcoEntrada({ children, bajo, esquina, refScroll }) {
   const est = crearEstilos();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const { escritorio } = useEscritorio();
   const estacion = estacionDe(fechaLocal());
   const paisaje = (alto) => (
@@ -82,7 +84,10 @@ export default function MarcoEntrada({ children, bajo, refScroll }) {
           </View>
         </View>
         <ScrollView ref={refScroll} style={est.lleno} contentContainerStyle={est.ladoFormulario}>
-          <View style={est.columna}>{children}</View>
+          <View style={est.columna}>
+            {esquina ? <View style={est.esquinaLado}>{esquina}</View> : null}
+            {children}
+          </View>
         </ScrollView>
       </View>
     );
@@ -97,9 +102,10 @@ export default function MarcoEntrada({ children, bajo, refScroll }) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={est.cabecera}>
-          {paisaje(bajo ? 104 : 150)}
+          {paisaje(bajo || height < 960 ? 104 : 150)}
+          {esquina ? <View style={est.esquina}>{esquina}</View> : null}
           <View style={est.cabeceraTexto}>
-            <Marca />
+            <Marca estrecha={width < 400} />
           </View>
         </View>
         <View style={est.hoja}>
@@ -134,6 +140,8 @@ function crearEstilos() {
       justifyContent: 'center',
     },
     ventajaTexto: { flex: 1, fontSize: tam(16), lineHeight: tam(22), color: colores.heroTexto },
+    esquina: { position: 'absolute', top: 10, right: 16 },
+    esquinaLado: { alignSelf: 'flex-end', marginBottom: 10 },
     movil: { flexGrow: 1 },
     cabecera: { backgroundColor: colores.heroFondo, paddingBottom: 48 },
     cabeceraTexto: { paddingHorizontal: 24, paddingTop: 14, width: '100%', maxWidth: 528, alignSelf: 'center' },
