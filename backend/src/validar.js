@@ -111,8 +111,23 @@ export const MAX_FOTOS = 6;
 export const MAX_FOTO = 350000;
 const MAX_AJUSTES = 20000;
 
+const RESERVADOS = ['__proto__', 'constructor', 'prototype'];
+const MAX_NIVELES = 8;
+const MINIMO = 0.000001;
+
 export function esId(v) {
-  return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v);
+  return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v) && !RESERVADOS.includes(v);
+}
+
+export function esNombre(v) {
+  return typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 60 && !pareceCodigo(v);
+}
+
+function seGuarda(v, niveles = MAX_NIVELES) {
+  if (typeof v === 'number') return v === 0 || (Math.abs(v) >= MINIMO && Math.abs(v) <= 1e15);
+  if (v === null || typeof v !== 'object') return true;
+  if (niveles === 0) return false;
+  return Object.entries(v).every(([clave, x]) => !RESERVADOS.includes(clave) && seGuarda(x, niveles - 1));
 }
 
 function esFecha(v) {
@@ -141,7 +156,7 @@ function valor(tipo, campo, v, opciones) {
     return v;
   }
   if (tipo === 'numero') {
-    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 10000000)
+    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 10000000 || !seGuarda(v))
       throw new Fallo(400, campo + ' tiene que ser un número positivo');
     return v;
   }
@@ -155,7 +170,7 @@ function valor(tipo, campo, v, opciones) {
     return v.trim();
   }
   if (tipo === 'porcentaje') {
-    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 100)
+    if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 100 || !seGuarda(v))
       throw new Fallo(400, campo + ' tiene que estar entre 0 y 100');
     return v;
   }
@@ -222,7 +237,7 @@ export function validarElemento(tipo, cuerpo) {
 }
 
 const PERFIL = {
-  nombre: (v) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 60 && !pareceCodigo(v),
+  nombre: esNombre,
   idioma: (v) => v === 'es' || v === 'en',
   tema: (v) => v === 'claro' || v === 'oscuro' || v === 'sistema',
   texto: (v) => v === 'normal' || v === 'grande' || v === 'enorme',
@@ -259,6 +274,7 @@ function tieneCodigo(v) {
 
 export function validarAjustes(cuerpo) {
   if (!esObjeto(cuerpo)) throw new Fallo(400, 'Los ajustes tienen que ser un objeto JSON');
+  if (!seGuarda(cuerpo)) throw new Fallo(400, 'Los ajustes no son válidos');
   if (JSON.stringify(cuerpo).length > MAX_AJUSTES) throw new Fallo(413, 'Los ajustes son demasiado grandes');
   if (tieneCodigo(cuerpo)) throw new Fallo(400, 'Los ajustes no pueden llevar código');
   return cuerpo;
@@ -266,6 +282,7 @@ export function validarAjustes(cuerpo) {
 
 export function validarConfig(cuerpo) {
   if (!esObjeto(cuerpo)) throw new Fallo(400, 'La configuración tiene que ser un objeto JSON');
+  if (!seGuarda(cuerpo)) throw new Fallo(400, 'La configuración no es válida');
   const limpio = {};
   Object.keys(cuerpo).forEach((campo) => {
     const v = cuerpo[campo];

@@ -289,3 +289,44 @@ test('borrar la cuenta tambien cierra las valvulas', async () => {
   assert.equal((await pedir('DELETE', '/yo')).estado, 204);
   assert.equal(t.valvula.abierta, false);
 });
+
+test('no se acepta un secreto cifrado con la marca de comprobacion recortada', () => {
+  const [iv, marca, datos] = cifrar('secreto123', CLAVE).split('.');
+  const corta = Buffer.from(marca, 'base64').subarray(0, 4).toString('base64');
+  assert.throws(() => descifrar([iv, corta, datos].join('.'), CLAVE), /authentication tag/i);
+});
+
+test('un usuario con sensores que no responden no deja a los demas sin cerrar la valvula', async () => {
+  const { pedir, r, t, deps } = await conValvulaSinReloj();
+  await pedir('POST', '/iot/regar/p1', { minutos: 5 });
+  const filas = await deps.almacen.leerConSk('IOT');
+  deps.almacen.leerConSk = async () => [{ pk: 'U#lento' }, ...filas];
+  const leer = deps.almacen.leer;
+  let soltar;
+  deps.almacen.leer = (pk, sk) => (pk === 'U#lento' ? new Promise((ok) => (soltar = ok)) : leer(pk, sk));
+  r.avanzar(10);
+  const fin = crearHandler({ ...deps, registrar: () => {} })();
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.equal(t.valvula.abierta, false);
+  soltar(null);
+  assert.equal((await fin).fallos, 1);
+});
+
+test('la tarea deja de leer sensores de un usuario cuando se le acaba su tiempo', async () => {
+  const r = reloj('2026-12-01T10:00:00.000Z');
+  let lecturas = 0;
+  const lento = async (url) => {
+    if (url.includes('/status')) {
+      lecturas++;
+      r.avanzar(0.3);
+      return { ok: false, status: 504, json: async () => null };
+    }
+    return { ok: true, status: 200, json: async () => ({ success: true, result: { access_token: 'tok' } }) };
+  };
+  const { pedir, deps, almacen } = crearEntorno({ claveIot: CLAVE, pedir: lento, ahora: r.ahora });
+  await pedir('PUT', '/iot', { modo: 'tuya', region: 'eu', accessId: 'abcdef12', accessSecret: 'secreto12' });
+  for (let i = 0; i < 40; i++) await pedir('POST', '/parcelas', { id: 'p' + i, nombre: 'P', sensor: 's' + i });
+  await crearHandler({ ...deps, registrar: () => {} })();
+  assert.equal(lecturas, 2);
+  assert.equal(Object.keys(await almacen.leer('U#ana', 'LECTURAS')).length, 2);
+});

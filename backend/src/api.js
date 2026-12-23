@@ -6,6 +6,7 @@ import { cerrar, cerrarTodas, conectar, IOT, LECTURAS, leerTodo, regar, vista } 
 import {
   TIPOS,
   esId,
+  esNombre,
   validarAjustes,
   validarConfig,
   validarElemento,
@@ -177,12 +178,12 @@ function arrastrados(datos, tipo, id) {
 async function perfilDe(yo, almacen, ahora) {
   const guardado = await almacen.leer(yo.pk, 'PERFIL');
   if (!guardado && (await almacen.leer(pkBaja(yo.sub), BAJA))) throw new Fallo(401, 'Esa cuenta se ha borrado');
-  if (guardado && yo.emitido < guardado.rolDesde) yo.admin = guardado.rol === 'admin';
+  if (guardado && yo.emitido <= guardado.rolDesde) yo.admin = guardado.rol === 'admin';
   const rol = yo.admin ? 'admin' : 'usuario';
   if (guardado && guardado.rol === rol) return guardado;
   const perfil = guardado
     ? { ...guardado, rol }
-    : { usuario: yo.usuario, nombre: yo.nombre || yo.usuario, rol, creado: ahora() };
+    : { usuario: yo.usuario, nombre: esNombre(yo.nombre) ? yo.nombre.trim() : yo.usuario, rol, creado: ahora() };
   if (!guardado && yo.proveedor) perfil.proveedor = yo.proveedor;
   await almacen.escribir(yo.pk, 'PERFIL', perfil);
   return perfil;
@@ -512,6 +513,7 @@ async function atender(evento, deps) {
       );
     }
     if (b) {
+      if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
       const pk = pkDe(b);
       if (pk === yo.pk) throw new Fallo(409, 'No puedes cambiar ni borrar tu propio usuario desde aquí');
       const perfil = await almacen.leer(pk, 'PERFIL');
