@@ -8,12 +8,14 @@ import { ultimaAgua } from '../avisos';
 import { crecimiento } from '../crecimiento';
 import { estadoSiembra, tiemposPropios } from '../cultivos';
 import { hoy, nuevoId, useDatos } from '../datos';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estiloChip, estilos, tam } from '../estilos';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
 import { diasParaRegar, riegoRapido, tieneGoteoAuto } from '../riego';
-import { nombreSiembra, temporadaActual, verFecha } from '../util';
+import { nombreSiembra, ordenarPorFecha, temporadaActual, verFecha } from '../util';
+import Diagnostico from './Diagnostico';
 import { estadoRiego } from './Parcelas';
+import { RESULTADOS } from './Plagas';
 
 function Boton({ texto, icono, color, etiqueta, onPress }) {
   const est = crearEstilos();
@@ -27,6 +29,38 @@ function Boton({ texto, icono, color, etiqueta, onPress }) {
       <Ionicons name={icono} size={20} color={color} />
       <Text style={estilos.botonSecundarioTexto}>{texto}</Text>
     </Pressable>
+  );
+}
+
+function sinResolver(plaga) {
+  return (plaga.resultado || 'pendiente') === 'pendiente';
+}
+
+function PlagaAbierta({ plaga, onResultado }) {
+  const est = crearEstilos();
+  return (
+    <View style={estilos.tarjeta}>
+      <Text style={estilos.tarjetaTitulo}>{plaga.problema}</Text>
+      <Text style={est.suave}>{[verFecha(plaga.fecha), plaga.tratamiento || t('Sin tratamiento')].join(' - ')}</Text>
+      {onResultado ? (
+        <>
+          <Text style={[est.suave, est.pregunta]}>{t('¿Funcionó?')}</Text>
+          <View style={est.respuestas}>
+            {RESULTADOS.filter((r) => r.valor !== 'pendiente').map((r) => (
+              <Pressable
+                key={r.valor}
+                accessibilityRole="button"
+                accessibilityLabel={t(r.texto) + ': ' + plaga.problema}
+                onPress={() => onResultado(r.valor)}
+                style={estiloChip(false).caja}
+              >
+                <Text style={estiloChip(false).texto}>{t(r.texto)}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      ) : null}
+    </View>
   );
 }
 
@@ -54,6 +88,7 @@ export default function FichaParcela({ id, onCerrar, onIr }) {
   const est = crearEstilos();
   const { datos, guardar, borrar, puedeCambiar } = useDatos();
   const [apuntado, setApuntado] = useState(null);
+  const [diagnostico, setDiagnostico] = useState(false);
   const dia = hoy();
   const parcela = datos.parcelas.find((p) => p.id === id);
 
@@ -74,6 +109,7 @@ export default function FichaParcela({ id, onCerrar, onIr }) {
   const riego = goteo
     ? { texto: t('Goteo automático'), color: colores.verde, icono: 'checkmark-circle' }
     : estadoRiego(agua, diasParaRegar(datos, parcela, dia) || 3);
+  const abiertas = ordenarPorFecha(datos.plagas.filter((p) => p.parcelaId === id && sinResolver(p)));
   const plantas = plantasDeParcela(datos, id, dia);
   const puedeRegar = !goteo && puedeCambiar('riegos') && !(agua && agua.dias <= 0 && !agua.lluvia);
 
@@ -92,6 +128,15 @@ export default function FichaParcela({ id, onCerrar, onIr }) {
     onCerrar(true);
     onIr(clave, true, { valores });
   }
+
+  if (diagnostico)
+    return (
+      <Diagnostico
+        parcelaId={id}
+        onCerrar={() => setDiagnostico(false)}
+        onApuntar={puedeCambiar('plagas') ? (valores) => ir('plagas', valores) : null}
+      />
+    );
 
   return (
     <Pagina titulo={parcela.nombre} onCerrar={() => onCerrar(true)}>
@@ -139,6 +184,19 @@ export default function FichaParcela({ id, onCerrar, onIr }) {
       ))}
       {plantas.length ? null : <Text style={est.texto}>{t('Ahora no hay nada plantado aquí.')}</Text>}
 
+      {abiertas.length ? (
+        <Text style={[estilos.seccion, est.apartado]} accessibilityRole="header" aria-level={2}>
+          {t('Plagas sin resolver')}
+        </Text>
+      ) : null}
+      {abiertas.map((p) => (
+        <PlagaAbierta
+          key={p.id}
+          plaga={p}
+          onResultado={puedeCambiar('plagas') ? (resultado) => guardar('plagas', { ...p, resultado }) : null}
+        />
+      ))}
+
       <View style={est.acciones}>
         {puedeCambiar('siembras') ? (
           <Boton
@@ -148,6 +206,12 @@ export default function FichaParcela({ id, onCerrar, onIr }) {
             onPress={() => ir('siembras', { parcelaId: id })}
           />
         ) : null}
+        <Boton
+          texto={t('¿Qué le pasa a mi planta?')}
+          icono="help-circle-outline"
+          color={colores.verde}
+          onPress={() => setDiagnostico(true)}
+        />
         {puedeCambiar('plagas') ? (
           <Boton
             texto={t('Apuntar una plaga')}
@@ -170,6 +234,9 @@ function crearEstilos() {
     regar: { marginTop: 14 },
     dibujo: { borderRadius: 16, backgroundColor: colores.verdeClaro, padding: 3 },
     boton: { flexDirection: 'row', gap: 8, marginTop: 12 },
+    apartado: { marginTop: 18 },
+    pregunta: { marginTop: 10, marginBottom: 6 },
+    respuestas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     acciones: { marginTop: 8 },
   });
 }

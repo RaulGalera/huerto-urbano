@@ -7,6 +7,7 @@ import Pagina from '../componentes/Pagina';
 import { hoy, useDatos } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { idioma, t } from '../idioma';
+import { antecedentes, textoAntecedentes } from '../memoriaPlagas';
 import { buscarProblemas, sintomasDe, ZONAS } from '../problemas';
 import { cultivosDe, nombrePor, nombreSiembra, ordenarPorFecha, temporadaActual } from '../util';
 
@@ -14,9 +15,11 @@ const OTRA = 'otra';
 const MAX_SUELTAS = 12;
 const CLASES = { plaga: 'Plaga', enfermedad: 'Enfermedad', cuidado: 'Cuidados' };
 
-function opcionesDe(datos) {
+function opcionesDe(datos, parcelaId) {
   const actual = temporadaActual(datos.temporadas, hoy());
-  const siembras = ordenarPorFecha(datos.siembras.filter((s) => !actual || s.temporadaId === actual.id));
+  const siembras = ordenarPorFecha(
+    datos.siembras.filter((s) => (!actual || s.temporadaId === actual.id) && (!parcelaId || s.parcelaId === parcelaId)),
+  );
   if (siembras.length > MAX_SUELTAS)
     return [...cultivosDe(siembras).map((c) => ({ ...c, cultivo: c.texto })), { id: OTRA, texto: t('Otra planta') }];
   const veces = {};
@@ -43,7 +46,7 @@ function Paso({ titulo, texto }) {
   );
 }
 
-function Resultado({ p, marcados, onApuntar }) {
+function Resultado({ p, previo, marcados, onApuntar }) {
   const est = crearEstilos();
   const x = p[idioma()] || p.es;
   return (
@@ -54,6 +57,7 @@ function Resultado({ p, marcados, onApuntar }) {
       <Text style={est.encaje}>
         {t(CLASES[p.clase])} - {t('coincide en')} {p.aciertos} {t('de')} {marcados}
       </Text>
+      {previo.veces ? <Text style={[est.encaje, est.fuerte]}>{textoAntecedentes(previo)}</Text> : null}
       <Paso titulo={t('Compruébalo:')} texto={x.mira} />
       <Paso titulo={t('Qué hacer:')} texto={x.hacer} />
       <Paso titulo={t('Para que no vuelva:')} texto={x.evitar} />
@@ -71,10 +75,10 @@ function Resultado({ p, marcados, onApuntar }) {
   );
 }
 
-export default function Diagnostico({ onCerrar, onApuntar }) {
+export default function Diagnostico({ parcelaId, onCerrar, onApuntar }) {
   const est = crearEstilos();
   const { datos } = useDatos();
-  const opciones = opcionesDe(datos);
+  const opciones = opcionesDe(datos, parcelaId);
   const [planta, setPlanta] = useState(opciones[0].id);
   const [marcados, setMarcados] = useState([]);
   const [verResultados, setVerResultados] = useState(false);
@@ -98,7 +102,8 @@ export default function Diagnostico({ onCerrar, onApuntar }) {
     onApuntar({
       clase: p.clase,
       problema: x.nombre,
-      tratamiento: x.tratamiento,
+      tratamiento: antecedentes(datos, p.id).funciono[0] || x.tratamiento,
+      ...(parcelaId ? { parcelaId } : {}),
       ...(siembra ? { siembraId: siembra.id, parcelaId: siembra.parcelaId } : {}),
     });
   }
@@ -110,6 +115,7 @@ export default function Diagnostico({ onCerrar, onApuntar }) {
           <Resultado
             key={p.id}
             p={p}
+            previo={antecedentes(datos, p.id)}
             marcados={marcados.length}
             onApuntar={onApuntar && datos.parcelas.length ? apuntar : null}
           />

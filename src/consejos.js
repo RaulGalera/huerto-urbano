@@ -1,3 +1,4 @@
+import { plagaEnTierra, textoPlagaEnTierra } from './memoriaPlagas';
 import { cultivos, infoCultivo, nombreMes } from './cultivos';
 import { epocaSiembra, mesesEnZona, puedeHelar, zonaDe } from './clima';
 import { fechaCorta, leerFecha } from './util';
@@ -313,6 +314,8 @@ export function consejosSiembra(datos, siembra) {
       texto: t('Buena rotación: después de') + ' ' + t(sig.grupo) + ' ' + t('toca') + ' ' + t(sig.siguiente) + '.',
     });
   }
+  const plaga = plagaEnTierra(datos, siembra);
+  if (plaga) lista.push({ tono: 'mal', texto: textoPlagaEnTierra(plaga) });
   const v = vecinas(datos, siembra);
   if (v.enemigas.length)
     lista.push({ tono: 'mal', texto: t('Se lleva mal con') + ' ' + v.enemigas.join(', ') + ', ' + yaEsta(v.enemigas) });

@@ -67,6 +67,8 @@ test('al escanear la etiqueta de una parcela se abre su ficha después de entrar
   await revisar(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Ya he regado' }).click();
   await expect(page.getByRole('dialog').getByText('Regada hoy')).toBeVisible();
+  await page.getByRole('button', { name: 'Funcionó: Oídio', exact: true }).click();
+  await expect(page.getByText('Plagas sin resolver')).toHaveCount(0);
   await page.getByRole('button', { name: 'Cosechar Calabacín' }).click();
   await expect(page.getByRole('dialog', { name: 'Nueva cosecha' })).toBeVisible();
   expect(new URL(page.url()).search).toBe('');
@@ -122,4 +124,14 @@ test('al sembrar se elige el sobre y la parcela que mejor le va, y cumple WCAG A
   await page.getByLabel('Plantas o semillas').fill('15');
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Guardado. Semillas que te quedan: 25')).toBeVisible();
+});
+
+test('el diagnóstico recuerda lo que ya funcionó y cumple WCAG AA', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, 'Plagas y tratamientos');
+  await page.getByRole('button', { name: '¿Qué le pasa?', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Bichitos juntos en los brotes o debajo de las hojas' }).click();
+  await page.getByRole('button', { name: 'Ver qué puede ser' }).click();
+  await expect(page.getByText('Ya lo has apuntado 1 vez. Te funcionó: Jabón potásico.')).toBeVisible();
+  await revisar(page);
 });

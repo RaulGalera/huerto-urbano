@@ -192,6 +192,7 @@ export const PROBLEMAS = {
   },
   escarabajoPatata: {
     clase: 'plaga',
+    enTierra: true,
     cultivos: ['patata', 'berenjena', 'tomate'],
     sintomas: ['rayas', 'comidas', 'orugas'],
     es: {
@@ -229,6 +230,7 @@ export const PROBLEMAS = {
   },
   nematodos: {
     clase: 'plaga',
+    enTierra: true,
     sintomas: ['nudos', 'mustia'],
     es: {
       nombre: 'Nematodos',
@@ -249,6 +251,7 @@ export const PROBLEMAS = {
   },
   mildiu: {
     clase: 'enfermedad',
+    enTierra: ['aliáceas'],
     sintomas: ['manchas', 'puntas', 'frutoManchas'],
     es: {
       nombre: 'Mildiu',
@@ -416,6 +419,41 @@ function afecta(problema, clave) {
     (problema.cultivos && problema.cultivos.includes(clave)) ||
     (problema.familias && problema.familias.includes(cultivos[clave].familia)),
   );
+}
+
+function raices(texto) {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean)
+    .map((x) => x.replace(/(es|s|e)$/, ''))
+    .join(' ');
+}
+
+const NOMBRES = Object.entries(PROBLEMAS)
+  .filter(([, p]) => p.clase !== 'cuidado')
+  .flatMap(([id, p]) =>
+    [p.es.nombre, p.en.nombre].flatMap((x) =>
+      x
+        .replace(/\(.*\)/, '')
+        .split(/ y | and /)
+        .map((nombre) => ({ id, raiz: ' ' + raices(nombre) + ' ' })),
+    ),
+  );
+
+export function problemaDe(texto) {
+  const buscado = ' ' + raices(texto || '') + ' ';
+  const encontrado = NOMBRES.find((n) => buscado.includes(n.raiz));
+  return encontrado ? encontrado.id : null;
+}
+
+export function quedaEnTierra(id, cultivo) {
+  const { enTierra } = PROBLEMAS[id];
+  const clave = claveDeCultivo(cultivo);
+  if (!enTierra || !clave || !afecta(PROBLEMAS[id], clave)) return false;
+  return enTierra === true || enTierra.includes(cultivos[clave].familia);
 }
 
 function posibles(cultivo) {
