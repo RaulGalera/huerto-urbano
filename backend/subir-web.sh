@@ -19,6 +19,7 @@ subir_comprimidos() {
 }
 
 subir_comprimidos
-aws s3 sync "$CARPETA" "s3://$CUBETA" --exclude "*.js" --exclude "*.ttf" --exclude "index.html" --delete
+aws s3 sync "$CARPETA" "s3://$CUBETA" --exclude "*.js" --exclude "*.ttf" --exclude "index.html" --exclude "auth" --delete
 aws s3 cp "$CARPETA/index.html" "s3://$CUBETA/index.html" --cache-control "no-cache"
+aws s3 cp "$CARPETA/index.html" "s3://$CUBETA/auth" --content-type "text/html; charset=utf-8" --cache-control "no-cache"
 subir_comprimidos --delete

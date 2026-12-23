@@ -12,6 +12,19 @@ test('la politica solo deja codigo propio y los servidores de la app', () => {
   expect(politica('')).not.toContain('ejemplo');
 });
 
+test('con la region de Cognito no se puede mandar nada a otros servidores de Amazon', () => {
+  const p = politica(
+    'https://abc.execute-api.us-east-1.amazonaws.com',
+    'us-east-1',
+    'huerto-1.auth.us-east-1.amazoncognito.com',
+  );
+  expect(p).toContain('https://cognito-idp.us-east-1.amazonaws.com');
+  expect(p).toContain('https://abc.execute-api.us-east-1.amazonaws.com');
+  expect(p).toContain('https://huerto-1.auth.us-east-1.amazoncognito.com');
+  expect(p).not.toContain('*.amazon');
+  expect(politica('', '', '')).toContain('https://*.amazonaws.com');
+});
+
 test('se pone en la cabecera antes de cualquier codigo y una sola vez', () => {
   const uno = proteger(html);
   expect(uno.match(/Content-Security-Policy/g)).toHaveLength(1);

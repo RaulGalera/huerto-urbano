@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Despliega la API en el Learner Lab desde CloudShell (us-east-1).
 # Uso, desde backend/:  bash desplegar.sh
-# Al final compila la app web y la publica en S3 + CloudFront (WEB=no para saltarlo, CLOUDFRONT=no para usar solo S3).
+# Al final compila la app web y la publica en S3 + CloudFront (WEB=no para saltarlo, CLOUDFRONT=no para usar solo S3, tambien con https).
 # El token y el chat del bot, la clave de IoT y los datos de Google se guardan en ficheros ~/.huerto-* de CloudShell, fuera del repo.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -98,7 +98,10 @@ git -C .. archive HEAD | tar -x -C "$CARPETA_WEB"
   EXPO_PUBLIC_COGNITO_CLIENTE="$(salida ClienteId)" \
   EXPO_PUBLIC_COGNITO_DOMINIO="$DOMINIO" \
     npx expo export --platform web
-  EXPO_PUBLIC_API_URL="$(salida UrlApi)" node scripts/proteger-web.js dist
+  EXPO_PUBLIC_API_URL="$(salida UrlApi)" \
+  EXPO_PUBLIC_COGNITO_REGION="${AWS_REGION:-us-east-1}" \
+  EXPO_PUBLIC_COGNITO_DOMINIO="$DOMINIO" \
+    node scripts/proteger-web.js dist
 )
 CUBETA="$(salida CubetaWeb)"
 bash subir-web.sh "$CARPETA_WEB/dist" "$CUBETA"

@@ -378,6 +378,7 @@ src/
     movimiento.js, useTiempo.js, useClima.js
                             Hooks de animación, del tiempo y del clima
     teclado.js              Dejar sitio al teclado del móvil en los formularios
+    arranque.js             Pasar la web de la dirección http antigua a la https
     web.js                  Foco y teclado en la versión web
     seguro.js               No dejar escribir código en los textos
     legal.js                Privacidad, aviso legal, condiciones y versión aceptada
@@ -532,7 +533,8 @@ La app ayuda a cumplir seis ODS de la Agenda 2030: 2 (hambre cero), 6 (agua), 10
 - La API comprueba el usuario con el token de Cognito, valida todo lo que llega, no da detalles de los errores y limita las peticiones por segundo. Detalle en [backend/README.md](backend/README.md#seguridad).
 - Dependabot revisa cada semana las dependencias de la app y del programa de escritorio, y cada mes las de GitHub Actions, y abre una pull request cuando hay una versión nueva o un fallo de seguridad (`.github/dependabot.yml`). Las versiones grandes de Expo y React Native se suben a mano con `npx expo install --fix`.
 - Open-Meteo no necesita clave y solo recibe coordenadas, nunca datos del usuario.
-- La app web del laboratorio de AWS se sirve desde S3 por http, porque el Learner Lab no deja crear CloudFront. Las llamadas a la API y a Cognito siguen yendo por https, así que los datos y la contraseña viajan cifrados, pero la página en sí no, y por eso ahí no se puede entrar con Google. Fuera del laboratorio, `desplegar.sh` la publica con CloudFront y https (ver [backend/README.md](backend/README.md)).
+- La app web del laboratorio de AWS se abre por https en la dirección de la cubeta de S3, porque el Learner Lab no deja crear CloudFront. La dirección http antigua lleva sola a la nueva. Si en ese navegador quedan datos sin subir, espera a que se suban, y si hay un huerto apuntado sin cuenta se queda en la antigua hasta que se crea la cuenta (`src/arranque.js`).
+- La web solo puede hablar con la API, Cognito y Open-Meteo, no ejecuta código de fuera y no se abre dentro de otra página.
 
 ## Hoja de ruta
 

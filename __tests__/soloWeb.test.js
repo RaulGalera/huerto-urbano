@@ -2,7 +2,7 @@ import { JSDOM } from 'jsdom';
 import { Platform } from 'react-native';
 import { alCambiarEnOtra } from '../src/otraPestana';
 import { conEspacio, enfocar, estiloFoco, marcado } from '../src/web';
-import { direccionWeb, olvidarEscaneo, parcelaEscaneada } from '../src/enlaces';
+import { direccionWeb, enlaceParcela, olvidarEscaneo, parcelaEscaneada } from '../src/enlaces';
 import { descargarPdf } from '../src/pdf';
 import { confirmar } from '../src/confirmar';
 
@@ -83,6 +83,16 @@ test('la barra espaciadora pulsa los botones sin mover la pagina', () => {
   expect(accion).toHaveBeenCalledTimes(1);
   expect(frenar).toHaveBeenCalledTimes(1);
   expect(marcado(1)).toEqual({ 'aria-pressed': true });
+});
+
+test('en la cubeta de S3 las etiquetas llevan la direccion https que funciona', () => {
+  const location = globalThis.location;
+  globalThis.location = new URL('https://cubeta.s3.us-east-1.amazonaws.com/index.html');
+  expect(direccionWeb()).toBe('https://cubeta.s3.us-east-1.amazonaws.com/index.html');
+  expect(enlaceParcela('p1')).toBe('https://cubeta.s3.us-east-1.amazonaws.com/index.html?parcela=p1');
+  globalThis.location = new URL('http://cubeta.s3-website-us-east-1.amazonaws.com/');
+  expect(enlaceParcela('p1')).toBe('https://cubeta.s3.us-east-1.amazonaws.com/index.html?parcela=p1');
+  globalThis.location = location;
 });
 
 test('lee la parcela del codigo escaneado y luego limpia la direccion', () => {

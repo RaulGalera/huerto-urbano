@@ -3,15 +3,15 @@ const path = require('path');
 
 const MARCA = '<meta charset="utf-8" />';
 
-function politica(api = process.env.EXPO_PUBLIC_API_URL) {
-  const servidores = [
-    "'self'",
-    'data:',
-    'blob:',
-    'https://*.amazonaws.com',
-    'https://*.amazoncognito.com',
-    'https://*.open-meteo.com',
-  ];
+function politica(
+  api = process.env.EXPO_PUBLIC_API_URL,
+  region = process.env.EXPO_PUBLIC_COGNITO_REGION,
+  dominio = process.env.EXPO_PUBLIC_COGNITO_DOMINIO,
+) {
+  const servidores = ["'self'", 'data:', 'blob:', 'https://*.open-meteo.com'];
+  if (region) servidores.push('https://cognito-idp.' + region + '.amazonaws.com');
+  else servidores.push('https://*.amazonaws.com', 'https://*.amazoncognito.com');
+  if (dominio) servidores.push('https://' + dominio);
   if (api) servidores.push(new URL(api).origin);
   return [
     "default-src 'none'",

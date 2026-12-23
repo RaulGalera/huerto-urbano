@@ -6,6 +6,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Seguridad
 
+- La web se abre por https también en el laboratorio de AWS. La dirección antigua y las etiquetas QR ya impresas llevan solas a la nueva, sin perder lo que quede por subir.
+- La web ya no se puede abrir dentro de otra página y solo puede enviar datos a la API, Cognito y Open-Meteo.
 - El servidor no confirma las altas con un usuario o un nombre que la app no dejaría poner.
 - Unos sensores que no responden ya no pueden retrasar el cierre de la válvula de otra persona.
 - El servidor rechaza los datos preparados para provocar errores internos.
