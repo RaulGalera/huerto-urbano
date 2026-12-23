@@ -30,6 +30,7 @@
         }
       ],
       "expo-sharing",
+      "./plugins/espacio-android",
       [
         "expo-splash-screen",
         {
