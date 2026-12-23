@@ -1,4 +1,5 @@
 import { infoCultivo, sumarDias } from './cultivos';
+import { porId } from './indice';
 
 export const CAUDAL_MANGUERA = 12;
 export const LITROS_REGADERA = 10;
@@ -27,7 +28,7 @@ export function litrosCalculados(riego, parcela) {
 export function litrosDe(riego, parcelas) {
   const manual = num(riego.litros);
   if (manual !== null) return manual;
-  const parcela = (parcelas || []).find((p) => p.id === riego.parcelaId);
+  const parcela = parcelas ? porId(parcelas, riego.parcelaId) : undefined;
   return litrosCalculados(riego, parcela) || 0;
 }
 

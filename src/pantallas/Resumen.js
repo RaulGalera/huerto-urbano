@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '../componentes/Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
+import { delGrupo } from '../indice';
 import { fechaCorta, nombrePor, nombreSiembra, numero, ordenarPorFecha, temporadaActual } from '../util';
 import { sinRegar } from '../avisos';
 import { useCuenta } from '../cuenta';
@@ -73,7 +74,7 @@ export default function Resumen({ onPerfil, onIr }) {
         : null;
 
   const siembras = datos.siembras.filter((s) => s.temporadaId === elegida);
-  const cosechas = datos.cosechas.filter((c) => siembras.some((s) => s.id === c.siembraId));
+  const cosechas = siembras.flatMap((s) => delGrupo(datos.cosechas, 'siembraId', s.id));
   const totalKilos = cosechas.reduce((a, c) => a + (Number(c.kilos) || 0), 0);
   const tiempos = tiemposPropios(datos);
   const listas = siembras.filter((s) => {

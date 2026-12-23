@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
-import { fechaLocal, ordenarPorFecha } from './util';
+import { fechaLocal } from './util';
+import { delGrupo } from './indice';
 import { LLUVIA_COMO_RIEGO } from './tiempo';
 import { t } from './idioma';
 import { diasParaRegar, tieneGoteoAuto } from './riego';
@@ -21,7 +22,10 @@ export function leCaeLaLluvia(parcela) {
 }
 
 export function ultimaAgua(datos, parcela, fecha) {
-  const r = ordenarPorFecha(datos.riegos.filter((x) => x.parcelaId === parcela.id && x.fecha <= fecha))[0];
+  const r = delGrupo(datos.riegos, 'parcelaId', parcela.id).reduce(
+    (a, x) => (x.fecha <= fecha && (!a || x.fecha > a.fecha) ? x : a),
+    null,
+  );
   let mejor = r ? { fecha: r.fecha, lluvia: false } : null;
   if (leCaeLaLluvia(parcela)) {
     const lluvias = (datos.ajustes && datos.ajustes.lluvias) || {};

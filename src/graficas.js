@@ -1,5 +1,6 @@
 import { calcularBeneficio } from './calculos';
 import { litrosDe } from './riego';
+import { delGrupo, porId } from './indice';
 import { enTemporada as dentro } from './util';
 
 export const MESES_CORTOS = {
@@ -12,11 +13,10 @@ function enTemporada(fecha, temporada) {
 }
 
 export function kilosPorCultivo(datos, temporada) {
-  const siembras = datos.siembras.filter((s) => !temporada || s.temporadaId === temporada.id);
   const suma = {};
   datos.cosechas.forEach((c) => {
-    const s = siembras.find((x) => x.id === c.siembraId);
-    if (!s) return;
+    const s = porId(datos.siembras, c.siembraId);
+    if (!s || (temporada && s.temporadaId !== temporada.id)) return;
     const k = s.cultivo.trim().toLowerCase();
     if (!suma[k]) suma[k] = { nombre: s.cultivo.trim(), valor: 0 };
     suma[k].valor += Number(c.kilos) || 0;
@@ -45,7 +45,7 @@ export function aguaPorParcela(datos, temporada) {
   const riegos = riegosDe(datos, temporada);
   return datos.parcelas
     .map((p) => {
-      const valor = riegos.filter((r) => r.parcelaId === p.id).reduce((a, r) => a + litrosDe(r, datos.parcelas), 0);
+      const valor = delGrupo(riegos, 'parcelaId', p.id).reduce((a, r) => a + litrosDe(r, datos.parcelas), 0);
       const metros = Number(String(p.metros || '').replace(',', '.')) || 0;
       return { nombre: p.nombre, valor, porMetro: metros > 0 ? valor / metros : null };
     })

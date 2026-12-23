@@ -5,6 +5,7 @@ import { prepararFotos } from '../fotos';
 import { conservarDe, textoAguante, textoGastar } from '../conservar';
 import { useFestejo } from '../componentes/Festejo';
 import { hoy, useDatos } from '../datos';
+import { delGrupo, porId } from '../indice';
 import {
   claveCultivo,
   cultivosDe,
@@ -85,7 +86,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
   ];
 
   function siembra(c) {
-    return datos.siembras.find((x) => x.id === c.siembraId);
+    return porId(datos.siembras, c.siembraId);
   }
 
   function celebrar(v) {
@@ -95,7 +96,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
   }
 
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
-  const cosechadas = datos.siembras.filter((s) => datos.cosechas.some((c) => c.siembraId === s.id));
+  const cosechadas = datos.siembras.filter((s) => delGrupo(datos.cosechas, 'siembraId', s.id).length);
   const filtros = [
     {
       clave: 'verdura',

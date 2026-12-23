@@ -1,4 +1,5 @@
 import { idioma, t } from './idioma';
+import { porId } from './indice';
 
 export function mayuscula(texto) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -10,12 +11,16 @@ export function fechaLocal(d = new Date()) {
 }
 
 export function nombrePor(lista, id, campo = 'nombre') {
-  const x = lista.find((e) => e.id === id);
+  const x = porId(lista, id);
   return x ? x[campo] : t('Sin asignar');
 }
 
 export function ordenarPorFecha(lista, campo = 'fecha') {
-  return [...lista].sort((a, b) => String(b[campo]).localeCompare(String(a[campo])));
+  return [...lista].sort((a, b) => {
+    const x = String(a[campo]);
+    const y = String(b[campo]);
+    return x === y ? 0 : x < y ? 1 : -1;
+  });
 }
 
 export function verFecha(iso) {
@@ -59,7 +64,15 @@ const MESES = {
   ],
 };
 
+const largas = { es: new Map(), en: new Map() };
+
 export function fechaLarga(iso) {
+  const hechas = largas[idioma()];
+  if (!hechas.has(iso)) hechas.set(iso, escribirFecha(iso));
+  return hechas.get(iso);
+}
+
+function escribirFecha(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
   const [a, m, d] = iso.split('-').map(Number);
   const dia = new Date(a, m - 1, d).getDay();
