@@ -59,7 +59,7 @@ jobs:
           EXPO_PUBLIC_COGNITO_REGION: ${{ vars.EXPO_PUBLIC_COGNITO_REGION }}
           EXPO_PUBLIC_COGNITO_CLIENTE: ${{ vars.EXPO_PUBLIC_COGNITO_CLIENTE }}
           EXPO_PUBLIC_COGNITO_DOMINIO: ${{ vars.EXPO_PUBLIC_COGNITO_DOMINIO }}
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64
 
       - name: Firmar APK
         env:

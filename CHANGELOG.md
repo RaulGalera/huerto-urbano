@@ -6,13 +6,14 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Cambiado
 
+- En el inicio sencillo, al pulsar Regar se ve cuándo se regó cada parcela por última vez.
+- En el modo sencillo, con el huerto vacío, el inicio y Estadísticas y dinero solo enseñan cuál es el siguiente paso, sin ceros ni gráficas vacías.
+- En el modo sencillo ya no hace falta crear una temporada para empezar. Con la parcela hecha se puede sembrar, y la app crea sola la temporada de esa fecha. En el modo completo se sigue eligiendo a mano.
+- El APK pesa unos 18 MB menos, y la versión de Windows ocupa unos 48 MB menos instalada.
 - Al registrar un riego, elegir la parcela pone el método que usas siempre en ella. Si ya habías elegido otro, se respeta.
 - En el modo admin, los usuarios y las herramientas salen antes que la lista larga de precios.
 - En PC, el inicio completo reparte mejor las tarjetas y no deja un hueco a la izquierda.
 - El huerto de ejemplo trae el plano de cada parcela y los riegos de la temporada anterior, para que se vea la comparación completa.
-- En el inicio sencillo, al pulsar Regar se ve cuándo se regó cada parcela por última vez.
-- En el modo sencillo, con el huerto vacío, el inicio y Estadísticas y dinero solo enseñan cuál es el siguiente paso, sin ceros ni gráficas vacías.
-- En el modo sencillo ya no hace falta crear una temporada para empezar. Con la parcela hecha se puede sembrar, y la app crea sola la temporada de esa fecha. En el modo completo se sigue eligiendo a mano.
 
 ### Corregido
 
