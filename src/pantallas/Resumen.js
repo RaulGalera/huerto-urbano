@@ -16,13 +16,12 @@ import FrenteAnterior from '../componentes/FrenteAnterior';
 import CompararVariedades from '../componentes/CompararVariedades';
 import { t } from '../idioma';
 import { esModoSencillo, ICONOS } from '../modo';
-import { riegoRapido } from '../riego';
 import { useEscritorio } from '../ancho';
 import Dibujo from '../componentes/Dibujo';
 import FilaChips from '../componentes/FilaChips';
 import Guia from './Guia';
 import { marcado } from '../web';
-import { useFestejo } from '../componentes/Festejo';
+import { useRegar } from '../useRegar';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
 
 function Dato({ valor, texto, icono, color }) {
@@ -38,10 +37,12 @@ function Dato({ valor, texto, icono, color }) {
   );
 }
 
+const SIEMBRAS_CON_SOLTURA = 5;
+
 export default function Resumen({ onPerfil, onIr }) {
   const est = crearEstilos();
-  const { datos, guardar, guardarAjustes, guardarLluvias } = useDatos();
-  const { festejar } = useFestejo();
+  const { datos, guardarAjustes, guardarLluvias } = useDatos();
+  const { regar } = useRegar();
   const guardarUbicacion = useCallback((ciudad) => guardarAjustes({ ciudad }), [guardarAjustes]);
   const { usuario, config } = useCuenta();
   const completo = !esModoSencillo(usuario);
@@ -176,10 +177,7 @@ export default function Resumen({ onPerfil, onIr }) {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('Regar hoy') + ' ' + a.parcela.nombre}
-                  onPress={() => {
-                    guardar('riegos', riegoRapido(datos, a.parcela.id, hoy()));
-                    festejar('riego');
-                  }}
+                  onPress={() => regar([a.parcela])}
                   style={[
                     estilos.fila,
                     {
@@ -198,11 +196,20 @@ export default function Resumen({ onPerfil, onIr }) {
                 </Pressable>
               </View>
             ))}
+            {avisos.length > 1 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => regar(avisos.map((a) => a.parcela))}
+                style={[estilos.botonSecundario, { marginTop: 12 }]}
+              >
+                <Text style={estilos.botonSecundarioTexto}>{t('Las he regado todas')}</Text>
+              </Pressable>
+            ) : null}
           </View>
         </View>
       ) : null}
 
-      {completo ? (
+      {completo && datos.siembras.length < SIEMBRAS_CON_SOLTURA ? (
         <Pressable
           accessibilityRole="button"
           onPress={() => setGuia(true)}
@@ -252,7 +259,7 @@ function crearEstilos() {
     cifra: { fontSize: tam(24), fontWeight: '700', color: colores.texto },
     botones: { flexDirection: 'row', gap: 6, marginTop: 16 },
     filaAlerta: { justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-    textoAlerta: { flexGrow: 1, flexShrink: 1, flexBasis: tam(170) },
+    textoAlerta: { flexGrow: 1, flexShrink: 1, flexBasis: tam(130) },
     textoFila: { color: colores.texto, fontSize: tam(14), flex: 1 },
     lleno: { flex: 1 },
     alerta: { backgroundColor: colores.rojoClaro, borderRadius: 10, padding: 14, marginTop: 18, flexDirection: 'row' },

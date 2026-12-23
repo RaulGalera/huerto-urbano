@@ -2,25 +2,25 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
-import { hoy, nuevoId, useDatos } from '../datos';
+import { hoy, useDatos } from '../datos';
 import { sinRegar, textoSiembra, ultimaAgua } from '../avisos';
-import { riegoRapido, tieneGoteoAuto } from '../riego';
+import { tieneGoteoAuto } from '../riego';
+import { useRegar } from '../useRegar';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra, tiemposPropios } from '../cultivos';
 import { nombrePor, nombreSiembra } from '../util';
-import { siembrasVivas } from '../vivas';
+import { porCosechar } from '../vivas';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
 import { estadoRiego } from './Parcelas';
 import Guia from './Guia';
-import { useNotificacion } from '../componentes/Notificacion';
-import { useFestejo } from '../componentes/Festejo';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
 import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
 import { crecimiento, textoFase } from '../crecimiento';
 
+const MAX_PLANTAS = 4;
 const VUELVE = { vuelve: 'inicio' };
 
 function BotonGrande({ icono, texto, color, onPress }) {
@@ -84,52 +84,34 @@ function PasoPendiente({ icono, titulo, texto, boton, onPress }) {
 function textoPlanta(e) {
   if (!e) return t('Creciendo');
   if (e.lista) return t('Lista para cosechar');
-  if (e.cosechada) return t('Ya cosechada');
+  if (e.cosechada) return t('Ya está dando cosecha');
   return t('Cosecha en') + ' ' + e.faltan + ' ' + t(e.faltan === 1 ? 'día' : 'días');
 }
 
 export default function Inicio({ onPerfil, onIr }) {
   const est = crearEstilos();
-  const { datos, guardar, borrar } = useDatos();
-  const { festejar } = useFestejo();
-  const [regar, setRegar] = useState(false);
-  const { notificar } = useNotificacion();
+  const { datos } = useDatos();
+  const { regar, regadaHoy } = useRegar();
+  const [eligiendo, setEligiendo] = useState(false);
   const [guia, setGuia] = useState(false);
   const dia = hoy();
   const racha = calcularRacha(datos, dia);
   const sedientas = sinRegar(datos, dia);
   const tiempos = tiemposPropios(datos);
-  const plantas = siembrasVivas(datos, dia)
-    .map((s) => ({
+  const plantas = porCosechar(datos, dia)
+    .filter((x) => x.puesto < 3)
+    .map(({ siembra: s, puesto }) => ({
       s,
+      dando: puesto === 1,
       e: estadoSiembra(s, datos.cosechas, dia, tiempos),
       c: crecimiento(s, datos.cosechas, dia, tiempos),
-    }))
-    .filter((x) => !x.e || !x.e.cosechada)
-    .sort((a, b) => (a.e ? a.e.faltan : 999) - (b.e ? b.e.faltan : 999))
-    .slice(0, 4);
+    }));
   const regables = datos.parcelas.filter((p) => !tieneGoteoAuto(p));
   const temporada = datos.parcelas.length ? recordatorioSiembra(datos, dia) : [];
 
-  function regadaHoy(p) {
-    return datos.riegos.some((r) => r.parcelaId === p.id && r.fecha === dia);
-  }
-
   function apuntarRiego(elegidas) {
-    const parcelas = elegidas.filter((p) => !regadaHoy(p));
-    setRegar(false);
-    if (!parcelas.length) {
-      notificar(t('El riego de hoy ya estaba apuntado.'));
-      return;
-    }
-    const nuevos = parcelas.map((p) => ({
-      id: nuevoId(),
-      ...riegoRapido(datos, p.id, dia),
-    }));
-    nuevos.forEach((r) => guardar('riegos', r));
-    festejar('riego');
-    const cuales = parcelas.length === 1 ? parcelas[0].nombre : parcelas.length + ' ' + t('parcelas');
-    notificar(t('¡Apuntado! Has regado') + ' ' + cuales + '.', () => nuevos.forEach((r) => borrar('riegos', r.id)));
+    setEligiendo(false);
+    regar(elegidas);
   }
 
   function cosechar(s) {
@@ -138,7 +120,7 @@ export default function Inicio({ onPerfil, onIr }) {
 
   function pulsarRegar() {
     if (regables.length === 1) apuntarRiego([regables[0]]);
-    else if (regables.length > 1) setRegar(true);
+    else if (regables.length > 1) setEligiendo(true);
     else onIr('riegos', true, VUELVE);
   }
 
@@ -265,7 +247,7 @@ export default function Inicio({ onPerfil, onIr }) {
           {t('Pulsa Sembrar para apuntar tu primera planta.')}
         </Text>
       ) : (
-        plantas.map(({ s, e, c }) => (
+        plantas.slice(0, MAX_PLANTAS).map(({ s, e, c, dando }) => (
           <View key={s.id} style={[estilos.tarjeta, estilos.fila, { gap: 14 }]}>
             <View style={est.marcoPlanta}>
               <Planta cultivo={s.cultivo} fase={c.fase} tamano={64} />
@@ -276,7 +258,7 @@ export default function Inicio({ onPerfil, onIr }) {
                 {nombrePor(datos.parcelas, s.parcelaId)} - {textoPlanta(e)}
               </Text>
               <BarraCrecer avance={c.avance} />
-              {e && e.lista ? (
+              {dando || (e && e.lista) ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('Cosechar') + ' ' + nombreSiembra(s)}
@@ -293,13 +275,21 @@ export default function Inicio({ onPerfil, onIr }) {
         ))
       )}
 
-      {regar ? (
+      {plantas.length > MAX_PLANTAS ? (
+        <Pressable accessibilityRole="button" onPress={() => onIr('siembras')} style={estilos.botonSecundario}>
+          <Text style={estilos.botonSecundarioTexto}>
+            {t('Ver todas mis plantas')} ({plantas.length})
+          </Text>
+        </Pressable>
+      ) : null}
+
+      {eligiendo ? (
         <Modal
           aria-label={t('¿Qué parcela has regado?')}
           visible
           transparent
           animationType="fade"
-          onRequestClose={() => setRegar(false)}
+          onRequestClose={() => setEligiendo(false)}
         >
           <View style={est.fondoModal}>
             <View
@@ -343,14 +333,14 @@ export default function Inicio({ onPerfil, onIr }) {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
-                  setRegar(false);
+                  setEligiendo(false);
                   onIr('riegos', true, VUELVE);
                 }}
                 style={est.opcion}
               >
                 <Text style={est.opcionTexto}>{t('Apuntar con más detalle')}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => setRegar(false)} style={estilos.botonSecundario}>
+              <Pressable accessibilityRole="button" onPress={() => setEligiendo(false)} style={estilos.botonSecundario}>
                 <Text style={estilos.botonSecundarioTexto}>{t('Cancelar')}</Text>
               </Pressable>
             </View>

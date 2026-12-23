@@ -340,6 +340,7 @@ src/
     dondeSembrar.js         En qué parcela le va mejor a cada cultivo
     temporadas.js           Proponer la temporada nueva o la que toca al sembrar
     riego.js                Litros de cada riego, goteo automático y días para regar
+    useRegar.js             Apuntar el riego de una o varias parcelas, sin repetirlo el mismo día
     tiempo.js, ubicacion.js
                             Previsión de Open-Meteo, lluvia de los últimos días, consejo de riego y GPS
     plano.js, nombresPlano.js

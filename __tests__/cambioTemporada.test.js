@@ -68,3 +68,21 @@ test('lo cosechado ahora de la temporada anterior se ve en la lista', async () =
   await montar(<Cosechas onIr={jest.fn()} />, { ...datos, cosechas });
   expect(await screen.findByText('Tomate - 2 kg')).toBeTruthy();
 });
+
+test('una planta que sigue dando no desaparece del inicio tras la primera cosecha', async () => {
+  const onIr = jest.fn();
+  const cosechas = [{ id: 'c1', siembraId: 's1', fecha: '2026-09-04', kilos: 2 }];
+  await montar(<Inicio onIr={onIr} onPerfil={jest.fn()} />, { ...datos, cosechas });
+  expect(await screen.findByText(/Ya está dando cosecha/)).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Cosechar Tomate'));
+  expect(onIr).toHaveBeenCalledWith('cosechas', true, { vuelve: 'inicio', valores: { siembraId: 's1' } });
+});
+
+test('con muchas plantas el inicio ensena cuatro y lleva a verlas todas', async () => {
+  const onIr = jest.fn();
+  const siembras = Array.from({ length: 6 }, (_, i) => ({ ...espinaca, id: 'e' + i }));
+  await montar(<Inicio onIr={onIr} onPerfil={jest.fn()} />, { ...datos, siembras });
+  await fireEvent.press(await screen.findByText(/Ver todas mis plantas/));
+  expect(onIr).toHaveBeenCalledWith('siembras');
+  expect(screen.getAllByText('Espinaca')).toHaveLength(4);
+});

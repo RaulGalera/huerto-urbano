@@ -781,7 +781,7 @@ export const en = {
   'Cambiar a modo completo': 'Switch to full mode',
   'Enseña todas las pestañas y los datos a la vez.': 'Shows every tab and all the data at once.',
   Creciendo: 'Growing',
-  'Ya cosechada': 'Already harvested',
+  'Ver todas mis plantas': 'See all my plants',
   '¡Apuntado! Has regado': 'Saved! You watered',
   'Primer paso: tu parcela': 'First step: your plot',
   'Dinos dónde cultivas: un bancal, unas macetas o una mesa de cultivo.':
