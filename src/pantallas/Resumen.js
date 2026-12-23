@@ -22,6 +22,7 @@ import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
 import { useEscritorio } from '../ancho';
 import IconoCultivo from '../componentes/IconoCultivo';
+import Dibujo from '../componentes/Dibujo';
 import FilaChips from '../componentes/FilaChips';
 import Guia from './Guia';
 import { marcado } from '../web';
@@ -251,6 +252,31 @@ export default function Resumen({ onPerfil, onIr }) {
       <CompararVariedades datos={datos} />
     </>
   );
+
+  if (!completo && !datos.siembras.length)
+    return (
+      <ScrollView
+        style={est.lleno}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}
+      >
+        <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
+          {t('Estadísticas y dinero')}
+        </Text>
+        <View style={{ alignItems: 'center', marginTop: 16 }}>
+          <Dibujo tipo="cosechas" />
+          <Text style={[estilos.vacio, { marginTop: 16 }]}>
+            {t('Cuando apuntes tus plantas y lo que recoges, aquí verás los kilos y el dinero que ahorras.')}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onIr('siembras', true)}
+            style={[estilos.boton, { marginTop: 16, paddingHorizontal: 24 }]}
+          >
+            <Text style={estilos.botonTexto}>{t('Apuntar una siembra')}</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    );
 
   return (
     <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>

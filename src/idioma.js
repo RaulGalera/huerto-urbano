@@ -814,6 +814,8 @@ const textos = {
     'Dinos dónde cultivas: un bancal, unas macetas o una mesa de cultivo.':
       'Tell us where you grow: a bed, some pots or a grow table.',
     'Crear mi parcela': 'Create my plot',
+    'Cuando apuntes tus plantas y lo que recoges, aquí verás los kilos y el dinero que ahorras.':
+      'Once you write down your plants and what you pick, you will see here the kilos and the money you save.',
     'Segundo paso: qué has plantado': 'Second step: what you have planted',
     'Apunta tu primera planta y te diremos cuándo se puede cosechar.':
       'Write down your first plant and we will tell you when it can be harvested.',

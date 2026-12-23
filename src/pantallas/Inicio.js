@@ -137,17 +137,19 @@ export default function Inicio({ onPerfil, onIr }) {
   return (
     <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
       <CabeceraHuerto onPerfil={onPerfil}>
-        <View style={[estilos.fila, { gap: 12, marginTop: 18 }]}>
-          <View style={est.rachaIcono}>
-            <Image source={IMAGEN_FUEGO} accessible={false} style={est.imagenFuego} />
+        {datos.parcelas.length ? (
+          <View style={[estilos.fila, { gap: 12, marginTop: 18 }]}>
+            <View style={est.rachaIcono}>
+              <Image source={IMAGEN_FUEGO} accessible={false} style={est.imagenFuego} />
+            </View>
+            <View style={est.lleno}>
+              <Text style={est.rachaTitulo}>
+                {racha.dias} {t(racha.dias === 1 ? 'día seguido' : 'días seguidos')}
+              </Text>
+              <Text style={est.rachaTexto}>{t(mensajeRacha(racha))}</Text>
+            </View>
           </View>
-          <View style={est.lleno}>
-            <Text style={est.rachaTitulo}>
-              {racha.dias} {t(racha.dias === 1 ? 'día seguido' : 'días seguidos')}
-            </Text>
-            <Text style={est.rachaTexto}>{t(mensajeRacha(racha))}</Text>
-          </View>
-        </View>
+        ) : null}
       </CabeceraHuerto>
 
       {datos.parcelas.length === 0 ? (
