@@ -3,6 +3,7 @@ import {
   calcularPlan,
   cultivosParaCalcular,
   espacioDelHuerto,
+  espacioDeParcela,
   MAX_PLANTAS,
   metrosPorPlanta,
   plantasPara,
@@ -93,4 +94,16 @@ test('se pueden ver solo los que se siembran ahora', () => {
   expect(todos).toHaveLength(Object.keys(RENDIMIENTO).length);
   expect(ahora).toContain('tomate');
   expect(ahora).not.toContain('ajo');
+});
+
+test('el sitio de una parcela solo cuenta lo suyo y sin metros no se sabe', () => {
+  const datos = {
+    ...base,
+    parcelas: [{ id: 'p1', metros: 3 }, { id: 'p2', metros: '2,5' }, { id: 'p3' }],
+    siembras: [{ id: 's1', parcelaId: 'p1', cultivo: 'Tomate', cantidad: 4, fecha: '2027-04-01' }],
+  };
+  const [p1, p2, p3] = datos.parcelas.map((p) => espacioDeParcela(datos, p, '2027-05-01'));
+  expect(p1.libre).toBeCloseTo(2);
+  expect(p2).toEqual({ total: 2.5, ocupado: 0, libre: 2.5 });
+  expect(p3).toBeNull();
 });
