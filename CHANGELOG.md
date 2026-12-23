@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.17.0] - 2026-12-23
+
 ### Añadido
 
 - Al apuntar una siembra en el modo completo se recomiendan las parcelas donde mejor le va a ese cultivo, con el motivo: rotación, compañías y sitio libre. Se elige con un toque.
