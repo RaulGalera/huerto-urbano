@@ -194,6 +194,17 @@ export function crearDatosEjemplo(hoy) {
     riegos.push({ id: id(), parcelaId: p.id, fecha: dia(hoy, -ultimo), litros, metodo });
   });
 
+  const planAnterior = [
+    [b1, 4, 10, 'Goteo'],
+    [b2, 6, 12, 'Manguera'],
+    [macetas, 3, 3, 'Regadera'],
+  ];
+  planAnterior.forEach(([p, cada, litros, metodo]) => {
+    for (let d = -240; d < -110; d += cada) {
+      riegos.push({ id: id(), parcelaId: p.id, fecha: dia(hoy, d), litros, metodo });
+    }
+  });
+
   const plagas = [
     {
       id: id(),

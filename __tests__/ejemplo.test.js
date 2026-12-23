@@ -1,5 +1,7 @@
 import { crearDatosEjemplo } from '../src/ejemplo';
 import { sinRegar } from '../src/avisos';
+import { calcularBeneficio } from '../src/calculos';
+import { configInicial } from '../src/precios';
 import { claveCultivoCatalogo } from '../src/consejos';
 import { leerPlano, parejas } from '../src/plano';
 
@@ -31,4 +33,14 @@ test('el plano de ejemplo ensena lo que hay sembrado y sin vecinas que se lleven
     expect(puesto.sort()).toEqual([...new Set(sembrado)].sort());
     expect(parejas(plano)).toEqual([]);
   });
+});
+
+test('la temporada anterior de ejemplo tambien gasta agua y sale con beneficio', () => {
+  const datos = crearDatosEjemplo('2026-11-26');
+  const anterior = calcularBeneficio(datos, configInicial, datos.temporadas[1]);
+  const actual = calcularBeneficio(datos, configInicial, datos.temporadas[0]);
+  expect(anterior.litros).toBeGreaterThan(0);
+  expect(anterior.litros).toBeLessThan(actual.litros);
+  expect(anterior.beneficio).toBeGreaterThan(0);
+  expect(anterior.beneficio).toBeLessThan(actual.beneficio);
 });
