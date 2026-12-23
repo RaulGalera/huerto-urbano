@@ -47,6 +47,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'variedad',
+      extra: true,
       etiqueta: t('Variedad'),
       tipo: 'texto',
       ejemplo: t('Ej: Raf. Si no la sabes, déjalo vacío'),
@@ -65,18 +66,20 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       tipo: 'desplegable',
       obligatorio: true,
       opciones: temporadas.map((x) => ({ valor: x.id, texto: x.nombre })),
-      ayudaAqui: true,
+      extra: Boolean(actual),
+      defecto: actual ? actual.id : undefined,
     },
-    { clave: 'fecha', etiqueta: t('Fecha de siembra'), tipo: 'fecha', obligatorio: true },
-    { clave: 'cantidad', etiqueta: t('Plantas o semillas'), tipo: 'numero' },
+    { clave: 'fecha', etiqueta: t('Fecha de siembra'), tipo: 'fecha', obligatorio: true, ayudaAqui: true },
+    { clave: 'cantidad', etiqueta: t('Plantas o semillas'), tipo: 'numero', extra: true },
     {
       clave: 'fotos',
+      extra: true,
       etiqueta: t('Fotos de la siembra'),
       tipo: 'fotos',
       soloVer: Boolean(huerto),
       visible: (v) => !huerto || Boolean(v.fotos && v.fotos.length),
     },
-    { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
+    { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo', extra: true },
   ];
 
   const filtros = [

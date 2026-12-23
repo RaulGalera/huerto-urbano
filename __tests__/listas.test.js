@@ -176,6 +176,8 @@ describe('Riegos', () => {
     await montar(<Riegos abrirNuevo />);
     await fireEvent.press(await screen.findByLabelText('Parcela: Elegir'));
     await fireEvent.press(screen.getAllByText('Bancal Norte').at(-1));
+    expect(screen.getByLabelText('Número de regaderas')).toBeTruthy();
+    await fireEvent.press(screen.getAllByText('Manguera').at(-1));
     expect(screen.getByText(/Calculamos los litros con el caudal de la parcela/)).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Minutos que estuvo abierta'), '5');
     expect(screen.getByText(/^Calculado: /)).toBeTruthy();

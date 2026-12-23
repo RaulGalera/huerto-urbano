@@ -92,6 +92,7 @@ test('el goteo automatico apunta el riego del dia solo', async ({ page }) => {
   await pestana(page, 'Parcelas');
   await page.getByRole('button', { name: /Nueva parcela/ }).click();
   await page.getByLabel('Nombre').fill('Bancal goteo');
+  await page.getByRole('button', { name: 'Más datos (opcional)' }).click();
   await page.getByLabel('Número de goteros').fill('10');
   await page.getByRole('button', { name: /se apunta solo/ }).click();
   await page.getByLabel('Minutos de goteo al día').fill('30');

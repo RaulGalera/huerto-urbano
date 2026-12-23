@@ -35,6 +35,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
     { clave: 'kilos', etiqueta: t('Kilos'), tipo: 'numero', obligatorio: true },
     {
       clave: 'destino',
+      extra: true,
       etiqueta: t('¿Para qué es?'),
       tipo: 'chips',
       defecto: 'consumo',
@@ -45,6 +46,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'precioVenta',
+      extra: true,
       etiqueta: t('Precio de venta (EUR/kg)'),
       tipo: 'numero',
       ejemplo: t('Si lo dejas vacío usamos el precio de mercado'),
@@ -52,12 +54,13 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'fotos',
+      extra: true,
       etiqueta: t('Fotos de la cosecha'),
       tipo: 'fotos',
       soloVer: Boolean(huerto),
       visible: (v) => !huerto || Boolean(v.fotos && v.fotos.length),
     },
-    { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
+    { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo', extra: true },
   ];
 
   function siembra(c) {
