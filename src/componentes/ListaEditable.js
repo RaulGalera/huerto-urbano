@@ -193,8 +193,8 @@ export default function ListaEditable({
 
   return (
     <View style={estilos.pantalla}>
-      <View style={[estilos.fila, { justifyContent: 'space-between', marginBottom: 14 }]}>
-        <Text style={[estilos.titulo, { marginBottom: 0 }]} accessibilityRole="header" aria-level={1}>
+      <View style={[estilos.fila, { justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 14 }]}>
+        <Text style={[estilos.titulo, { marginBottom: 0, flexShrink: 1 }]} accessibilityRole="header" aria-level={1}>
           {titulo}
         </Text>
         {accion}
