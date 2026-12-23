@@ -81,6 +81,19 @@ test('las pantallas principales cumplen WCAG AA', async ({ page }) => {
   await revisar(page);
 });
 
+test('al entrar en una opción de Más el teclado sigue dentro de la pantalla', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await page.getByRole('tab', { name: 'Más' }).click();
+  await page.getByRole('button', { name: 'Temporadas' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Temporadas' })).toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Volver a Más' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
 test('Escape cierra un formulario abierto', async ({ page }) => {
   await entrar(page, 'admin', 'admin123');
   await pestana(page, 'Temporadas');

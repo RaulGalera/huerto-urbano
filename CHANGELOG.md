@@ -7,6 +7,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Corregido
 
 - Con la letra muy grande en un móvil pequeño, los botones y los textos bajan de línea en lugar de taparse o salirse de la pantalla.
+- Con teclado o lector de pantalla, al entrar en una opción de Más se sigue desde esa pantalla y no desde el principio de la página.
 
 ## [1.14.0] - 2026-12-23
 

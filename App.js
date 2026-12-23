@@ -39,7 +39,7 @@ import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
 import { useClima } from './src/useClima';
 import { letraPestana, useEscritorio } from './src/ancho';
-import { conEspacio, enfocar, estiloFoco } from './src/web';
+import { conEspacio, enfocar, estiloFoco, recuperarFoco } from './src/web';
 import { olvidarEscaneo, parcelaEscaneada } from './src/enlaces';
 
 const PANTALLAS = { inicio: Inicio, resumen: Resumen, parcelas: Parcelas, siembras: Siembras, riegos: Riegos };
@@ -86,6 +86,10 @@ function Contenido({ perfil, setPerfil }) {
     sencillo ? 13 : tam(11),
   );
   const marcada = pestanaMarcada(pestanas, actual);
+
+  useEffect(() => {
+    recuperarFoco('contenido');
+  }, [actual, perfil]);
 
   function ir(clave, nuevo, inicial = null) {
     setActual(clave);
