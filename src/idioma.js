@@ -168,6 +168,12 @@ const textos = {
     'Primavera-verano': 'Spring-summer',
     'Más datos (opcional)': 'More details (optional)',
     'Menos datos': 'Fewer details',
+    'Largo por ancho. Ej: 3': 'Length times width. E.g. 3',
+    'Ej: 1,5': 'E.g. 1.5',
+    Son: 'That is',
+    gramos: 'grams',
+    'Son muchos kilos. Si querías poner gramos, 300 gramos son 0,3.':
+      'That is a lot of kilos. If you meant grams, 300 grams is 0.3.',
     'Otoño-invierno': 'Autumn-winter',
     'No hay opciones. Crea primero el dato necesario.': 'No options. Create the needed item first.',
     'Falta rellenar:': 'Missing field:',

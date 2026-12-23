@@ -253,4 +253,10 @@ test('sembrar sin nada creado lleva paso a paso hasta la siembra', async ({ page
   await page.getByRole('button', { name: 'Guardar' }).click();
   await page.getByRole('button', { name: 'Crear la temporada' }).click();
   await expect(page.getByRole('dialog', { name: 'Nueva temporada' })).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('dialog', { name: 'Nueva siembra' })).toBeVisible();
+  await revisar(page);
+  await page.getByLabel('Cultivo').fill('Lechuga');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('button', { name: /^Lechuga/ })).toBeVisible();
 });

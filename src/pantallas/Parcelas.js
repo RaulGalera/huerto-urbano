@@ -56,7 +56,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
   }
   const campos = [
     { clave: 'nombre', etiqueta: t('Nombre'), tipo: 'texto', obligatorio: true, ejemplo: t('Ej: Bancal 1') },
-    { clave: 'metros', etiqueta: t('Superficie (m2)'), tipo: 'numero' },
+    { clave: 'metros', etiqueta: t('Superficie (m2)'), tipo: 'numero', ejemplo: t('Largo por ancho. Ej: 3') },
     { clave: 'ubicacion', etiqueta: t('Ubicación'), tipo: 'texto', ejemplo: t('Ej: Terraza'), extra: true },
     {
       clave: 'aireLibre',

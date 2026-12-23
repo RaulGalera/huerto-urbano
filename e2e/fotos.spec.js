@@ -68,6 +68,7 @@ test('una siembra con variedad y su cosecha guardan fotos y se ven en grande', a
     .getByRole('button', { name: /^Tomate Cherry/ })
     .first()
     .click();
+  await page.getByRole('button', { name: 'Más datos (opcional)' }).click();
   await subir(page, 'Añadir foto');
   await subir(page, 'Añadir foto');
   await page.getByRole('button', { name: 'Guardar' }).click();
