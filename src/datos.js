@@ -57,11 +57,21 @@ export function conRechazados(datos, rechazos) {
   return rechazos.reduce(conElemento, datos);
 }
 
+export function cambiosDe(antes, ahora) {
+  const claves = [...new Set([...Object.keys(antes), ...Object.keys(ahora)])];
+  const distintas = claves.filter((c) => JSON.stringify(antes[c]) !== JSON.stringify(ahora[c]));
+  return Object.fromEntries(distintas.map((c) => [c, ahora[c] === undefined ? null : ahora[c]]));
+}
+
+export function conCambios(ajustes, cambios) {
+  return Object.fromEntries(Object.entries({ ...ajustes, ...cambios }).filter(([, v]) => v !== null));
+}
+
 export function conPendientes(datos, ops) {
   return ops.reduce((d, op) => {
     const { tipo, id } = rutaDe(op);
     if (tipo === 'importar') return { ...d, ...soloDatos(op.cuerpo) };
-    if (tipo === 'ajustes') return { ...d, ajustes: op.cuerpo };
+    if (tipo === 'ajustes') return { ...d, ajustes: op.cambios ? conCambios(d.ajustes, op.cambios) : op.cuerpo };
     if (op.metodo === 'DELETE' && LISTAS.includes(tipo)) return sinElemento({ ...vacio, ...d }, tipo, id);
     return conElemento(d, op);
   }, datos);
@@ -172,8 +182,14 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     return datosFoto ? { ...op, cuerpo: { datos: datosFoto } } : null;
   }
 
+  async function conLosAjustesDeOtros({ cambios, ...op }) {
+    if (!cambios) return op;
+    const { ajustes } = await nube.api('GET', '/yo/datos');
+    return { ...op, cuerpo: conCambios(ajustes, cambios) };
+  }
+
   async function mandar(pendiente) {
-    const op = await conLaFoto(pendiente);
+    const op = await conLaFoto(await conLosAjustesDeOtros(pendiente));
     if (!op) return;
     const nuevos = await mandarCompatible(nube, op);
     if (Object.keys(nuevos).length) await guardarSinSubir(juntarGuardados(await leerSinSubir(), nuevos));
@@ -311,10 +327,10 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   const subirAjustes = useEffectEvent((ajustes) => {
     if (!nube || huerto || ajustesEnviados.current === null) return;
-    const texto = JSON.stringify(ajustes || {});
-    if (texto === ajustesEnviados.current) return;
-    ajustesEnviados.current = texto;
-    enviar('PUT', '/ajustes', ajustes || {});
+    const cambios = cambiosDe(JSON.parse(ajustesEnviados.current), ajustes || {});
+    if (!Object.keys(cambios).length) return;
+    ajustesEnviados.current = JSON.stringify(ajustes || {});
+    cola.current.enviar({ metodo: 'PUT', ruta: '/ajustes', cuerpo: ajustes || {}, cambios });
   });
 
   useEffect(() => {

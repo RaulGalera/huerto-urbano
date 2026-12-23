@@ -100,7 +100,8 @@ export function crearCola({
   function apuntar(op) {
     const ultima = ops[ops.length - 1];
     if (ultima && ultima !== enVuelo && op.metodo === 'PUT' && ultima.metodo === 'PUT' && ultima.ruta === op.ruta) {
-      ops = [...ops.slice(0, -1), { ...ultima, ...op }];
+      const cambios = ultima.cambios && op.cambios ? { cambios: { ...ultima.cambios, ...op.cambios } } : {};
+      ops = [...ops.slice(0, -1), { ...ultima, ...op, ...cambios }];
       return;
     }
     const nueva = { ...op, clave: nuevaClave() };

@@ -1,7 +1,7 @@
 import { Text } from 'react-native';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { conPendientes, DatosProvider, useDatos, vacio } from '../src/datos';
+import { cambiosDe, conCambios, conPendientes, DatosProvider, useDatos, vacio } from '../src/datos';
 import { CuentaContext } from '../src/contextoCuenta';
 import { ErrorNube } from '../src/nube';
 
@@ -139,4 +139,34 @@ test('una foto quitada antes de subirse no atasca la cola', async () => {
   await montar(nube);
   expect(await screen.findByText('parcelas: Mesa')).toBeTruthy();
   expect(nube.llamadas).not.toContain('PUT /fotos/perdida');
+});
+
+test('cambiosDe y conCambios solo tocan lo que ha cambiado', () => {
+  const cambios = cambiosDe({ a: 1, b: { x: 1 }, c: 3 }, { a: 1, b: { x: 2 }, d: 4 });
+  expect(cambios).toEqual({ b: { x: 2 }, c: null, d: 4 });
+  expect(conCambios({ a: 9, c: 3, z: 0 }, cambios)).toEqual({ a: 9, b: { x: 2 }, d: 4, z: 0 });
+});
+
+test('dos dispositivos cambian ajustes distintos y se quedan los dos', async () => {
+  const nube = crearNube({ ajustes: { ciudad: { nombre: 'Sevilla' } } });
+  await montar(nube);
+  await screen.findByText(/parcelas/);
+  nube.servidor.ajustes = { ciudad: { nombre: 'Granada' }, zona: 'frio' };
+  nube.red.caida = true;
+  await act(async () => d.guardarAjustes({ lluvias: { '2026-12-01': 5 } }));
+  await act(async () => d.guardarAjustes({ clima: 'x' }));
+  await waitFor(async () => expect(await pendientes()).toHaveLength(1));
+  await screen.unmount();
+  nube.red.caida = false;
+  await montar(nube);
+  await screen.findByText(/parcelas/);
+  await waitFor(() =>
+    expect(nube.servidor.ajustes).toEqual({
+      ciudad: { nombre: 'Granada' },
+      zona: 'frio',
+      lluvias: { '2026-12-01': 5 },
+      clima: 'x',
+    }),
+  );
+  expect(d.datos.ajustes.ciudad.nombre).toBe('Granada');
 });
