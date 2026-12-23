@@ -6,7 +6,16 @@ import { DatosProvider, useDatos } from '../src/datos';
 import { mandarCompatible } from '../src/compatibilidad';
 import { puedeCambiar } from '../src/compartir';
 import { ErrorNube } from '../src/nube';
-import { epocaDe, estadoSemilla, gastar, ordenarSemillas, sirve, textoEpoca } from '../src/semillas';
+import {
+  epocaDe,
+  estadoSemilla,
+  gastar,
+  ordenarSemillas,
+  sirve,
+  sobresPara,
+  sobreUnico,
+  textoEpoca,
+} from '../src/semillas';
 import { sugerirVariedades } from '../src/variedades';
 import { zonaDe } from '../src/clima';
 import { fechaLocal } from '../src/util';
@@ -95,7 +104,7 @@ test('las caducadas no llevan el boton de sembrar', async () => {
   expect(screen.queryByLabelText('Sembrar Tomate Raf')).toBeNull();
 });
 
-test('la siembra sale rellena, descuenta una vez y no guarda datos de mas', async () => {
+test('la siembra sale rellena, descuenta y no guarda datos de mas', async () => {
   const inicial = { semillaId: 'a', valores: { cultivo: 'Tomate', variedad: 'Raf' } };
   await montar(<Siembras abrirNuevo inicial={inicial} />, datosCon([raf]));
   expect((await screen.findByLabelText('Variedad')).props.value).toBe('Raf');
@@ -109,7 +118,7 @@ test('la siembra sale rellena, descuenta una vez y no guarda datos de mas', asyn
   await fireEvent.changeText(screen.getByLabelText('Plantas o semillas'), '5');
   await fireEvent.press(screen.getByText('Guardar'));
   expect(leer().siembras).toHaveLength(2);
-  expect(leer().semillas[0].cantidad).toBe(18);
+  expect(leer().semillas[0].cantidad).toBe(13);
 });
 
 test('en modo sencillo solo salen si ya hay semillas', async () => {
@@ -203,4 +212,49 @@ test('un 404 de otra ruta sigue siendo un error', async () => {
     },
   };
   await expect(mandarCompatible(nube, { metodo: 'PUT', ruta: '/riegos/r1', cuerpo: {} })).rejects.toThrow('Ruta');
+});
+
+const cherry = { id: 'b', cultivo: 'tomates', variedad: 'Cherry', cantidad: 8 };
+
+test('solo cuentan los sobres de ese cultivo que se pueden usar', () => {
+  const lista = [
+    raf,
+    cherry,
+    { id: 'c', cultivo: 'Lechuga', cantidad: 5 },
+    { ...raf, id: 'd', cantidad: 0 },
+    { ...raf, id: 'e', cantidad: '' },
+    { ...raf, id: 'f', caducidad: '2026-01-01' },
+  ];
+  const ids = (siembra) => sobresPara(lista, siembra, '2026-05-10').map((s) => s.id);
+  expect(ids({ cultivo: 'Tomate' })).toEqual(['a', 'b']);
+  expect(ids({ cultivo: 'Tomate', variedad: ' cherry ' })).toEqual(['b']);
+  expect(ids({ cultivo: 'Tomate', variedad: 'Rosa' })).toEqual([]);
+  expect(ids({ cultivo: '' })).toEqual([]);
+  expect(sobreUnico(lista, { cultivo: 'Tomate' }, '2026-05-10')).toBe('');
+  expect(sobreUnico(lista, { cultivo: 'Lechuga' }, '2026-05-10')).toBe('c');
+});
+
+test('al venir del calendario usa el único sobre que hay', async () => {
+  await montar(<Siembras abrirNuevo inicial={{ valores: { cultivo: 'Tomate' } }} />, datosCon([raf]));
+  expect(await screen.findByText('Tomate Raf (quedan 30)')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Plantas o semillas'), '4');
+  await fireEvent.press(screen.getByText('Guardar'));
+  expect(leer().semillas[0].cantidad).toBe(26);
+});
+
+test('con varios sobres se elige cuál, y al poner la variedad sale solo', async () => {
+  await montar(<Siembras abrirNuevo />, datosCon([raf, cherry]));
+  await fireEvent.changeText(await screen.findByLabelText('Cultivo'), 'Tomate');
+  expect(screen.getByText('De ninguna')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Variedad'), 'Cherry');
+  expect(screen.getByText('tomates Cherry (quedan 8)')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Plantas o semillas'), '3');
+  await fireEvent.press(screen.getByText('Guardar'));
+  expect(leer().semillas.map((s) => s.cantidad)).toEqual([30, 5]);
+});
+
+test('sin sobres de ese cultivo no se pregunta', async () => {
+  await montar(<Siembras abrirNuevo inicial={{ valores: { cultivo: 'Ajo' } }} />, datosCon([raf]));
+  expect(await screen.findByText('Guardar')).toBeTruthy();
+  expect(screen.queryByText('¿De qué semillas tuyas?')).toBeNull();
 });

@@ -105,3 +105,21 @@ test('de lo que se ve en la planta al registro de la plaga', async ({ page }) =>
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Oídio - Calabacín')).toHaveCount(2);
 });
+
+test('al sembrar se elige el sobre y la parcela que mejor le va, y cumple WCAG AA', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, 'Mis semillas');
+  await page.getByRole('button', { name: 'Nuevas semillas' }).click();
+  await page.getByLabel('Cultivo').fill('Rábano');
+  await page.getByLabel('Semillas que quedan (más o menos)').fill('40');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await pestana(page, 'Siembras');
+  await page.getByRole('button', { name: 'Nueva siembra' }).click();
+  await page.getByLabel('Cultivo').fill('Rábano');
+  await page.getByRole('group', { name: 'Dónde le va mejor:' }).getByRole('button').first().click();
+  await expect(page.getByText('Rábano (quedan 40)')).toBeVisible();
+  await revisar(page);
+  await page.getByLabel('Plantas o semillas').fill('15');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Guardado. Semillas que te quedan: 25')).toBeVisible();
+});

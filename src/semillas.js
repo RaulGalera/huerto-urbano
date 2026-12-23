@@ -1,7 +1,7 @@
 import { epocaSiembra } from './clima';
-import { infoCultivo, sumarDias } from './cultivos';
+import { claveDeCultivo, infoCultivo, sumarDias } from './cultivos';
 import { nivel } from './estilos';
-import { nombreSiembra, verFecha } from './util';
+import { claveCultivo, nombreSiembra, verFecha } from './util';
 import { t } from './idioma';
 
 const DIAS_AVISO = 60;
@@ -52,6 +52,23 @@ export function ordenarSemillas(semillas, fecha, zona) {
   const puesto = { pronto: 0, sembrar: 1, null: 2, caducada: 3, agotada: 4 };
   const valor = (s) => puesto[estadoSemilla(s, fecha, zona)];
   return [...semillas].sort((a, b) => valor(a) - valor(b) || nombreSiembra(a).localeCompare(nombreSiembra(b)));
+}
+
+export function sobresPara(semillas, { cultivo, variedad }, fecha) {
+  const clave = claveDeCultivo(cultivo || '') || claveCultivo(cultivo);
+  if (!clave) return [];
+  return semillas.filter(
+    (s) =>
+      Number(s.cantidad) > 0 &&
+      sirve(s, fecha) &&
+      (claveDeCultivo(s.cultivo) || claveCultivo(s.cultivo)) === clave &&
+      (!claveCultivo(variedad) || claveCultivo(s.variedad) === claveCultivo(variedad)),
+  );
+}
+
+export function sobreUnico(semillas, siembra, fecha) {
+  const sobres = sobresPara(semillas, siembra, fecha);
+  return sobres.length === 1 ? sobres[0].id : '';
 }
 
 export function gastar(semilla, siembra) {

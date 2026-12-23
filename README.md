@@ -78,6 +78,7 @@ Gestión del huerto
 - Sensores IoT opcionales con Tuya Cloud: humedad y temperatura de cada parcela, aviso de tierra seca, abrir la válvula desde la app y riego automático cuando la humedad baja del mínimo. Tiene modo demostración para probarlo sin hardware.
 - Siembras con cultivo, variedad, parcela, temporada, fecha y cantidad. Fecha de cosecha estimada según el cultivo, y con lo que tardó de verdad en tu huerto cuando ya hay dos cosechas o más (la mediana de los días hasta la primera cosecha, `src/tiemposPropios.js`).
 - Al sembrar avisa de la rotación de cultivos (si en esa parcela hubo la misma familia la temporada anterior) y de las plantas amigas y enemigas que ya hay en la parcela.
+- Dónde sembrar: al elegir el cultivo, en el modo completo se recomiendan hasta tres parcelas con el motivo (rotación, compañías y sitio libre) y se elige con un toque. Son reglas fijas (`src/dondeSembrar.js`), sin IA.
 - Riegos con método (manguera, regadera o goteo). No hace falta saber los litros: se ponen los minutos de manguera o goteo o el número de regaderas y la app los calcula con los datos de la parcela. Si llueve 5 mm o más cuenta como riego en las parcelas al aire libre.
 - Cosechas con kilos por siembra, para consumo propio o para venta (con su precio de venta).
 - Cuánto aguanta cada cosecha: hasta qué día conviene gastarla y, en la guía, dónde guardarla y cómo congelarla.
@@ -88,7 +89,7 @@ Gestión del huerto
 - Comparación de variedades: kilos por planta, días hasta la primera cosecha y problemas de cada variedad de un mismo cultivo, con todas las temporadas (`src/compararVariedades.js`).
 - Plano del huerto: cada parcela es una cuadrícula en la que se colocan los cultivos, con aviso de los que se llevan mal si quedan juntos.
 - Rellenar el plano con reglas fijas: época, rotación, buenas y malas compañías y las semillas que tienes. No usa IA.
-- Mis semillas: qué sobres hay en casa, cuántas quedan, cuáles se pueden sembrar ya y cuáles caducan pronto. Al sembrarlas se descuentan.
+- Mis semillas: qué sobres hay en casa, cuántas quedan, cuáles se pueden sembrar ya y cuáles caducan pronto. Al sembrar, desde cualquier sitio, se elige el sobre y se descuentan.
 - Repetir siembras: se copian las de otra temporada, cambiando de parcela para respetar la rotación.
 - Diario del huerto: lo que ha pasado día a día, con fotos y notas, por parcela, y lo que había hace un año por estas fechas. Se hace con lo ya apuntado, sin guardar nada más.
 - Logros dentro del diario: 12 metas que se calculan con lo apuntado (`src/logros.js`), sin guardar nada ni mandar avisos.
@@ -335,6 +336,7 @@ src/
                             Los 50 cultivos: días hasta la cosecha, meses de siembra, familia y ficha
     clima.js                Zona fría, templada o cálida, heladas y hasta qué día se puede sembrar
     consejos.js             Rotación de cultivos y plantas amigas y enemigas
+    dondeSembrar.js         En qué parcela le va mejor a cada cultivo
     temporadas.js           Proponer la temporada nueva o la que toca al sembrar
     riego.js                Litros de cada riego, goteo automático y días para regar
     tiempo.js, ubicacion.js

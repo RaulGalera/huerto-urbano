@@ -24,12 +24,13 @@ import {
 import { estadoSiembra, tiempoPropio, tiemposPropios } from '../cultivos';
 import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
+import { dondeSembrar, textoMotivos } from '../dondeSembrar';
 import { crecimiento } from '../crecimiento';
 import { colores, esSencillo, estilos, nivel } from '../estilos';
 import { idioma, t } from '../idioma';
 import { sugerirCultivos } from '../sugerencias';
 import { sugerirVariedades } from '../variedades';
-import { gastar } from '../semillas';
+import { gastar, sobresPara, sobreUnico } from '../semillas';
 
 export default function Siembras({ abrirNuevo, inicial, onIr }) {
   const { datos, guardar, puedeCambiar, subirFoto, quitarFoto, huerto } = useDatos();
@@ -39,6 +40,8 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
   const temporadaSola = esSencillo() && !actual && (!puedeCambiar || puedeCambiar('temporadas'));
 
+  const semillas = !puedeCambiar || puedeCambiar('semillas') ? datos.semillas : [];
+
   const campos = [
     {
       clave: 'cultivo',
@@ -46,6 +49,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       tipo: 'texto',
       obligatorio: true,
       ejemplo: t('Ej: Tomate'),
+      arrastra: (cultivo, v) => ({ semillaId: sobreUnico(semillas, { ...v, cultivo }, hoy()) }),
       sugerencias: (texto) => sugerirCultivos(texto, Number(hoy().slice(5, 7)), idioma(), zonaDe(datos.ajustes)),
     },
     {
@@ -54,6 +58,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       etiqueta: t('Variedad'),
       tipo: 'texto',
       ejemplo: t('Ej: Raf. Si no la sabes, déjalo vacío'),
+      arrastra: (variedad, v) => ({ semillaId: sobreUnico(semillas, { ...v, variedad }, hoy()) }),
       sugerencias: (_, valores) => sugerirVariedades(datos.siembras, valores.cultivo, datos.semillas),
     },
     {
@@ -62,6 +67,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       tipo: 'desplegable',
       obligatorio: true,
       opciones: datos.parcelas.map((p) => ({ valor: p.id, texto: p.nombre })),
+      recomendadas: (v) => ({ titulo: t('Dónde le va mejor:'), opciones: v.id || esSencillo() ? [] : parcelasPara(v) }),
     },
     {
       clave: 'temporadaId',
@@ -75,6 +81,24 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     },
     { clave: 'fecha', etiqueta: t('Fecha de siembra'), tipo: 'fecha', obligatorio: true, ayudaAqui: true },
     { clave: 'cantidad', etiqueta: t('Plantas o semillas'), tipo: 'numero', extra: true },
+    {
+      clave: 'semillaId',
+      extra: true,
+      etiqueta: t('¿De qué semillas tuyas?'),
+      tipo: 'desplegable',
+      visible: (v) => !v.id && sobresPara(semillas, v, hoy()).length > 0,
+      opciones: (v) => [
+        { valor: '', texto: t('De ninguna') },
+        ...sobresPara(semillas, v, hoy()).map((s) => ({
+          valor: s.id,
+          texto: nombreSiembra(s) + ' (' + t('quedan') + ' ' + numero(s.cantidad, 0) + ')',
+        })),
+      ],
+      pista: (v) =>
+        sobresPara(semillas, v, hoy()).some((s) => s.id === v.semillaId)
+          ? t('Se descuentan las que siembres, si pones cuántas.')
+          : '',
+    },
     {
       clave: 'fotos',
       extra: true,
@@ -108,6 +132,15 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     },
   ];
 
+  function parcelasPara(v) {
+    return dondeSembrar(datos, v).map((x) => ({
+      valor: x.id,
+      texto: x.nombre,
+      motivo: textoMotivos(x.motivos),
+      mal: x.puntos < 0,
+    }));
+  }
+
   function estimacion(s) {
     const e = estadoSiembra(s, datos.cosechas, hoy(), tiempos);
     if (!e) return null;
@@ -138,7 +171,13 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + numero(kilos) + ' kg';
   }
 
-  function conTemporada(v) {
+  function conSobre(partida) {
+    if (!partida || !partida.valores) return partida;
+    const semillaId = partida.semillaId || sobreUnico(semillas, partida.valores, hoy());
+    return { ...partida, valores: { ...partida.valores, semillaId } };
+  }
+
+  function conTemporada({ semillaId, ...v }) {
     if (v.temporadaId) return v;
     const suya = temporadaActual(datos.temporadas, v.fecha);
     if (suya) return { ...v, temporadaId: suya.id };
@@ -147,8 +186,8 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     return { ...v, temporadaId: nueva.id };
   }
 
-  function gastarSemillas(siembra, partida) {
-    const sobre = partida && datos.semillas.find((x) => x.id === partida.semillaId);
+  function gastarSemillas(siembra) {
+    const sobre = sobresPara(semillas, siembra, hoy()).find((x) => x.id === siembra.semillaId);
     const gastado = sobre ? gastar(sobre, siembra) : null;
     if (!gastado) return null;
     guardar('semillas', gastado);
@@ -175,7 +214,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
           ) : null
         }
         abrirNuevo={abrirNuevo}
-        inicial={inicial}
+        inicial={conSobre(inicial)}
         onIr={onIr}
         alCrear={gastarSemillas}
         renderIcono={(s) => (

@@ -6,7 +6,7 @@ import { confirmar } from '../confirmar';
 import { camposVisibles, prepararInicial, revisarCampos, tieneExtras } from '../camposFormulario';
 import Pagina from './Pagina';
 import Control from './formulario/Control';
-import { Rapidos, Sugerencias } from './formulario/Opciones';
+import { Rapidos, Recomendadas, Sugerencias } from './formulario/Opciones';
 import { t } from '../idioma';
 import { conTeclado } from '../web';
 
@@ -190,6 +190,9 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
             if (conTeclado() && refs.current[c.clave]) refs.current[c.clave].focus();
           }}
         />
+      ) : null}
+      {c.recomendadas ? (
+        <Recomendadas {...c.recomendadas(valores)} valor={valores[c.clave]} onElegir={(v) => cambiar(c.clave, v)} />
       ) : null}
       {c.rapidos ? (
         <Rapidos
