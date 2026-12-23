@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { tieneDatos } from './datos';
+import { tieneDatos } from './modelo';
 import { direccionSegura } from './enlaces';
 
 const SESION = 'huerto_nube_sesion';

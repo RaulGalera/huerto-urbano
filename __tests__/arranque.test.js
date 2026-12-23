@@ -55,6 +55,12 @@ test.each([
   expect(v.datos.has('huerto_nube_sesion')).toBe(true);
 });
 
+test('un huerto sin cuenta vacio no impide pasar a la https', () => {
+  const v = ventanaEn(VIEJA, { huerto_datos_invitado: '{"parcelas":[]}' });
+  expect(puedeArrancar(v, true)).toBe(false);
+  expect(v.location.replace).toHaveBeenCalledWith(NUEVA);
+});
+
 test('en las demas direcciones y en el movil arranca normal', () => {
   [NUEVA, 'http://localhost:4173/', 'app://huerto/', 'https://d1.cloudfront.net/'].forEach((d) => {
     const v = ventanaEn(d);
