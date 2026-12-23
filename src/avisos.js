@@ -135,7 +135,17 @@ export async function pedirPermiso() {
   return !!nuevo.granted;
 }
 
-export async function programarAvisos(datos, activo) {
+let turno = Promise.resolve();
+let ultimoPedido = 0;
+
+export function programarAvisos(datos, activo) {
+  const pedido = ++ultimoPedido;
+  const mio = turno.then(() => (pedido === ultimoPedido ? ponerAvisos(datos, activo) : 0));
+  turno = mio.catch(() => {});
+  return mio;
+}
+
+async function ponerAvisos(datos, activo) {
   const N = modulo();
   if (!N) return 0;
   const previos = await N.getAllScheduledNotificationsAsync();
