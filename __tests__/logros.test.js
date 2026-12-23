@@ -1,12 +1,22 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { sumarDias } from '../src/cultivos';
-import { calcularLogros } from '../src/logros';
+import { crearDatosEjemplo } from '../src/ejemplo';
+import { ponerIdioma, t } from '../src/idioma';
+import { calcularLogros, LOGROS } from '../src/logros';
+import Diario from '../src/pantallas/Diario';
+import { fechaLocal, verFecha } from '../src/util';
+import { montar } from './ayuda/montar';
 
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
 const HOY = '2026-12-01';
 const vacio = { temporadas: [], parcelas: [], siembras: [], riegos: [], cosechas: [], plagas: [] };
+
+beforeEach(() => AsyncStorage.clear());
 
 function logro(datos, id, dia = HOY) {
   return calcularLogros({ ...vacio, ...datos }, dia).find((l) => l.id === id);
@@ -82,4 +92,26 @@ test('fotos y problemas superados', () => {
   };
   expect(logro(datos, 'fotos')).toMatchObject({ hecho: true, fecha: '2026-06-01' });
   expect(logro(datos, 'problema')).toMatchObject({ hecho: true, fecha: '2026-04-01', valor: 1 });
+});
+
+test('todos los logros están en inglés', () => {
+  ponerIdioma('en');
+  LOGROS.forEach((l) => {
+    expect(t(l.nombre)).not.toBe(l.nombre);
+    expect(t(l.que)).not.toBe(l.que);
+  });
+  ponerIdioma('es');
+});
+
+test('el diario enseña los logros conseguidos y lo que falta', async () => {
+  const hoy = fechaLocal();
+  await montar(<Diario onCerrar={jest.fn()} />, crearDatosEjemplo(hoy));
+  await fireEvent.press(await screen.findByText('Logros'));
+  expect(screen.getByText(/^\d+ de 12 logros conseguidos$/)).toBeTruthy();
+  expect(
+    screen.getByLabelText('Manos a la tierra, Tu primera siembra, Conseguido el ' + verFecha(sumarDias(hoy, -250))),
+  ).toBeTruthy();
+  expect(screen.getByLabelText('Álbum del huerto, 10 fotos de tus plantas, 0 de 10')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Día a día'));
+  expect(screen.queryByText('Por conseguir')).toBeNull();
 });

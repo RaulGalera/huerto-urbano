@@ -6,6 +6,7 @@ import Chips from '../componentes/Chips';
 import Dibujo from '../componentes/Dibujo';
 import Foto from '../componentes/Foto';
 import IconoCultivo from '../componentes/IconoCultivo';
+import Logros from '../componentes/Logros';
 import Pagina from '../componentes/Pagina';
 import { hoy, useDatos } from '../datos';
 import { DIAS_POR_PAGINA, diasDelDiario, recuerdos } from '../diario';
@@ -59,9 +60,8 @@ function Entrada({ x, conFecha }) {
   );
 }
 
-export default function Diario({ onCerrar }) {
+function Dias({ datos }) {
   const est = crearEstilos();
-  const { datos } = useDatos();
   const [parcela, setParcela] = useState('todas');
   const [conRiegos, setConRiegos] = useState(false);
   const [paginas, setPaginas] = useState(1);
@@ -70,7 +70,7 @@ export default function Diario({ onCerrar }) {
   const antes = recuerdos(datos, hoy());
 
   return (
-    <Pagina titulo={t('Diario del huerto')} onCerrar={onCerrar}>
+    <>
       {antes.length ? (
         <View style={[estilos.tarjeta, est.recuerdo]}>
           <Text style={estilos.tarjetaTitulo} accessibilityRole="header" aria-level={2}>
@@ -125,6 +125,24 @@ export default function Diario({ onCerrar }) {
           <Text style={estilos.botonSecundarioTexto}>{t('Ver días anteriores')}</Text>
         </Pressable>
       ) : null}
+    </>
+  );
+}
+
+export default function Diario({ onCerrar }) {
+  const { datos } = useDatos();
+  const [vista, setVista] = useState('dias');
+  return (
+    <Pagina titulo={t('Diario del huerto')} onCerrar={onCerrar}>
+      <Chips
+        opciones={[
+          { id: 'dias', texto: t('Día a día') },
+          { id: 'logros', texto: t('Logros') },
+        ]}
+        valor={vista}
+        onCambiar={setVista}
+      />
+      {vista === 'dias' ? <Dias datos={datos} /> : <Logros datos={datos} />}
     </Pagina>
   );
 }
