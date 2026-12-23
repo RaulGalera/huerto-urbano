@@ -1,3 +1,4 @@
+import { delGrupo } from './indice';
 import { buscarEnCatalogo, claveEnCatalogo } from './precios';
 import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
 import { calcularTiempos, tiempoDe } from './tiemposPropios';
@@ -117,7 +118,7 @@ export function estadoSiembra(siembra, cosechas, hoy, tiempos) {
   const fecha = fechaCosecha(siembra, tiempos);
   if (!fecha) return null;
   const faltan = diferenciaDias(hoy, fecha);
-  const cosechada = cosechas.some((c) => c.siembraId === siembra.id);
+  const cosechada = delGrupo(cosechas, 'siembraId', siembra.id).length > 0;
   if (faltan > 0) return { fecha, faltan, lista: false, cosechada };
   return { fecha, faltan, lista: !cosechada, cosechada };
 }

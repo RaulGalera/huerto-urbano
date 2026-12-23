@@ -9,6 +9,7 @@ import { Ionicons } from '../componentes/Icono';
 import Repetir from './Repetir';
 import { temporadaDestino, temporadasOrigen } from '../repetir';
 import { hoy, useDatos } from '../datos';
+import { delGrupo } from '../indice';
 import {
   claveCultivo,
   cultivosDe,
@@ -123,12 +124,12 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
 
   function textoTiempo(s) {
     const propio = tiempoPropio(s, tiempos);
-    if (!propio || datos.cosechas.some((c) => c.siembraId === s.id)) return '';
+    if (!propio || delGrupo(datos.cosechas, 'siembraId', s.id).length) return '';
     return t('Fecha ajustada a tu huerto: aquí tarda unos') + ' ' + propio.dias + ' ' + t('días') + '.';
   }
 
   function cosechado(id) {
-    const lista = datos.cosechas.filter((c) => c.siembraId === id);
+    const lista = delGrupo(datos.cosechas, 'siembraId', id);
     if (!lista.length) return '';
     const kilos = lista.reduce((a, c) => a + (Number(c.kilos) || 0), 0);
     return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + numero(kilos) + ' kg';
