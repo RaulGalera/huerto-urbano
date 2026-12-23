@@ -4,6 +4,7 @@ import {
   idAuto,
   litrosCalculados,
   metodoHabitual,
+  riegoRapido,
   litrosDe,
   riegosAutomaticos,
   sumaLitros,
@@ -93,4 +94,10 @@ test('el metodo habitual es el ultimo que se uso a mano en la parcela', () => {
   expect(metodoHabitual(datos)).toBe('Goteo');
   expect(metodoHabitual(datos, 'nueva')).toBe('Manguera');
   expect(metodoHabitual({ riegos: [] })).toBe('Manguera');
+  expect(riegoRapido(datos, 'p1', '2026-12-23')).toEqual({
+    parcelaId: 'p1',
+    fecha: '2026-12-23',
+    litros: '',
+    metodo: 'Regadera',
+  });
 });

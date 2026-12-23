@@ -4,7 +4,7 @@ import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { hoy, nuevoId, useDatos } from '../datos';
 import { sinRegar, textoSiembra, ultimaAgua } from '../avisos';
-import { metodoHabitual, tieneGoteoAuto } from '../riego';
+import { riegoRapido, tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra, tiemposPropios } from '../cultivos';
 import { nombrePor, nombreSiembra, temporadaActual } from '../util';
@@ -123,10 +123,7 @@ export default function Inicio({ onPerfil, onIr }) {
     }
     const nuevos = parcelas.map((p) => ({
       id: nuevoId(),
-      parcelaId: p.id,
-      fecha: dia,
-      litros: '',
-      metodo: metodoHabitual(datos, p.id),
+      ...riegoRapido(datos, p.id, dia),
     }));
     nuevos.forEach((r) => guardar('riegos', r));
     festejar('riego');

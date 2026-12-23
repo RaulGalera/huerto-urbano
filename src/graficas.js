@@ -1,7 +1,7 @@
 import { calcularBeneficio } from './calculos';
 import { litrosDe } from './riego';
 import { delGrupo, porId } from './indice';
-import { enTemporada as dentro } from './util';
+import { enTemporada as dentro, leerNumero } from './util';
 
 export const MESES_CORTOS = {
   es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
@@ -46,7 +46,7 @@ export function aguaPorParcela(datos, temporada) {
   return datos.parcelas
     .map((p) => {
       const valor = delGrupo(riegos, 'parcelaId', p.id).reduce((a, r) => a + litrosDe(r, datos.parcelas), 0);
-      const metros = Number(String(p.metros || '').replace(',', '.')) || 0;
+      const metros = leerNumero(p.metros) || 0;
       return { nombre: p.nombre, valor, porMetro: metros > 0 ? valor / metros : null };
     })
     .filter((x) => x.valor > 0)

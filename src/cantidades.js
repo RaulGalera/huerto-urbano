@@ -2,6 +2,7 @@ import { cultivos, fechaCosecha, infoCultivo, sumarDias } from './cultivos';
 import { epocaSiembra, zonaDe } from './clima';
 import { claveCultivoCatalogo } from './consejos';
 import { FICHAS } from './guia';
+import { leerNumero } from './util';
 
 export const MAX_PERSONAS = 12;
 export const MAX_PLANTAS = 500;
@@ -64,11 +65,6 @@ export function calcularPlan(elegidos, personas, cambios = {}) {
   return { filas, metros: sumar('metros'), kilos: sumar('kilos') };
 }
 
-function numero(v) {
-  const n = Number(String(v === undefined || v === null ? '' : v).replace(',', '.'));
-  return isNaN(n) ? 0 : n;
-}
-
 function sigueEnLaTierra(siembra, cosechas, fecha) {
   const cogidas = cosechas.filter((c) => c.siembraId === siembra.id && c.fecha).map((c) => c.fecha);
   if (cogidas.length) return sumarDias(cogidas.sort()[cogidas.length - 1], DIAS_SIN_COGER) >= fecha;
@@ -76,11 +72,11 @@ function sigueEnLaTierra(siembra, cosechas, fecha) {
 }
 
 export function espacioDelHuerto(datos, fecha) {
-  const total = datos.parcelas.reduce((a, p) => a + numero(p.metros), 0);
+  const total = datos.parcelas.reduce((a, p) => a + (leerNumero(p.metros) || 0), 0);
   const ocupado = datos.siembras.reduce((a, s) => {
     const clave = claveCultivoCatalogo(s.cultivo || '');
-    if (!clave || !numero(s.cantidad) || s.fecha > fecha) return a;
-    if (sigueEnLaTierra(s, datos.cosechas, fecha)) return a + numero(s.cantidad) * metrosPorPlanta(clave);
+    if (!clave || !leerNumero(s.cantidad) || s.fecha > fecha) return a;
+    if (sigueEnLaTierra(s, datos.cosechas, fecha)) return a + leerNumero(s.cantidad) * metrosPorPlanta(clave);
     return a;
   }, 0);
   return { total, ocupado: Math.min(total, ocupado), libre: Math.max(0, total - ocupado) };

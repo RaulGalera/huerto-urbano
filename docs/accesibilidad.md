@@ -38,8 +38,8 @@ Huerto Urbano sigue las pautas WCAG 2.2 nivel AA, que son las que pide la norma 
 
 ## Cómo se comprueba
 
-- `e2e/accesibilidad.spec.js`: pasa axe-core (reglas WCAG 2.0, 2.1 y 2.2 A y AA) por la entrada, el registro, las pantallas principales, Mi cuenta y el inicio y los ODS en modo claro y oscuro, crea una parcela usando solo el teclado, marca casillas con la barra espaciadora y cierra un formulario con Escape. Corre en GitHub Actions en cada pull request.
-- `__tests__/accesibilidad.test.js`: contraste de colores, tamaño de botones, que todos los botones tengan rol y que la web marque el idioma.
+- `e2e/accesibilidad.spec.js`: pasa axe-core (reglas WCAG 2.0, 2.1 y 2.2 A y AA) por la entrada, el registro, las pantallas principales, Mi cuenta y el inicio y los ODS en modo claro y oscuro, las pantallas con datos (siembras, plano, calendario del año, cuánto siembro, diario, logros y variedades), crea una parcela usando solo el teclado, marca casillas con la barra espaciadora y cierra un formulario con Escape. Corre en GitHub Actions en cada pull request.
+- `__tests__/accesibilidad.test.js`: contraste de colores, tamaño de botones y casillas (44 px como mínimo), que todos los botones tengan rol y que la web marque el idioma.
 
 ## Contacto
 
