@@ -3,7 +3,7 @@
     "name": "Huerto Urbano",
     "slug": "huerto-urbano",
     "scheme": "huertourbano",
-    "version": "1.12.0",
+    "version": "1.12.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
