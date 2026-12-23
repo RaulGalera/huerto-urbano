@@ -9,7 +9,7 @@ import { confirmar } from '../confirmar';
 import Pagina from './Pagina';
 import IconoCultivo from './IconoCultivo';
 import { t } from '../idioma';
-import { marcado } from '../web';
+import { conTeclado, marcado } from '../web';
 import { AVISO_CODIGO, pareceCodigo } from '../seguro';
 
 function Desplegable({ opciones, valor, onCambio, etiqueta }) {
@@ -69,7 +69,7 @@ function Desplegable({ opciones, valor, onCambio, etiqueta }) {
 }
 
 function Sugerencias({ lista, valor, onElegir }) {
-  if (!lista.opciones.length) return null;
+  if (lista.opciones.every((o) => o.texto === valor)) return null;
   return (
     <View style={{ marginTop: 10 }}>
       <Text style={[estilos.tarjetaTexto, { marginTop: 0, marginBottom: 6 }]}>{lista.titulo}</Text>
@@ -382,7 +382,10 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         <Sugerencias
           lista={c.sugerencias(valores[c.clave] || '', valores)}
           valor={valores[c.clave]}
-          onElegir={(v) => cambiar(c.clave, v)}
+          onElegir={(v) => {
+            cambiar(c.clave, v);
+            if (conTeclado() && refs.current[c.clave]) refs.current[c.clave].focus();
+          }}
         />
       ) : null}
       {c.rapidos ? (
