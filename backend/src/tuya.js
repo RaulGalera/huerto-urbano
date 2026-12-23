@@ -10,6 +10,8 @@ export const REGIONES = {
   in: 'https://openapi.tuyain.com',
 };
 
+const ESPERA = 8000;
+
 const HUMEDAD = ['humidity', 'soil_humidity', 'soil_moisture', 'humidity_value', 'va_humidity'];
 const TEMPERATURA = ['temp_current', 'soil_temp', 'va_temperature', 'temperature'];
 const BATERIA = ['battery_percentage', 'va_battery', 'battery'];
@@ -75,7 +77,12 @@ export function crearTuya({ region, accessId, secreto, pedir = fetch, ahora = ()
     if (texto) cabeceras['content-type'] = 'application/json';
     let r;
     try {
-      r = await pedir(base + ruta, { method: metodo, headers: cabeceras, body: texto || undefined });
+      r = await pedir(base + ruta, {
+        method: metodo,
+        headers: cabeceras,
+        body: texto || undefined,
+        signal: AbortSignal.timeout(ESPERA),
+      });
     } catch {
       throw new Fallo(502, 'No se ha podido conectar con Tuya');
     }

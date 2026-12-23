@@ -24,7 +24,7 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
 
   return {
     async leer(pk, sk) {
-      const r = await enviar('Get', { TableName: tabla, Key: { pk, sk } });
+      const r = await enviar('Get', { TableName: tabla, Key: { pk, sk }, ConsistentRead: true });
       return r.Item ? r.Item.datos : null;
     },
     async leerTodo(pk) {
@@ -35,6 +35,7 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
           TableName: tabla,
           KeyConditionExpression: 'pk = :pk',
           ExpressionAttributeValues: { ':pk': pk },
+          ConsistentRead: true,
           ExclusiveStartKey: desde,
         });
         (r.Items || []).forEach((f) => filas.push({ sk: f.sk, datos: f.datos }));

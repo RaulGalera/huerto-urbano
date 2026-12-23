@@ -93,3 +93,40 @@ test('muchas escrituras van en varios lotes a la vez, pero nunca mas de ocho', a
   assert.deepEqual(new Set(escritos), new Set(filas.map((f) => f.sk)));
   assert.equal(escritos.length, 1010);
 });
+
+test('lee siempre lo ultimo que se ha escrito', async () => {
+  const llamadas = [];
+  const almacen = crearAlmacenDynamo({
+    tabla: 'T',
+    enviar: async (n, e) => (llamadas.push([n, e.ConsistentRead]), {}),
+  });
+  await almacen.leer('U#a', 'parcelas#p1');
+  await almacen.leerTodo('U#a');
+  assert.deepEqual(llamadas, [
+    ['Get', true],
+    ['Query', true],
+  ]);
+});
+
+test('leerConSk y leerTodasLasFilas siguen las paginas', async () => {
+  const llamadas = [];
+  const fila = (pk) => ({ pk, sk: 'PERFIL', datos: { usuario: pk } });
+  function nuevo() {
+    const paginas = [{ Items: [fila('U#a')], LastEvaluatedKey: { pk: 'U#a', sk: 'PERFIL' } }, { Items: [fila('U#b')] }];
+    return crearAlmacenDynamo({ tabla: 'T', enviar: async (n, e) => (llamadas.push(e), paginas.shift()) });
+  }
+  assert.deepEqual(
+    (await nuevo().leerPerfiles()).map((p) => p.pk),
+    ['U#a', 'U#b'],
+  );
+  assert.deepEqual(
+    (await nuevo().leerTodasLasFilas()).map((f) => [f.pk, f.sk]),
+    [
+      ['U#a', 'PERFIL'],
+      ['U#b', 'PERFIL'],
+    ],
+  );
+  assert.equal(llamadas[0].ExpressionAttributeValues[':sk'], 'PERFIL');
+  assert.equal(llamadas[1].ExclusiveStartKey.pk, 'U#a');
+  assert.equal(llamadas[3].ExclusiveStartKey.pk, 'U#a');
+});
