@@ -635,8 +635,6 @@ const textos = {
     'Goteo automático': 'Automatic drip',
     '¿Para qué es?': 'What is it for?',
     'Plagas y tratamientos': 'Pests and treatments',
-    'Apunta los bichos o enfermedades que veas y si el remedio funcionó.':
-      'Write down the bugs or diseases you see and whether the remedy worked.',
     'Apuntar plaga': 'Add pest',
     'Editar plaga': 'Edit pest',
     'Planta afectada': 'Affected plant',

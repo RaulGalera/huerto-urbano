@@ -83,7 +83,7 @@ test('el resumen compara las variedades y cumple WCAG AA', async ({ page }) => {
 test('los logros del diario cumplen WCAG AA', async ({ page }) => {
   await conEjemplo(page);
   await pestana(page, 'Diario del huerto');
-  await page.getByRole('button', { name: 'Logros' }).click();
+  await page.getByRole('button', { name: 'Logros', exact: true }).click();
   await expect(page.getByText(/de 12 logros conseguidos$/)).toBeVisible();
   await expect(page.getByLabel(/^Cesta llena, 10 kilos cosechados, Conseguido el/)).toBeVisible();
   await revisar(page);

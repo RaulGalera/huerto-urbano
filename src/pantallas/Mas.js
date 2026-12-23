@@ -79,6 +79,23 @@ export default function Mas({ onPerfil, onIr }) {
   const [ods, setOds] = useState(false);
   const [compartir, setCompartir] = useState(false);
 
+  const opcionPlano = (
+    <Opcion
+      icono={ICONOS.plano + '-outline'}
+      titulo={t('Plano del huerto')}
+      texto={t('Dibuja dónde va cada planta y mira cuáles se llevan bien.')}
+      onPress={() => setPlano(true)}
+    />
+  );
+  const opcionSemillas = conSemillas ? (
+    <Opcion
+      icono={ICONOS.semillas + '-outline'}
+      titulo={t('Mis semillas')}
+      texto={t('Los sobres que tienes en casa, cuáles puedes sembrar ya y cuáles caducan.')}
+      onPress={() => onIr('semillas')}
+    />
+  ) : null;
+
   return (
     <ScrollView
       style={{ flex: 1 }}
@@ -87,6 +104,24 @@ export default function Mas({ onPerfil, onIr }) {
       <Text style={estilos.titulo} accessibilityRole="header" aria-level={1}>
         {t('Más')}
       </Text>
+      {sencillo ? null : (
+        <Grupo titulo={t('Planificar')}>
+          {opcionPlano}
+          <Opcion
+            icono={ICONOS.calendario + '-outline'}
+            titulo={t('Calendario del año')}
+            texto={t('Qué meses tendrás cosecha y cuándo se siembra cada cultivo.')}
+            onPress={() => setCalendario(true)}
+          />
+          <Opcion
+            icono={ICONOS.cantidades + '-outline'}
+            titulo={t('¿Cuánto siembro?')}
+            texto={t('Cuántas plantas poner según los que sois en casa, y si te caben.')}
+            onPress={() => setCantidades(true)}
+          />
+          {opcionSemillas}
+        </Grupo>
+      )}
       <Grupo titulo={t('Mi huerto')}>
         {sencillo ? (
           <Opcion
@@ -105,52 +140,26 @@ export default function Mas({ onPerfil, onIr }) {
         <Opcion
           icono={ICONOS.plagas + '-outline'}
           titulo={t('Plagas y tratamientos')}
-          texto={t('Apunta los bichos o enfermedades que veas y si el remedio funcionó.')}
+          texto={t('Averigua qué le pasa a una planta y apunta si el remedio funcionó.')}
           onPress={() => onIr('plagas')}
         />
-        {conSemillas ? (
+        {sencillo ? opcionSemillas : null}
+        {sencillo ? opcionPlano : null}
+        {!sencillo ? (
           <Opcion
-            icono={ICONOS.semillas + '-outline'}
-            titulo={t('Mis semillas')}
-            texto={t('Los sobres que tienes en casa, cuáles puedes sembrar ya y cuáles caducan.')}
-            onPress={() => onIr('semillas')}
+            icono={ICONOS.diario + '-outline'}
+            titulo={t('Diario del huerto')}
+            texto={t('Lo que ha pasado día a día, con tus fotos, y tus logros.')}
+            onPress={() => setDiario(true)}
           />
         ) : null}
-        <Opcion
-          icono={ICONOS.plano + '-outline'}
-          titulo={t('Plano del huerto')}
-          texto={t('Dibuja dónde va cada planta y mira cuáles se llevan bien.')}
-          onPress={() => setPlano(true)}
-        />
-        {!sencillo ? (
-          <>
-            <Opcion
-              icono={ICONOS.calendario + '-outline'}
-              titulo={t('Calendario del año')}
-              texto={t('Qué meses tendrás cosecha y cuándo se siembra cada cultivo.')}
-              onPress={() => setCalendario(true)}
-            />
-            <Opcion
-              icono={ICONOS.cantidades + '-outline'}
-              titulo={t('¿Cuánto siembro?')}
-              texto={t('Cuántas plantas poner según los que sois en casa, y si te caben.')}
-              onPress={() => setCantidades(true)}
-            />
-            <Opcion
-              icono={ICONOS.diario + '-outline'}
-              titulo={t('Diario del huerto')}
-              texto={t('Todo lo que ha pasado en el huerto, día a día y con tus fotos.')}
-              onPress={() => setDiario(true)}
-            />
-            {direccionWeb() ? (
-              <Opcion
-                icono={ICONOS.etiquetas + '-outline'}
-                titulo={t('Etiquetas de las parcelas')}
-                texto={t('Un código QR para cada bancal: lo escaneas y ves qué hay plantado.')}
-                onPress={() => setEtiquetas(true)}
-              />
-            ) : null}
-          </>
+        {!sencillo && direccionWeb() ? (
+          <Opcion
+            icono={ICONOS.etiquetas + '-outline'}
+            titulo={t('Etiquetas de las parcelas')}
+            texto={t('Un código QR para cada bancal: lo escaneas y ves qué hay plantado.')}
+            onPress={() => setEtiquetas(true)}
+          />
         ) : null}
         {nube ? (
           <Opcion

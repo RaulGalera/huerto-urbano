@@ -72,8 +72,6 @@ export const textosFunciones = {
     'Aquí irá saliendo lo que siembres, coseches y veas en el huerto.':
       'What you sow, harvest and see in the garden will appear here.',
     'Ver días anteriores': 'Show earlier days',
-    'Todo lo que ha pasado en el huerto, día a día y con tus fotos.':
-      'Everything that has happened in the garden, day by day and with your photos.',
     'Ya está dando cosecha': 'Already giving a harvest',
     'Parcela no encontrada': 'Plot not found',
     'Esta parcela no está en el huerto que tienes abierto. Si es de un huerto compartido, ábrelo en Más, Huerto compartido, y saldrá sola.':
@@ -155,5 +153,10 @@ export const textosFunciones = {
     'En el fruto o la raíz': 'On the fruit or roots',
     'Es una orientación, no un diagnóstico seguro. Si compras un producto, que sea para huerto, y respeta la dosis y los días de espera antes de cosechar.':
       'This is guidance, not a certain diagnosis. If you buy a product, make sure it is for vegetable gardens and follow the dose and the waiting days before harvest.',
+    Planificar: 'Plan',
+    'Averigua qué le pasa a una planta y apunta si el remedio funcionó.':
+      'Find out what is wrong with a plant and record whether the remedy worked.',
+    'Lo que ha pasado día a día, con tus fotos, y tus logros.':
+      'What has happened day by day, with your photos, and your achievements.',
   },
 };
