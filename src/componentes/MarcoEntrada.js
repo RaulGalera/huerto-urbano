@@ -1,4 +1,13 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { Ionicons } from './Icono';
 import Paisaje from './Paisaje';
 import { colores, fuentes, sombra, tam } from '../estilos';
@@ -6,6 +15,8 @@ import { useEscritorio } from '../ancho';
 import { fechaLocal } from '../util';
 import { estacionDe, momentoDe } from '../paisaje';
 import { t } from '../idioma';
+
+const LOGO = require('../../assets/logo.png');
 
 const PLANTAS = [
   { cultivo: 'tomate', fase: 'lista' },
@@ -25,9 +36,14 @@ function Marca({ grande }) {
   const est = crearEstilos();
   return (
     <View style={est.marca}>
-      <View style={est.logo}>
-        <Ionicons name="leaf" size={grande ? 28 : 24} color={colores.heroTexto} />
-      </View>
+      <Image
+        source={LOGO}
+        style={grande ? est.logoGrande : est.logo}
+        resizeMode="contain"
+        accessible={false}
+        aria-hidden
+        alt=""
+      />
       <View style={est.encoger}>
         <Text style={[est.nombre, grande && { fontSize: tam(38) }]}>Huerto Urbano</Text>
         <Text style={est.lema}>{t('Tu huerto, siempre al día')}</Text>
@@ -103,14 +119,8 @@ function crearEstilos() {
     ladoTexto: { flex: 1, paddingHorizontal: 48, paddingVertical: 28, justifyContent: 'center' },
     ladoFormulario: { flexGrow: 1, justifyContent: 'center', padding: 40 },
     marca: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    logo: {
-      width: 52,
-      height: 52,
-      borderRadius: 18,
-      backgroundColor: 'rgba(255,255,255,0.14)',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
+    logo: { width: 64, height: 64 },
+    logoGrande: { width: 88, height: 88 },
     nombre: { fontSize: tam(28), fontFamily: fuentes.titulo, color: colores.heroTexto, letterSpacing: -0.3 },
     lema: { fontSize: tam(15), color: colores.heroSuave, marginTop: 2 },
     ventajas: { marginTop: 32, gap: 16 },
