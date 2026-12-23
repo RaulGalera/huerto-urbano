@@ -4,6 +4,11 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Icono nuevo de la app: una planta con tomates en una maceta de barro, con el sol detrás y la ciudad al fondo. Cambia en Android (también en su versión de un solo color), en el programa de Windows, en la pestaña del navegador y en la pantalla de carga.
+- La pantalla de entrada enseña el icono de la app en lugar de una hoja.
+
 ## [1.12.0] - 2026-12-23
 
 ### Añadido
