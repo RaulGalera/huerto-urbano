@@ -88,16 +88,16 @@ function diferenciaDias(desde, hasta) {
   return Math.round((new Date(hasta + 'T00:00:00Z') - new Date(desde + 'T00:00:00Z')) / 86400000);
 }
 
-function claveDe(nombre) {
+export function claveDeCultivo(nombre) {
   return claveEnCatalogo(cultivos, nombre || '');
 }
 
 export function tiemposPropios(datos) {
-  return calcularTiempos(datos, cultivos, claveDe);
+  return calcularTiempos(datos, cultivos, claveDeCultivo);
 }
 
 export function tiempoPropio(siembra, tiempos) {
-  return tiempoDe(siembra, tiempos, claveDe);
+  return tiempoDe(siembra, tiempos, claveDeCultivo);
 }
 
 export function diasHastaCosecha(siembra, tiempos) {
