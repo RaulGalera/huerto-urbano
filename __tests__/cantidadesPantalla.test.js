@@ -33,6 +33,18 @@ test('al marcar cultivos y cambiar las personas se recalcula y avisa si no cabe'
   expect(screen.queryByLabelText(/^Plantas de Tomate/)).toBeNull();
 });
 
+test('se busca un cultivo por su nombre sin perder los marcados', async () => {
+  await montar(<Cantidades onCerrar={jest.fn()} onIr={jest.fn()} />, { parcelas });
+  await fireEvent.press(await screen.findByLabelText('Tomate'));
+  await fireEvent.changeText(screen.getByLabelText('Buscar un cultivo'), 'rabano');
+  expect(screen.getByLabelText('Rábano')).toBeTruthy();
+  expect(screen.queryByLabelText('Tomate')).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Buscar un cultivo'), 'xyz');
+  expect(screen.getByText('No hay ningún cultivo con ese nombre.')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Buscar un cultivo'), '');
+  expect(screen.getByLabelText('Plantas de Tomate: 6')).toBeTruthy();
+});
+
 test('salen marcados los cultivos que ya has sembrado', async () => {
   const siembras = [{ id: 's1', cultivo: 'Zanahorias', fecha: '2025-03-01' }];
   await montar(<Cantidades onCerrar={jest.fn()} onIr={jest.fn()} />, { siembras });

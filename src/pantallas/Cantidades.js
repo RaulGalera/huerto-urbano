@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
+import Buscador from '../componentes/Buscador';
 import Casilla from '../componentes/Casilla';
 import Chips from '../componentes/Chips';
 import IconoCultivo from '../componentes/IconoCultivo';
@@ -18,7 +19,7 @@ import { hoy, useDatos } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { nombreFicha } from '../guia';
 import { idioma, t } from '../idioma';
-import { numero } from '../util';
+import { filtrar, numero } from '../util';
 
 function Contador({ valor, etiqueta, minimo, maximo, onCambiar }) {
   const est = crearEstilos();
@@ -131,6 +132,7 @@ export default function Cantidades({ onCerrar, onIr }) {
   const { datos } = useDatos();
   const [personas, setPersonas] = useState(2);
   const [vista, setVista] = useState('todos');
+  const [busqueda, setBusqueda] = useState('');
   const [cambios, setCambios] = useState({});
   const [tuyos] = useState(() => {
     const sembrados = new Set(datos.siembras.map((s) => claveCultivoCatalogo(s.cultivo)));
@@ -141,7 +143,9 @@ export default function Cantidades({ onCerrar, onIr }) {
   const [elegidos, setElegidos] = useState(tuyos);
   const plan = calcularPlan(elegidos, personas, cambios);
   const lengua = idioma();
-  const lista = cultivosParaCalcular(datos, hoy(), vista === 'ahora').sort(
+  const lista = filtrar(cultivosParaCalcular(datos, hoy(), vista === 'ahora'), busqueda, (c) =>
+    nombreFicha(c.clave, lengua),
+  ).sort(
     (a, b) =>
       Number(tuyos.includes(b.clave)) - Number(tuyos.includes(a.clave)) ||
       nombreFicha(a.clave, lengua).localeCompare(nombreFicha(b.clave, lengua)),
@@ -177,6 +181,7 @@ export default function Cantidades({ onCerrar, onIr }) {
         </View>
         <Resultado plan={plan} espacio={espacioDelHuerto(datos, hoy())} />
       </View>
+      <Buscador valor={busqueda} onCambiar={setBusqueda} texto={t('Buscar un cultivo')} style={{ marginBottom: 10 }} />
       <Chips
         opciones={[
           { id: 'todos', texto: t('Todos') },
@@ -199,7 +204,11 @@ export default function Cantidades({ onCerrar, onIr }) {
             />
           );
         })}
-        {lista.length ? null : <Text style={est.suave}>{t('Este mes no toca sembrar ninguno.')}</Text>}
+        {lista.length ? null : (
+          <Text style={est.suave}>
+            {t(busqueda ? 'No hay ningún cultivo con ese nombre.' : 'Este mes no toca sembrar ninguno.')}
+          </Text>
+        )}
       </View>
       <Text style={est.suave}>
         {t(
