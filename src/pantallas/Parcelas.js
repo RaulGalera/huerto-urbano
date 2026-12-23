@@ -5,14 +5,13 @@ import ListaEditable from '../componentes/ListaEditable';
 import Sensores from './Sensores';
 import Plano from './Plano';
 import { estadoHumedad, HUMEDAD_MINIMA, minimoDe, textoLectura, useIot } from '../iot';
-import { useFestejo } from '../componentes/Festejo';
-import { useNotificacion } from '../componentes/Notificacion';
-import { hoy, nuevoId, useDatos } from '../datos';
+import { hoy, useDatos } from '../datos';
 import { colores, estilos, nivel, tam } from '../estilos';
 import { leerNumero, numero } from '../util';
 import { siembrasVivas } from '../vivas';
 import { ultimaAgua } from '../avisos';
-import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, riegoRapido, tieneGoteoAuto } from '../riego';
+import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, tieneGoteoAuto } from '../riego';
+import { useRegar } from '../useRegar';
 import { t } from '../idioma';
 import Foto from '../componentes/Foto';
 import { prepararFotos } from '../fotos';
@@ -35,9 +34,8 @@ export function estadoRiego(agua, cada = 3) {
 }
 
 export default function Parcelas({ abrirNuevo, inicial, onIr }) {
-  const { datos, guardar, borrar, subirFoto, quitarFoto, puedeCambiar } = useDatos();
-  const { festejar } = useFestejo();
-  const { notificar } = useNotificacion();
+  const { datos, subirFoto, quitarFoto, puedeCambiar } = useDatos();
+  const { regar } = useRegar();
   const vivas = siembrasVivas(datos, hoy());
   const iot = useIot();
   const [verSensores, setVerSensores] = useState(false);
@@ -217,13 +215,6 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
       : estadoRiego(ultimaAgua(datos, p, hoy()), diasParaRegar(datos, p, hoy()) || 3);
   }
 
-  function regar(p) {
-    const id = nuevoId();
-    guardar('riegos', { id, ...riegoRapido(datos, p.id, hoy()) });
-    festejar('riego');
-    notificar(t('¡Apuntado! Has regado') + ' ' + p.nombre + '.', () => borrar('riegos', id));
-  }
-
   function botonRegar(p) {
     const agua = ultimaAgua(datos, p, hoy());
     if (tieneGoteoAuto(p) || !puedeCambiar('riegos') || (agua && agua.dias <= 0)) return null;
@@ -231,7 +222,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('Ya he regado') + ' ' + p.nombre}
-        onPress={() => regar(p)}
+        onPress={() => regar([p])}
         style={({ pressed }) => [
           estilos.fila,
           {

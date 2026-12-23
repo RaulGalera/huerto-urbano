@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
-import { hoy, nuevoId, useDatos } from '../datos';
+import { hoy, useDatos } from '../datos';
 import { sinRegar, textoSiembra, ultimaAgua } from '../avisos';
-import { riegoRapido, tieneGoteoAuto } from '../riego';
+import { tieneGoteoAuto } from '../riego';
+import { useRegar } from '../useRegar';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra, tiemposPropios } from '../cultivos';
 import { nombrePor, nombreSiembra } from '../util';
@@ -14,8 +15,6 @@ import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
 import { estadoRiego } from './Parcelas';
 import Guia from './Guia';
-import { useNotificacion } from '../componentes/Notificacion';
-import { useFestejo } from '../componentes/Festejo';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
 import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
@@ -90,10 +89,9 @@ function textoPlanta(e) {
 
 export default function Inicio({ onPerfil, onIr }) {
   const est = crearEstilos();
-  const { datos, guardar, borrar } = useDatos();
-  const { festejar } = useFestejo();
-  const [regar, setRegar] = useState(false);
-  const { notificar } = useNotificacion();
+  const { datos } = useDatos();
+  const { regar, regadaHoy } = useRegar();
+  const [eligiendo, setEligiendo] = useState(false);
   const [guia, setGuia] = useState(false);
   const dia = hoy();
   const racha = calcularRacha(datos, dia);
@@ -111,25 +109,9 @@ export default function Inicio({ onPerfil, onIr }) {
   const regables = datos.parcelas.filter((p) => !tieneGoteoAuto(p));
   const temporada = datos.parcelas.length ? recordatorioSiembra(datos, dia) : [];
 
-  function regadaHoy(p) {
-    return datos.riegos.some((r) => r.parcelaId === p.id && r.fecha === dia);
-  }
-
   function apuntarRiego(elegidas) {
-    const parcelas = elegidas.filter((p) => !regadaHoy(p));
-    setRegar(false);
-    if (!parcelas.length) {
-      notificar(t('El riego de hoy ya estaba apuntado.'));
-      return;
-    }
-    const nuevos = parcelas.map((p) => ({
-      id: nuevoId(),
-      ...riegoRapido(datos, p.id, dia),
-    }));
-    nuevos.forEach((r) => guardar('riegos', r));
-    festejar('riego');
-    const cuales = parcelas.length === 1 ? parcelas[0].nombre : parcelas.length + ' ' + t('parcelas');
-    notificar(t('¡Apuntado! Has regado') + ' ' + cuales + '.', () => nuevos.forEach((r) => borrar('riegos', r.id)));
+    setEligiendo(false);
+    regar(elegidas);
   }
 
   function cosechar(s) {
@@ -138,7 +120,7 @@ export default function Inicio({ onPerfil, onIr }) {
 
   function pulsarRegar() {
     if (regables.length === 1) apuntarRiego([regables[0]]);
-    else if (regables.length > 1) setRegar(true);
+    else if (regables.length > 1) setEligiendo(true);
     else onIr('riegos', true, VUELVE);
   }
 
@@ -293,13 +275,13 @@ export default function Inicio({ onPerfil, onIr }) {
         ))
       )}
 
-      {regar ? (
+      {eligiendo ? (
         <Modal
           aria-label={t('¿Qué parcela has regado?')}
           visible
           transparent
           animationType="fade"
-          onRequestClose={() => setRegar(false)}
+          onRequestClose={() => setEligiendo(false)}
         >
           <View style={est.fondoModal}>
             <View
@@ -343,14 +325,14 @@ export default function Inicio({ onPerfil, onIr }) {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
-                  setRegar(false);
+                  setEligiendo(false);
                   onIr('riegos', true, VUELVE);
                 }}
                 style={est.opcion}
               >
                 <Text style={est.opcionTexto}>{t('Apuntar con más detalle')}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => setRegar(false)} style={estilos.botonSecundario}>
+              <Pressable accessibilityRole="button" onPress={() => setEligiendo(false)} style={estilos.botonSecundario}>
                 <Text style={estilos.botonSecundarioTexto}>{t('Cancelar')}</Text>
               </Pressable>
             </View>

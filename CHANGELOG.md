@@ -18,6 +18,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - En el modo sencillo, lo que se empieza en el inicio vuelve al inicio al guardar o cancelar. Así el siguiente paso está siempre a la vista.
 - En el inicio sencillo, Regar, Sembrar, Cosechar y Guía salen más arriba, antes que el aviso de la época, y los días seguidos solo aparecen cuando hay alguno.
 - Al sembrar, las sugerencias empiezan por lo que más plantas y por los cultivos más comunes, como tomate, lechuga o pimiento. Antes iban por orden alfabético y el tomate no salía.
+- En el inicio completo, si varias parcelas piden agua, Las he regado todas las apunta de una vez, con Deshacer.
 
 ### Corregido
 

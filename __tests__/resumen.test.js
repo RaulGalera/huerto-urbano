@@ -9,6 +9,7 @@ import { leer, montar } from './ayuda/montar';
 import { fechaLocal } from '../src/util';
 import { olvidarTiempo } from '../src/useTiempo';
 import { crearDatosEjemplo } from '../src/ejemplo';
+import { NotificacionProvider } from '../src/componentes/Notificacion';
 import Resumen from '../src/pantallas/Resumen';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -144,6 +145,30 @@ describe('Resumen', () => {
     await fireEvent.press(screen.getAllByText('Regar hoy')[0]);
     await waitFor(() => expect(leer().riegos).toHaveLength(2));
     expect(leer().riegos[1]).toMatchObject({ fecha: hoy, metodo: 'Manguera' });
+  });
+
+  test('se riegan de una vez todas las que lo piden y se puede deshacer', async () => {
+    const parcelas = ['Norte', 'Sur'].map((nombre) => ({ id: nombre, nombre }));
+    const temporadas = [{ id: 't', nombre: 'Siempre', inicio: '2000-01-01', fin: '2099-12-31' }];
+    const siembras = parcelas.map((p) => ({
+      id: 's' + p.id,
+      cultivo: 'Lechuga',
+      parcelaId: p.id,
+      temporadaId: 't',
+      fecha: '2001-03-01',
+    }));
+    await montar(
+      <NotificacionProvider>
+        <Resumen onPerfil={() => {}} onIr={() => {}} />
+      </NotificacionProvider>,
+      { parcelas, temporadas, siembras, riegos: [], cosechas: [], plagas: [] },
+      { modo: 'completo' },
+    );
+    await fireEvent.press(await screen.findByText('Las he regado todas'));
+    await waitFor(() => expect(leer().riegos).toHaveLength(2));
+    expect(screen.queryByText('Toca regar')).toBeNull();
+    await fireEvent.press(screen.getByText('Deshacer'));
+    await waitFor(() => expect(leer().riegos).toHaveLength(0));
   });
 
   test('sin temporadas lleva a crear una', async () => {
