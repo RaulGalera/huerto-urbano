@@ -158,13 +158,13 @@ export default function Inicio({ onPerfil, onIr }) {
           boton={t('Crear mi parcela')}
           onPress={() => onIr('parcelas', true)}
         />
-      ) : datos.temporadas.length === 0 ? (
+      ) : datos.siembras.length === 0 ? (
         <PasoPendiente
-          icono="calendar-outline"
-          titulo={t('Segundo paso: la temporada')}
-          texto={t('Crea la temporada para poder apuntar lo que siembras.')}
-          boton={t('Crear la temporada')}
-          onPress={() => onIr('temporadas', true)}
+          icono={ICONOS.siembras + '-outline'}
+          titulo={t('Segundo paso: qué has plantado')}
+          texto={t('Apunta tu primera planta y te diremos cuándo se puede cosechar.')}
+          boton={t('Apuntar una siembra')}
+          onPress={() => onIr('siembras', true)}
         />
       ) : null}
 

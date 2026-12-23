@@ -814,8 +814,9 @@ const textos = {
     'Dinos dónde cultivas: un bancal, unas macetas o una mesa de cultivo.':
       'Tell us where you grow: a bed, some pots or a grow table.',
     'Crear mi parcela': 'Create my plot',
-    'Segundo paso: la temporada': 'Second step: the season',
-    'Crea la temporada para poder apuntar lo que siembras.': 'Create the season so you can write down what you sow.',
+    'Segundo paso: qué has plantado': 'Second step: what you have planted',
+    'Apunta tu primera planta y te diremos cuándo se puede cosechar.':
+      'Write down your first plant and we will tell you when it can be harvested.',
     'Crear la temporada': 'Create the season',
     'Tus plantas tienen sed': 'Your plants are thirsty',
     'todavía no la has regado': 'not watered yet',
