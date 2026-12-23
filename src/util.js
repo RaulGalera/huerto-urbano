@@ -1,4 +1,5 @@
 import { idioma, t } from './idioma';
+import { porId } from './indice';
 
 export function mayuscula(texto) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -10,12 +11,16 @@ export function fechaLocal(d = new Date()) {
 }
 
 export function nombrePor(lista, id, campo = 'nombre') {
-  const x = lista.find((e) => e.id === id);
+  const x = porId(lista, id);
   return x ? x[campo] : t('Sin asignar');
 }
 
 export function ordenarPorFecha(lista, campo = 'fecha') {
-  return [...lista].sort((a, b) => String(b[campo]).localeCompare(String(a[campo])));
+  return [...lista].sort((a, b) => {
+    const x = String(a[campo]);
+    const y = String(b[campo]);
+    return x === y ? 0 : x < y ? 1 : -1;
+  });
 }
 
 export function verFecha(iso) {
