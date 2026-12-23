@@ -1,6 +1,7 @@
 import { delGrupo, porId } from '../src/indice';
 import { ultimaAgua } from '../src/avisos';
-import { ordenarPorFecha } from '../src/util';
+import { fechaLarga, ordenarPorFecha } from '../src/util';
+import { ponerIdioma } from '../src/idioma';
 
 const lista = [
   { id: 'a', padre: '1' },
@@ -45,4 +46,13 @@ test('la ultima agua es el riego mas reciente que no sea futuro', () => {
   };
   expect(ultimaAgua(datos, { id: 'p' }, '2026-05-10')).toMatchObject({ fecha: '2026-05-09', dias: 1 });
   expect(ultimaAgua(datos, { id: 'x' }, '2026-05-10')).toBeNull();
+});
+
+test('fechaLarga recuerda cada fecha en su idioma', () => {
+  expect(fechaLarga('2026-12-23')).toBe('Miércoles, 23 de diciembre');
+  ponerIdioma('en');
+  expect(fechaLarga('2026-12-23')).toBe('Wednesday, December 23');
+  ponerIdioma('es');
+  expect(fechaLarga('2026-12-23')).toBe('Miércoles, 23 de diciembre');
+  expect([fechaLarga(''), fechaLarga(undefined), fechaLarga('ayer')]).toEqual(['', '', '']);
 });

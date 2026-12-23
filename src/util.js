@@ -64,7 +64,15 @@ const MESES = {
   ],
 };
 
+const largas = { es: new Map(), en: new Map() };
+
 export function fechaLarga(iso) {
+  const hechas = largas[idioma()];
+  if (!hechas.has(iso)) hechas.set(iso, escribirFecha(iso));
+  return hechas.get(iso);
+}
+
+function escribirFecha(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
   const [a, m, d] = iso.split('-').map(Number);
   const dia = new Date(a, m - 1, d).getDay();
