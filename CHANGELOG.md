@@ -9,6 +9,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Calendario del año, en Más (modo completo). Enseña tus siembras a lo largo del año, los meses que te quedarías sin nada que cosechar y qué puedes sembrar a tiempo para llenarlos. También los meses de siembra y cosecha de los 50 cultivos en tu clima, para ver solo un mes o ir directo a sembrar.
 - ¿Cuánto siembro?, en Más (modo completo). Dices cuántos sois en casa y qué os gusta comer, y calcula cuántas plantas poner, el sitio que ocupan y los kilos que puedes esperar. Avisa si no te cabe con lo que ya tienes sembrado y lleva a sembrar con la cantidad puesta.
 - La fecha de cosecha aprende de tu huerto. Cuando un cultivo (o una variedad) se ha cosechado al menos dos veces, la app usa lo que tardó de verdad en lugar de la media de la guía, y lo dice en la siembra. También sirve para cultivos que no están en la guía. Son cuentas sencillas con tus datos, sin IA.
+- Cuánto aguanta cada cosecha. Al apuntarla, y en su tarjeta, sale hasta qué día conviene gastarla. La guía explica dónde guardar cada cultivo y cómo congelarlo.
 
 ### Cambiado
 
