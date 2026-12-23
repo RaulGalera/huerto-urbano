@@ -1,6 +1,6 @@
 {
   "name": "huerto-urbano",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "App multiplataforma para gestionar un huerto urbano: temporadas, parcelas, siembras, riegos y cosechas.",
   "private": true,
   "main": "index.js",
@@ -45,6 +45,7 @@
     "web": "expo start --web",
     "test": "jest",
     "e2e": "expo export --platform web && node scripts/proteger-web.js dist && playwright test",
+    "capturas": "node scripts/capturas.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint --fix ."
   },

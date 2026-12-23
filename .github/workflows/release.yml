@@ -82,7 +82,7 @@ jobs:
             --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
             --out "$APK" android/app/build/outputs/apk/release/app-release.apk
           "$TOOLS/apksigner" verify --print-certs "$APK" | head -3
-          unzip -p "$APK" assets/index.android.bundle | grep -q "$EXPO_PUBLIC_COGNITO_CLIENTE" || { echo "::error::El APK no lleva la config de la nube"; exit 1; }
+          unzip -p "$APK" assets/index.android.bundle | grep "$EXPO_PUBLIC_COGNITO_CLIENTE" > /dev/null || { echo "::error::El APK no lleva la config de la nube"; exit 1; }
           rm -f "$RUNNER_TEMP/huerto.jks"
           sha256sum "$APK" > "$APK.sha256"
 
@@ -152,6 +152,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.notas.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -162,10 +164,21 @@ jobs:
           merge-multiple: true
 
       - name: Notas del CHANGELOG
-        run: node scripts/notas-release.js "${GITHUB_REF_NAME#v}" > notas.md
+        id: notas
+        run: |
+          node scripts/notas-release.js "${GITHUB_REF_NAME#v}" > notas.md
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           name: Huerto Urbano ${{ github.ref_name }}
           body_path: notas.md
           files: archivos/*
+
+  probar:
+    needs: publicar
+    permissions:
+      contents: read
+    uses: ./.github/workflows/prueba-instalables.yml
+    with:
+      version: ${{ needs.publicar.outputs.version }}

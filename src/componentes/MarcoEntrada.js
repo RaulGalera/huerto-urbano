@@ -1,13 +1,6 @@
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { useContext } from 'react';
+import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { Ionicons } from './Icono';
 import Paisaje from './Paisaje';
 import { colores, fuentes, sombra, tam } from '../estilos';
@@ -15,6 +8,7 @@ import { useEscritorio } from '../ancho';
 import { fechaLocal } from '../util';
 import { estacionDe, momentoDe } from '../paisaje';
 import { t } from '../idioma';
+import { EVITAR_TECLADO } from '../teclado';
 
 const LOGO = require('../../assets/logo.png');
 
@@ -57,12 +51,12 @@ function Marca({ grande, estrecha }) {
 export default function MarcoEntrada({ children, bajo, esquina, refScroll }) {
   const est = crearEstilos();
   const { width, height } = useWindowDimensions();
+  const { top: arriba } = useContext(SafeAreaInsetsContext) || { top: 0 };
   const { escritorio } = useEscritorio();
   const estacion = estacionDe(fechaLocal());
   const paisaje = (alto) => (
     <Paisaje estacion={estacion} momento={momentoDe(new Date().getHours(), estacion)} plantas={PLANTAS} alto={alto} />
   );
-  const lateral = Platform.OS === 'ios' ? 'padding' : undefined;
 
   if (escritorio) {
     return (
@@ -94,7 +88,7 @@ export default function MarcoEntrada({ children, bajo, esquina, refScroll }) {
   }
 
   return (
-    <KeyboardAvoidingView style={est.lleno} behavior={lateral}>
+    <KeyboardAvoidingView style={est.lleno} behavior={EVITAR_TECLADO} keyboardVerticalOffset={arriba}>
       <ScrollView
         ref={refScroll}
         style={est.lleno}

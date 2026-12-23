@@ -71,7 +71,7 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
 
 Gestión del huerto
 
-- Temporadas con fecha de inicio y fin. Cada temporada muestra sus siembras, kilos y beneficio.
+- Temporadas con fecha de inicio y fin. En el modo sencillo se crean solas al sembrar. Cada temporada muestra sus siembras, kilos y beneficio.
 - Fotos: foto de perfil y hasta 6 fotos por parcela, siembra o cosecha, desde la galería o con la cámara del móvil. Se reducen a 1000 px antes de subirlas (unos 50 KB cada una).
 - Parcelas con superficie, ubicación, gastos (por temporada, al mes, al año o pago único), caudal de la manguera, litros de la regadera, goteros y estado del riego.
 - Goteo automático: si la parcela tiene programador, el riego de cada día se apunta solo con los minutos de goteo.
@@ -86,6 +86,10 @@ Gestión del huerto
 - Calendario del año: tus siembras en una línea del tiempo, los próximos meses sin cosecha con lo que se puede sembrar a tiempo para llenarlos, y los meses de siembra y cosecha de cada cultivo según el clima.
 - ¿Cuánto siembro?: plantas, metros y kilos orientativos de 31 cultivos según las personas de casa, comparados con el sitio libre de las parcelas.
 - Comparación de variedades: kilos por planta, días hasta la primera cosecha y problemas de cada variedad de un mismo cultivo, con todas las temporadas (`src/compararVariedades.js`).
+- Plano del huerto: cada parcela es una cuadrícula en la que se colocan los cultivos, con aviso de los que se llevan mal si quedan juntos.
+- Rellenar el plano con reglas fijas: época, rotación, buenas y malas compañías y las semillas que tienes. No usa IA.
+- Mis semillas: qué sobres hay en casa, cuántas quedan, cuáles se pueden sembrar ya y cuáles caducan pronto. Al sembrarlas se descuentan.
+- Repetir siembras: se copian las de otra temporada, cambiando de parcela para respetar la rotación.
 - Diario del huerto: lo que ha pasado día a día, con fotos y notas, por parcela, y lo que había hace un año por estas fechas. Se hace con lo ya apuntado, sin guardar nada más.
 - Logros dentro del diario: 12 metas que se calculan con lo apuntado (`src/logros.js`), sin guardar nada ni mandar avisos.
 - Etiquetas con código QR para cada parcela: se imprimen desde la web y, al escanearlas con la cámara del móvil, abren la ficha de esa parcela con el último riego, las plantas y los botones para apuntar. El código solo lleva la dirección de la web y el identificador de la parcela; para ver algo hay que entrar con la cuenta. En el móvil y en el programa de Windows salen si `EXPO_PUBLIC_WEB_URL` tiene la dirección de la web.
@@ -109,8 +113,6 @@ Pantalla de inicio
 
 Cuentas
 
-- Rellenar el plano con reglas fijas: época, rotación, buenas y malas compañías y las semillas que tienes. No usa IA.
-- Mis semillas: qué sobres hay en casa, cuántas quedan, cuáles se pueden sembrar ya y cuáles caducan pronto. Al sembrarlas se descuentan.
 - Probar sin cuenta: se usa la app sin registrarse, con los datos solo en el dispositivo. Al crear la cuenta se puede llevar todo lo apuntado, también las fotos.
 - Registro e inicio de sesión con usuario y contraseña, o con Google cuando la nube lo tiene activado. Cada usuario ve solo sus datos.
 - Modo sencillo por defecto, pensado para personas mayores: menos pestañas, letra y botones grandes. El modo completo enseña todo.
@@ -118,7 +120,7 @@ Cuentas
 - Idioma elegible antes de entrar (español por defecto o inglés) y cambiable después.
 - Modo oscuro: como el móvil, claro u oscuro.
 - Tamaño del texto: normal, grande o muy grande, para toda la app.
-- Avisos de riego en el móvil: si una parcela lleva más días sin regar de lo que piden sus cultivos te llega una notificación a las 9:00. Se activan en Mi cuenta y tienen un botón para probarlos.
+- Avisos de riego en el móvil: si una parcela lleva más días sin regar de lo que piden sus cultivos te llega una notificación a las 9:00. Al empezar el mes también llega un aviso con lo que ya se puede sembrar en tu clima. Se activan en Mi cuenta y tienen un botón para probarlos.
 - Mi cuenta: cambiar nombre, foto, contraseña, idioma, modo, apariencia, tamaño del texto, avisos y ubicación, privacidad, ODS y borrar la cuenta.
 - Si cambian los textos legales, la app los vuelve a pedir aceptar al entrar.
 - Huerto compartido (con cuenta en la nube): en Más > Huerto compartido se crea un código de invitación de 7 días para que otras personas entren en tu huerto, por ejemplo en un huerto comunitario. Los miembros ven las parcelas y temporadas y apuntan riegos, siembras, cosechas y plagas; el dueño puede sacarlos y ellos pueden salir cuando quieran.
@@ -230,6 +232,7 @@ En modo local la primera vez se crea un administrador: usuario `admin`, contrase
 | `npm run lint` | Revisa el código con ESLint y el formato con Prettier |
 | `npm run format` | Formatea el código con Prettier y arregla lo que pueda ESLint |
 | `npm run e2e` | Genera la versión web y lanza las pruebas de principio a fin |
+| `npm run capturas` | Vuelve a hacer las capturas de este README con la versión web ya exportada en `dist` |
 | `cd escritorio && npm start` | Abre la versión web exportada como programa de escritorio |
 | `cd escritorio && npm run exe` | Crea el instalador de Windows |
 
@@ -239,9 +242,17 @@ En modo local la primera vez se crea un administrador: usuario `admin`, contrase
 npm test
 ```
 
-GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada push y en cada pull request (`.github/workflows/tests.yml`). Al entrar un cambio en `master` calcula la cobertura y actualiza la insignia del principio, que se guarda en la rama `badges`.
+GitHub Actions ejecuta los tests y las pruebas de principio a fin en cada pull request y al fusionar en `master` (`.github/workflows/tests.yml`). Al entrar un cambio en `master` calcula la cobertura y actualiza la insignia del principio, que se guarda en la rama `badges`.
 
-Más de 240 tests en `__tests__/` y 72 en `backend/test/` que cubren: cuentas locales (contraseñas nunca en claro, registro, siempre un admin, borrar cuenta), PDF, ubicación redondeada, calendario, pantallas (bienvenida, gráficas, filtros, comparación con la temporada anterior, login, registro y avisos de riego) con Testing Library, avisos de riego programados, informe PDF, cálculo del beneficio, precios reales con su fuente, fechas y utilidades, calendario de cultivos, consejo de riego y previsión combinada, contraseñas con sal, SHA-256, buscador, filtros, gráficas de kilos y de agua, datos de ejemplo, rotación y plantas amigas, lluvia como riego, entrar con Google (PKCE, cancelar, aceptar condiciones y borrar la cuenta sin contraseña), ODS e impacto del huerto, y accesibilidad (contraste de colores, tamaño del texto y botones con rol para lectores de pantalla).
+Hay unos 700 tests en `__tests__/` y 120 en `backend/test/`:
+
+- Cuentas: contraseñas nunca en claro, registro, siempre un admin, borrar la cuenta, probar sin cuenta y entrar con Google.
+- Datos: cola sin conexión, cambios rechazados, copia del dispositivo dañada, fotos y huerto compartido.
+- Cálculos: beneficio, precios con su fuente, litros, gráficas, comparación de temporadas y balance en PDF.
+- Reglas del huerto: calendario por clima, rotación, plantas amigas, plano, semillas, cantidades, conservación y diagnóstico.
+- Pantallas, con Testing Library: se usan como lo haría una persona y se mira lo que queda guardado.
+- Normas del proyecto: contraste de colores, botones con nombre y tamaño suficiente, todos los textos traducidos y el README al día con los archivos.
+- API: permisos, validación, límites, sensores y borrado de cuentas, sin necesitar AWS.
 
 ### Pruebas de principio a fin
 
@@ -252,14 +263,11 @@ npm run e2e
 
 Están en `e2e/`. Abren la versión web en un navegador con tamaño de móvil y usan la app como una persona, buscando los botones y campos por su nombre accesible:
 
-- El admin entra y ve el inicio.
-- No deja entrar con una contraseña mala.
-- Un usuario nuevo se registra, crea una parcela y la riega desde el inicio.
-- La gráfica de agua por mes muestra el total, el coste y los litros por m2.
-- El texto de la app se puede agrandar.
-- La app se puede cambiar a inglés.
-- Fotos: poner y quitar la foto de perfil, y añadir fotos a una parcela, una siembra o una cosecha que siguen ahí al recargar.
-- Accesibilidad: revisión con axe-core (WCAG 2.2 AA) de las pantallas principales y del inicio y los ODS en modo claro y oscuro, alta de una parcela solo con el teclado, casillas con la barra espaciadora y Escape para cerrar.
+- `huerto.spec.js`: entrar, registrarse, crear una parcela, regarla, sembrar paso a paso, el plano, las plagas, las semillas, cambiar de idioma, de modo y de tamaño de letra, y probar sin cuenta.
+- `funciones.spec.js`: calendario del año, cuánto siembro, diario, logros, variedades, diagnóstico y abrir una parcela desde su etiqueta QR.
+- `fotos.spec.js`: poner y quitar fotos, que siguen ahí al recargar.
+- `accesibilidad.spec.js`: revisión con axe-core (WCAG 2.2 AA) en claro y oscuro, usar la app solo con el teclado y con reducir movimiento.
+- `pestanas.spec.js` y `seguridad.spec.js`: dos pestañas abiertas no se pisan los datos y la web no deja ejecutar código de fuera.
 
 ## Versiones, APK y Windows
 
@@ -292,58 +300,123 @@ La firma usa un keystore guardado en los secretos del repo (`ANDROID_KEYSTORE_BA
 ## Arquitectura
 
 ```
-App.js                    Sesión, idioma, pestañas y navegación
+App.js                    Sesión, idioma y qué pantalla se ve
 src/
-  cuenta.js               Elige modo local o nube. Modo local: usuarios, sesión, precios
-  cuentaNube.js           Modo nube: cuenta con Cognito, perfil y precios desde la API
-  invitado.js             Probar sin cuenta y pasar lo apuntado a la cuenta nueva
-  nube.js                 Login con Cognito, renovar el token y llamar a la API
-  google.js               Entrar con Google: OAuth con PKCE contra el dominio de Cognito
-  estilos.js              Paletas clara y oscura, letra, tarjetas, botones y campos
-  ods.js                  Objetivos de Desarrollo Sostenible e impacto del huerto
-  datos.js                Datos de cada usuario, cola sin conexión y subida a la nube
-  claves.js               Contraseñas con sal y migración de las antiguas
-  sha256.js               SHA-256 en JavaScript para las contraseñas
-  calculos.js             Beneficio por temporada, por parcela y por cultivo
-  riego.js                Litros de cada riego, goteo automático y días para regar
-  estadisticas.js         Resumen y comparación de temporadas
-  graficas.js             Datos de las gráficas del inicio
-  informe.js              HTML del balance para el PDF
-  pdf.js                  Crear y abrir el PDF
-  ejemplo.js              Huerto de ejemplo para demostraciones
-  precios.js              Precios de mercado reales con su fuente y fecha
-  cultivos.js             Días hasta cosecha, meses de siembra y familia
-  repetir.js              Copiar las siembras de otra temporada rotando de parcela
-  semillas.js             Estado de las semillas guardadas y descuento al sembrar
-  rellenar.js             Reglas para rellenar el plano de una parcela
-  clima.js                Zona fría, templada o cálida, heladas y hasta qué día se puede sembrar
-  consejos.js             Rotación de cultivos y plantas amigas y enemigas
-  tiempo.js               Previsión de Open-Meteo, lluvia de los últimos días y consejo de riego
-  ubicacion.js            GPS con expo-location
-  avisos.js               Avisos de riego programados en el móvil
-  idioma.js               Textos en español e inglés
-  legal.js                Privacidad, aviso legal, condiciones, accesibilidad y versión aceptada
-  util.js                 Fechas, números, buscador y ayudas varias
-  componentes/            ListaEditable, Formulario, Filtros, Chips, Casilla, SelectorFecha,
-                          Tiempo, Graficas, FrenteAnterior, Bienvenida
-  pantallas/              Inicio, Mas, Resumen, Parcelas, Siembras, Riegos, Cosechas,
-                          Plagas, Temporadas, Plano, Guia, Sensores, Login, Condiciones,
-                          Perfil, Admin, Legal, Ods
+
+  Cuentas y nube
+    cuenta.js               Elige modo local o nube. Modo local: usuarios, sesión, precios
+    contextoCuenta.js       El Context de la cuenta, separado para no crear dependencias en círculo
+    cuentaNube.js           Modo nube: cuenta con Cognito, perfil y precios desde la API
+    invitado.js             Probar sin cuenta y pasar lo apuntado a la cuenta nueva
+    nube.js                 Login con Cognito, renovar el token y llamar a la API
+    sesion.js               Dónde se guarda la sesión: almacén seguro en el móvil
+    google.js               Entrar con Google: OAuth con PKCE contra el dominio de Cognito
+    registro.js, contrasena.js
+                            Fallos del registro campo a campo y reglas de la contraseña
+    claves.js, sha256.js    Contraseñas locales con sal y migración de las antiguas
+    compartir.js            Huerto compartido: código de invitación y qué puede cambiar cada uno
+    limpiar.js              Borrar del dispositivo lo que ya no toca guardar
+
+  Datos y sincronización
+    datos.js                DatosProvider: guarda, borra y sincroniza los datos del huerto
+    modelo.js               Las listas del huerto y las funciones puras para juntar y borrar en cascada
+    copiaLocal.js, lectura.js
+                            Leer la copia del dispositivo, también si está dañada
+    cola.js, reconectar.js  Cola de cambios sin conexión y cuándo volver a intentarlo
+    compatibilidad.js       Guardar en el dispositivo lo que un servidor antiguo no entiende
+    otraPestana.js          Enterarse de los cambios hechos en otra pestaña del navegador
+    indice.js               Buscar por id y por grupo sin recorrer la lista entera cada vez
+    fotos.js                Elegir, reducir y guardar fotos
+    ejemplo.js              Huerto de ejemplo para demostraciones
+
+  Reglas del huerto
+    cultivos.js, guia.js, nombres.js
+                            Los 50 cultivos: días hasta la cosecha, meses de siembra, familia y ficha
+    clima.js                Zona fría, templada o cálida, heladas y hasta qué día se puede sembrar
+    consejos.js             Rotación de cultivos y plantas amigas y enemigas
+    temporadas.js           Proponer la temporada nueva o la que toca al sembrar
+    riego.js                Litros de cada riego, goteo automático y días para regar
+    tiempo.js, ubicacion.js
+                            Previsión de Open-Meteo, lluvia de los últimos días, consejo de riego y GPS
+    plano.js, nombresPlano.js
+                            Cuadrícula de la parcela, vecinas y nombres de sus cultivos
+    rellenar.js             Reglas para rellenar el plano de una parcela
+    repetir.js              Copiar las siembras de otra temporada rotando de parcela
+    semillas.js             Estado de las semillas guardadas y descuento al sembrar
+    tiemposPropios.js       Días hasta la cosecha según lo que ha tardado en tu huerto
+    calendarioAnual.js      Meses con y sin cosecha y qué sembrar para llenarlos
+    cantidades.js           Cuánto sembrar según las personas de casa
+    conservar.js            Cuánto aguanta cada cosecha y cómo guardarla
+    problemas.js            Síntomas y problemas de las plantas, con sus remedios
+    compararVariedades.js, variedades.js
+                            Comparar variedades y sugerirlas al escribir
+    diario.js, logros.js, racha.js
+                            Lo que ha pasado cada día, metas cumplidas y días seguidos
+    iot.js                  Sensores de humedad y válvulas
+    ods.js                  Objetivos de Desarrollo Sostenible e impacto del huerto
+
+  Dinero y resultados
+    precios.js              Precios de mercado reales con su fuente y fecha
+    calculos.js             Beneficio por temporada, por parcela y por cultivo
+    estadisticas.js, graficas.js
+                            Comparación de temporadas y datos de las gráficas
+    informe.js, pdf.js      HTML del balance y crear el PDF
+    etiquetas.js, qr.js, enlaces.js
+                            Etiquetas de las parcelas, código QR y abrir la que se escanea
+
+  Pantalla y ayudas
+    estilos.js, ancho.js, modo.js
+                            Colores, letra, tamaños de pantalla y modo sencillo o completo
+    idioma.js, textos/      Elegir el idioma y los textos en inglés
+    camposFormulario.js     Revisar los campos de un formulario antes de guardar
+    sugerencias.js, vacios.js, grupos.js
+                            Cultivos sugeridos, listas vacías y agrupar por día o por mes
+    avisos.js               Avisos de riego y de siembra programados en el móvil
+    confirmar.js            Preguntar antes de borrar o salir
+    paisaje.js, crecimiento.js, dibujo.js, iconosCultivo.js
+                            Paisaje del inicio y dibujos de las plantas
+    movimiento.js, useTiempo.js, useClima.js
+                            Hooks de animación, del tiempo y del clima
+    teclado.js              Dejar sitio al teclado del móvil en los formularios
+    arranque.js             Pasar la web de la dirección http antigua a la https
+    web.js                  Foco y teclado en la versión web
+    seguro.js               No dejar escribir código en los textos
+    legal.js                Privacidad, aviso legal, condiciones y versión aceptada
+    util.js                 Fechas, números, buscador y ayudas varias
+
+  componentes/              Piezas que se repiten. Las listas usan ListaEditable y los
+                            formularios, Formulario
+    formulario/             Cada tipo de campo: desplegable, opciones y texto
+    plano/                  Cuadrícula, contador y selector de cultivos
+  pantallas/                Una por archivo: Inicio (modo sencillo), Resumen (inicio completo),
+                            Mas, Parcelas, FichaParcela, Siembras, Repetir, Riegos, Cosechas,
+                            Temporadas, Plagas, Diagnostico, Plano, Calendario, Cantidades,
+                            Semillas, Diario, Etiquetas, Guia, Sensores, Compartir, Login,
+                            Condiciones, Perfil, Admin, Legal, Ods
+    perfil/                 Las tarjetas de Mi cuenta
+
 __tests__/                Tests de Jest
 e2e/                      Pruebas de principio a fin con Playwright
 backend/                  API REST en AWS (ver backend/README.md)
 escritorio/               Programa de escritorio con Electron e instalador de Windows
-scripts/                  Número de versión y notas del Release a partir del tag
+scripts/                  Versión y notas del Release, insignia de cobertura, capturas y política de seguridad de la web
 docs/                     Legal, ODS, accesibilidad, Google, redespliegue y capturas
-.github/workflows/        Tests en cada push y Release con APK y .exe al subir un tag
+.github/workflows/        Tests en cada PR y Release con APK y .exe al subir un tag
 ```
 
-La app funciona en dos modos. Si existe el archivo `.env` con la URL de la API y el cliente de Cognito (ver `.env.example`), usa la nube: la cuenta va en Cognito y los datos en DynamoDB, con una copia en el móvil para seguir funcionando sin internet. Los cambios hechos sin conexión se guardan en una cola y se envían al volver la red. Si no hay `.env`, todo se guarda solo en el móvil como antes (así funcionan los tests y GitHub Actions). Cómo montar la API está en `backend/README.md`.
+La app funciona en dos modos. Si existe el archivo `.env` con la URL de la API y el cliente de Cognito (ver `.env.example`), usa la nube: la cuenta va en Cognito y los datos en DynamoDB, con una copia en el móvil para seguir funcionando sin internet. Los cambios hechos sin conexión se guardan en una cola (`src/cola.js`) y se envían al volver la red. Si no hay `.env`, todo se guarda solo en el móvil como antes (así funcionan los tests y GitHub Actions). Cómo montar la API está en `backend/README.md`.
 
 El estado se reparte en dos Context de React:
 
 - `CuentaProvider` (src/cuenta.js): lista de usuarios, sesión activa y configuración global de precios.
 - `DatosProvider` (src/datos.js): datos del huerto del usuario con sesión, guardados con la clave `huerto_datos_<idUsuario>`.
+
+Qué pasa al guardar un riego, por ejemplo:
+
+1. La pantalla llama a `guardar('riegos', riego)` y la lista cambia al momento, sin esperar a la red.
+2. Se guarda la copia en el dispositivo.
+3. En modo nube, el cambio entra en la cola y se manda a la API. Sin conexión, espera ahí.
+4. Si la API lo rechaza (un dato no válido, por ejemplo), se aparta y la app lo avisa para reintentarlo o descartarlo. No se pierde ni frena a los demás.
 
 ```mermaid
 flowchart LR
@@ -376,15 +449,18 @@ La lógica que se puede probar (cálculos, fechas, tiempo, claves) está en mód
 ## Modelo de datos
 
 ```
-Usuario     id, usuario, nombre, clave, sal, v, rol (admin | usuario), idioma, tema, texto, avisos, bienvenida, foto, creado, legal
+Usuario     id, usuario, nombre, clave, sal, v, rol (admin | usuario), idioma, tema, texto, modo (sencillo | completo),
+            avisos, bienvenida, foto, creado, legal
 Temporada   id, nombre, inicio, fin
 Parcela     id, nombre, metros, ubicacion, aireLibre (si | no), caudal, regadera, goteros, litrosGotero,
             goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, impuestos,
-            fotos (ids, hasta 6), notas
+            sensor, valvula, humedadMin, riegoMinutos, riegoAuto (si | no), plano (filas, columnas, celdas), fotos (ids, hasta 6), notas
 Foto        id, datos (JPEG en base64), fecha. En la nube van aparte de los datos del huerto para que cargar la app siga siendo rápido
 Siembra     id, cultivo, variedad, parcelaId, temporadaId, fecha, cantidad, fotos (ids, hasta 6), notas
 Riego       id, parcelaId, fecha, metodo, minutos, regaderas, litros, auto (si | no)
 Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, fotos (ids, hasta 6), notas
+Plaga       id, parcelaId, siembraId, fecha, clase (plaga | enfermedad), problema, tratamiento, resultado (pendiente | bien | regular | mal), notas
+Semilla     id, cultivo, variedad, cantidad, caducidad, notas
 Ajustes     ciudad (nombre, latitud, longitud), clima (zona y heladas), zona (elegida a mano), lluvias (mm por día, últimos 30 días)
 Config      precios (EUR/kg por cultivo), versionPrecios, precioAgua (EUR/m3), impuestos (%)
 ```
@@ -421,7 +497,7 @@ Está en `src/calculos.js`. Los precios de mercado son reales (ver [Fuentes de d
 
 ## Idiomas
 
-Español (por defecto) e inglés. Los textos están en `src/idioma.js`: la clave es el texto en español y la traducción va en el bloque `en`. Para añadir un idioma basta con añadir un bloque nuevo y su entrada en `IDIOMAS`. Si falta una traducción se ve el texto en español.
+Español (por defecto) e inglés. Las pantallas escriben el texto en español dentro de `t()` y la traducción está en `src/textos/en.js` (y en `src/textos/funciones.js`), con el texto en español como clave. Para añadir un idioma se crea otro archivo igual en `src/textos/` y se añade en `src/idioma.js`. Si falta una traducción se ve el texto en español, y un test avisa.
 
 ## Privacidad, ley y accesibilidad
 
@@ -480,11 +556,15 @@ Hecho
 - [x] Modo sencillo para personas mayores, plano del huerto y fotos.
 - [x] Rediseño visual, entrar con Google y pantalla de ODS.
 
-Pendiente
-
 - [x] Fórmulas de beneficio definitivas, con la ganancia de cada cultivo.
 - [x] Fotos en siembras y cosechas.
-- [ ] Recordatorio de siembra según el calendario de cultivos.
+- [x] Recordatorio de siembra según el calendario de cultivos.
+- [x] Huerto compartido, semillas, probar sin cuenta y etiquetas QR.
+
+Pendiente
+
+- [ ] Servidor en la Unión Europea para publicarla en Google Play.
+- [ ] Probar los sensores con hardware real (de momento, con el modo demostración).
 
 ## Convenciones del proyecto
 

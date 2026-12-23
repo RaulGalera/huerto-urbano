@@ -1,7 +1,8 @@
 import { Text } from 'react-native';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { cambiosDe, conCambios, conPendientes, DatosProvider, useDatos, vacio } from '../src/datos';
+import { DatosProvider, useDatos } from '../src/datos';
+import { cambiosDe, conCambios, conPendientes, vacio } from '../src/modelo';
 import { CuentaContext } from '../src/contextoCuenta';
 import { ErrorNube } from '../src/nube';
 import { idAuto } from '../src/riego';
