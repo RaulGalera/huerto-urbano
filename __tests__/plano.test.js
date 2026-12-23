@@ -120,6 +120,8 @@ describe('pantalla del plano', () => {
     const { rerender } = await render(<Plano onCerrar={() => {}} />);
     await fireEvent.press(screen.getByLabelText('Fila 1, columna 2. vacía'));
     expect(screen.getByText('Buenas para esta casilla')).toBeTruthy();
+    expect(screen.queryByLabelText('patata. Se lleva mal aquí')).toBeNull();
+    await fireEvent.press(screen.getByText('Ver todos los cultivos'));
     await fireEvent.press(screen.getByLabelText('patata. Se lleva mal aquí'));
     const guardado = mockGuardar.mock.calls[0];
     expect(guardado[0]).toBe('parcelas');
@@ -128,6 +130,26 @@ describe('pantalla del plano', () => {
     await rerender(<Plano onCerrar={() => {}} />);
     expect(screen.getByText(/están juntos y se llevan mal/)).toBeTruthy();
     expect(screen.getByLabelText('Fila 1, columna 1. tomate. Se lleva mal con patata')).toBeTruthy();
+  });
+
+  test('pone primero lo sembrado en la parcela y deja buscar el resto', async () => {
+    mockParcelas = [{ id: 'p1', nombre: 'Bancal' }];
+    mockTemporadas = [{ id: 't2', nombre: 'Otoño', inicio: '2026-09-01', fin: '2027-02-28' }];
+    mockSiembras = [
+      { id: 's1', cultivo: 'Zanahorias', parcelaId: 'p1', temporadaId: 't2' },
+      { id: 's2', cultivo: 'Tomate', parcelaId: 'otra', temporadaId: 't2' },
+    ];
+    await render(<Plano onCerrar={() => {}} />);
+    expect(screen.getByText('Lo que has sembrado aquí')).toBeTruthy();
+    expect(screen.getByText('Zanahoria')).toBeTruthy();
+    expect(screen.getByText('Ajo')).toBeTruthy();
+    expect(screen.queryByText('Tomate')).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Buscar un cultivo'), 'toma');
+    expect(screen.queryByText('Zanahoria')).toBeNull();
+    await fireEvent.press(screen.getByText('Tomate'));
+    expect(mockGuardar.mock.calls[0][1].plano.celdas[0]).toBe('tomate');
+    await fireEvent.changeText(screen.getByLabelText('Buscar un cultivo'), 'xyz');
+    expect(screen.getByText('No está en la guía con ese nombre.')).toBeTruthy();
   });
 
   test('los botones cambian el tamano del plano', async () => {

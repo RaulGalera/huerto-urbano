@@ -13,9 +13,14 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Al apuntar una cosecha salen primero las siembras de la temporada actual, y la app dice cuántos gramos son o avisa si parecen demasiados kilos.
 - Los botones de opciones, filtros, regar hoy, actualizar el tiempo y descargar el PDF son más grandes. Las opciones que no caben bajan de línea en lugar de quedar escondidas a un lado.
 - Las tarjetas dicen menos y mejor: la siembra ya cosechada enseña sus kilos en lugar de la fecha estimada, y en las cosechas solo se marca lo que es para vender.
+- Más está ordenado en tres partes: Mi huerto, Aprender y Ajustes.
+- En el modo sencillo, el inicio deja regar todas las parcelas de una vez, y las plantas listas llevan un botón Cosechar que abre la cosecha con la planta ya elegida. El aviso de riego apuntado sale abajo, siempre a la vista, y se puede deshacer.
+- En el modo sencillo, Estadísticas y dinero ya no repite la portada, el aviso de regar y la guía.
+- En el plano se ve primero lo que has sembrado en la parcela y lo que toca este mes. El resto está en el buscador o en Ver todos los cultivos.
 
 ### Corregido
 
+- Si había más de tres parcelas con sed, el inicio escondía las demás sin decirlo.
 - Al escribir los cultivos y las fechas ya no sale cada palabra con mayúscula («Hasta El 31 De Diciembre»).
 - En inglés, los cultivos del resumen, los avisos y los precios salen traducidos, y los números llevan punto decimal.
 - En pantallas de 320 px el buscador ya no se sale por la derecha y la pestaña Cosechas no aparece cortada.

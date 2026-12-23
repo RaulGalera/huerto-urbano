@@ -111,7 +111,10 @@ test('el plano del huerto avisa de las plantas que se llevan mal', async ({ page
   await pestana(page, 'Más');
   await page.getByRole('button', { name: 'Plano del huerto' }).click();
   await page.getByRole('button', { name: 'Fila 1, columna 1. vacía' }).click();
+  await page.getByLabel('Buscar un cultivo').fill('tomate');
   await page.getByRole('button', { name: 'tomate', exact: true }).click();
+  await page.getByRole('button', { name: 'Borrar búsqueda' }).click();
+  await page.getByRole('button', { name: 'Ver todos los cultivos' }).click();
   await page.getByRole('button', { name: /^Fila 1, columna 1\. tomate/ }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('button', { name: 'Fila 1, columna 2. vacía' })).toBeFocused();

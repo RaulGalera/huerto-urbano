@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { marcado } from '../web';
+import { conTeclado, marcado } from '../web';
 import Pagina from '../componentes/Pagina';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
-import { cultivos } from '../cultivos';
+import { cultivos, paraSembrar } from '../cultivos';
+import { zonaDe } from '../clima';
 import { claveCultivoCatalogo, siguienteRotacion, textoRotacion } from '../consejos';
-import { mayuscula, temporadaActual } from '../util';
+import { filtrar, mayuscula, temporadaActual } from '../util';
 import { fichasGuia } from '../guia';
 import { nombreCultivo } from '../precios';
 import { idioma, t } from '../idioma';
+import Buscador from '../componentes/Buscador';
 import IconoCultivo from '../componentes/IconoCultivo';
 import Dibujo from '../componentes/Dibujo';
 import Planta from '../componentes/Planta';
@@ -19,6 +21,7 @@ import Tierra, { BANCAL } from '../componentes/Tierra';
 import {
   cambiarTamano,
   conflictos,
+  cultivosDeParcela,
   LADO_MAX,
   LADO_MIN,
   leerPlano,
@@ -90,7 +93,7 @@ function Contador({ texto, valor, onCambiar, menos, mas }) {
   );
 }
 
-function Opciones({ titulo, claves, nombre, marca, onElegir }) {
+function Opciones({ titulo, claves, nombre, marca: marcaDe = () => '', onElegir }) {
   const est = crearEstilos();
   if (!claves.length) return null;
   return (
@@ -99,6 +102,7 @@ function Opciones({ titulo, claves, nombre, marca, onElegir }) {
       <View style={est.chips}>
         {claves.map((k) => {
           const e = estiloChip(false);
+          const marca = marcaDe(k);
           const borde = marca === 'mal' ? colores.rojo : marca === 'bien' ? colores.verde : e.caja.borderColor;
           return (
             <Pressable
@@ -130,6 +134,8 @@ export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
   const parcelas = [...datos.parcelas].sort((a, b) => a.nombre.localeCompare(b.nombre));
   const [idParcela, setIdParcela] = useState(parcelaId || (parcelas[0] && parcelas[0].id));
   const [celda, setCelda] = useState(0);
+  const [busqueda, setBusqueda] = useState('');
+  const [todos, setTodos] = useState(false);
   const refs = useRef([]);
   const { width } = useWindowDimensions();
   const parcela = parcelas.find((p) => p.id === idParcela) || parcelas[0];
@@ -190,9 +196,14 @@ export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
   const parejasBuenas = parejas(plano, 'amiga');
   const ocupadas = plano.celdas.filter(Boolean).length;
   const sug = sugerencias(plano, actual);
-  const resto = Object.keys(cultivos)
-    .filter((k) => !sug.buenas.includes(k) && !sug.malas.includes(k))
-    .sort((a, b) => nombre(a).localeCompare(nombre(b)));
+  const porNombre = (a, b) => nombre(a).localeCompare(nombre(b));
+  const sembrados = parcela ? cultivosDeParcela(datos, parcela.id, temporada, claveCultivoCatalogo) : [];
+  const catalogo = Object.keys(cultivos).sort(porNombre);
+  const encontrados = busqueda.trim() ? filtrar(catalogo, busqueda, nombre) : null;
+  const deEpoca = paraSembrar(Number(hoy().slice(5, 7)), zonaDe(datos.ajustes)).sort(porNombre);
+  const otros = (todos ? catalogo : deEpoca).filter(
+    (k) => !sug.buenas.includes(k) && !sug.malas.includes(k) && !sembrados.includes(k),
+  );
   const ancho = Math.min(width - 32, 680) - 2 * MARCO;
   const lado = Math.min(120, Math.floor(ancho / plano.columnas) - 4);
   const conNombre = lado >= 64;
@@ -267,7 +278,7 @@ export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
               onCambiar={(n) => guardarPlano(cambiarTamano(plano, plano.filas, n))}
             />
           </View>
-          {Platform.OS === 'web' ? (
+          {conTeclado() ? (
             <Text style={est.pista}>
               {t('Con el teclado: flechas para moverte, Intro para elegir y Supr para vaciar.')}
             </Text>
@@ -391,26 +402,66 @@ export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
                 <Text style={est.textoMal}>{t('Vaciar casilla')}</Text>
               </Pressable>
             ) : null}
-            <Opciones
-              titulo={t('Buenas para esta casilla')}
-              claves={sug.buenas}
-              nombre={nombre}
-              marca="bien"
-              onElegir={poner}
+            <Buscador
+              valor={busqueda}
+              onCambiar={setBusqueda}
+              texto={t('Buscar un cultivo')}
+              style={{ marginTop: 10, marginBottom: 4 }}
             />
-            <Opciones
-              titulo={sug.buenas.length || sug.malas.length ? t('Otros cultivos') : t('Elige un cultivo')}
-              claves={resto}
-              nombre={nombre}
-              onElegir={poner}
-            />
-            <Opciones
-              titulo={t('Mejor no ponerlos aquí')}
-              claves={sug.malas}
-              nombre={nombre}
-              marca="mal"
-              onElegir={poner}
-            />
+            {encontrados ? (
+              <>
+                <Opciones
+                  titulo={t('Cultivos que coinciden')}
+                  claves={encontrados}
+                  nombre={nombre}
+                  marca={(k) => (sug.malas.includes(k) ? 'mal' : sug.buenas.includes(k) ? 'bien' : '')}
+                  onElegir={poner}
+                />
+                {encontrados.length ? null : (
+                  <Text style={estilos.tarjetaTexto}>{t('No está en la guía con ese nombre.')}</Text>
+                )}
+              </>
+            ) : (
+              <>
+                <Opciones
+                  titulo={t('Lo que has sembrado aquí')}
+                  claves={sembrados}
+                  nombre={nombre}
+                  marca={(k) => (sug.malas.includes(k) ? 'mal' : '')}
+                  onElegir={poner}
+                />
+                <Opciones
+                  titulo={t('Buenas para esta casilla')}
+                  claves={sug.buenas.filter((k) => !sembrados.includes(k))}
+                  nombre={nombre}
+                  marca={() => 'bien'}
+                  onElegir={poner}
+                />
+                <Opciones
+                  titulo={t(todos ? 'Otros cultivos' : 'Para sembrar este mes')}
+                  claves={otros}
+                  nombre={nombre}
+                  onElegir={poner}
+                />
+                {todos ? (
+                  <Opciones
+                    titulo={t('Mejor no ponerlos aquí')}
+                    claves={sug.malas.filter((k) => !sembrados.includes(k))}
+                    nombre={nombre}
+                    marca={() => 'mal'}
+                    onElegir={poner}
+                  />
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setTodos(true)}
+                    style={[estilos.botonSecundario, { marginTop: 14 }]}
+                  >
+                    <Text style={estilos.botonSecundarioTexto}>{t('Ver todos los cultivos')}</Text>
+                  </Pressable>
+                )}
+              </>
+            )}
           </View>
         </>
       )}

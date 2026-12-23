@@ -126,3 +126,12 @@ export function sugerencias(plano, indice) {
   buenas.sort((a, b) => b.puntos - a.puntos || a.k.localeCompare(b.k));
   return { buenas: buenas.map((b) => b.k), malas: malas.sort() };
 }
+
+export function cultivosDeParcela(datos, parcelaId, temporada, claveDe) {
+  return unicos(
+    datos.siembras
+      .filter((s) => s.parcelaId === parcelaId && (!temporada || s.temporadaId === temporada.id))
+      .map((s) => claveDe(s.cultivo))
+      .filter((k) => k && cultivos[k]),
+  );
+}

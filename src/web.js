@@ -41,3 +41,8 @@ export function conEspacio(accion) {
     },
   };
 }
+
+export function conTeclado() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
