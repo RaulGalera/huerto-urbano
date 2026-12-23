@@ -1,4 +1,5 @@
 import { CONTRASENA_FLOJA, contrasenaFloja, contrasenaValida } from './contrasena';
+import { leerJson, leerTexto } from './lectura';
 import { borrarDatosLocales } from './limpiar';
 import { useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -37,11 +38,11 @@ export function CuentaLocalProvider({ children }) {
     (async () => {
       try {
         const [u, s, c] = await Promise.all([
-          AsyncStorage.getItem(CLAVE_USUARIOS),
-          AsyncStorage.getItem(CLAVE_SESION),
-          AsyncStorage.getItem(CLAVE_CONFIG),
+          leerJson(CLAVE_USUARIOS),
+          leerTexto(CLAVE_SESION),
+          leerJson(CLAVE_CONFIG),
         ]);
-        let lista = u ? JSON.parse(u) : [];
+        let lista = u || [];
         if (lista.length === 0) {
           lista = [
             {
@@ -58,12 +59,11 @@ export function CuentaLocalProvider({ children }) {
         setUsuarios(lista);
         if (s && lista.some((x) => x.id === s)) setSesion(s);
         if (c) {
-          const guardada = JSON.parse(c);
-          const precios = { ...(guardada.precios || configInicial.precios) };
-          const viejos = guardada.versionPrecios !== VERSION_PRECIOS;
+          const precios = { ...(c.precios || configInicial.precios) };
+          const viejos = c.versionPrecios !== VERSION_PRECIOS;
           setConfig({
             ...configInicial,
-            ...guardada,
+            ...c,
             precios: viejos ? actualizarPrecios(precios) : precios,
             versionPrecios: VERSION_PRECIOS,
           });

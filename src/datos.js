@@ -9,6 +9,7 @@ import { olvidarHuerto } from './limpiar';
 import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 import { crearCola, esPasajero } from './cola';
+import { leerJson, leerTexto } from './lectura';
 import { alVolver, esperaDe, REFRESCO } from './reconectar';
 
 export { crearCola };
@@ -83,8 +84,7 @@ export function claveDatos(usuarioId) {
 }
 
 export async function leerDatos(usuarioId) {
-  const texto = await AsyncStorage.getItem(claveDatos(usuarioId));
-  return texto ? { ...vacio, ...JSON.parse(texto) } : vacio;
+  return { ...vacio, ...(await leerJson(claveDatos(usuarioId))) };
 }
 
 export const vacio = {
@@ -146,6 +146,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   const [fotoSinSitio, setFotoSinSitio] = useState(false);
   const [conexion, setConexion] = useState(CONECTADO);
   const ajustesEnviados = useRef(null);
+  const [ilegible, setIlegible] = useState(false);
   const sufijo = sufijoHuerto(huerto);
   const claveRechazos = 'huerto_rechazados_' + usuarioId + sufijo;
   const claveSinSubir = 'huerto_sin_subir_' + usuarioId + sufijo;
@@ -161,7 +162,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function leerRechazos() {
-    return JSON.parse((await AsyncStorage.getItem(claveRechazos)) || '[]');
+    return leerJson(claveRechazos, []);
   }
 
   async function guardarRechazos(lista) {
@@ -181,7 +182,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function leerSinSubir() {
-    return JSON.parse((await AsyncStorage.getItem(claveSinSubir)) || '{}');
+    return leerJson(claveSinSubir, {});
   }
 
   async function guardarSinSubir(lista) {
@@ -341,14 +342,28 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     await sincronizar();
   }
 
+  async function leerLocales() {
+    setIlegible(false);
+    try {
+      if (!(await leerTexto(claveLocal)) && migrar && !huerto) {
+        const antiguo = await leerTexto(CLAVE_ANTIGUA);
+        if (antiguo) {
+          await AsyncStorage.setItem(claveLocal, antiguo);
+          await AsyncStorage.removeItem(CLAVE_ANTIGUA);
+        }
+      }
+      const guardados = await leerJson(claveLocal);
+      return guardados && { ...vacio, ...guardados };
+    } catch (e) {
+      setIlegible(!nube);
+      console.warn('No se pudieron leer los datos del dispositivo: ' + e.message);
+      return null;
+    }
+  }
+
   const cargarDatos = useEffectEvent(async () => {
     try {
-      let texto = await AsyncStorage.getItem(claveLocal);
-      if (!texto && migrar && !huerto) {
-        texto = await AsyncStorage.getItem(CLAVE_ANTIGUA);
-        if (texto) await AsyncStorage.removeItem(CLAVE_ANTIGUA);
-      }
-      const locales = texto ? { ...vacio, ...JSON.parse(texto) } : null;
+      const locales = await leerLocales();
       setRechazos(await leerRechazos());
       if (locales) {
         ultimos.current = locales;
@@ -399,6 +414,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }, [datos.ajustes, cargado]);
 
   const guardarCopia = useEffectEvent(() => {
+    if (ilegible) return;
     escribir(claveLocal, datos)
       .then(() => setSinSitio(false))
       .catch((e) => {
@@ -532,6 +548,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
         descartarRechazos,
         conexion,
         sinSitio: sinSitio || fotoSinSitio,
+        ilegible,
         sincronizar,
         huerto,
         puedeCambiar: (tipo) => puedeCambiar(huerto, tipo),

@@ -10,7 +10,15 @@ function porSubir(n) {
   return ' ' + (n === 1 ? t('1 cambio por subir.') : n + ' ' + t('cambios por subir.'));
 }
 
-function elegir({ conexion, sinSitio }) {
+function elegir({ conexion, sinSitio, ilegible }) {
+  if (ilegible)
+    return {
+      icono: 'alert-circle-outline',
+      grave: true,
+      texto: t(
+        'No se han podido leer tus datos. Siguen guardados: cierra la app, ábrela otra vez y no apuntes nada ahora.',
+      ),
+    };
   if (sinSitio)
     return {
       icono: 'alert-circle-outline',
