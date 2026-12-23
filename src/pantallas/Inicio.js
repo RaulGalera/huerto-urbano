@@ -4,7 +4,7 @@ import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { hoy, nuevoId, useDatos } from '../datos';
 import { sinRegar, textoSiembra } from '../avisos';
-import { tieneGoteoAuto } from '../riego';
+import { metodoHabitual, tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra, tiemposPropios } from '../cultivos';
 import { nombrePor, nombreSiembra, temporadaActual } from '../util';
@@ -110,7 +110,7 @@ export default function Inicio({ onPerfil, onIr }) {
 
   function apuntarRiego(parcela) {
     const id = nuevoId();
-    guardar('riegos', { id, parcelaId: parcela.id, fecha: dia, litros: '', metodo: 'Manguera' });
+    guardar('riegos', { id, parcelaId: parcela.id, fecha: dia, litros: '', metodo: metodoHabitual(datos, parcela.id) });
     festejar('riego');
     setRegar(false);
     setAviso({ id, texto: t('¡Apuntado! Has regado') + ' ' + parcela.nombre + '.' });
