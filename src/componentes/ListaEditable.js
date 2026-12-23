@@ -12,6 +12,7 @@ import { t } from '../idioma';
 import { hacerFilas } from '../grupos';
 import { useNotificacion } from './Notificacion';
 import { useEscritorio } from '../ancho';
+import { loQueFalta, textoVacio } from '../vacios';
 
 const SUELTOS = ['riegos', 'cosechas', 'plagas', 'semillas'];
 
@@ -44,13 +45,16 @@ export default function ListaEditable({
   buscarEn,
   celebra,
   renderAccion,
+  onIr,
 }) {
-  const { guardar, borrar, puedeCambiar, copiarFotos, recuperar, huerto } = useDatos();
+  const { datos, guardar, borrar, puedeCambiar, copiarFotos, recuperar, huerto } = useDatos();
   const editable = !puedeCambiar || puedeCambiar(tipo);
+  const falta = editable && onIr ? loQueFalta(tipo, datos) : null;
+  const puedeCrear = editable && !falta;
   const { notificar } = useNotificacion();
   const [partida, setPartida] = useState(abrirNuevo && editable ? inicial : null);
   const [editando, setEditando] = useState(() =>
-    abrirNuevo && editable ? { ...nuevo(valoresFiltros(filtros, {})), ...(partida && partida.valores) } : null,
+    abrirNuevo && puedeCrear ? { ...nuevo(valoresFiltros(filtros, {})), ...(partida && partida.valores) } : null,
   );
   const [busqueda, setBusqueda] = useState('');
   const [elegidos, setElegidos] = useState({});
@@ -64,7 +68,7 @@ export default function ListaEditable({
     [renderTitulo(x), ...renderTexto(x), buscarEn ? buscarEn(x) : ''].filter(Boolean).join(' '),
   );
   const filas = hacerFilas(visibles, columnas, grupo);
-  const verBarra = items.length > 3 || usables.length > 0;
+  const verBarra = items.length > 3 || (items.length > 0 && usables.length > 0);
 
   function cambiar(clave, id) {
     setElegidos({ ...elegidos, [clave]: id });
@@ -233,13 +237,15 @@ export default function ListaEditable({
         ListEmptyComponent={
           <View style={{ alignItems: 'center', marginTop: 24, paddingBottom: 16 }}>
             <Dibujo tipo={items.length ? 'busqueda' : tipo} />
-            <Text style={[estilos.vacio, { marginTop: 14, fontSize: tam(15) }]}>
+            <Text style={[estilos.vacio, { marginTop: 14, fontSize: tam(15), lineHeight: tam(22), maxWidth: 420 }]}>
               {t(
                 items.length
                   ? 'No hay resultados con estos filtros.'
-                  : editable
-                    ? 'Todavía no hay nada. Pulsa el botón de abajo.'
-                    : 'Todavía no hay nada.',
+                  : falta
+                    ? falta.texto
+                    : editable
+                      ? textoVacio(tipo)
+                      : 'Todavía no hay nada.',
               )}
             </Text>
             {items.length ? (
@@ -252,6 +258,14 @@ export default function ListaEditable({
                 style={[estilos.botonSecundario, { marginTop: 16 }]}
               >
                 <Text style={estilos.botonSecundarioTexto}>{t('Ver todo')}</Text>
+              </Pressable>
+            ) : falta ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => onIr(falta.va, true, { despues: tipo, siguiente: inicial })}
+                style={[estilos.boton, { marginTop: 16 }]}
+              >
+                <Text style={estilos.botonTexto}>{t(falta.boton)}</Text>
               </Pressable>
             ) : editable ? (
               botonNuevo
@@ -313,6 +327,7 @@ export default function ListaEditable({
             const aviso = !editando.id && alCrear ? alCrear(v, partida) : null;
             if (editando.id || !celebra || aviso) notificar(aviso || t('Guardado'));
             cerrar();
+            if (!editando.id && partida && partida.despues && onIr) onIr(partida.despues, true, partida.siguiente);
           }}
           onBorrar={
             editando.id

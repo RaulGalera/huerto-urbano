@@ -42,6 +42,7 @@ export default function Semillas({ onIr }) {
 
   return (
     <ListaEditable
+      onIr={onIr}
       tipo="semillas"
       icono="file-tray-full"
       titulo={t('Mis semillas')}
