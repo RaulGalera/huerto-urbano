@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.16.0] - 2026-12-23
+
 ### Seguridad
 
 - La web se abre por https también en el laboratorio de AWS. La dirección antigua y las etiquetas QR ya impresas llevan solas a la nueva, sin perder lo que quede por subir.
