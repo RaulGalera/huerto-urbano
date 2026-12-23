@@ -1,17 +1,25 @@
 const TAMANO_LOTE = 25;
 const INTENTOS = 5;
+const A_LA_VEZ = 8;
 
 export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
-  async function lote(peticiones) {
-    for (let i = 0; i < peticiones.length; i += TAMANO_LOTE) {
-      let pendientes = peticiones.slice(i, i + TAMANO_LOTE);
-      for (let intento = 0; pendientes.length > 0; intento++) {
-        if (intento === INTENTOS) throw new Error('DynamoDB no ha aceptado todas las escrituras');
-        if (intento > 0) await esperar(100 * 2 ** intento);
-        const r = await enviar('BatchWrite', { RequestItems: { [tabla]: pendientes } });
-        pendientes = (r.UnprocessedItems && r.UnprocessedItems[tabla]) || [];
-      }
+  async function mandarLote(peticiones) {
+    let pendientes = peticiones;
+    for (let intento = 0; pendientes.length > 0; intento++) {
+      if (intento === INTENTOS) throw new Error('DynamoDB no ha aceptado todas las escrituras');
+      if (intento > 0) await esperar(100 * 2 ** intento);
+      const r = await enviar('BatchWrite', { RequestItems: { [tabla]: pendientes } });
+      pendientes = (r.UnprocessedItems && r.UnprocessedItems[tabla]) || [];
     }
+  }
+
+  async function lote(peticiones) {
+    const lotes = [];
+    for (let i = 0; i < peticiones.length; i += TAMANO_LOTE) lotes.push(peticiones.slice(i, i + TAMANO_LOTE));
+    async function trabajar() {
+      while (lotes.length) await mandarLote(lotes.shift());
+    }
+    await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, lotes.length) }, trabajar));
   }
 
   return {

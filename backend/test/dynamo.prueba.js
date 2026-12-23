@@ -35,7 +35,10 @@ test('escribirVarios va en lotes de 25 y reintenta lo que queda pendiente', asyn
   });
   const lista = Array.from({ length: 60 }, (_, i) => ({ sk: 'riegos#' + i, datos: { id: String(i) } }));
   await almacen.escribirVarios('U#a', lista);
-  assert.deepEqual(lotes, [25, 3, 25, 10]);
+  assert.deepEqual(
+    lotes.sort((a, b) => a - b),
+    [3, 10, 25, 25],
+  );
 });
 
 test('si DynamoDB nunca acepta da error', async () => {
@@ -67,4 +70,26 @@ test('las estadisticas no leen las fotos', async () => {
   await almacen.leerTodasLasFilas();
   assert.equal(llamadas[0][1].FilterExpression, 'begins_with(pk, :u)');
   assert.equal(llamadas[0][1].ExpressionAttributeValues[':u'], 'U#');
+});
+
+test('muchas escrituras van en varios lotes a la vez, pero nunca mas de ocho', async () => {
+  let abiertos = 0;
+  let maximo = 0;
+  const escritos = [];
+  const almacen = crearAlmacenDynamo({
+    tabla: 'T',
+    enviar: async (_, { RequestItems }) => {
+      maximo = Math.max(maximo, ++abiertos);
+      await new Promise((r) => setTimeout(r, 1));
+      abiertos--;
+      assert.ok(RequestItems.T.length <= 25);
+      escritos.push(...RequestItems.T.map((x) => x.PutRequest.Item.sk));
+      return {};
+    },
+  });
+  const filas = Array.from({ length: 1010 }, (_, i) => ({ sk: 'riegos#' + i, datos: {} }));
+  await almacen.escribirVarios('U#a', filas);
+  assert.equal(maximo, 8);
+  assert.deepEqual(new Set(escritos), new Set(filas.map((f) => f.sk)));
+  assert.equal(escritos.length, 1010);
 });
