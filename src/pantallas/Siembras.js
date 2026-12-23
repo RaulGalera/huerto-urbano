@@ -31,6 +31,9 @@ import { idioma, t } from '../idioma';
 import { sugerirCultivos } from '../sugerencias';
 import { sugerirVariedades } from '../variedades';
 import { gastar, sobresPara, sobreUnico } from '../semillas';
+import { vivasDeAntes } from '../vivas';
+
+const AHORA = 'ahora';
 
 export default function Siembras({ abrirNuevo, inicial, onIr }) {
   const { datos, guardar, puedeCambiar, subirFoto, quitarFoto, huerto } = useDatos();
@@ -38,7 +41,8 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
   const tiempos = tiemposPropios(datos);
   const actual = temporadaActual(datos.temporadas, hoy());
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
-  const temporadaSola = esSencillo() && !actual && (!puedeCambiar || puedeCambiar('temporadas'));
+  const deAntes = actual ? vivasDeAntes(datos, hoy()).map((s) => s.id) : [];
+  const temporadaSola = !actual && (!puedeCambiar || puedeCambiar('temporadas'));
 
   const semillas = !puedeCambiar || puedeCambiar('semillas') ? datos.semillas : [];
 
@@ -114,9 +118,12 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     {
       clave: 'temporada',
       titulo: t('Temporada'),
-      opciones: temporadas.map((x) => ({ id: x.id, texto: x.nombre })),
-      defecto: actual ? actual.id : 'todas',
-      aplica: (s, id) => s.temporadaId === id,
+      opciones: [
+        ...(deAntes.length ? [{ id: AHORA, texto: t('Ahora en el huerto') }] : []),
+        ...temporadas.map((x) => ({ id: x.id, texto: x.nombre })),
+      ],
+      defecto: actual ? (deAntes.length ? AHORA : actual.id) : 'todas',
+      aplica: (s, id) => (id === AHORA ? s.temporadaId === actual.id || deAntes.includes(s.id) : s.temporadaId === id),
     },
     {
       clave: 'parcela',
@@ -251,7 +258,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
           cultivo: '',
           variedad: '',
           parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined,
-          temporadaId: f.temporada !== 'todas' ? f.temporada : actual ? actual.id : undefined,
+          temporadaId: !['todas', AHORA].includes(f.temporada) ? f.temporada : actual ? actual.id : undefined,
           fecha: hoy(),
           cantidad: '',
           notas: '',

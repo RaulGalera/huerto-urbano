@@ -1,7 +1,9 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Inicio from '../src/pantallas/Inicio';
+import Cosechas from '../src/pantallas/Cosechas';
 import Parcelas from '../src/pantallas/Parcelas';
+import Siembras from '../src/pantallas/Siembras';
 import { montar } from './ayuda/montar';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -40,4 +42,29 @@ test('las parcelas dicen lo que tienen plantado de antes', async () => {
   await montar(<Parcelas onIr={jest.fn()} />, datos);
   expect(await screen.findByText('Cultivos: Tomate')).toBeTruthy();
   expect(screen.getByText('Cultivos: Espinaca')).toBeTruthy();
+});
+
+test('la lista de siembras junta las de ahora con las que siguen de antes', async () => {
+  const sacada = { ...tomate, id: 's0', cultivo: 'Rábano', fecha: '2026-03-10' };
+  await montar(<Siembras onIr={jest.fn()} />, { ...datos, siembras: [sacada, tomate, espinaca] });
+  expect(await screen.findByText('Ahora en el huerto')).toBeTruthy();
+  expect(screen.getByText('Tomate')).toBeTruthy();
+  expect(screen.getByText('Espinaca')).toBeTruthy();
+  expect(screen.queryByText('Rábano')).toBeNull();
+});
+
+test('al cosechar se pregunta la planta si queda mas de una en la tierra', async () => {
+  await montar(<Cosechas abrirNuevo onIr={jest.fn()} />, datos);
+  await fireEvent.press(await screen.findByLabelText('Siembra: Elegir'));
+  expect(screen.getByText('Tomate - Bancal 1')).toBeTruthy();
+  expect(screen.getByText('Espinaca - Bancal 2')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Kilos'), '1');
+  await fireEvent.press(screen.getByText('Guardar'));
+  expect(screen.getByText('Falta rellenar: Siembra')).toBeTruthy();
+});
+
+test('lo cosechado ahora de la temporada anterior se ve en la lista', async () => {
+  const cosechas = [{ id: 'c1', siembraId: 's1', fecha: '2026-09-04', kilos: 2 }];
+  await montar(<Cosechas onIr={jest.fn()} />, { ...datos, cosechas });
+  expect(await screen.findByText('Tomate - 2 kg')).toBeTruthy();
 });

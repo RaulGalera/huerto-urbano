@@ -139,8 +139,8 @@ test('si se borran las temporadas con la lista abierta no falla', async () => {
   expect(screen.getByLabelText('Rábano, Bancal 1, 15/03/2026')).toBeTruthy();
   await act(async () => acciones.borrar('temporadas', 'p25'));
   expect(screen.queryByLabelText('Rábano, Bancal 1, 15/03/2026')).toBeNull();
-  expect(screen.getByLabelText(/^Ajo/)).toBeTruthy();
+  expect(screen.getByLabelText(/^Ajo, /)).toBeTruthy();
   await act(async () => acciones.borrar('temporadas', 'o25'));
-  expect(screen.queryByLabelText(/^Ajo/)).toBeNull();
+  expect(screen.queryByLabelText(/^Ajo, /)).toBeNull();
   expect(screen.queryByLabelText('Repetir siembras de otra temporada')).toBeNull();
 });

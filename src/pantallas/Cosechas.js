@@ -9,6 +9,7 @@ import { delGrupo, porId } from '../indice';
 import {
   claveCultivo,
   cultivosDe,
+  enTemporada,
   nombrePor,
   nombreSiembra,
   leerNumero,
@@ -18,6 +19,7 @@ import {
   opcionesSiembra,
   verFecha,
 } from '../util';
+import { siembrasVivas } from '../vivas';
 import { tituloMes } from '../grupos';
 import { t } from '../idioma';
 import { colores } from '../estilos';
@@ -37,8 +39,11 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
   const { datos, subirFoto, quitarFoto, huerto } = useDatos();
   const { festejar } = useFestejo();
   const actual = temporadaActual(datos.temporadas, hoy());
-  const deAhora = ordenarPorFecha(datos.siembras).sort((a, b) => Number(esDe(b, actual)) - Number(esDe(a, actual)));
-  const vigentes = deAhora.filter((s) => esDe(s, actual));
+  const vigentes = siembrasVivas(datos, hoy());
+  const enTierra = new Set(vigentes);
+  const deAhora = ordenarPorFecha(datos.siembras).sort((a, b) => Number(enTierra.has(b)) - Number(enTierra.has(a)));
+  const mezcladas =
+    actual && datos.cosechas.some((c) => siembra(c) && enTemporada(c.fecha, actual) && !esDe(siembra(c), actual));
   const campos = [
     {
       clave: 'siembraId',
@@ -115,7 +120,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
       clave: 'temporada',
       titulo: t('Temporada'),
       opciones: temporadas.map((x) => ({ id: x.id, texto: x.nombre })),
-      defecto: actual ? actual.id : 'todas',
+      defecto: actual && !mezcladas ? actual.id : 'todas',
       aplica: (c, id) => siembra(c) && siembra(c).temporadaId === id,
     },
   ];

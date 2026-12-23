@@ -23,7 +23,7 @@ async function sembrar(datos) {
 beforeEach(() => AsyncStorage.clear());
 afterEach(() => ponerTema('claro', 'normal', false));
 
-test('en modo sencillo la temporada se crea sola al sembrar', async () => {
+test('la temporada se crea sola al sembrar', async () => {
   ponerTema('claro', 'normal', true);
   await sembrar({});
   const { siembras, temporadas } = leer();
@@ -57,7 +57,15 @@ test('al editar una siembra vieja no cambia de temporada', async () => {
   expect(leer().siembras[0].temporadaId).toBe('t0');
 });
 
-test('en modo completo se sigue pidiendo la temporada', async () => {
-  await montar(<Siembras abrirNuevo onIr={jest.fn()} />, { parcelas });
-  expect(await screen.findByText(/Crea la temporada y podrás apuntar/)).toBeTruthy();
+test('en modo completo tambien se crea sola la que falta', async () => {
+  await sembrar({ temporadas: [vieja] });
+  const { siembras, temporadas } = leer();
+  expect(temporadas).toHaveLength(2);
+  expect(temporadas[1]).toMatchObject(temporadaPara([vieja], fechaLocal()));
+  expect(siembras[0].temporadaId).toBe(temporadas[1].id);
+});
+
+test('en modo completo se puede elegir otra temporada si hay una actual', async () => {
+  await montar(<Siembras abrirNuevo onIr={jest.fn()} />, { parcelas, temporadas: [siempre, vieja] });
+  expect(await screen.findByLabelText('Temporada: Siempre')).toBeTruthy();
 });

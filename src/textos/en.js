@@ -319,6 +319,7 @@ export const en = {
   'Todas las verduras': 'All vegetables',
   plantas: 'plants',
   'Lista para cosechar': 'Ready to harvest',
+  'Ahora en el huerto': 'In the garden now',
   'Cosecha en': 'Harvest in',
   'Cosecha estimada:': 'Estimated harvest:',
   'Cultivo sin fecha de cosecha conocida': 'Crop without a known harvest date',
