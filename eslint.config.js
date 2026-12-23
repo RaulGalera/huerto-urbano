@@ -40,7 +40,7 @@ module.exports = [
     languageOptions: { globals: { ...globals.jest } },
   },
   {
-    files: ['eslint.config.js', 'escritorio/**/*.js'],
+    files: ['eslint.config.js', 'escritorio/**/*.js', 'plugins/**/*.js'],
     languageOptions: { sourceType: 'commonjs' },
   },
   prettier,

@@ -8,12 +8,14 @@ import { riegosAutomaticos } from './riego';
 import { olvidarHuerto } from './limpiar';
 import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
+import { crearCola } from './cola';
+
+export { crearCola };
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas', 'semillas'];
 
 const ESPERA_COPIA = 3000;
-const REINTENTAR = [401, 408, 429];
 
 export function tieneDatos(d) {
   return Boolean(d) && LISTAS.some((l) => (d[l] || []).length > 0);
@@ -33,43 +35,6 @@ export async function datosLocalesDe(nombreUsuario) {
   return datos ? JSON.parse(datos) : null;
 }
 
-export function crearCola({ nube, mandar = (op) => nube.api(op.metodo, op.ruta, op.cuerpo), leer, guardar, rechazar }) {
-  let cadena = Promise.resolve();
-
-  async function vaciar() {
-    let pendientes = await leer();
-    while (pendientes.length > 0) {
-      const [op] = pendientes;
-      try {
-        await mandar(op);
-      } catch (e) {
-        if (!e.estado || REINTENTAR.includes(e.estado) || e.estado >= 500) return false;
-        if (rechazar) await rechazar(op, e);
-      }
-      pendientes = (await leer()).slice(1);
-      await guardar(pendientes);
-    }
-    return true;
-  }
-
-  return {
-    enviar(op) {
-      cadena = cadena.then(async () => {
-        await guardar([...(await leer()), op]);
-        await vaciar();
-      });
-      return cadena;
-    },
-    vaciar() {
-      let ok;
-      cadena = cadena.then(async () => {
-        ok = await vaciar();
-      });
-      return cadena.then(() => ok);
-    },
-  };
-}
-
 export function rutaDe(op) {
   const [tipo, id] = String(op.ruta || '')
     .split('?')[0]
@@ -78,18 +43,38 @@ export function rutaDe(op) {
   return { tipo, id };
 }
 
+function conElemento(datos, op) {
+  const { tipo, id } = rutaDe(op);
+  if (op.metodo !== 'PUT' || !LISTAS.includes(tipo) || !op.cuerpo || op.cuerpo.id !== id) return datos;
+  const lista = datos[tipo] || [];
+  const nueva = lista.some((x) => x.id === id)
+    ? lista.map((x) => (x.id === id ? op.cuerpo : x))
+    : [...lista, op.cuerpo];
+  return { ...datos, [tipo]: nueva };
+}
+
 export function conRechazados(datos, rechazos) {
-  let r = datos;
-  rechazos.forEach((op) => {
+  return rechazos.reduce(conElemento, datos);
+}
+
+export function cambiosDe(antes, ahora) {
+  const claves = [...new Set([...Object.keys(antes), ...Object.keys(ahora)])];
+  const distintas = claves.filter((c) => JSON.stringify(antes[c]) !== JSON.stringify(ahora[c]));
+  return Object.fromEntries(distintas.map((c) => [c, ahora[c] === undefined ? null : ahora[c]]));
+}
+
+export function conCambios(ajustes, cambios) {
+  return Object.fromEntries(Object.entries({ ...ajustes, ...cambios }).filter(([, v]) => v !== null));
+}
+
+export function conPendientes(datos, ops) {
+  return ops.reduce((d, op) => {
     const { tipo, id } = rutaDe(op);
-    if (op.metodo !== 'PUT' || !LISTAS.includes(tipo) || !op.cuerpo || op.cuerpo.id !== id) return;
-    const lista = r[tipo] || [];
-    const nueva = lista.some((x) => x.id === id)
-      ? lista.map((x) => (x.id === id ? op.cuerpo : x))
-      : [...lista, op.cuerpo];
-    r = { ...r, [tipo]: nueva };
-  });
-  return r;
+    if (tipo === 'importar') return { ...d, ...soloDatos(op.cuerpo) };
+    if (tipo === 'ajustes') return { ...d, ajustes: op.cambios ? conCambios(d.ajustes, op.cambios) : op.cuerpo };
+    if (op.metodo === 'DELETE' && LISTAS.includes(tipo)) return sinElemento({ ...vacio, ...d }, tipo, id);
+    return conElemento(d, op);
+  }, datos);
 }
 
 export function claveDatos(usuarioId) {
@@ -146,6 +131,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   const [cargado, setCargado] = useState(false);
   const [rechazos, setRechazos] = useState([]);
   const cola = useRef(null);
+  const copias = useRef(new Map());
   const ajustesEnviados = useRef(null);
   const sufijo = sufijoHuerto(huerto);
   const claveRechazos = 'huerto_rechazados_' + usuarioId + sufijo;
@@ -157,8 +143,8 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function guardarRechazos(lista) {
-    await escribir(claveRechazos, lista);
     setRechazos(lista);
+    await escribir(claveRechazos, lista);
   }
 
   async function escribir(clave, valor) {
@@ -167,7 +153,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       await AsyncStorage.setItem(clave, texto);
     } catch (e) {
       if (!nube) throw e;
-      await vaciarCopiasDeFotos(fotosEnUso(await leerDatos(ID_INVITADO)));
+      await vaciarCopiasDeFotos([...fotosEnUso(await leerDatos(ID_INVITADO)), ...fotosPorSubir()]);
       await AsyncStorage.setItem(clave, texto);
     }
   }
@@ -181,13 +167,46 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     else await AsyncStorage.removeItem(claveSinSubir);
   }
 
-  async function mandar(op) {
+  function fotosPorSubir() {
+    return cola.current ? cola.current.pendientes().flatMap((op) => (op.foto ? [op.foto] : [])) : [];
+  }
+
+  async function sinLaFoto({ cuerpo, ...op }) {
+    const guardada = op.foto && (await copias.current.get(op.foto));
+    return guardada || !cuerpo ? op : { ...op, cuerpo };
+  }
+
+  async function conLaFoto(op) {
+    if (!op.foto || op.cuerpo) return op;
+    const datosFoto = await leerFotoLocal(op.foto);
+    return datosFoto ? { ...op, cuerpo: { datos: datosFoto } } : null;
+  }
+
+  async function conLosAjustesDeOtros({ cambios, ...op }) {
+    if (!cambios) return op;
+    const { ajustes } = await nube.api('GET', '/yo/datos');
+    return { ...op, cuerpo: conCambios(ajustes, cambios) };
+  }
+
+  async function mandar(pendiente) {
+    const op = await conLaFoto(await conLosAjustesDeOtros(pendiente));
+    if (!op) return;
     const nuevos = await mandarCompatible(nube, op);
     if (Object.keys(nuevos).length) await guardarSinSubir(juntarGuardados(await leerSinSubir(), nuevos));
   }
 
+  async function traerRemotos() {
+    const parar = cola.current.grabar();
+    try {
+      const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+      return conPendientes(remotos, parar());
+    } finally {
+      parar();
+    }
+  }
+
   async function traerCompletos() {
-    const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+    const remotos = await traerRemotos();
     const { datos: completos, quedan, pendientes } = completar(remotos, await leerSinSubir());
     await guardarSinSubir(quedan);
     const [primero, ...resto] = pendientes;
@@ -204,21 +223,29 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     cola.current = crearCola({
       nube,
       mandar,
+      paraGuardar: sinLaFoto,
       leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
       guardar: (lista) => escribir(clave, lista),
-      rechazar: async (op, e) => guardarRechazos([...(await leerRechazos()), { ...op, motivo: e.message }]),
+      rechazar: async (op, e) =>
+        guardarRechazos([...(await leerRechazos()), { ...(await sinLaFoto(op)), motivo: e.message }]),
     });
   }
 
   function enviar(metodo, ruta, cuerpo, propio) {
     const destino = propio ? ruta : conHuerto(ruta, huerto);
-    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo }).catch(() => {});
+    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo });
+  }
+
+  function guardarYSubirFoto(id, datosFoto) {
+    copias.current.set(id, guardarFotoLocal(id, datosFoto));
+    if (cola.current)
+      cola.current.enviar({ metodo: 'PUT', ruta: '/fotos/' + id, foto: id, cuerpo: { datos: datosFoto } });
   }
 
   async function subirFotosLocales(d) {
     const ids = fotosEnUso(d);
-    const copias = await Promise.all(ids.map((id) => leerFotoLocal(id).catch(() => null)));
-    ids.forEach((id, i) => copias[i] && enviar('PUT', '/fotos/' + id, { datos: copias[i] }, true));
+    const fotos = await Promise.all(ids.map((id) => leerFotoLocal(id).catch(() => null)));
+    ids.forEach((id, i) => fotos[i] && guardarYSubirFoto(id, fotos[i]));
   }
 
   async function traerDeLaNube(locales) {
@@ -249,7 +276,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   async function reintentarRechazos() {
     const lista = await leerRechazos();
     await guardarRechazos([]);
-    lista.forEach(({ metodo, ruta, cuerpo }) => enviar(metodo, ruta, cuerpo, true));
+    lista.forEach(({ motivo: _, ...op }) => cola.current.enviar(op));
   }
 
   async function descartarRechazos() {
@@ -300,10 +327,10 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   const subirAjustes = useEffectEvent((ajustes) => {
     if (!nube || huerto || ajustesEnviados.current === null) return;
-    const texto = JSON.stringify(ajustes || {});
-    if (texto === ajustesEnviados.current) return;
-    ajustesEnviados.current = texto;
-    enviar('PUT', '/ajustes', ajustes || {});
+    const cambios = cambiosDe(JSON.parse(ajustesEnviados.current), ajustes || {});
+    if (!Object.keys(cambios).length) return;
+    ajustesEnviados.current = JSON.stringify(ajustes || {});
+    cola.current.enviar({ metodo: 'PUT', ruta: '/ajustes', cuerpo: ajustes || {}, cambios });
   });
 
   useEffect(() => {
@@ -375,16 +402,13 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     let reloj;
     const limite = new Promise((listo) => (reloj = setTimeout(() => listo(null), ESPERA_COPIA)));
     const ids = (item && item.fotos) || [];
-    const copias = await Promise.all(ids.map((id) => Promise.race([leerFoto(id), limite])));
+    const leidas = await Promise.all(ids.map((id) => Promise.race([leerFoto(id), limite])));
     clearTimeout(reloj);
-    return ids.map((id, i) => ({ id, datos: copias[i] })).filter((f) => f.datos);
+    return ids.map((id, i) => ({ id, datos: leidas[i] })).filter((f) => f.datos);
   }
 
   function recuperar(tipo, item, fotos = []) {
-    fotos.forEach((f) => {
-      guardarFotoLocal(f.id, f.datos);
-      enviar('PUT', '/fotos/' + f.id, { datos: f.datos }, true);
-    });
+    fotos.forEach((f) => guardarYSubirFoto(f.id, f.datos));
     const vuelto = { ...item };
     delete vuelto.fotos;
     if (fotos.length) vuelto.fotos = fotos.map((f) => f.id);
@@ -393,8 +417,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   function subirFoto(datosFoto) {
     const id = nuevoId();
-    guardarFotoLocal(id, datosFoto);
-    enviar('PUT', '/fotos/' + id, { datos: datosFoto }, true);
+    guardarYSubirFoto(id, datosFoto);
     return id;
   }
 
