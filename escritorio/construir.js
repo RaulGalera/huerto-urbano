@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const builder = require('electron-builder');
+const { protegerCarpeta } = require('../scripts/proteger-web');
 
 const raiz = path.join(__dirname, '..');
 const web = path.join(raiz, 'dist', 'index.html');
@@ -8,6 +9,8 @@ if (!fs.existsSync(web)) {
   console.error('Falta el export web. Ejecuta antes: npx expo export --platform web');
   process.exit(1);
 }
+
+protegerCarpeta(path.join(raiz, 'dist'));
 
 const version = require(path.join(raiz, 'app.json')).expo.version;
 fs.copyFileSync(path.join(raiz, 'assets', 'icon.png'), path.join(__dirname, 'icono.png'));

@@ -43,7 +43,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "jest",
-    "e2e": "expo export --platform web && playwright test",
+    "e2e": "expo export --platform web && node scripts/proteger-web.js dist && playwright test",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint --fix ."
   },
