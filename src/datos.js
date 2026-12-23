@@ -29,6 +29,7 @@ import { alVolver, esperaDe, REFRESCO } from './reconectar';
 const ESPERA_COPIA = 3000;
 
 const DatosContext = createContext(null);
+const CADA_MINUTO = 60000;
 const CONECTADO = { estado: 'bien', faltan: 0, intento: 0 };
 
 function estadoDe(error) {
@@ -56,6 +57,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   const enCurso = useRef(null);
   const ultimaVez = useRef(0);
   const [alDia, setAlDia] = useState(false);
+  const [dia, setDia] = useState(hoy);
   const [sinSitio, setSinSitio] = useState(false);
   const [fotoSinSitio, setFotoSinSitio] = useState(false);
   const [conexion, setConexion] = useState(CONECTADO);
@@ -324,11 +326,17 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }, [datos]);
 
   const volver = useEffectEvent(() => {
+    setDia(hoy());
     if (!nube || !alDia) return;
     if (conexion.estado !== 'bien' || Date.now() - ultimaVez.current > REFRESCO) sincronizar();
   });
 
   useEffect(() => alVolver(() => volver()), []);
+
+  useEffect(() => {
+    const reloj = setInterval(() => setDia(hoy()), CADA_MINUTO);
+    return () => clearInterval(reloj);
+  }, []);
 
   useEffect(() => {
     if (conexion.estado !== 'sin-red') return undefined;
@@ -385,7 +393,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   useEffect(() => {
     if (alDia) regarAutomaticamente();
-  }, [alDia, datos.parcelas]);
+  }, [alDia, datos.parcelas, dia]);
 
   function guardarAjustes(cambios) {
     setDatos((d) => ({ ...d, ajustes: { ...d.ajustes, ...cambios } }));
