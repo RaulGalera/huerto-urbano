@@ -42,6 +42,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
   const vigentes = porCosechar(datos, hoy()).map((x) => x.siembra);
   const enTierra = new Set(vigentes);
   const deAhora = [...vigentes, ...ordenarPorFecha(datos.siembras.filter((s) => !enTierra.has(s)))];
+  const deEsta = datos.cosechas.some((c) => siembra(c) && esDe(siembra(c), actual));
   const mezcladas =
     actual && datos.cosechas.some((c) => siembra(c) && enTemporada(c.fecha, actual) && !esDe(siembra(c), actual));
   const campos = [
@@ -120,7 +121,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
       clave: 'temporada',
       titulo: t('Temporada'),
       opciones: temporadas.map((x) => ({ id: x.id, texto: x.nombre })),
-      defecto: actual && !mezcladas ? actual.id : 'todas',
+      defecto: deEsta && !mezcladas ? actual.id : 'todas',
       aplica: (c, id) => siembra(c) && siembra(c).temporadaId === id,
     },
   ];

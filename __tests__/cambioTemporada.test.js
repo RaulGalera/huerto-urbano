@@ -86,3 +86,9 @@ test('con muchas plantas el inicio ensena cuatro y lleva a verlas todas', async 
   expect(onIr).toHaveBeenCalledWith('siembras');
   expect(screen.getAllByText('Espinaca')).toHaveLength(4);
 });
+
+test('al empezar temporada las cosechas de la anterior no quedan escondidas', async () => {
+  const cosechas = [{ id: 'c1', siembraId: 's1', fecha: '2026-08-28', kilos: 3 }];
+  await montar(<Cosechas onIr={jest.fn()} />, { ...datos, cosechas });
+  expect(await screen.findByText('Tomate - 3 kg')).toBeTruthy();
+});
