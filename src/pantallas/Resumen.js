@@ -5,6 +5,7 @@ import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { delGrupo } from '../indice';
 import { numero, ordenarPorFecha, temporadaActual } from '../util';
+import { siembrasVivas } from '../vivas';
 import { sinRegar } from '../avisos';
 import { useCuenta } from '../cuenta';
 import Tiempo from '../componentes/Tiempo';
@@ -48,7 +49,8 @@ export default function Resumen({ onPerfil, onIr }) {
   const actual = temporadaActual(temporadas, hoy());
   const [elegidaGuardada, setElegida] = useState(null);
   const [guia, setGuia] = useState(false);
-  const temporada = temporadas.find((x) => x.id === elegidaGuardada) || actual || temporadas[0];
+  const deAhora = actual || temporadas[0];
+  const temporada = temporadas.find((x) => x.id === elegidaGuardada) || deAhora;
   const elegida = temporada ? temporada.id : null;
   const siembras = datos.siembras.filter((s) => s.temporadaId === elegida);
   const cosechas = siembras.flatMap((s) => delGrupo(datos.cosechas, 'siembraId', s.id));
@@ -70,7 +72,7 @@ export default function Resumen({ onPerfil, onIr }) {
         <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} icono={ICONOS.cosechas} color={colores.terracota} />
       </View>
 
-      <CalendarioHuerto datos={datos} siembras={siembras} />
+      <CalendarioHuerto datos={datos} siembras={temporada === deAhora ? siembrasVivas(datos, hoy()) : siembras} />
     </>
   );
 

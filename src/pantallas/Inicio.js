@@ -7,7 +7,8 @@ import { sinRegar, textoSiembra, ultimaAgua } from '../avisos';
 import { riegoRapido, tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra, tiemposPropios } from '../cultivos';
-import { nombrePor, nombreSiembra, temporadaActual } from '../util';
+import { nombrePor, nombreSiembra } from '../util';
+import { siembrasVivas } from '../vivas';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
@@ -95,10 +96,8 @@ export default function Inicio({ onPerfil, onIr }) {
   const dia = hoy();
   const racha = calcularRacha(datos, dia);
   const sedientas = sinRegar(datos, dia);
-  const actual = temporadaActual(datos.temporadas, dia);
   const tiempos = tiemposPropios(datos);
-  const plantas = datos.siembras
-    .filter((s) => (actual ? s.temporadaId === actual.id : true))
+  const plantas = siembrasVivas(datos, dia)
     .map((s) => ({
       s,
       e: estadoSiembra(s, datos.cosechas, dia, tiempos),

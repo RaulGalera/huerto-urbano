@@ -8,18 +8,16 @@ import { hoy, useDatos } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { idioma, t } from '../idioma';
 import { antecedentes, textoAntecedentes } from '../memoriaPlagas';
+import { siembrasVivas } from '../vivas';
 import { buscarProblemas, sintomasDe, ZONAS } from '../problemas';
-import { cultivosDe, nombrePor, nombreSiembra, ordenarPorFecha, temporadaActual } from '../util';
+import { cultivosDe, nombrePor, nombreSiembra, ordenarPorFecha } from '../util';
 
 const OTRA = 'otra';
 const MAX_SUELTAS = 12;
 const CLASES = { plaga: 'Plaga', enfermedad: 'Enfermedad', cuidado: 'Cuidados' };
 
 function opcionesDe(datos, parcelaId) {
-  const actual = temporadaActual(datos.temporadas, hoy());
-  const siembras = ordenarPorFecha(
-    datos.siembras.filter((s) => (!actual || s.temporadaId === actual.id) && (!parcelaId || s.parcelaId === parcelaId)),
-  );
+  const siembras = ordenarPorFecha(siembrasVivas(datos, hoy()).filter((s) => !parcelaId || s.parcelaId === parcelaId));
   if (siembras.length > MAX_SUELTAS)
     return [...cultivosDe(siembras).map((c) => ({ ...c, cultivo: c.texto })), { id: OTRA, texto: t('Otra planta') }];
   const veces = {};

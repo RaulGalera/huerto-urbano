@@ -1,0 +1,53 @@
+import { sinRegar } from '../src/avisos';
+import { siembrasVivas, vivasDeAntes } from '../src/vivas';
+
+const temporadas = [
+  { id: 'verano', inicio: '2026-03-01', fin: '2026-08-31' },
+  { id: 'otono', inicio: '2026-09-01', fin: '2027-02-28' },
+];
+const siembra = (id, cultivo, fecha, temporadaId = 'verano') => ({ id, cultivo, fecha, temporadaId, parcelaId: 'p1' });
+const cosecha = (siembraId, fecha) => ({ id: 'c' + siembraId + fecha, siembraId, fecha, kilos: 1 });
+const ids = (lista) => lista.map((s) => s.id);
+
+function con(siembras, cosechas = [], cuales = temporadas) {
+  return { parcelas: [{ id: 'p1', nombre: 'Bancal' }], temporadas: cuales, siembras, cosechas, riegos: [], plagas: [] };
+}
+
+test('una planta de la temporada anterior sigue viva hasta 45 dias despues de su fecha de cosecha', () => {
+  const datos = con([siembra('t', 'Tomate', '2026-06-20')]);
+  expect(ids(siembrasVivas(datos, '2026-09-05'))).toEqual(['t']);
+  expect(ids(siembrasVivas(datos, '2026-10-23'))).toEqual(['t']);
+  expect(siembrasVivas(datos, '2026-10-24')).toEqual([]);
+});
+
+test('si se ha cosechado hace poco sigue viva y a las dos semanas deja de contar', () => {
+  const datos = con([siembra('t', 'Tomate', '2026-03-20')], [cosecha('t', '2026-08-01'), cosecha('t', '2026-08-28')]);
+  expect(ids(siembrasVivas(datos, '2026-09-11'))).toEqual(['t']);
+  expect(siembrasVivas(datos, '2026-09-12')).toEqual([]);
+});
+
+test('las de la temporada actual cuentan siempre', () => {
+  const datos = con([siembra('r', 'Rábano', '2026-03-10')], [cosecha('r', '2026-04-10')]);
+  expect(ids(siembrasVivas(datos, '2026-08-31'))).toEqual(['r']);
+});
+
+test('un cultivo que no esta en la guia cuenta cuatro meses', () => {
+  const datos = con([siembra('x', 'Planta rara', '2026-08-01')]);
+  expect(ids(siembrasVivas(datos, '2026-11-29'))).toEqual(['x']);
+  expect(siembrasVivas(datos, '2026-11-30')).toEqual([]);
+});
+
+test('una siembra futura de otra temporada todavia no cuenta', () => {
+  expect(siembrasVivas(con([siembra('a', 'Ajo', '2026-11-01', 'otono')]), '2026-08-01')).toEqual([]);
+});
+
+test('vivasDeAntes deja fuera las de la temporada actual', () => {
+  const datos = con([siembra('t', 'Tomate', '2026-06-20'), siembra('e', 'Espinaca', '2026-09-02', 'otono')]);
+  expect(ids(siembrasVivas(datos, '2026-09-05'))).toEqual(['t', 'e']);
+  expect(ids(vivasDeAntes(datos, '2026-09-05'))).toEqual(['t']);
+});
+
+test('al acabar la temporada se sigue avisando de regar', () => {
+  const datos = con([siembra('t', 'Tomate', '2026-06-20')], [], temporadas.slice(0, 1));
+  expect(sinRegar(datos, '2026-09-05').map((a) => a.parcela.id)).toEqual(['p1']);
+});

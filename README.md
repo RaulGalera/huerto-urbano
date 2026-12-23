@@ -374,6 +374,7 @@ src/
                             Colores, letra, tamaños de pantalla y modo sencillo o completo
     idioma.js, textos/      Elegir el idioma y los textos en inglés
     camposFormulario.js     Revisar los campos de un formulario antes de guardar
+    vivas.js                Qué siembras siguen en la tierra, aunque su temporada haya acabado
     sugerencias.js, vacios.js, grupos.js
                             Cultivos sugeridos, listas vacías y agrupar por día o por mes
     avisos.js               Avisos de riego y de siembra programados en el móvil

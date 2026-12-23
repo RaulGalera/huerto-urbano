@@ -23,6 +23,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Si faltan las temperaturas de un día ya no se avisa de helada por error.
 - Al hacer varios cambios seguidos, los avisos del móvil corresponden siempre al último.
 - La pantalla de repetir siembras ya no falla si otra persona o dispositivo borra la temporada mientras está abierta.
+- Al acabar una temporada, las plantas que siguen en la tierra ya no desaparecen del inicio, y la app sigue avisando de regarlas. Antes, el 1 de septiembre decía que todo tenía agua, y un ajo sembrado en noviembre dejaba de contar en marzo.
 
 ## [1.16.0] - 2026-12-23
 

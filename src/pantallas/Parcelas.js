@@ -9,7 +9,8 @@ import { useFestejo } from '../componentes/Festejo';
 import { useNotificacion } from '../componentes/Notificacion';
 import { hoy, nuevoId, useDatos } from '../datos';
 import { colores, estilos, nivel, tam } from '../estilos';
-import { leerNumero, numero, temporadaActual } from '../util';
+import { leerNumero, numero } from '../util';
+import { siembrasVivas } from '../vivas';
 import { ultimaAgua } from '../avisos';
 import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, riegoRapido, tieneGoteoAuto } from '../riego';
 import { t } from '../idioma';
@@ -37,14 +38,13 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
   const { datos, guardar, borrar, subirFoto, quitarFoto, puedeCambiar } = useDatos();
   const { festejar } = useFestejo();
   const { notificar } = useNotificacion();
-  const actual = temporadaActual(datos.temporadas, hoy());
+  const vivas = siembrasVivas(datos, hoy());
   const iot = useIot();
   const [verSensores, setVerSensores] = useState(false);
   const [verPlano, setVerPlano] = useState(false);
 
   function cultivos(id) {
-    if (!actual) return '';
-    const lista = datos.siembras.filter((s) => s.parcelaId === id && s.temporadaId === actual.id).map((s) => s.cultivo);
+    const lista = vivas.filter((s) => s.parcelaId === id).map((s) => s.cultivo);
     return lista.length ? t('Cultivos:') + ' ' + [...new Set(lista)].join(', ') : '';
   }
   const campos = [
