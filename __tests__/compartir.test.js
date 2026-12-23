@@ -18,6 +18,7 @@ import {
 } from '../src/compartir';
 import { borrarDatosLocales, olvidarHuertosSinAcceso } from '../src/limpiar';
 import Compartir from '../src/pantallas/Compartir';
+import CabeceraHuerto from '../src/componentes/CabeceraHuerto';
 import AvisoHuerto from '../src/componentes/AvisoHuerto';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -107,6 +108,7 @@ function Datos() {
   return (
     <>
       <AvisoHuerto />
+      <CabeceraHuerto onPerfil={() => {}} />
       <Text>{(huerto ? huerto.nombre : 'mio') + ' ' + datos.parcelas.length + ' parcelas'}</Text>
       <Text>{datos.riegos.length} riegos</Text>
     </>
@@ -156,6 +158,7 @@ test('en el huerto de otra persona se leen sus datos y se apunta con su id', asy
   await montar(nube, ANA);
   expect(await screen.findByText('Ana 1 parcelas')).toBeTruthy();
   expect(screen.getByText(/Estás en el huerto de/)).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Huerto de Ana' })).toBeTruthy();
   await act(async () => acciones.guardar('riegos', { id: 'r1', parcelaId: 'p1', fecha: '2026-12-01' }));
   await act(async () => acciones.guardar('parcelas', { id: 'p2', nombre: 'No' }));
   await act(async () => acciones.borrar('parcelas', 'p1'));
@@ -173,6 +176,7 @@ test('en el huerto de otra persona se leen sus datos y se apunta con su id', asy
     await fireEvent.press(screen.getByText('Volver a mi huerto'));
   });
   expect(await screen.findByText('mio 1 parcelas')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Mi huerto' })).toBeTruthy();
 });
 
 test('si te han sacado del huerto vuelves al tuyo', async () => {
