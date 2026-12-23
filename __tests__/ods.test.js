@@ -5,7 +5,6 @@ import Ods from '../src/pantallas/Ods';
 import Condiciones from '../src/pantallas/Condiciones';
 import { montar } from './ayuda/montar';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

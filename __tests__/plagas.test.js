@@ -7,7 +7,6 @@ import Parcelas from '../src/pantallas/Parcelas';
 import Mas from '../src/pantallas/Mas';
 import { ponerIdioma } from '../src/idioma';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

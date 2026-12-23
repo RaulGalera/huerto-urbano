@@ -4,8 +4,6 @@ import { NotificacionProvider, useNotificacion } from '../src/componentes/Notifi
 import { hacerFilas, tituloDia, tituloMes } from '../src/grupos';
 import { ponerIdioma } from '../src/idioma';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
-
 afterEach(() => ponerIdioma('es'));
 
 test('el título de cada día se lee como lo diría una persona', () => {

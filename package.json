@@ -62,6 +62,9 @@
   "jest": {
     "preset": "jest-expo",
     "testTimeout": 20000,
+    "setupFiles": [
+      "./__tests__/ayuda/iconos.js"
+    ],
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/e2e/",

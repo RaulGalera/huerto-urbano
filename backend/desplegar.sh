@@ -100,8 +100,7 @@ git -C .. archive HEAD | tar -x -C "$CARPETA_WEB"
     npx expo export --platform web
 )
 CUBETA="$(salida CubetaWeb)"
-aws s3 sync "$CARPETA_WEB/dist" "s3://$CUBETA" --delete
-aws s3 cp "$CARPETA_WEB/dist/index.html" "s3://$CUBETA/index.html" --cache-control "no-cache"
+bash subir-web.sh "$CARPETA_WEB/dist" "$CUBETA"
 DISTRIBUCION="$(salida DistribucionWeb)"
 if [ -n "$DISTRIBUCION" ] && [ "$DISTRIBUCION" != "None" ]; then
   aws cloudfront create-invalidation --distribution-id "$DISTRIBUCION" --paths "/*" > /dev/null

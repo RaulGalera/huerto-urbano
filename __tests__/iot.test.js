@@ -6,7 +6,6 @@ import { estadoHumedad, haceCuanto, minimoDe, textoLectura, tieneDispositivos, u
 import { CuentaContext } from '../src/contextoCuenta';
 import { ponerIdioma } from '../src/idioma';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

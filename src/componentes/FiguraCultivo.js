@@ -1,6 +1,5 @@
 import { Image } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
-import { MaterialCommunityIcons } from './Icono';
 import { iconoCultivo, imagenCultivo } from '../iconosCultivo';
 import { hoja } from '../dibujo';
 
@@ -268,7 +267,7 @@ const PROPIAS = {
 };
 
 export default function FiguraCultivo({ cultivo, tamano }) {
-  const { icono, color, imagen, dibujo } = iconoCultivo(cultivo);
+  const { imagen, dibujo } = iconoCultivo(cultivo);
   const Propia = PROPIAS[dibujo];
   if (Propia)
     return (
@@ -276,8 +275,6 @@ export default function FiguraCultivo({ cultivo, tamano }) {
         <Propia />
       </Svg>
     );
-  const fuente = imagenCultivo(imagen);
-  if (fuente)
-    return <Image source={fuente} accessible={false} style={{ width: tamano, height: tamano }} resizeMode="contain" />;
-  return <MaterialCommunityIcons name={icono} size={tamano} color={color} />;
+  const fuente = imagenCultivo(imagen) || imagenCultivo('brote');
+  return <Image source={fuente} accessible={false} style={{ width: tamano, height: tamano }} resizeMode="contain" />;
 }

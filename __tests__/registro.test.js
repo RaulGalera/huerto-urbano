@@ -7,7 +7,6 @@ import { ponerIdioma } from '../src/idioma';
 import { CONTRASENA_FLOJA } from '../src/contrasena';
 import { fallosEntrar, fallosRegistro, reglasContrasena } from '../src/registro';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

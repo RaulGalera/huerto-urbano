@@ -13,8 +13,6 @@ import {
 } from '../src/plano';
 import Plano from '../src/pantallas/Plano';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
-
 const mockGuardar = jest.fn();
 let mockParcelas = [];
 let mockTemporadas = [];

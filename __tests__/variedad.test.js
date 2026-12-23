@@ -11,7 +11,6 @@ import AvisoRechazos from '../src/componentes/AvisoRechazos';
 import Siembras from '../src/pantallas/Siembras';
 import { leer, montar } from './ayuda/montar';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

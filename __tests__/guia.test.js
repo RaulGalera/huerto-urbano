@@ -5,7 +5,6 @@ import { ponerIdioma } from '../src/idioma';
 import { claveCultivoCatalogo } from '../src/consejos';
 import Guia from '../src/pantallas/Guia';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 let mockAjustes = {};
 jest.mock('../src/datos', () => ({ hoy: () => '2026-01-20', useDatos: () => ({ datos: { ajustes: mockAjustes } }) }));
 

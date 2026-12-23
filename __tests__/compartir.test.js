@@ -16,7 +16,6 @@ import {
 import Compartir from '../src/pantallas/Compartir';
 import AvisoHuerto from '../src/componentes/AvisoHuerto';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

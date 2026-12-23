@@ -10,7 +10,6 @@ import { fechaLocal } from '../src/util';
 import { olvidarTiempo } from '../src/useTiempo';
 import Resumen from '../src/pantallas/Resumen';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
