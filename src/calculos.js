@@ -1,5 +1,6 @@
 import { precioDe } from './precios';
 import { litrosDe } from './riego';
+import { delGrupo } from './indice';
 import { claveCultivo, enTemporada, finDe, numero } from './util';
 
 export const REPARTO = 'El agua y los gastos de cada parcela se reparten a partes iguales entre sus siembras.';
@@ -71,30 +72,25 @@ export function calcularBeneficio(datos, config, temporada) {
     .map((p) => {
       let ventas = 0;
       let ahorro = 0;
-      const ganado = siembras
-        .filter((s) => s.parcelaId === p.id)
-        .map((s) => {
-          const suma = { cultivo: s.cultivo, ventas: 0, ahorro: 0 };
-          const mercado = precioDe(config, s.cultivo);
-          datos.cosechas
-            .filter((c) => c.siembraId === s.id)
-            .forEach((c) => {
-              const kilos = num(c.kilos);
-              if (!kilos) return;
-              const venta = c.destino === 'venta';
-              const precio =
-                venta && c.precioVenta !== undefined && c.precioVenta !== '' ? num(c.precioVenta) : mercado;
-              if (precio === null) {
-                sinPrecio.add(s.cultivo.trim());
-                return;
-              }
-              suma[venta ? 'ventas' : 'ahorro'] += kilos * precio;
-            });
-          ventas += suma.ventas;
-          ahorro += suma.ahorro;
-          return suma;
+      const ganado = delGrupo(siembras, 'parcelaId', p.id).map((s) => {
+        const suma = { cultivo: s.cultivo, ventas: 0, ahorro: 0 };
+        const mercado = precioDe(config, s.cultivo);
+        delGrupo(datos.cosechas, 'siembraId', s.id).forEach((c) => {
+          const kilos = num(c.kilos);
+          if (!kilos) return;
+          const venta = c.destino === 'venta';
+          const precio = venta && c.precioVenta !== undefined && c.precioVenta !== '' ? num(c.precioVenta) : mercado;
+          if (precio === null) {
+            sinPrecio.add(s.cultivo.trim());
+            return;
+          }
+          suma[venta ? 'ventas' : 'ahorro'] += kilos * precio;
         });
-      const litros = riegos.filter((r) => r.parcelaId === p.id).reduce((a, r) => a + litrosDe(r, datos.parcelas), 0);
+        ventas += suma.ventas;
+        ahorro += suma.ahorro;
+        return suma;
+      });
+      const litros = delGrupo(riegos, 'parcelaId', p.id).reduce((a, r) => a + litrosDe(r, datos.parcelas), 0);
       const agua = (litros / 1000) * num(config.precioAgua);
       const gastos = gastosEnTemporada(p, temporada);
       const ingresos = ventas + ahorro;
