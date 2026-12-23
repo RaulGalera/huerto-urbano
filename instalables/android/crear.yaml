@@ -1,0 +1,45 @@
+appId: com.huertourbano.app
+---
+- launchApp:
+    clearState: ${LIMPIAR == 'si'}
+- extendedWaitUntil:
+    visible: 'Probar sin cuenta'
+    timeout: 90000
+- takeScreenshot: ${FOTO + '-entrada'}
+- scrollUntilVisible:
+    element: 'Probar sin cuenta'
+- tapOn: 'Probar sin cuenta'
+- tapOn: 'Saltar'
+- tapOn: 'Crear mi parcela'
+- tapOn: 'Nombre'
+- inputText: 'Bancal de prueba'
+- takeScreenshot: ${FOTO + '-parcela'}
+- tapOn: 'Guardar'
+- extendedWaitUntil:
+    visible: 'Ya he regado Bancal de prueba'
+    timeout: 20000
+- tapOn: 'Inicio'
+- extendedWaitUntil:
+    visible: 'Crear la temporada|Apuntar una siembra'
+    timeout: 20000
+- runFlow:
+    when:
+      visible: 'Crear la temporada'
+    file: temporada.yaml
+- tapOn: 'Siembras'
+- tapOn: 'Nueva siembra'
+- tapOn: 'Cultivo'
+- inputText: 'Tomate'
+- takeScreenshot: ${FOTO + '-siembra'}
+- tapOn: 'Guardar'
+- extendedWaitUntil:
+    visible: '(?s)Tomate.*Bancal de prueba.*'
+    timeout: 20000
+- tapOn: 'Inicio'
+- scrollUntilVisible:
+    element: 'Ya he regado Bancal de prueba'
+- tapOn: 'Ya he regado Bancal de prueba'
+- extendedWaitUntil:
+    visible: '(?s).*Has regado Bancal de prueba.*'
+    timeout: 20000
+- takeScreenshot: ${FOTO + '-creado'}
