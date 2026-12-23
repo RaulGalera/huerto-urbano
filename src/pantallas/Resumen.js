@@ -304,8 +304,8 @@ export default function Resumen({ onPerfil, onIr }) {
           <View style={est.lleno}>
             <Text style={est.alertaTitulo}>{t('Toca regar')}</Text>
             {avisos.map((a) => (
-              <View key={a.parcela.id} style={[estilos.fila, { justifyContent: 'space-between', marginTop: 6 }]}>
-                <Text style={est.textoFila}>
+              <View key={a.parcela.id} style={[estilos.fila, est.filaAlerta]}>
+                <Text style={[est.textoFila, est.textoAlerta]}>
                   {a.parcela.nombre} - {a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')} (
                   {t('pide agua cada')} {a.cada} {t(a.cada === 1 ? 'día' : 'días')})
                 </Text>
@@ -389,6 +389,8 @@ function crearEstilos() {
     cifra: { fontSize: tam(24), fontWeight: '700', color: colores.texto },
     botones: { flexDirection: 'row', gap: 6, marginTop: 16 },
     subtitulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto },
+    filaAlerta: { justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+    textoAlerta: { flexGrow: 1, flexShrink: 1, flexBasis: tam(170) },
     textoFila: { color: colores.texto, fontSize: tam(14), flex: 1 },
     mes: { color: colores.texto, fontSize: tam(14) },
     subtituloFila: { fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 },

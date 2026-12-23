@@ -78,9 +78,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
       <View style={[estilos.fila, { justifyContent: 'space-between' }]}>
         <View style={[estilos.fila, { gap: 8, flex: 1 }]}>
           <Ionicons name="partly-sunny-outline" size={20} color={colores.verde} />
-          <Text style={est.titulo} numberOfLines={1}>
-            {t('Tiempo en') + ' ' + lugar.nombre + (lugar.gps ? ' (GPS)' : '')}
-          </Text>
+          <Text style={est.titulo}>{t('Tiempo en') + ' ' + lugar.nombre + (lugar.gps ? ' (GPS)' : '')}</Text>
         </View>
         <Pressable
           onPress={() => cargar(true)}

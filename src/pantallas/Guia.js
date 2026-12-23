@@ -36,9 +36,12 @@ function Ficha({ f, epoca }) {
   const conservar = textoConservar(f.clave);
   return (
     <View style={estilos.tarjeta}>
-      <View style={[estilos.fila, { justifyContent: 'space-between', gap: 8 }]}>
+      <View style={[estilos.fila, { justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }]}>
         <IconoCultivo cultivo={f.clave} tamano={48} />
-        <Text style={[estilos.tarjetaTitulo, { flex: 1, fontSize: tam(17) }]} accessibilityRole="header">
+        <Text
+          style={[estilos.tarjetaTitulo, { flexGrow: 1, flexShrink: 1, flexBasis: tam(100), fontSize: tam(17) }]}
+          accessibilityRole="header"
+        >
           {mayuscula(f.nombre)}
         </Text>
         <View
