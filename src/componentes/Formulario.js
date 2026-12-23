@@ -304,7 +304,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         size={18}
         color={a.tono === 'mal' ? colores.rojo : colores.verde}
       />
-      <Text style={{ flex: 1, fontSize: tam(14), lineHeight: 20, color: colores.texto }}>{a.texto}</Text>
+      <Text style={{ flex: 1, fontSize: tam(14), lineHeight: tam(20), color: colores.texto }}>{a.texto}</Text>
     </View>
   ));
 

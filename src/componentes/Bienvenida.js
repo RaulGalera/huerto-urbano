@@ -61,7 +61,10 @@ export default function Bienvenida({ onFin }) {
             {t(actual.titulo)}
           </Text>
           <Text
-            style={[estilos.tarjetaTexto, { textAlign: 'center', fontSize: tam(14), lineHeight: 20, marginTop: 8 }]}
+            style={[
+              estilos.tarjetaTexto,
+              { textAlign: 'center', fontSize: tam(14), lineHeight: tam(20), marginTop: 8 },
+            ]}
           >
             {t(actual.texto)}
           </Text>
