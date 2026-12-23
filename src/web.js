@@ -14,6 +14,7 @@ export function estiloFoco(color) {
     ' !important; outline-offset: 2px !important; }\n' +
     'input:focus-visible, textarea:focus-visible { outline-offset: 0 !important; }\n' +
     'input, textarea { scroll-margin: 64px 0; }\n' +
+    '#contenido:focus-visible { outline: none !important; }\n' +
     '[data-caja] input:focus-visible { outline: none !important; }\n' +
     '[data-caja]:has(input:focus-visible) { outline: 3px solid ' +
     color +
@@ -24,6 +25,12 @@ export function enfocar(id) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   const destino = document.getElementById(id);
   if (destino) destino.focus();
+}
+
+export function recuperarFoco(id) {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  const actual = document.activeElement;
+  if (!actual || actual === document.body) enfocar(id);
 }
 
 export function marcado(activo) {
