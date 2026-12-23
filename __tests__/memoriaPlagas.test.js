@@ -6,8 +6,9 @@ import { ponerIdioma } from '../src/idioma';
 import { antecedentes, plagaEnTierra, textoAntecedentes } from '../src/memoriaPlagas';
 import { problemaDe, PROBLEMAS, quedaEnTierra } from '../src/problemas';
 import Diagnostico from '../src/pantallas/Diagnostico';
+import FichaParcela from '../src/pantallas/FichaParcela';
 import Plagas from '../src/pantallas/Plagas';
-import { montar } from './ayuda/montar';
+import { leer, montar } from './ayuda/montar';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -120,4 +121,25 @@ test('al apuntar una plaga a mano también lo recuerda', async () => {
   await montar(<Plagas abrirNuevo inicial={{ valores: { parcelaId: 'p1' } }} />, datos);
   await fireEvent.changeText(await screen.findByLabelText('¿Qué has visto?'), 'pulgon');
   expect(screen.getByText(/^Ya lo has apuntado 4 veces\./)).toBeTruthy();
+});
+
+test('en la ficha de la parcela se contesta si funcionó', async () => {
+  await montar(<FichaParcela id="p1" onCerrar={jest.fn()} onIr={jest.fn()} />, datos);
+  expect(await screen.findByText('Plagas sin resolver')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('No funcionó: Pulgón'));
+  expect(leer().plagas.find((p) => p.id === 'g4').resultado).toBe('mal');
+  expect(screen.queryByText('Plagas sin resolver')).toBeNull();
+});
+
+test('desde la ficha se busca qué le pasa a una planta de esa parcela', async () => {
+  const onIr = jest.fn();
+  await montar(<FichaParcela id="p1" onCerrar={jest.fn()} onIr={onIr} />, datos);
+  await fireEvent.press(await screen.findByText('¿Qué le pasa a mi planta?'));
+  expect(screen.getByText('Tomate')).toBeTruthy();
+  expect(screen.queryByText('Lechuga')).toBeNull();
+  await fireEvent.press(screen.getByText('Otra planta'));
+  await fireEvent.press(screen.getByLabelText('Polvo blanco por encima'));
+  await fireEvent.press(screen.getByText('Ver qué puede ser'));
+  await fireEvent.press(screen.getByLabelText('Apuntarlo: Oídio'));
+  expect(onIr).toHaveBeenCalledWith('plagas', true, { valores: expect.objectContaining({ parcelaId: 'p1' }) });
 });

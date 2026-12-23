@@ -8,6 +8,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Al apuntar una siembra en el modo completo se recomiendan las parcelas donde mejor le va a ese cultivo, con el motivo: rotación, compañías y sitio libre. Se elige con un toque.
 - ¿Qué le pasa a mi planta? recuerda si ya has tenido ese problema y qué tratamiento te funcionó o no, también al apuntar una plaga a mano.
+- La ficha de cada parcela enseña las plagas sin resolver, para contestar con un toque si el tratamiento funcionó, y abre ¿Qué le pasa a mi planta? con las plantas de esa parcela.
 - Aviso al sembrar si en esa parcela hubo una plaga que se queda en la tierra, como los nematodos.
 - Al sembrar se puede decir de qué semillas tuyas salen y se descuentan, también si vienes del calendario, de ¿Cuánto siembro? o de una parcela. Si solo hay un sobre de ese cultivo, sale ya elegido.
 
