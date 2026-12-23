@@ -7,11 +7,13 @@ import { esModoSencillo, ICONOS } from '../modo';
 import { useEscritorio } from '../ancho';
 import { useDatos } from '../datos';
 import { t } from '../idioma';
+import { direccionWeb } from '../enlaces';
 import Guia from './Guia';
 import Plano from './Plano';
 import Calendario from './Calendario';
 import Cantidades from './Cantidades';
 import Diario from './Diario';
+import Etiquetas from './Etiquetas';
 import Ods from './Ods';
 import Compartir from './Compartir';
 
@@ -62,6 +64,7 @@ export default function Mas({ onPerfil, onIr }) {
   const [calendario, setCalendario] = useState(false);
   const [cantidades, setCantidades] = useState(false);
   const [diario, setDiario] = useState(false);
+  const [etiquetas, setEtiquetas] = useState(false);
   const [ods, setOds] = useState(false);
   const [compartir, setCompartir] = useState(false);
 
@@ -128,6 +131,14 @@ export default function Mas({ onPerfil, onIr }) {
               texto={t('Todo lo que ha pasado en el huerto, día a día y con tus fotos.')}
               onPress={() => setDiario(true)}
             />
+            {direccionWeb() ? (
+              <Opcion
+                icono={ICONOS.etiquetas + '-outline'}
+                titulo={t('Etiquetas de las parcelas')}
+                texto={t('Un código QR para cada bancal: lo escaneas y ves qué hay plantado.')}
+                onPress={() => setEtiquetas(true)}
+              />
+            ) : null}
           </>
         ) : null}
         {nube ? (
@@ -180,6 +191,7 @@ export default function Mas({ onPerfil, onIr }) {
       {calendario ? <Calendario onCerrar={() => setCalendario(false)} onIr={onIr} /> : null}
       {cantidades ? <Cantidades onCerrar={() => setCantidades(false)} onIr={onIr} /> : null}
       {diario ? <Diario onCerrar={() => setDiario(false)} /> : null}
+      {etiquetas ? <Etiquetas onCerrar={() => setEtiquetas(false)} /> : null}
       {ods ? <Ods onCerrar={() => setOds(false)} /> : null}
       {compartir ? <Compartir onCerrar={() => setCompartir(false)} /> : null}
     </ScrollView>

@@ -27,6 +27,7 @@ import Plagas from './src/pantallas/Plagas';
 import Semillas from './src/pantallas/Semillas';
 import Inicio from './src/pantallas/Inicio';
 import Mas from './src/pantallas/Mas';
+import FichaParcela from './src/pantallas/FichaParcela';
 import FotoPerfil from './src/componentes/FotoPerfil';
 import AvisoRechazos from './src/componentes/AvisoRechazos';
 import Transicion from './src/componentes/Transicion';
@@ -38,6 +39,7 @@ import { programarAvisos } from './src/avisos';
 import { useClima } from './src/useClima';
 import { useEscritorio } from './src/ancho';
 import { conEspacio, enfocar, estiloFoco } from './src/web';
+import { olvidarEscaneo, parcelaEscaneada } from './src/enlaces';
 
 const PANTALLAS = { inicio: Inicio, resumen: Resumen, parcelas: Parcelas, siembras: Siembras, riegos: Riegos };
 Object.assign(PANTALLAS, { cosechas: Cosechas, temporadas: Temporadas, plagas: Plagas, semillas: Semillas, mas: Mas });
@@ -73,6 +75,7 @@ function Contenido({ perfil, setPerfil }) {
   const pestanas = sencillo ? PESTANAS_SENCILLO : PESTANAS_COMPLETO;
   const [actual, setActual] = useState(pestanas[0].clave);
   const [abrir, setAbrir] = useState({ clave: null, vez: 0, inicial: null });
+  const [escaneada, setEscaneada] = useState(parcelaEscaneada);
   const { escritorio } = useEscritorio();
   const Pantalla = PANTALLAS[actual];
   const e = crearEstilos();
@@ -81,6 +84,11 @@ function Contenido({ perfil, setPerfil }) {
   function ir(clave, nuevo, inicial = null) {
     setActual(clave);
     setAbrir((a) => ({ clave: nuevo ? clave : null, vez: a.vez + 1, inicial }));
+  }
+
+  function cerrarEscaneada(vista) {
+    if (vista) olvidarEscaneo();
+    setEscaneada(null);
   }
 
   const pantalla = (
@@ -104,6 +112,9 @@ function Contenido({ perfil, setPerfil }) {
               onIr={ir}
             />
           </Transicion>
+          {escaneada && (!usuario || usuario.bienvenida) ? (
+            <FichaParcela id={escaneada} onCerrar={cerrarEscaneada} onIr={ir} />
+          ) : null}
         </FestejoProvider>
       </NotificacionProvider>
     </View>

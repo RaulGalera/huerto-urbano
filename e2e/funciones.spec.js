@@ -52,3 +52,22 @@ test('la guía y las cosechas dicen cuánto aguanta cada cultivo', async ({ page
   await expect(page.getByText(/^Mejor gastarlo antes del/).first()).toBeVisible();
   await revisar(page);
 });
+
+test('al escanear la etiqueta de una parcela se abre su ficha después de entrar', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, 'Etiquetas de las parcelas');
+  await expect(page.getByRole('button', { name: 'Imprimir 4 etiquetas' })).toBeVisible();
+  await revisar(page);
+  const id = await page.evaluate(() => {
+    const clave = Object.keys(localStorage).find((k) => k.startsWith('huerto_datos_'));
+    return JSON.parse(localStorage.getItem(clave)).parcelas.find((p) => p.nombre === 'Bancal 2').id;
+  });
+  await page.goto('/?parcela=' + id);
+  await expect(page.getByRole('heading', { name: 'Bancal 2' })).toBeVisible();
+  await revisar(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Ya he regado' }).click();
+  await expect(page.getByRole('dialog').getByText('Regada hoy')).toBeVisible();
+  await page.getByRole('button', { name: 'Cosechar Calabacín' }).click();
+  await expect(page.getByRole('dialog', { name: 'Nueva cosecha' })).toBeVisible();
+  expect(new URL(page.url()).search).toBe('');
+});
