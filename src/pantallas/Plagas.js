@@ -1,8 +1,12 @@
+import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
+import { Ionicons } from '../componentes/Icono';
 import ListaEditable from '../componentes/ListaEditable';
 import { hoy, useDatos } from '../datos';
-import { colores } from '../estilos';
+import { colores, estilos } from '../estilos';
 import { nombrePor, nombreSiembra, ordenarPorFecha, textoSiembra, verFecha } from '../util';
 import { t } from '../idioma';
+import Diagnostico from './Diagnostico';
 
 export const RESULTADOS = [
   { valor: 'pendiente', texto: 'Sin saber aún', color: 'gris' },
@@ -18,7 +22,9 @@ export function datoResultado(valor) {
 }
 
 export default function Plagas({ abrirNuevo, inicial, onIr }) {
-  const { datos } = useDatos();
+  const { datos, puedeCambiar } = useDatos();
+  const [diagnostico, setDiagnostico] = useState(false);
+  const editable = !puedeCambiar || puedeCambiar('plagas');
   const plagas = datos.plagas || [];
 
   function siembra(p) {
@@ -88,41 +94,59 @@ export default function Plagas({ abrirNuevo, inicial, onIr }) {
   }
 
   return (
-    <ListaEditable
-      abrirNuevo={abrirNuevo}
-      inicial={inicial}
-      onIr={onIr}
-      tipo="plagas"
-      icono="bug"
-      titulo={t('Plagas y tratamientos')}
-      textoNuevo={t('Apuntar plaga')}
-      tituloEditar={t('Editar plaga')}
-      campos={campos}
-      filtros={filtros}
-      resumen={resumen}
-      nuevo={(f) => ({
-        parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined,
-        siembraId: '',
-        fecha: hoy(),
-        clase: 'plaga',
-        problema: '',
-        tratamiento: '',
-        resultado: 'pendiente',
-        notas: '',
-      })}
-      validar={(v) => {
-        const s = siembra(v);
-        if (s && s.parcelaId !== v.parcelaId)
-          return { clave: 'siembraId', texto: t('Esa planta está en otra parcela') };
-        return null;
-      }}
-      items={ordenarPorFecha(plagas)}
-      renderTitulo={(p) => p.problema + (siembra(p) ? ' - ' + nombreSiembra(siembra(p)) : '')}
-      renderTexto={(p) => [
-        nombrePor(datos.parcelas, p.parcelaId) + ' - ' + verFecha(p.fecha),
-        p.tratamiento ? t('Tratamiento') + ': ' + p.tratamiento : t('Sin tratamiento'),
-      ]}
-      renderDato={(p) => datoResultado(p.resultado || 'pendiente')}
-    />
+    <>
+      <ListaEditable
+        abrirNuevo={abrirNuevo}
+        inicial={inicial}
+        onIr={onIr}
+        tipo="plagas"
+        icono="bug"
+        titulo={t('Plagas y tratamientos')}
+        accion={
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setDiagnostico(true)}
+            style={[estilos.botonSecundario, estilos.fila, { gap: 6, minHeight: 44, paddingHorizontal: 14 }]}
+          >
+            <Ionicons name="help-circle-outline" size={20} color={colores.verde} />
+            <Text style={estilos.botonSecundarioTexto}>{t('¿Qué le pasa?')}</Text>
+          </Pressable>
+        }
+        textoNuevo={t('Apuntar plaga')}
+        tituloEditar={t('Editar plaga')}
+        campos={campos}
+        filtros={filtros}
+        resumen={resumen}
+        nuevo={(f) => ({
+          parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined,
+          siembraId: '',
+          fecha: hoy(),
+          clase: 'plaga',
+          problema: '',
+          tratamiento: '',
+          resultado: 'pendiente',
+          notas: '',
+        })}
+        validar={(v) => {
+          const s = siembra(v);
+          if (s && s.parcelaId !== v.parcelaId)
+            return { clave: 'siembraId', texto: t('Esa planta está en otra parcela') };
+          return null;
+        }}
+        items={ordenarPorFecha(plagas)}
+        renderTitulo={(p) => p.problema + (siembra(p) ? ' - ' + nombreSiembra(siembra(p)) : '')}
+        renderTexto={(p) => [
+          nombrePor(datos.parcelas, p.parcelaId) + ' - ' + verFecha(p.fecha),
+          p.tratamiento ? t('Tratamiento') + ': ' + p.tratamiento : t('Sin tratamiento'),
+        ]}
+        renderDato={(p) => datoResultado(p.resultado || 'pendiente')}
+      />
+      {diagnostico ? (
+        <Diagnostico
+          onCerrar={() => setDiagnostico(false)}
+          onApuntar={editable && onIr ? (valores) => onIr('plagas', true, { valores }) : null}
+        />
+      ) : null}
+    </>
   );
 }
