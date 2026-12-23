@@ -67,6 +67,8 @@ cd backend && npm test
 
 Toda función nueva lleva sus tests. `npm run e2e` es obligatorio si se tocan pantallas.
 
+El APK y el .exe se prueban instalados con el workflow Prueba de instalables, que está en `instalables/`. Los descarga del Release, los instala en Android 10, Android 16 y Windows, apunta una parcela, una siembra y un riego, cierra la app y comprueba que al volver a abrirla sigue todo. También mira que al actualizar desde una versión anterior no se pierda nada. Se lanza solo al publicar una versión y a mano desde la pestaña Actions. Si cambia un botón de ese recorrido, hay que cambiarlo también en `instalables/huerto.js` y en `instalables/android/`.
+
 ## Pull requests
 
 1. Sube la rama y abre la pull request contra `master`.

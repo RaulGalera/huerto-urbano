@@ -1,0 +1,18 @@
+appId: com.huertourbano.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: '(?s).*Estás probando sin cuenta.*'
+    timeout: 90000
+- assertNotVisible: 'Ya he regado Bancal de prueba'
+- takeScreenshot: ${FOTO + '-inicio'}
+- tapOn: 'Siembras'
+- extendedWaitUntil:
+    visible: '(?s)Tomate.*Bancal de prueba.*'
+    timeout: 20000
+- takeScreenshot: ${FOTO + '-siembras'}
+- tapOn: 'Riegos'
+- extendedWaitUntil:
+    visible: '(?s).*Bancal de prueba.*'
+    timeout: 20000
+- takeScreenshot: ${FOTO + '-riegos'}

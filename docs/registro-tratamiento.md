@@ -1,6 +1,6 @@
 # Registro de actividades de tratamiento
 
-Este es el registro que pide el artículo 30 del RGPD. Explica qué datos personales trata la app Huerto Urbano, para qué, dónde se guardan y cuánto tiempo. Está hecho mirando lo que guarda de verdad la app (src/) y la API (backend/). Última revisión: 17/12/2026.
+Este es el registro que pide el artículo 30 del RGPD. Explica qué datos personales trata la app Huerto Urbano, para qué, dónde se guardan y cuánto tiempo. Está hecho mirando lo que guarda de verdad la app (src/) y la API (backend/). Última revisión: 22/12/2026.
 
 ## Responsable
 
@@ -8,7 +8,7 @@ Huerto Urbano, proyecto de 2 DAM. Contacto para cualquier tema de privacidad: el
 
 ## Tratamiento 1: cuenta de usuario
 
-Para qué: crear la cuenta, iniciar sesión y saber de quien son los datos del huerto.
+Para qué: crear la cuenta, iniciar sesión y saber de quién son los datos del huerto.
 
 Base legal: ejecución del servicio que pide el usuario al registrarse (art. 6.1.b RGPD).
 

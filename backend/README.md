@@ -4,13 +4,16 @@ API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway 
 
 ## Cómo está hecha
 
-- `src/api.js`: recibe la petición, mira quien es el usuario por el token de Cognito y hace lo que toque.
+- `src/api.js`: recibe la petición, mira quién es el usuario por el token de Cognito y hace lo que toque.
 - `src/validar.js`: comprueba los datos que llegan (campos permitidos, fechas, números, ids).
 - `src/almacen-dynamo.js`: lee y escribe en DynamoDB. `src/almacen-memoria.js` hace lo mismo en memoria para las pruebas.
 - `src/handler.js`: punto de entrada de la Lambda.
 - `src/alta.js`: confirma solo las cuentas nuevas, porque la app no pide email.
 - `src/pagina-borrar.js`: página web para borrar la cuenta.
 - `src/telegram.js`: manda las alarmas de CloudWatch a un bot de Telegram.
+- `src/compartir.js`: huerto compartido, con sus códigos, miembros y límites.
+- `src/litros.js`: calcula los litros de cada riego para las estadísticas del admin.
+- `src/comprimir.js`: manda las respuestas grandes comprimidas con gzip.
 - `src/iot.js`: sensores y válvulas de riego. `src/tuya.js` habla con Tuya Cloud (OpenAPI firmada con HMAC-SHA256) y `src/simulador.js` es el modo demostración sin hardware.
 - `src/sensores.js`: Lambda programada que cada 10 minutos lee los sensores, cierra las válvulas que han terminado y riega sola las parcelas que lo tienen activado.
 - `src/cifrado.js`: cifra con AES-256-GCM el Access Secret de Tuya antes de guardarlo.
@@ -24,7 +27,7 @@ Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
 | GET | /yo | Mi perfil (se crea la primera vez) |
-| PATCH | /yo | Cambiar nombre, idioma, tema, tamaño de texto, avisos, bienvenida, foto de perfil o aceptación legal |
+| PATCH | /yo | Cambiar nombre, idioma, tema, tamaño de texto, modo sencillo o completo, avisos, bienvenida, foto de perfil o aceptación legal |
 | DELETE | /yo | Borrar mi cuenta y todos mis datos |
 | GET | /yo/datos | Todos mis datos en JSON (para cargar la app) |
 | GET, POST | /temporadas, /parcelas, /siembras, /riegos, /cosechas, /plagas, /semillas | Listar y crear |
@@ -82,7 +85,7 @@ Para revisar la plantilla de SAM: `pipx run cfn-lint template.yaml`.
 
 ## Desplegar en el AWS Academy Learner Lab
 
-1. Arranca el lab (Start Lab) y abre la consola de AWS cuando el punto este en verde.
+1. Arranca el lab (Start Lab) y abre la consola de AWS cuando el punto esté en verde.
 2. Abre CloudShell (región us-east-1) y descarga el repo:
 
 ```

@@ -1,0 +1,99 @@
+name: Prueba de instalables
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version que se prueba, sin la v. Vacio es la ultima publicada
+        type: string
+        default: ''
+      anterior:
+        description: Version desde la que se actualiza, sin la v
+        type: string
+        default: 1.12.0
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+      anterior:
+        type: string
+        default: 1.12.0
+  pull_request:
+    paths:
+      - 'instalables/**'
+      - '.github/workflows/prueba-instalables.yml'
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  VERSION: ${{ inputs.version }}
+  ANTERIOR: ${{ inputs.anterior || '1.12.0' }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Descargar los instaladores
+        run: bash instalables/descargar.sh exe
+      - name: Instalar, usar, actualizar y volver a abrir
+        run: node instalables/windows.js descargas/anterior/*.exe descargas/nueva/*.exe capturas
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: capturas-windows
+          path: capturas
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 36]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Descargar los APK
+        run: bash instalables/descargar.sh apk
+      - name: Instalar Maestro
+        env:
+          MAESTRO: 2.13.0
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO/maestro.zip"
+          sha256sum "$RUNNER_TEMP/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instalar, usar, actualizar y volver a abrir
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: 'true'
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          script: bash instalables/android.sh descargas/anterior/*.apk descargas/nueva/*.apk capturas
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: capturas-android-${{ matrix.api }}
+          path: capturas

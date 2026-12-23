@@ -11,10 +11,11 @@ import {
   cultivosDe,
   nombrePor,
   nombreSiembra,
+  leerNumero,
   numero,
   ordenarPorFecha,
   temporadaActual,
-  textoSiembra,
+  opcionesSiembra,
   verFecha,
 } from '../util';
 import { tituloMes } from '../grupos';
@@ -26,7 +27,7 @@ function esDe(siembra, temporada) {
 }
 
 export function pistaKilos(v) {
-  const kilos = Number(String(v.kilos || '').replace(',', '.'));
+  const kilos = leerNumero(v.kilos);
   if (!(kilos > 0) || kilos >= 1000) return '';
   if (kilos < 1) return t('Son') + ' ' + numero(kilos * 1000, 0) + ' ' + t('gramos');
   return kilos >= 50 ? t('Son muchos kilos. Si querías poner gramos, 300 gramos son 0,3.') : '';
@@ -44,7 +45,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
       etiqueta: t('Siembra'),
       tipo: 'desplegable',
       obligatorio: true,
-      opciones: deAhora.map((s) => ({ valor: s.id, texto: textoSiembra(s, datos.parcelas) })),
+      opciones: opcionesSiembra(deAhora, datos.parcelas),
     },
     { clave: 'fecha', etiqueta: t('Fecha'), tipo: 'fecha', obligatorio: true },
     {

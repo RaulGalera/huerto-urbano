@@ -9,16 +9,9 @@ import { useFestejo } from '../componentes/Festejo';
 import { useNotificacion } from '../componentes/Notificacion';
 import { hoy, nuevoId, useDatos } from '../datos';
 import { colores, estilos, nivel, tam } from '../estilos';
-import { numero, temporadaActual } from '../util';
+import { leerNumero, numero, temporadaActual } from '../util';
 import { ultimaAgua } from '../avisos';
-import {
-  CAUDAL_MANGUERA,
-  diasParaRegar,
-  LITROS_GOTERO,
-  LITROS_REGADERA,
-  metodoHabitual,
-  tieneGoteoAuto,
-} from '../riego';
+import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, riegoRapido, tieneGoteoAuto } from '../riego';
 import { t } from '../idioma';
 import Foto from '../componentes/Foto';
 import { prepararFotos } from '../fotos';
@@ -95,7 +88,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
       etiqueta: t('Litros por hora de cada gotero'),
       tipo: 'numero',
       ejemplo: t('Si no lo sabes, usamos') + ' ' + LITROS_GOTERO,
-      visible: (v) => Number(String(v.goteros || '').replace(',', '.')) > 0,
+      visible: (v) => leerNumero(v.goteros) > 0,
     },
     {
       clave: 'goteoAuto',
@@ -103,7 +96,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
       etiqueta: t('Goteo automático (con programador)'),
       tipo: 'chips',
       defecto: 'no',
-      visible: (v) => Number(String(v.goteros || '').replace(',', '.')) > 0,
+      visible: (v) => leerNumero(v.goteros) > 0,
       opciones: [
         { valor: 'no', texto: t('No') },
         { valor: 'si', texto: t('Sí, se apunta solo cada día') },
@@ -115,7 +108,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
       etiqueta: t('Minutos de goteo al día'),
       tipo: 'numero',
       obligatorio: true,
-      visible: (v) => Number(String(v.goteros || '').replace(',', '.')) > 0 && v.goteoAuto === 'si',
+      visible: (v) => leerNumero(v.goteros) > 0 && v.goteoAuto === 'si',
     },
     {
       clave: 'gastos',
@@ -206,11 +199,11 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
   function validarParcela(v) {
     const malo = ['sensor', 'valvula'].find((k) => !/^[A-Za-z0-9_-]{0,64}$/.test(String(v[k] || '').trim()));
     if (malo) return { clave: malo, texto: t('El ID del dispositivo solo puede tener letras, números, - y _') };
-    const h = Number(String(v.humedadMin || '').replace(',', '.'));
-    if (String(v.humedadMin || '').trim() && (isNaN(h) || h < 0 || h > 100))
+    const h = leerNumero(v.humedadMin);
+    if (String(v.humedadMin || '').trim() && (h === null || h < 0 || h > 100))
       return { clave: 'humedadMin', texto: t('La humedad mínima tiene que estar entre 0 y 100') };
-    const m = Number(String(v.riegoMinutos || '').replace(',', '.'));
-    if (String(v.riegoMinutos || '').trim() && (isNaN(m) || m < 1 || m > 120))
+    const m = leerNumero(v.riegoMinutos);
+    if (String(v.riegoMinutos || '').trim() && (m === null || m < 1 || m > 120))
       return { clave: 'riegoMinutos', texto: t('Los minutos de riego tienen que estar entre 1 y 120') };
     return null;
   }
@@ -226,7 +219,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
 
   function regar(p) {
     const id = nuevoId();
-    guardar('riegos', { id, parcelaId: p.id, fecha: hoy(), litros: '', metodo: metodoHabitual(datos, p.id) });
+    guardar('riegos', { id, ...riegoRapido(datos, p.id, hoy()) });
     festejar('riego');
     notificar(t('¡Apuntado! Has regado') + ' ' + p.nombre + '.', () => borrar('riegos', id));
   }

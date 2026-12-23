@@ -30,7 +30,7 @@ export function NotificacionProvider({ children }) {
   return (
     <NotificacionContext.Provider value={valor}>
       <View style={est.lleno}>
-        {children}
+        <View style={est.lleno}>{children}</View>
         <View role="status" accessibilityLiveRegion="polite" aria-live="polite" style={est.zona}>
           {actual ? (
             <View style={est.caja}>
@@ -52,12 +52,13 @@ export function NotificacionProvider({ children }) {
 function crearEstilos() {
   return StyleSheet.create({
     lleno: { flex: 1 },
-    zona: { position: 'absolute', left: 16, right: 16, bottom: 88, alignItems: 'center', pointerEvents: 'box-none' },
+    zona: { alignItems: 'center', paddingHorizontal: 16 },
     caja: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
       minHeight: 52,
+      marginVertical: 8,
       maxWidth: 520,
       paddingLeft: 16,
       paddingRight: 8,

@@ -1,0 +1,21 @@
+appId: com.huertourbano.app
+---
+- tapOn: 'Crear la temporada'
+- extendedWaitUntil:
+    visible: 'Fecha de inicio: .*'
+    timeout: 20000
+- runFlow:
+    when:
+      visible: 'Fecha de inicio: Elegir fecha'
+    commands:
+      - tapOn: 'Nombre'
+      - inputText: 'Temporada de prueba'
+      - hideKeyboard
+      - tapOn: 'Fecha de inicio: Elegir fecha'
+      - tapOn: 'Hoy'
+      - tapOn: 'Fecha de fin: Elegir fecha'
+      - tapOn: 'Hoy'
+- tapOn: 'Guardar'
+- extendedWaitUntil:
+    notVisible: 'Fecha de inicio: .*'
+    timeout: 20000
