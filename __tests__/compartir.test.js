@@ -10,13 +10,15 @@ import {
   codigoValido,
   conHuerto,
   crearCompartir,
+  CLAVE_ABIERTO,
   HuertoActivo,
   limpiarCodigo,
   puedeCambiar,
   verCodigo,
 } from '../src/compartir';
-import { olvidarHuertosSinAcceso } from '../src/limpiar';
+import { borrarDatosLocales, olvidarHuertosSinAcceso } from '../src/limpiar';
 import Compartir from '../src/pantallas/Compartir';
+import CabeceraHuerto from '../src/componentes/CabeceraHuerto';
 import AvisoHuerto from '../src/componentes/AvisoHuerto';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -106,6 +108,7 @@ function Datos() {
   return (
     <>
       <AvisoHuerto />
+      <CabeceraHuerto onPerfil={() => {}} />
       <Text>{(huerto ? huerto.nombre : 'mio') + ' ' + datos.parcelas.length + ' parcelas'}</Text>
       <Text>{datos.riegos.length} riegos</Text>
     </>
@@ -155,6 +158,7 @@ test('en el huerto de otra persona se leen sus datos y se apunta con su id', asy
   await montar(nube, ANA);
   expect(await screen.findByText('Ana 1 parcelas')).toBeTruthy();
   expect(screen.getByText(/Estás en el huerto de/)).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Huerto de Ana' })).toBeTruthy();
   await act(async () => acciones.guardar('riegos', { id: 'r1', parcelaId: 'p1', fecha: '2026-12-01' }));
   await act(async () => acciones.guardar('parcelas', { id: 'p2', nombre: 'No' }));
   await act(async () => acciones.borrar('parcelas', 'p1'));
@@ -172,6 +176,7 @@ test('en el huerto de otra persona se leen sus datos y se apunta con su id', asy
     await fireEvent.press(screen.getByText('Volver a mi huerto'));
   });
   expect(await screen.findByText('mio 1 parcelas')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Mi huerto' })).toBeTruthy();
 });
 
 test('si te han sacado del huerto vuelves al tuyo', async () => {
@@ -269,4 +274,46 @@ test('olvidarHuertosSinAcceso borra solo los huertos en los que ya no estas', as
     'huerto_datos_u1_h_eva',
     'huerto_datos_u2_h_ana',
   ]);
+});
+
+function Abierto({ usuarioId }) {
+  return (
+    <HuertoActivo usuarioId={usuarioId}>
+      {(huerto, elegir) => (
+        <>
+          <Text>{huerto ? 'En el de ' + huerto.nombre : 'En el mio'}</Text>
+          <Text onPress={() => elegir(ANA)}>Abrir</Text>
+          <Text onPress={() => elegir(null)}>Volver</Text>
+        </>
+      )}
+    </HuertoActivo>
+  );
+}
+
+test('al volver a entrar se abre el huerto compartido en el que estabas', async () => {
+  const { unmount } = await render(<Abierto usuarioId="u1" />);
+  await fireEvent.press(await screen.findByText('Abrir'));
+  expect(screen.getByText('En el de Ana')).toBeTruthy();
+  await unmount();
+  const otra = await render(<Abierto usuarioId="u1" />);
+  expect(await screen.findByText('En el de Ana')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Volver'));
+  await otra.unmount();
+  await render(<Abierto usuarioId="u1" />);
+  expect(await screen.findByText('En el mio')).toBeTruthy();
+});
+
+test('el huerto abierto es de cada cuenta y se olvida al borrar sus datos', async () => {
+  await AsyncStorage.setItem(CLAVE_ABIERTO + 'u1', JSON.stringify(ANA));
+  const { unmount } = await render(<Abierto usuarioId="u2" />);
+  expect(await screen.findByText('En el mio')).toBeTruthy();
+  await unmount();
+  await borrarDatosLocales('u1');
+  expect(await AsyncStorage.getItem(CLAVE_ABIERTO + 'u1')).toBeNull();
+});
+
+test('si lo guardado del huerto abierto esta roto se entra en el tuyo', async () => {
+  await AsyncStorage.setItem(CLAVE_ABIERTO + 'u1', '{"id":3');
+  await render(<Abierto usuarioId="u1" />);
+  expect(await screen.findByText('En el mio')).toBeTruthy();
 });

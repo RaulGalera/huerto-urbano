@@ -24,7 +24,7 @@ export function plantasVivas(datos, dia) {
 
 export default function CabeceraHuerto({ onPerfil, children }) {
   const est = crearEstilos();
-  const { datos } = useDatos();
+  const { datos, huerto } = useDatos();
   const { usuario, esAdmin } = useCuenta();
   const ciudad = datos.ajustes && datos.ajustes.ciudad;
   const tiempo = useTiempo(ciudad);
@@ -59,7 +59,7 @@ export default function CabeceraHuerto({ onPerfil, children }) {
           <View style={est.lleno}>
             <Text style={est.fecha}>{fechaLarga(dia)}</Text>
             <Text style={est.titulo} accessibilityRole="header" aria-level={1}>
-              {t('Mi huerto')}
+              {huerto ? t('Huerto de') + ' ' + huerto.nombre : t('Mi huerto')}
             </Text>
             <Text style={est.saludo}>
               {usuario && usuario.nombre ? t('Hola,') + ' ' + usuario.nombre : t('Te damos la bienvenida')}
