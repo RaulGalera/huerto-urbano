@@ -36,17 +36,17 @@ export function Pastillas({ filtros, valores, onQuitar }) {
               estilos.fila,
               {
                 gap: 4,
-                minHeight: 28,
+                minHeight: 44,
                 paddingVertical: 3,
-                paddingLeft: 10,
-                paddingRight: 6,
-                borderRadius: 14,
+                paddingLeft: 14,
+                paddingRight: 10,
+                borderRadius: 22,
                 backgroundColor: colores.verdeClaro,
               },
             ]}
           >
             <Text style={est.enlace}>{o.texto}</Text>
-            <Ionicons name="close" size={14} color={colores.verde} />
+            <Ionicons name="close" size={18} color={colores.verde} />
           </Pressable>
         );
       })}
@@ -94,7 +94,11 @@ export default function PanelFiltros({ filtros, valores, total, onCambiar, onLim
           <Text style={est.titulo} accessibilityRole="header">
             {t('Filtros')}
           </Text>
-          <Pressable onPress={onLimpiar} hitSlop={10} accessibilityRole="button">
+          <Pressable
+            onPress={onLimpiar}
+            accessibilityRole="button"
+            style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}
+          >
             <Text style={est.enlaceGrande}>{t('Limpiar')}</Text>
           </Pressable>
         </View>
@@ -135,7 +139,7 @@ export default function PanelFiltros({ filtros, valores, total, onCambiar, onLim
 function crearEstilos() {
   return StyleSheet.create({
     filtros: { flexGrow: 0, marginBottom: 10 },
-    enlace: { fontSize: tam(12), color: colores.verde, fontWeight: '600' },
+    enlace: { fontSize: tam(13), color: colores.verde, fontWeight: '600' },
     contador: {
       position: 'absolute',
       top: -5,
