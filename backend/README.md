@@ -112,7 +112,7 @@ Al terminar, `desplegar.sh` también publica la app web: la compila con los dato
 aws cognito-idp admin-add-user-to-group --user-pool-id <UserPoolId> --username <usuario> --group-name admin
 ```
 
-5. Monitorización: el despliegue crea un panel de CloudWatch (`huerto-api-panel`, su enlace sale en `Panel`) con peticiones, errores 4XX y 5XX, tiempos, la Lambda, DynamoDB y los últimos errores de los logs. También crea alarmas si falla alguna Lambda, si la API devuelve 5XX o si la Lambda rechaza peticiones por límite. Los logs se guardan 90 días. Las alarmas pueden llegar al móvil por Telegram, mira el punto siguiente.
+5. Monitorización: el despliegue crea un panel de CloudWatch (`huerto-api-panel`, su enlace sale en `Panel`) con peticiones, errores 4XX y 5XX, tiempos, la Lambda, DynamoDB y los últimos errores de los logs. También crea alarmas si falla alguna Lambda, si la API devuelve 5XX, si rechaza muchas peticiones seguidas (4XX) o si la Lambda rechaza peticiones por límite. Los logs se guardan 90 días. Las alarmas pueden llegar al móvil por Telegram, mira el punto siguiente.
 
 6. Avisos por Telegram (opcional):
    - En Telegram habla con `@BotFather`, manda `/newbot` y ponle un nombre. Te da un token.
@@ -138,6 +138,9 @@ Con los parámetros `GoogleClienteId` y `GoogleSecreto` la plantilla crea un dom
 - El usuario sale siempre del token de Cognito, nunca de lo que manda la app, así que nadie puede leer ni tocar datos de otro.
 - Las rutas de admin miran que el token tenga el grupo `admin`. Nadie puede darse el rol cambiando su perfil.
 - Todo lo que llega se valida: solo los campos permitidos, ids con letras, números, `-` y `_`, fechas reales, números con límite y textos con largo máximo. Los cuerpos de más de 1 MB se rechazan.
+- El alta solo se confirma si el usuario y el nombre son válidos, aunque alguien llame a Cognito sin pasar por la app.
+- Los datos demasiado anidados y los números que DynamoDB no puede guardar se rechazan con un 400, para que nadie pueda provocar errores internos y alarmas falsas.
+- La tarea de los sensores atiende a 10 usuarios a la vez, con 30 segundos y 30 dispositivos por usuario. Así, unos sensores que no responden no dejan abierta la válvula de otra persona.
 - Los errores internos devuelven solo "Error interno", sin detalles.
 - Todas las respuestas llevan `nosniff` y `no-store`. La página de borrar la cuenta no se puede meter en un iframe de otra web.
 - La API acepta como mucho 20 peticiones por segundo (40 de golpe) para no gastar saldo si alguien la ataca. Se cambia con los parámetros `LimitePorSegundo` y `LimiteRafaga`.

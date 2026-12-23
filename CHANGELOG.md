@@ -21,6 +21,13 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - El botón Borrar de los formularios es más grande.
 - Si te sacan de un huerto compartido, la app vuelve al tuyo al momento y borra la copia que quedaba en el dispositivo.
 
+### Seguridad
+
+- El servidor no confirma las altas con un usuario o un nombre que la app no dejaría poner.
+- Unos sensores que no responden ya no pueden retrasar el cierre de la válvula de otra persona.
+- El servidor rechaza los datos preparados para provocar errores internos.
+- Hay un aviso nuevo para el responsable si la API rechaza muchas peticiones en poco tiempo.
+
 ## [1.14.0] - 2026-12-23
 
 ### Añadido

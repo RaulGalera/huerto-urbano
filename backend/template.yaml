@@ -70,6 +70,8 @@ Globals:
 Resources:
   Tabla:
     Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Retain
     Properties:
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
@@ -92,6 +94,8 @@ Resources:
 
   Usuarios:
     Type: AWS::Cognito::UserPool
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Retain
     Properties:
       UserPoolName: !Sub '${AWS::StackName}-usuarios'
       UsernameConfiguration:
@@ -411,6 +415,27 @@ Resources:
       AlarmActions: [!Ref Avisos]
       OKActions: [!Ref Avisos]
 
+  Alarma4xx:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${AWS::StackName}-4xx'
+      AlarmDescription: La API esta rechazando muchas peticiones, puede ser un ataque
+      Namespace: AWS/ApiGateway
+      MetricName: 4xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref Api
+        - Name: Stage
+          Value: $default
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 300
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Avisos]
+      OKActions: [!Ref Avisos]
+
   Panel:
     Type: AWS::CloudWatch::Dashboard
     Properties:
@@ -489,7 +514,8 @@ Resources:
                   "${AlarmaErroresAlta.Arn}",
                   "${AlarmaErroresSensores.Arn}",
                   "${AlarmaLimiteApi.Arn}",
-                  "${Alarma5xx.Arn}"
+                  "${Alarma5xx.Arn}",
+                  "${Alarma4xx.Arn}"
                 ]
               }
             },
