@@ -48,7 +48,7 @@ export function mensajeFoto(error, camara) {
   return camara ? 'No se pudo usar la cámara. Revisa el permiso.' : 'No se pudo abrir la foto';
 }
 
-export async function elegirFoto({ camara = false, cuadrada = false } = {}) {
+export async function elegirFoto({ camara = false, cuadrada = false, alElegir = () => {} } = {}) {
   if (camara) {
     const permiso = await ImagePicker.requestCameraPermissionsAsync();
     if (!permiso.granted) throw new Error('sin permiso');
@@ -63,6 +63,7 @@ export async function elegirFoto({ camara = false, cuadrada = false } = {}) {
   if (!r || r.canceled || !r.assets || !r.assets.length) return null;
   const a = r.assets[0];
   if (!esFotoValida(a)) throw errorNoFoto();
+  alElegir();
   const contexto = ImageManipulator.manipulate(a.uri);
   const t = tamanoNuevo(a.width, a.height);
   if (t) contexto.resize(t);

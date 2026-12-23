@@ -895,6 +895,7 @@ const textos = {
     '1 cambio por subir.': '1 change to upload.',
     'cambios por subir.': 'changes to upload.',
     'Volver a entrar': 'Log in again',
+    'Preparando la foto...': 'Preparing the photo...',
     'en curso': 'ongoing',
     'ID de acceso (Access ID)': 'Access ID',
     'Clave secreta (Access Secret)': 'Access Secret',

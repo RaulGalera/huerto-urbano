@@ -46,6 +46,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Sin cuenta, tener la web abierta en dos pestañas ya no hace que una borre lo que apuntas en la otra.
 - El servidor lee siempre lo último guardado. Antes, al apuntar una parcela y sembrar en ella enseguida, podía decir que la parcela no existía.
 - Una válvula de riego conectada se cierra aunque se corte la conexión justo al abrirla, se borre la parcela, se desconecten los sensores o se borre la cuenta. Hay que volver a desplegar el backend.
+- Al añadir dos fotos muy seguidas, o guardar mientras se prepara una, ya no se pierde ninguna: el formulario espera a que esté lista.
 
 ### Seguridad
 

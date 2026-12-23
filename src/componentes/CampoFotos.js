@@ -7,7 +7,7 @@ import { colores, estilos, tam } from '../estilos';
 import { t } from '../idioma';
 import { elegirFoto, fotosEnUso, MAX_FOTOS, MAX_FOTOS_CUENTA, mensajeFoto, puedeUsarCamara } from '../fotos';
 
-export default function CampoFotos({ valor, onCambio, etiqueta, soloVer }) {
+export default function CampoFotos({ valor, onCambio, onOcupado = () => {}, etiqueta, soloVer }) {
   const contexto = useDatos();
   const [grande, setGrande] = useState(null);
   const lista = Array.isArray(valor) ? valor : [];
@@ -20,16 +20,28 @@ export default function CampoFotos({ valor, onCambio, etiqueta, soloVer }) {
 
   async function anadir(camara) {
     setAviso('');
+    let preparando = false;
+    let bien = false;
     try {
-      const datos = await elegirFoto({ camara });
-      if (datos) onCambio([...lista, { nueva: true, datos }]);
+      const datos = await elegirFoto({
+        camara,
+        alElegir: () => {
+          preparando = true;
+          onOcupado(1);
+        },
+      });
+      if (datos) onCambio((antes) => [...(antes || []), { nueva: true, datos }].slice(0, MAX_FOTOS));
+      bien = true;
     } catch (e) {
       setAviso(t(mensajeFoto(e, camara)));
+    } finally {
+      if (preparando) onOcupado(-1, bien);
     }
   }
 
   function quitar(i) {
-    onCambio(lista.filter((_, j) => j !== i));
+    const quitada = lista[i];
+    onCambio((antes) => (antes || []).filter((f) => f !== quitada));
   }
 
   return (
@@ -110,7 +122,7 @@ export default function CampoFotos({ valor, onCambio, etiqueta, soloVer }) {
           <Pressable
             accessibilityRole="button"
             style={[estilos.botonSecundario, estilos.fila, { gap: 8, flexGrow: 1 }]}
-            onPress={() => anadir(false)}
+            onPress={() => void anadir(false)}
           >
             <Ionicons name="images-outline" size={18} color={colores.verde} />
             <Text style={estilos.botonSecundarioTexto}>{t('Añadir foto')}</Text>
@@ -119,7 +131,7 @@ export default function CampoFotos({ valor, onCambio, etiqueta, soloVer }) {
             <Pressable
               accessibilityRole="button"
               style={[estilos.botonSecundario, estilos.fila, { gap: 8, flexGrow: 1 }]}
-              onPress={() => anadir(true)}
+              onPress={() => void anadir(true)}
             >
               <Ionicons name="camera-outline" size={18} color={colores.verde} />
               <Text style={estilos.botonSecundarioTexto}>{t('Hacer foto')}</Text>

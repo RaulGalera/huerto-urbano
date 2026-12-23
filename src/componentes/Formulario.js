@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, esSencillo, estiloChip, estilos, tam } from '../estilos';
@@ -186,14 +186,21 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
   const [inicio] = useState(() => JSON.stringify(valores));
   const [corto] = useState(() => esSencillo() && campos.some((c) => c.extra));
   const [extras, setExtras] = useState(() => tieneExtras(campos, valores));
+  const [preparando, setPreparando] = useState(0);
+  const [esperando, setEsperando] = useState(false);
   const refs = useRef({});
   const alturas = useRef({});
   const refScroll = useRef(null);
 
   function cambiar(clave, valor) {
-    setValores((v) => ({ ...v, [clave]: valor }));
+    setValores((v) => ({ ...v, [clave]: typeof valor === 'function' ? valor(v[clave]) : valor }));
     setError('');
     setMalo(null);
+  }
+
+  function ocupar(cuantas, bien = true) {
+    setPreparando((n) => n + cuantas);
+    if (!bien) setEsperando(false);
   }
 
   function fallar(clave, texto) {
@@ -269,6 +276,14 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
     onGuardar(limpio);
   }
 
+  const enviarAhora = useEffectEvent(enviar);
+
+  useEffect(() => {
+    if (!esperando || preparando) return;
+    setEsperando(false);
+    enviarAhora();
+  }, [esperando, preparando]);
+
   const consejos = (ayuda ? ayuda(valores) : []).map((a, i) => (
     <View
       key={i}
@@ -305,8 +320,12 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         <Pressable accessibilityRole="button" style={[estilos.botonSecundario, { flex: 1 }]} onPress={cerrar}>
           <Text style={estilos.botonSecundarioTexto}>{t('Cancelar')}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={[estilos.boton, { flex: 2 }]} onPress={enviar}>
-          <Text style={estilos.botonTexto}>{t('Guardar')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          style={[estilos.boton, { flex: 2 }]}
+          onPress={() => (preparando ? setEsperando(true) : enviar())}
+        >
+          <Text style={estilos.botonTexto}>{t(esperando ? 'Preparando la foto...' : 'Guardar')}</Text>
         </Pressable>
       </View>
     </>
@@ -348,6 +367,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
           etiqueta={c.etiqueta}
           valor={valores[c.clave]}
           onCambio={(v) => cambiar(c.clave, v)}
+          onOcupado={ocupar}
         />
       ) : c.tipo === 'chips' || c.tipo === 'desplegable' ? (
         <Chips
