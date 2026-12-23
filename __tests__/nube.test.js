@@ -212,3 +212,16 @@ test('si no se pueden cerrar las demas sesiones la contrasena queda cambiada igu
   await m.nube.cambiarContrasena('bien123456', 'nueva12345', 'ana');
   expect(m.sesion().token).toBe('id1');
 });
+
+test('una pagina que no es de la API no cuenta como guardado', async () => {
+  const pagina = {
+    status: 200,
+    ok: true,
+    json: async () => {
+      throw new SyntaxError('Unexpected token <');
+    },
+  };
+  const m = montar([pagina], { token: 'id1', refresco: 'r1', caduca: 9e12 });
+  await expect(m.nube.api('PUT', '/riegos/r1', { id: 'r1' })).rejects.toMatchObject({ estado: 0 });
+  expect(m.sesion()).not.toBeNull();
+});
