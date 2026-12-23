@@ -98,6 +98,7 @@ git -C .. archive HEAD | tar -x -C "$CARPETA_WEB"
   EXPO_PUBLIC_COGNITO_CLIENTE="$(salida ClienteId)" \
   EXPO_PUBLIC_COGNITO_DOMINIO="$DOMINIO" \
     npx expo export --platform web
+  EXPO_PUBLIC_API_URL="$(salida UrlApi)" node scripts/proteger-web.js dist
 )
 CUBETA="$(salida CubetaWeb)"
 bash subir-web.sh "$CARPETA_WEB/dist" "$CUBETA"

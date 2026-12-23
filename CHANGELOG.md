@@ -25,6 +25,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - ¿Cuánto siembro? tiene un buscador de cultivos.
 - En PC, los filtros se abren en una ventana en el centro de la pantalla.
 - Los números redondos salen sin el cero de más: 4 kg en lugar de 4,0 kg.
+- Los huertos con miles de registros van más sueltos: el beneficio, las gráficas y las listas ya no repasan todo una y otra vez.
+- El servidor manda los datos comprimidos, tarda menos en despertar y borra sin leer el huerto entero. Hay que volver a desplegar el backend; mientras tanto la app funciona igual que antes.
 
 ### Corregido
 
@@ -38,6 +40,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Las etiquetas QR sin parcelas llevan a crear la primera, y el diario vacío ya no ofrece ver los riegos.
 - En el huerto de otra persona, el calendario ya no lo llama Mi huerto.
 - Cantidades y días de conservación más ajustados en ajo, cebolla, puerro, hinojo y achicoria, contrastados con más fuentes.
+
+### Seguridad
+
+- La web y el programa de Windows solo ejecutan código propio y solo pueden mandar datos a los servidores de la app.
 
 ## [1.13.0] - 2026-12-23
 
