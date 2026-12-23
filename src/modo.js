@@ -22,6 +22,7 @@ export const ICONOS = {
   calendario: 'calendar-number',
   cantidades: 'calculator',
   diario: 'journal',
+  etiquetas: 'qr-code',
   guia: 'book',
   ods: 'earth',
   compartir: 'people',

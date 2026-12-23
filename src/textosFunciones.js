@@ -74,5 +74,25 @@ export const textosFunciones = {
     'Ver días anteriores': 'Show earlier days',
     'Todo lo que ha pasado en el huerto, día a día y con tus fotos.':
       'Everything that has happened in the garden, day by day and with your photos.',
+    'Ya está dando cosecha': 'Already giving a harvest',
+    'Parcela no encontrada': 'Plot not found',
+    'Esta parcela no está en el huerto que tienes abierto. Si es de un huerto compartido, ábrelo en Más, Huerto compartido, y saldrá sola.':
+      'This plot is not in the garden you have open. If it belongs to a shared garden, open it in More, Shared garden, and it will show up.',
+    'Qué hay plantado': 'What is planted',
+    'Ahora no hay nada plantado aquí.': 'Nothing is planted here right now.',
+    'Sembrar aquí': 'Sow here',
+    'Apuntar una plaga': 'Record a pest',
+    'Etiquetas de las parcelas': 'Plot labels',
+    Imprimir: 'Print',
+    etiqueta: 'label',
+    etiquetas: 'labels',
+    'Imprímelas, recórtalas y ponlas en cada parcela, mejor plastificadas. Al escanear el código con la cámara del móvil se abre la parcela: qué hay plantado y un botón para apuntar el riego.':
+      'Print them, cut them out and put one on each plot, ideally laminated. Scanning the code with your phone camera opens the plot: what is planted and a button to record watering.',
+    'Para verla hay que entrar con una cuenta de este huerto.':
+      'To see it you need to log in with an account that has this garden.',
+    'Primero crea una parcela.': 'Create a plot first.',
+    'Escanéame para ver qué hay plantado y apuntar el riego.': 'Scan me to see what is planted and record watering.',
+    'Un código QR para cada bancal: lo escaneas y ves qué hay plantado.':
+      'A QR code for each bed: scan it and see what is planted.',
   },
 };
