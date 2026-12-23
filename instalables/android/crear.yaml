@@ -1,7 +1,7 @@
 appId: com.huertourbano.app
 ---
 - launchApp:
-    clearState: ${LIMPIAR == 'si'}
+    clearState: true
 - extendedWaitUntil:
     visible: 'Probar sin cuenta'
     timeout: 90000
