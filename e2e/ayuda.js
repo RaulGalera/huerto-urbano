@@ -43,6 +43,7 @@ async function registrar(page, nombre, usuario, contrasena) {
 }
 
 async function pestana(page, nombre) {
+  await page.getByRole('tablist', { name: 'Menú principal' }).waitFor();
   const tab = page.getByRole('tab', { name: nombre });
   if (await tab.count()) {
     await tab.click();
