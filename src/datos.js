@@ -85,6 +85,7 @@ export function conPendientes(datos, ops) {
     const { tipo, id } = rutaDe(op);
     if (tipo === 'importar') return { ...d, ...soloDatos(op.cuerpo) };
     if (tipo === 'ajustes') return { ...d, ajustes: op.cambios ? conCambios(d.ajustes, op.cambios) : op.cuerpo };
+    if (op.siFalta && (d[tipo] || []).some((x) => x.id === id)) return d;
     if (op.metodo === 'DELETE' && LISTAS.includes(tipo)) return sinElemento({ ...vacio, ...d }, tipo, id);
     return conElemento(d, op);
   }, datos);
@@ -228,7 +229,19 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     return { ...op, cuerpo: conCambios(ajustes, cambios) };
   }
 
+  async function crearSiFalta(op) {
+    try {
+      await nube.api('POST', '/' + rutaDe(op).tipo, op.cuerpo);
+    } catch (e) {
+      if (e.estado !== 409) throw e;
+    }
+  }
+
   async function mandar(pendiente) {
+    if (pendiente.siFalta) {
+      await crearSiFalta(pendiente);
+      return;
+    }
     const op = await conLaFoto(await conLosAjustesDeOtros(pendiente));
     if (!op) return;
     const nuevos = await mandarCompatible(nube, op);
@@ -270,7 +283,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   function enviar(metodo, ruta, cuerpo, propio) {
     const destino = propio ? ruta : conHuerto(ruta, huerto);
-    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo });
+    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo, siFalta: undefined });
   }
 
   function guardarYSubirFoto(id, datosFoto) {
@@ -447,7 +460,11 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   const regarAutomaticamente = useEffectEvent(() => {
     if (huerto) return;
-    riegosAutomaticos(datos, fechaLocal()).forEach((r) => guardar('riegos', r));
+    const nuevos = riegosAutomaticos(datos, fechaLocal());
+    if (!nuevos.length) return;
+    setDatos((d) => ({ ...d, riegos: [...d.riegos, ...nuevos.filter((n) => !d.riegos.some((r) => r.id === n.id))] }));
+    if (!cola.current) return;
+    nuevos.forEach((r) => cola.current.enviar({ metodo: 'PUT', ruta: '/riegos/' + r.id, cuerpo: r, siFalta: true }));
   });
 
   useEffect(() => {
