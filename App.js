@@ -3,7 +3,8 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, useColorSchem
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Ionicons } from './src/componentes/Icono';
 import { DatosProvider, useDatos } from './src/datos';
 import { HuertoActivo } from './src/compartir';
