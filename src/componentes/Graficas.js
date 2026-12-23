@@ -89,6 +89,11 @@ function Columnas({ filas, color, unidad = 'kg', decimales = 1 }) {
   );
 }
 
+const FORMATOS = {
+  cultivo: (v) => numero(v) + ' kg',
+  agua: (v, f) => numero(v, 0) + ' L' + (f && f.porMetro !== null ? ' (' + numero(f.porMetro) + ' L/m2)' : ''),
+};
+
 export default function Graficas({ datos, config, temporada }) {
   const est = crearEstilos();
   const [tipo, setTipo] = useState('cultivo');
@@ -137,14 +142,8 @@ export default function Graficas({ datos, config, temporada }) {
         : tipo === 'agua'
           ? aguaPorParcela(datos, temporada)
           : beneficioPorTemporada(datos, config);
-    const formato =
-      tipo === 'cultivo'
-        ? (v) => numero(v) + ' kg'
-        : tipo === 'agua'
-          ? (v, f) => numero(v, 0) + ' L' + (f && f.porMetro !== null ? ' (' + numero(f.porMetro) + ' L/m2)' : '')
-          : (v) => euros(v);
     vacio = !filas.length;
-    contenido = <Barras filas={filas} formato={formato} tipo={tipo} />;
+    contenido = <Barras filas={filas} formato={FORMATOS[tipo] || euros} tipo={tipo} />;
   }
   return (
     <View style={[estilos.tarjeta, { paddingBottom: 18 }]}>
