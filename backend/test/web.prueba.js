@@ -36,4 +36,7 @@ test('subir la web comprime el codigo y publica index.html despues de lo que nec
   assert.ok(pasos.slice(0, indice).some((p) => p.includes('*.js') && p.includes('gzip')));
   assert.ok(pasos.slice(0, indice).every((p) => !(p.includes('gzip') && p.includes('--delete'))));
   assert.ok(pasos[indice].includes('no-cache'));
+  const vuelta = pasos.findIndex((p) => p.includes('s3://cubeta/auth') && p.includes('text/html'));
+  assert.ok(vuelta > indice);
+  assert.ok(pasos.some((p) => p.includes('--exclude auth') && p.includes('--delete')));
 });

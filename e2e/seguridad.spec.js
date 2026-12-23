@@ -30,3 +30,28 @@ test('la web funciona con la politica de seguridad y no deja ejecutar codigo de 
   expect(colado).toEqual([undefined, 'cortado']);
   expect(avisos.length).toBeGreaterThanOrEqual(2);
 });
+
+test('la direccion http antigua de la cubeta pasa a la https y la app no se abre dentro de otra pagina', async ({
+  page,
+}) => {
+  const servir = async (ruta) => {
+    const { pathname } = new URL(ruta.request().url());
+    ruta.fulfill({ response: await ruta.fetch({ url: 'http://localhost:4173' + pathname }) });
+  };
+  await page.route('http://cubeta.s3-website-us-east-1.amazonaws.com/**', servir);
+  await page.route('https://cubeta.s3.us-east-1.amazonaws.com/**', servir);
+  await page.goto('http://cubeta.s3-website-us-east-1.amazonaws.com/?parcela=p1');
+  await page.waitForURL('https://cubeta.s3.us-east-1.amazonaws.com/index.html?parcela=p1');
+  await expect(page.getByLabel('Usuario')).toBeVisible();
+
+  await page.route('https://otra.example/', (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: '<iframe src="https://cubeta.s3.us-east-1.amazonaws.com/index.html" width="400" height="400"></iframe>',
+    }),
+  );
+  await page.goto('https://otra.example/');
+  const marco = page.frameLocator('iframe');
+  await expect(marco.getByText('no se puede abrir dentro de otra página')).toBeVisible();
+  await expect(marco.getByLabel('Usuario')).toHaveCount(0);
+});
