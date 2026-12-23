@@ -84,22 +84,21 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
         </View>
         <Pressable
           onPress={() => cargar(true)}
-          hitSlop={10}
+          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
           accessibilityRole="button"
           accessibilityLabel={t('Actualizar el tiempo')}
         >
-          <Ionicons name="refresh" size={18} color={colores.gris} />
+          <Ionicons name="refresh" size={22} color={colores.gris} />
         </Pressable>
       </View>
       {!ciudad ? (
         <>
           <Pressable
-            style={[estilos.fila, { gap: 6, marginTop: 6, alignSelf: 'flex-start' }]}
+            style={[estilos.fila, { gap: 6, minHeight: 44, alignSelf: 'flex-start' }]}
             onPress={usarGps}
             accessibilityRole="button"
-            hitSlop={8}
           >
-            <Ionicons name="navigate-outline" size={14} color={colores.verde} />
+            <Ionicons name="navigate-outline" size={18} color={colores.verde} />
             <Text style={est.enlace}>{t('Usar mi ubicación (GPS)')}</Text>
           </Pressable>
           {avisoGps ? (

@@ -95,7 +95,7 @@ function Contenido({ perfil, setPerfil }) {
   const pantalla = (
     <View style={e.lleno}>
       {marcada !== actual ? (
-        <Pressable accessibilityRole="button" onPress={() => ir('mas')} hitSlop={10} style={e.volver}>
+        <Pressable accessibilityRole="button" onPress={() => ir('mas')} style={e.volver}>
           <Ionicons name="chevron-back" size={22} color={colores.verde} />
           <Text style={e.volverTexto}>{t('Volver a Más')}</Text>
         </Pressable>
@@ -313,7 +313,15 @@ function crearEstilos() {
       borderRadius: 8,
     },
     saltarTexto: { color: colores.blanco, fontWeight: '700', fontSize: tam(15) },
-    volver: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 16, paddingHorizontal: 16 },
+    volver: {
+      alignSelf: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      minHeight: 48,
+      marginTop: 6,
+      paddingHorizontal: 12,
+    },
     volverTexto: { color: colores.verde, fontSize: tam(16), fontWeight: '700' },
     menu: { width: 248, backgroundColor: colores.heroFondo, paddingTop: 28, paddingHorizontal: 14 },
     marca: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginBottom: 32 },
