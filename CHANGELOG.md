@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Añadido
+
+- Calendario del año, en Más (modo completo). Enseña tus siembras a lo largo del año, los meses que te quedarías sin nada que cosechar y qué puedes sembrar a tiempo para llenarlos. También los meses de siembra y cosecha de los 50 cultivos en tu clima, para ver solo un mes o ir directo a sembrar.
+
 ## [1.12.1] - 2026-12-23
 
 ### Cambiado

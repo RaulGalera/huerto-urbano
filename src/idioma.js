@@ -1,4 +1,5 @@
 import { AVISO_CODIGO } from './seguro';
+import { textosFunciones } from './textosFunciones';
 
 export const IDIOMAS = [
   { id: 'es', texto: 'Español' },
@@ -24,6 +25,7 @@ export function t(texto) {
 
 const textos = {
   en: {
+    ...textosFunciones.en,
     Inicio: 'Home',
     Parcelas: 'Plots',
     Siembras: 'Sowings',

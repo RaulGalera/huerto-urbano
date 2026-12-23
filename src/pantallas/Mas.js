@@ -9,6 +9,7 @@ import { useDatos } from '../datos';
 import { t } from '../idioma';
 import Guia from './Guia';
 import Plano from './Plano';
+import Calendario from './Calendario';
 import Ods from './Ods';
 import Compartir from './Compartir';
 
@@ -56,6 +57,7 @@ export default function Mas({ onPerfil, onIr }) {
   const { escritorio } = useEscritorio();
   const [guia, setGuia] = useState(false);
   const [plano, setPlano] = useState(false);
+  const [calendario, setCalendario] = useState(false);
   const [ods, setOds] = useState(false);
   const [compartir, setCompartir] = useState(false);
 
@@ -102,6 +104,14 @@ export default function Mas({ onPerfil, onIr }) {
           texto={t('Dibuja dónde va cada planta y mira cuáles se llevan bien.')}
           onPress={() => setPlano(true)}
         />
+        {!sencillo ? (
+          <Opcion
+            icono={ICONOS.calendario + '-outline'}
+            titulo={t('Calendario del año')}
+            texto={t('Qué meses tendrás cosecha y cuándo se siembra cada cultivo.')}
+            onPress={() => setCalendario(true)}
+          />
+        ) : null}
         {nube ? (
           <Opcion
             icono={ICONOS.compartir + '-outline'}
@@ -149,6 +159,7 @@ export default function Mas({ onPerfil, onIr }) {
       </View>
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
       {plano ? <Plano onCerrar={() => setPlano(false)} /> : null}
+      {calendario ? <Calendario onCerrar={() => setCalendario(false)} onIr={onIr} /> : null}
       {ods ? <Ods onCerrar={() => setOds(false)} /> : null}
       {compartir ? <Compartir onCerrar={() => setCompartir(false)} /> : null}
     </ScrollView>

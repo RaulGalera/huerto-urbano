@@ -19,6 +19,7 @@ export const ICONOS = {
   semillas: 'file-tray-full',
   estadisticas: 'stats-chart',
   plano: 'apps',
+  calendario: 'calendar-number',
   guia: 'book',
   ods: 'earth',
   compartir: 'people',

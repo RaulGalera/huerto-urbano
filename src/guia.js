@@ -527,6 +527,11 @@ export const FICHAS = {
 
 const ORDEN = { facil: 0, media: 1, dificil: 2 };
 
+export function nombreFicha(clave, idioma = 'es') {
+  const nombre = idioma === 'en' && FICHAS[clave] ? FICHAS[clave].nombreEn : nombreCultivo(clave);
+  return nombre.charAt(0).toUpperCase() + nombre.slice(1);
+}
+
 export function fichasGuia(filtro, mes, idioma = 'es', zona) {
   return Object.keys(FICHAS)
     .filter((k) => cultivos[k])
