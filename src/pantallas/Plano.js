@@ -12,6 +12,7 @@ import { fichasGuia } from '../guia';
 import { nombreCultivo } from '../precios';
 import { idioma, t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
+import Dibujo from '../componentes/Dibujo';
 import Planta from '../componentes/Planta';
 import RellenarBancal from '../componentes/RellenarBancal';
 import Tierra, { BANCAL } from '../componentes/Tierra';
@@ -125,7 +126,7 @@ function Opciones({ titulo, claves, nombre, marca, onElegir }) {
   );
 }
 
-export default function Plano({ onCerrar, parcelaId }) {
+export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
   const est = crearEstilos();
   const { datos, guardar, puedeCambiar } = useDatos();
   const editable = !puedeCambiar || puedeCambiar('parcelas');
@@ -204,7 +205,21 @@ export default function Plano({ onCerrar, parcelaId }) {
   return (
     <Pagina titulo={t('Plano del huerto')} onCerrar={onCerrar}>
       {!parcela ? (
-        <Text style={estilos.vacio}>{t('Primero crea una parcela para dibujar su plano.')}</Text>
+        <View style={{ alignItems: 'center', marginTop: 16 }}>
+          <Dibujo tipo="parcelas" />
+          <Text style={[estilos.vacio, { marginTop: 14, fontSize: tam(15), lineHeight: tam(22) }]}>
+            {t('Primero crea una parcela para dibujar su plano.')}
+          </Text>
+          {onCrearParcela && editable ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={onCrearParcela}
+              style={[estilos.boton, { marginTop: 16, marginBottom: 16 }]}
+            >
+              <Text style={estilos.botonTexto}>{t('Crear mi parcela')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
       ) : (
         <>
           <Text style={est.explicacion}>

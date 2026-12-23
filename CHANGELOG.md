@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Las listas vacías explican para qué sirve cada una. Si para sembrar, regar o cosechar falta algo antes, la app lo dice, lleva a crearlo y después vuelve a donde estabas. Antes se abría un formulario que no se podía guardar. El plano sin parcelas también lleva a crear la primera.
+
 ## [1.13.0] - 2026-12-23
 
 ### Añadido
