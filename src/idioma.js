@@ -320,6 +320,8 @@ const textos = {
     Notas: 'Notes',
     'Cultivos:': 'Crops:',
     Cultivos: 'Crops',
+    Aprender: 'Learn',
+    Ajustes: 'Settings',
     'Sin riegos': 'Not watered',
     'Regada hoy': 'Watered today',
     'Regada ayer': 'Watered yesterday',

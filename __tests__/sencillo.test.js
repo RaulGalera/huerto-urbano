@@ -146,6 +146,7 @@ describe('los dos modos tienen lo mismo', () => {
     await montar(<Mas onIr={onIr} onPerfil={() => {}} />, vacio2, { modo: 'completo' });
     for (const texto of ['Temporadas', 'Plano del huerto', 'Guía de cultivos', 'Huerto Urbano y los ODS', 'Mi cuenta'])
       expect(await screen.findByText(texto)).toBeTruthy();
+    ['Mi huerto', 'Aprender', 'Ajustes'].forEach((x) => expect(screen.getByRole('header', { name: x })).toBeTruthy());
     expect(screen.getByText('Cambiar a modo sencillo')).toBeTruthy();
     expect(screen.queryByText('Estadísticas y dinero')).toBeNull();
     await fireEvent.press(screen.getByText('Temporadas'));
