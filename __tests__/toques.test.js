@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
+import Casilla from '../src/componentes/Casilla';
 import Chips from '../src/componentes/Chips';
 import FilaChips from '../src/componentes/FilaChips';
 import { BotonFiltros, Pastillas } from '../src/componentes/Filtros';
@@ -27,6 +28,11 @@ test('los filtros puestos se quitan con un boton grande', async () => {
     </>,
   );
   screen.getAllByRole('button').forEach((b) => expect(alto(b)).toBeGreaterThanOrEqual(44));
+});
+
+test('las casillas se pueden tocar con comodidad', async () => {
+  await render(<Casilla marcada texto="Tomate" onCambiar={() => {}} />);
+  expect(alto(screen.getByRole('checkbox'))).toBeGreaterThanOrEqual(44);
 });
 
 test('las opciones que no caben bajan a otra linea en vez de esconderse', async () => {
