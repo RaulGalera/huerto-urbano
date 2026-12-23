@@ -24,6 +24,7 @@ import {
 import { estadoSiembra, tiempoPropio, tiemposPropios } from '../cultivos';
 import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
+import { dondeSembrar, textoMotivos } from '../dondeSembrar';
 import { crecimiento } from '../crecimiento';
 import { colores, esSencillo, estilos, nivel } from '../estilos';
 import { idioma, t } from '../idioma';
@@ -62,6 +63,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       tipo: 'desplegable',
       obligatorio: true,
       opciones: datos.parcelas.map((p) => ({ valor: p.id, texto: p.nombre })),
+      recomendadas: (v) => ({ titulo: t('Dónde le va mejor:'), opciones: v.id || esSencillo() ? [] : parcelasPara(v) }),
     },
     {
       clave: 'temporadaId',
@@ -107,6 +109,15 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       aplica: (s, id) => claveCultivo(s.cultivo) === id,
     },
   ];
+
+  function parcelasPara(v) {
+    return dondeSembrar(datos, v).map((x) => ({
+      valor: x.id,
+      texto: x.nombre,
+      motivo: textoMotivos(x.motivos),
+      mal: x.puntos < 0,
+    }));
+  }
 
   function estimacion(s) {
     const e = estadoSiembra(s, datos.cosechas, hoy(), tiempos);

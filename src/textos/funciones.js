@@ -159,4 +159,12 @@ export const funciones = {
     'What has happened day by day, with your photos, and your achievements.',
   'Este huerto': 'This garden',
   'Este huerto todavía no tiene parcelas.': 'This garden has no plots yet.',
+  'Dónde le va mejor:': 'Best plots for it:',
+  'le toca por rotación': 'next in the rotation',
+  'se lleva mal con': 'bad companion of',
+  'se lleva bien con': 'good companion of',
+  'no queda sitio': 'no room left',
+  'hay sitio': 'there is room',
+  'Sin pegas': 'No drawbacks',
+  hubo: 'had',
 };
