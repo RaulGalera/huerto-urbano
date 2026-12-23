@@ -125,8 +125,9 @@ test('la pagina de borrar cuenta solo deja ejecutar su propio codigo', async () 
   const { pedir } = crearEntorno();
   const r = await pedir('GET', '/borrar-cuenta', undefined, { sub: null });
   const csp = r.cabeceras['content-security-policy'];
-  const codigo = /<script>([\s\S]*)<\/script>/.exec(r.html)[1];
-  const estilo = /<style>([\s\S]*)<\/style>/.exec(r.html)[1];
+  const entre = (texto, abre, cierra) => texto.slice(texto.indexOf(abre) + abre.length, texto.lastIndexOf(cierra));
+  const codigo = entre(r.html, '<script>', '</script>');
+  const estilo = entre(r.html, '<style>', '</style>');
   const huella = (texto) => "'sha256-" + createHash('sha256').update(texto).digest('base64') + "'";
   assert.ok(csp.includes('script-src ' + huella(codigo) + ';'));
   assert.ok(csp.includes('style-src ' + huella(estilo) + ';'));
