@@ -1,4 +1,4 @@
-import { cultivos, fechaCosecha, infoCultivo, sumarDias } from './cultivos';
+import { cultivos, fechaCosecha, infoCultivo, sumarDias, tiemposPropios } from './cultivos';
 import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
 import { claveCultivoCatalogo } from './consejos';
 import { FICHAS } from './guia';
@@ -68,11 +68,12 @@ function cosechasDe(datos, siembra) {
 export function barrasDelAnio(datos, anio) {
   const primero = anio + '-01-01';
   const ultimo = anio + '-12-31';
+  const tiempos = tiemposPropios(datos);
   return datos.siembras
     .filter((s) => s.fecha)
     .map((s) => {
       const cosechas = cosechasDe(datos, s);
-      const prevista = fechaCosecha(s);
+      const prevista = fechaCosecha(s, tiempos);
       const hasta = cosechas.length ? cosechas[cosechas.length - 1] : prevista || s.fecha;
       return { id: s.id, siembra: s, nombre: nombreSiembra(s), desde: s.fecha, hasta, prevista, cosechas };
     })
@@ -105,10 +106,10 @@ export function proximosMeses(fecha, cuantos = MESES_VISTA) {
   return meses;
 }
 
-function ventanaCosecha(datos, siembra, fecha) {
+function ventanaCosecha(datos, siembra, fecha, tiempos) {
   const cosechas = cosechasDe(datos, siembra);
   if (cosechas.length) return { desde: cosechas[0], hasta: sumarDias(cosechas[0], DIAS_DE_COSECHA) };
-  const prevista = fechaCosecha(siembra);
+  const prevista = fechaCosecha(siembra, tiempos);
   if (!prevista) return null;
   const desde = prevista < fecha ? fecha : prevista;
   return { desde, hasta: sumarDias(desde, DIAS_DE_COSECHA) };
@@ -145,8 +146,9 @@ function ideasPara(datos, mes, fecha, zona) {
 
 export function mesesDeCosecha(datos, fecha) {
   const zona = zonaDe(datos.ajustes);
+  const tiempos = tiemposPropios(datos);
   const ventanas = datos.siembras
-    .map((s) => ({ nombre: nombreSiembra(s), ventana: ventanaCosecha(datos, s, fecha) }))
+    .map((s) => ({ nombre: nombreSiembra(s), ventana: ventanaCosecha(datos, s, fecha, tiempos) }))
     .filter((x) => x.ventana && x.ventana.hasta >= fecha);
   return proximosMeses(fecha).map((mes) => {
     const cultivosMes = [
