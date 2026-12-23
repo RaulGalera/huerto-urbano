@@ -181,6 +181,83 @@ export default function Admin() {
         )}
       </Seccion>
 
+      <Seccion icono="people" titulo={t('Usuarios')} aviso={aviso('usuarios')}>
+        {usuarios.map((u, i) => (
+          <View key={u.id} style={[estilos.fila, { gap: 8, marginTop: 10 }]}>
+            <View style={est.lleno}>
+              <Text style={est.nombre}>
+                {u.nombre} {u.id === usuario.id ? t('(tú)') : ''}
+              </Text>
+              <Text style={estilos.tarjetaTexto}>
+                {u.proveedor === 'google' ? 'Google' : '@' + u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} -{' '}
+                {stats ? stats.porUsuario[i] : 0} {t('parcelas')}
+              </Text>
+            </View>
+            {u.rol === 'admin' && admins === 1 ? null : (
+              <Pressable
+                accessibilityRole="button"
+                style={est.chip}
+                onPress={async () => {
+                  const error = await cambiarRol(u.id, u.rol === 'admin' ? 'usuario' : 'admin');
+                  avisar('usuarios', t(error || 'Rol cambiado'), !!error);
+                }}
+              >
+                <Text style={est.chipTexto}>{t(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin')}</Text>
+              </Pressable>
+            )}
+            {u.id !== usuario.id ? (
+              <Pressable
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t('Borrar usuario') + ' ' + u.usuario}
+                onPress={() =>
+                  confirmar(t('¿Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'), async () => {
+                    const error = await borrarUsuario(u.id);
+                    avisar('usuarios', t(error || 'Usuario borrado'), !!error);
+                  })
+                }
+              >
+                <Ionicons name="trash-outline" size={20} color={colores.rojo} />
+              </Pressable>
+            ) : null}
+          </View>
+        ))}
+      </Seccion>
+
+      <Seccion icono="flask" titulo={t('Herramientas')} aviso={aviso('herramientas')}>
+        <Text style={[estilos.tarjetaTexto, { marginBottom: 12 }]}>
+          {t(
+            'Carga un huerto de ejemplo con temporadas, parcelas, siembras, riegos y cosechas. Viene bien para enseñar la app.',
+          )}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          style={[estilos.botonSecundario, estilos.fila, { gap: 8 }]}
+          onPress={() =>
+            confirmar(t('Se sustituirán tus datos por los de ejemplo. ¿Continuar?'), () => {
+              reemplazar(crearDatosEjemplo(hoy()));
+              avisar('herramientas', t('Datos de ejemplo cargados'));
+            })
+          }
+        >
+          <Ionicons name="sparkles-outline" size={18} color={colores.texto} />
+          <Text style={estilos.botonSecundarioTexto}>{t('Cargar datos de ejemplo')}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]}
+          onPress={() =>
+            confirmar(t('Se borrarán todos tus datos. ¿Continuar?'), () => {
+              reemplazar(vacio);
+              avisar('herramientas', t('Datos borrados'));
+            })
+          }
+        >
+          <Ionicons name="trash-outline" size={18} color={colores.rojo} />
+          <Text style={[estilos.botonSecundarioTexto, { color: colores.rojo }]}>{t('Borrar mis datos')}</Text>
+        </Pressable>
+      </Seccion>
+
       <Seccion icono="pricetags" titulo={t('Precios de mercado (EUR/kg)')} aviso={aviso('precios')}>
         <Text style={[estilos.tarjetaTexto, { marginBottom: 8 }]}>
           {t('Se usan para calcular el beneficio de todos los usuarios.')}
@@ -270,83 +347,6 @@ export default function Admin() {
         </Pressable>
         <Pressable accessibilityRole="button" style={est.vacio} onPress={restaurar}>
           <Text style={est.vacioTexto}>{t('Restaurar precios por defecto')}</Text>
-        </Pressable>
-      </Seccion>
-
-      <Seccion icono="people" titulo={t('Usuarios')} aviso={aviso('usuarios')}>
-        {usuarios.map((u, i) => (
-          <View key={u.id} style={[estilos.fila, { gap: 8, marginTop: 10 }]}>
-            <View style={est.lleno}>
-              <Text style={est.nombre}>
-                {u.nombre} {u.id === usuario.id ? t('(tú)') : ''}
-              </Text>
-              <Text style={estilos.tarjetaTexto}>
-                {u.proveedor === 'google' ? 'Google' : '@' + u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} -{' '}
-                {stats ? stats.porUsuario[i] : 0} {t('parcelas')}
-              </Text>
-            </View>
-            {u.rol === 'admin' && admins === 1 ? null : (
-              <Pressable
-                accessibilityRole="button"
-                style={est.chip}
-                onPress={async () => {
-                  const error = await cambiarRol(u.id, u.rol === 'admin' ? 'usuario' : 'admin');
-                  avisar('usuarios', t(error || 'Rol cambiado'), !!error);
-                }}
-              >
-                <Text style={est.chipTexto}>{t(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin')}</Text>
-              </Pressable>
-            )}
-            {u.id !== usuario.id ? (
-              <Pressable
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel={t('Borrar usuario') + ' ' + u.usuario}
-                onPress={() =>
-                  confirmar(t('¿Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'), async () => {
-                    const error = await borrarUsuario(u.id);
-                    avisar('usuarios', t(error || 'Usuario borrado'), !!error);
-                  })
-                }
-              >
-                <Ionicons name="trash-outline" size={20} color={colores.rojo} />
-              </Pressable>
-            ) : null}
-          </View>
-        ))}
-      </Seccion>
-
-      <Seccion icono="flask" titulo={t('Herramientas')} aviso={aviso('herramientas')}>
-        <Text style={[estilos.tarjetaTexto, { marginBottom: 12 }]}>
-          {t(
-            'Carga un huerto de ejemplo con temporadas, parcelas, siembras, riegos y cosechas. Viene bien para enseñar la app.',
-          )}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          style={[estilos.botonSecundario, estilos.fila, { gap: 8 }]}
-          onPress={() =>
-            confirmar(t('Se sustituirán tus datos por los de ejemplo. ¿Continuar?'), () => {
-              reemplazar(crearDatosEjemplo(hoy()));
-              avisar('herramientas', t('Datos de ejemplo cargados'));
-            })
-          }
-        >
-          <Ionicons name="sparkles-outline" size={18} color={colores.texto} />
-          <Text style={estilos.botonSecundarioTexto}>{t('Cargar datos de ejemplo')}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]}
-          onPress={() =>
-            confirmar(t('Se borrarán todos tus datos. ¿Continuar?'), () => {
-              reemplazar(vacio);
-              avisar('herramientas', t('Datos borrados'));
-            })
-          }
-        >
-          <Ionicons name="trash-outline" size={18} color={colores.rojo} />
-          <Text style={[estilos.botonSecundarioTexto, { color: colores.rojo }]}>{t('Borrar mis datos')}</Text>
         </Pressable>
       </Seccion>
     </View>
