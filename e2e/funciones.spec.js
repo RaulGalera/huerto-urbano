@@ -35,3 +35,20 @@ test('cuánto siembro cumple WCAG AA y lleva la cantidad al formulario', async (
   await page.getByRole('checkbox', { name: 'Ajo' }).click();
   await expect(page.getByLabel(/^Plantas de Ajo: 42/)).toBeVisible();
 });
+
+test('el diario cumple WCAG AA y filtra por parcela', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, 'Diario del huerto');
+  await expect(page.getByText(/^Primera cosecha de Tomate Cherry/)).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Ver también los riegos' }).click();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Macetas' }).click();
+  await expect(page.getByText(/Tomate Cherry/)).toHaveCount(0);
+});
+
+test('la guía y las cosechas dicen cuánto aguanta cada cultivo', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, 'Cosechas');
+  await expect(page.getByText(/^Mejor gastarlo antes del/).first()).toBeVisible();
+  await revisar(page);
+});
