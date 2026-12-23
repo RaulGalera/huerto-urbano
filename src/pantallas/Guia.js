@@ -7,6 +7,7 @@ import { basicos, fichasGuia } from '../guia';
 import { filtrar, fechaCorta } from '../util';
 import { epocaSiembra, textoZona, zonaDe } from '../clima';
 import { textoMeses } from '../consejos';
+import { textoConservar } from '../conservar';
 import { hoy, useDatos } from '../datos';
 import { idioma, t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
@@ -31,6 +32,7 @@ function Dato({ icono, texto }) {
 
 function Ficha({ f, epoca }) {
   const d = DIFICULTAD[f.dificultad];
+  const conservar = textoConservar(f.clave);
   return (
     <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { justifyContent: 'space-between', gap: 8 }]}>
@@ -82,6 +84,7 @@ function Ficha({ f, epoca }) {
         }
       />
       <Dato icono="bulb-outline" texto={f.consejo} />
+      {conservar ? <Dato icono="snow-outline" texto={conservar} /> : null}
     </View>
   );
 }
