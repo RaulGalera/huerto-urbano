@@ -309,7 +309,7 @@ export const FICHAS = {
     en_consejo: 'Grow it like cabbage. Cold weather gives it more colour and a sweeter taste.',
   },
   'col de bruselas': {
-    nombreEn: 'brussels sprout',
+    nombreEn: 'Brussels sprout',
     dificultad: 'dificil',
     sol: 'pleno',
     distancia: 70,
@@ -529,8 +529,12 @@ export const FICHAS = {
 
 const ORDEN = { facil: 0, media: 1, dificil: 2 };
 
+export function nombreEnFrase(clave, lengua = idioma()) {
+  return lengua === 'en' && FICHAS[clave] ? FICHAS[clave].nombreEn : nombreCultivo(clave);
+}
+
 export function nombreFicha(clave, lengua = idioma()) {
-  return mayuscula(lengua === 'en' && FICHAS[clave] ? FICHAS[clave].nombreEn : nombreCultivo(clave));
+  return mayuscula(nombreEnFrase(clave, lengua));
 }
 
 export function fichasGuia(filtro, mes, lengua = 'es', zona) {

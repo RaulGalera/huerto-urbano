@@ -4,7 +4,7 @@ import { LLUVIA_COMO_RIEGO } from './tiempo';
 import { t } from './idioma';
 import { diasParaRegar, tieneGoteoAuto } from './riego';
 import { recordatorioSiembra } from './cultivos';
-import { nombreFicha } from './guia';
+import { nombreEnFrase } from './guia';
 
 export const HORA_AVISO = 9;
 export const DIAS_PROGRAMADOS = 7;
@@ -75,7 +75,7 @@ export function planAvisos(datos, ahora) {
 export function textoSiembra(lista, maximo = 3) {
   const nombres = lista
     .slice(0, maximo)
-    .map((k) => nombreFicha(k).toLowerCase())
+    .map((k) => nombreEnFrase(k))
     .join(', ');
   const resto = lista.length - maximo;
   return resto > 0 ? nombres + ' ' + t('y') + ' ' + resto + ' ' + t('más') : nombres;
