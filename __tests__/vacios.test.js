@@ -11,6 +11,8 @@ test('para sembrar pide primero la parcela y luego la temporada', () => {
   expect(loQueFalta('siembras', nada).va).toBe('parcelas');
   expect(loQueFalta('siembras', conParcela).va).toBe('temporadas');
   expect(loQueFalta('siembras', completo)).toBeNull();
+  expect(loQueFalta('siembras', conParcela, true)).toBeNull();
+  expect(loQueFalta('siembras', nada, true).va).toBe('parcelas');
 });
 
 test('regar y apuntar plagas piden parcela, y cosechar pide siembra', () => {

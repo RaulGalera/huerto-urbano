@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- En el modo sencillo ya no hace falta crear una temporada para empezar. Con la parcela hecha se puede sembrar, y la app crea sola la temporada de esa fecha. En el modo completo se sigue eligiendo a mano.
+
 ### Corregido
 
 - Con la letra muy grande en un móvil pequeño, los botones y los textos bajan de línea en lugar de taparse o salirse de la pantalla.

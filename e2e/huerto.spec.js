@@ -67,7 +67,7 @@ test('el inicio sencillo guia al usuario nuevo y apunta un riego', async ({ page
   await page.getByLabel('Nombre').fill('Bancal fácil');
   await page.getByRole('button', { name: 'Guardar' }).click();
   await pestana(page, 'Inicio');
-  await expect(page.getByText('Segundo paso: la temporada')).toBeVisible();
+  await expect(page.getByText('Segundo paso: qué has plantado')).toBeVisible();
   await page.getByRole('button', { name: 'Regar' }).click();
   await expect(page.getByText('¡Apuntado! Has regado Bancal fácil.')).toBeVisible();
   await expect(page.getByText('1 día seguido')).toBeVisible();
@@ -254,12 +254,11 @@ test('sembrar sin nada creado lleva paso a paso hasta la siembra', async ({ page
   await page.getByRole('button', { name: 'Crear mi parcela' }).click();
   await page.getByLabel('Nombre').fill('Terraza');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await page.getByRole('button', { name: 'Crear la temporada' }).click();
-  await expect(page.getByRole('dialog', { name: 'Nueva temporada' })).toBeVisible();
-  await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('dialog', { name: 'Nueva siembra' })).toBeVisible();
   await revisar(page);
   await page.getByLabel('Cultivo').fill('Lechuga');
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('button', { name: /^Lechuga/ })).toBeVisible();
+  await pestana(page, 'Temporadas');
+  await expect(page.getByRole('button', { name: /1 siembra/ })).toBeVisible();
 });

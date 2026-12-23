@@ -8,8 +8,9 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Repetir from './Repetir';
 import { temporadaDestino, temporadasOrigen } from '../repetir';
-import { hoy, useDatos } from '../datos';
+import { hoy, nuevoId, useDatos } from '../datos';
 import { delGrupo } from '../indice';
+import { temporadaPara } from '../temporadas';
 import {
   claveCultivo,
   cultivosDe,
@@ -24,7 +25,7 @@ import { estadoSiembra, tiempoPropio, tiemposPropios } from '../cultivos';
 import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
 import { crecimiento } from '../crecimiento';
-import { colores, estilos, nivel } from '../estilos';
+import { colores, esSencillo, estilos, nivel } from '../estilos';
 import { idioma, t } from '../idioma';
 import { sugerirCultivos } from '../sugerencias';
 import { sugerirVariedades } from '../variedades';
@@ -36,6 +37,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
   const tiempos = tiemposPropios(datos);
   const actual = temporadaActual(datos.temporadas, hoy());
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
+  const temporadaSola = esSencillo() && !actual && (!puedeCambiar || puedeCambiar('temporadas'));
 
   const campos = [
     {
@@ -69,6 +71,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       opciones: temporadas.map((x) => ({ valor: x.id, texto: x.nombre })),
       extra: Boolean(actual),
       defecto: actual ? actual.id : undefined,
+      visible: (v) => !temporadaSola || Boolean(v.temporadaId),
     },
     { clave: 'fecha', etiqueta: t('Fecha de siembra'), tipo: 'fecha', obligatorio: true, ayudaAqui: true },
     { clave: 'cantidad', etiqueta: t('Plantas o semillas'), tipo: 'numero', extra: true },
@@ -135,6 +138,15 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + numero(kilos) + ' kg';
   }
 
+  function conTemporada(v) {
+    if (v.temporadaId) return v;
+    const suya = temporadaActual(datos.temporadas, v.fecha);
+    if (suya) return { ...v, temporadaId: suya.id };
+    const nueva = { id: nuevoId(), ...temporadaPara(datos.temporadas, v.fecha) };
+    guardar('temporadas', nueva);
+    return { ...v, temporadaId: nueva.id };
+  }
+
   function gastarSemillas(siembra, partida) {
     const sobre = partida && datos.semillas.find((x) => x.id === partida.semillaId);
     const gastado = sobre ? gastar(sobre, siembra) : null;
@@ -177,11 +189,12 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
             <MiniFotos fotos={s.fotos} />
           </>
         )}
+        temporadaSola={temporadaSola}
         preparar={(v) =>
           huerto
-            ? v
+            ? conTemporada(v)
             : prepararFotos(
-                v,
+                conTemporada(v),
                 datos.siembras.find((x) => x.id === v.id),
                 { subirFoto, quitarFoto },
               )
