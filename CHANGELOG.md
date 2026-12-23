@@ -29,6 +29,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - La pantalla de repetir siembras ya no falla si otra persona o dispositivo borra la temporada mientras está abierta.
 - Al acabar una temporada, las plantas que siguen en la tierra ya no desaparecen del inicio, y la app sigue avisando de regarlas. Antes, el 1 de septiembre decía que todo tenía agua, y un ajo sembrado en noviembre dejaba de contar en marzo.
 - La lista de siembras junta las de ahora con las que siguen de la temporada anterior, y una cosecha recién apuntada de una de ellas ya no queda escondida por el filtro.
+- Repetir siembras sale también cuando la temporada acaba de terminar, y al cambiar de parcela reparte las plantas en lugar de juntarlas todas en la primera.
 
 ## [1.16.0] - 2026-12-23
 

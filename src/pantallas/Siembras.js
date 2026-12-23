@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Repetir from './Repetir';
-import { temporadaDestino, temporadasOrigen } from '../repetir';
+import { temporadaDestino, temporadaNueva, temporadasOrigen } from '../repetir';
 import { hoy, nuevoId, useDatos } from '../datos';
 import { delGrupo } from '../indice';
 import { temporadaPara } from '../temporadas';
@@ -201,8 +201,8 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     return t('Guardado. Semillas que te quedan:') + ' ' + numero(gastado.cantidad, 0);
   }
 
-  const puedeRepetir =
-    (!puedeCambiar || puedeCambiar('siembras')) && temporadasOrigen(datos, temporadaDestino(datos, hoy())).length > 0;
+  const destino = temporadaDestino(datos, hoy()) || (temporadaSola ? temporadaNueva(datos, hoy()) : null);
+  const puedeRepetir = (!puedeCambiar || puedeCambiar('siembras')) && temporadasOrigen(datos, destino).length > 0;
 
   return (
     <>
