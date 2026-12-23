@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.14.0] - 2026-12-23
+
 ### Añadido
 
 - ¿Qué le pasa a mi planta?, dentro de Plagas y tratamientos. Eliges la planta, marcas lo que ves y te dice qué puede ser, cómo comprobarlo, qué hacer y cómo evitarlo. Con Apuntarlo se abre el registro relleno. Son 18 problemas con reglas fijas y remedios de huerto ecológico.
