@@ -35,6 +35,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - El riego apuntado desde la etiqueta de una parcela usa el método de siempre en lugar de poner manguera.
 - La bienvenida empieza por crear la parcela, igual que el inicio.
 - Las casillas de marcar son más fáciles de tocar.
+- Las etiquetas QR sin parcelas llevan a crear la primera, y el diario vacío ya no ofrece ver los riegos.
+- En el huerto de otra persona, el calendario ya no lo llama Mi huerto.
+- Cantidades y días de conservación más ajustados en ajo, cebolla, puerro, hinojo y achicoria, contrastados con más fuentes.
 
 ## [1.13.0] - 2026-12-23
 
