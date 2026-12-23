@@ -1,4 +1,5 @@
 import { registerRootComponent } from 'expo';
 import App from './App';
+import { puedeArrancar } from './src/arranque';
 
-registerRootComponent(App);
+if (puedeArrancar()) registerRootComponent(App);
