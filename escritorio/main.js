@@ -1,9 +1,10 @@
-const { app, BrowserWindow, protocol, net, shell, Menu } = require('electron');
+const { app, BrowserWindow, protocol, net, session, shell, Menu } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
 const ESQUEMA = 'app';
 const HOST = 'huerto';
+const PERMISOS = ['geolocation'];
 const raiz = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..', 'dist');
 
 protocol.registerSchemesAsPrivileged([
@@ -29,7 +30,12 @@ async function servir(peticion) {
 }
 
 function esExterna(url) {
-  return /^(https?:|mailto:)/.test(url);
+  return /^(https:|mailto:)/.test(url);
+}
+
+function limitarPermisos(sesion) {
+  sesion.setPermissionRequestHandler((_, permiso, responder) => responder(PERMISOS.includes(permiso)));
+  sesion.setPermissionCheckHandler((_, permiso) => PERMISOS.includes(permiso));
 }
 
 function crearVentana() {
@@ -51,7 +57,7 @@ function crearVentana() {
     return { action: 'deny' };
   });
   ventana.webContents.on('will-navigate', (e, url) => {
-    if (url.startsWith(ESQUEMA + '://')) return;
+    if (url.startsWith(ESQUEMA + '://' + HOST + '/')) return;
     e.preventDefault();
     if (esExterna(url)) shell.openExternal(url);
   });
@@ -71,6 +77,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
+    limitarPermisos(session.defaultSession);
     protocol.handle(ESQUEMA, servir);
     crearVentana();
     app.on('activate', () => {

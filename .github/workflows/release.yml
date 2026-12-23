@@ -5,20 +5,21 @@ on:
     tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
@@ -85,7 +86,7 @@ jobs:
           rm -f "$RUNNER_TEMP/huerto.jks"
           sha256sum "$APK" > "$APK.sha256"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: apk
           path: huerto-urbano-${{ github.ref_name }}.apk*
@@ -97,9 +98,10 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -125,6 +127,7 @@ jobs:
           fi
           npx expo export --platform web
           grep -rlq "$EXPO_PUBLIC_COGNITO_CLIENTE" dist/_expo || { echo "::error::La web no lleva la config de la nube"; exit 1; }
+          node scripts/proteger-web.js dist
 
       - name: Compilar instalador
         working-directory: escritorio
@@ -138,7 +141,7 @@ jobs:
           mv "escritorio/salida/$EXE" .
           sha256sum "$EXE" > "$EXE.sha256"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: exe
           path: huerto-urbano-${{ github.ref_name }}-windows.exe*
@@ -147,12 +150,15 @@ jobs:
   publicar:
     needs: [apk, exe]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       version: ${{ steps.notas.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: archivos
           merge-multiple: true
@@ -163,7 +169,7 @@ jobs:
           node scripts/notas-release.js "${GITHUB_REF_NAME#v}" > notas.md
           echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           name: Huerto Urbano ${{ github.ref_name }}
           body_path: notas.md

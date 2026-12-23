@@ -27,6 +27,12 @@ builder
       files: ['main.js', 'icono.png', 'package.json'],
       extraResources: [{ from: path.join(raiz, 'dist'), to: 'web' }],
       electronLanguages: ['es', 'en-US'],
+      electronFuses: {
+        runAsNode: false,
+        enableNodeOptionsEnvironmentVariable: false,
+        enableNodeCliInspectArguments: false,
+        onlyLoadAppFromAsar: true,
+      },
       win: { icon: 'icono.png', target: 'nsis' },
       nsis: {
         oneClick: false,
