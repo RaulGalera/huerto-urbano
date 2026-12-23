@@ -96,7 +96,7 @@ Pantalla de inicio
 - Tiempo de los próximos 3 días con Open-Meteo y consejo de riego (lluvia, calor o helada).
 - Calendario del huerto: siembras listas para cosechar, próximas cosechas y qué sembrar este mes.
 - Gráficas: kilos por cultivo y por mes, agua por parcela (con litros por m2) y por mes, con el total y lo que cuesta el agua, y beneficio por temporada.
-- Beneficio de la temporada, total y por parcela, descargable en PDF.
+- Beneficio de la temporada, total, por parcela y por cultivo, descargable en PDF.
 - Frente a la temporada anterior: siembras, kilos, agua y beneficio comparados con la temporada anterior, con el cambio en porcentaje.
 
 Cuentas
@@ -289,7 +289,7 @@ src/
   datos.js                Datos de cada usuario, cola sin conexión y subida a la nube
   claves.js               Contraseñas con sal y migración de las antiguas
   sha256.js               SHA-256 en JavaScript para las contraseñas
-  calculos.js             Beneficio por temporada y por parcela
+  calculos.js             Beneficio por temporada, por parcela y por cultivo
   riego.js                Litros de cada riego, goteo automático y días para regar
   estadisticas.js         Resumen y comparación de temporadas
   graficas.js             Datos de las gráficas del inicio
@@ -390,6 +390,16 @@ Los litros de cada riego salen de los minutos x caudal de la manguera (12 L/min 
 
 Los gastos de la parcela se reparten según cada cuánto se pagan: por temporada cuentan enteros, al mes o al año se prorratean por los días de la temporada y el pago único cuenta en la temporada en la que cae su fecha. Cada parcela puede tener su porcentaje de impuestos (por ejemplo, una parcela catastral sí paga y unas macetas en la terraza no); si se deja vacío se usa el general que pone el admin. Para los impuestos, a las ventas de la parcela se les resta la parte de agua y gastos que les toca según lo que pesan en los ingresos.
 
+La ganancia de cada cultivo sale de repartir las cuentas de su parcela:
+
+```
+ganancia del cultivo = lo que valen sus kilos (vendidos o de consumo propio)
+                     - (agua + gastos de la parcela) / número de siembras de la parcela
+                     - impuestos de la parcela x sus ventas / ventas de la parcela
+```
+
+Ejemplo: un bancal con tomate y lechuga gasta 12 EUR entre agua y gastos, así que cada siembra paga 6 EUR. Si los tomates valen 20 EUR y las lechugas 4 EUR, el tomate gana 14 EUR y la lechuga pierde 2 EUR. Si un cultivo está en varias parcelas, se suman. Los costes de las parcelas regadas sin nada sembrado salen aparte, y así la suma de todo es siempre el beneficio de la temporada.
+
 Cada cuántos días toca regar depende del cultivo que más agua pide en la parcela (2 días los de mucha agua como el tomate, 3 los normales y 5 los de poca como el ajo), con un día menos en verano y uno o dos más en primavera, otoño e invierno. Una parcela sin nada sembrado no avisa.
 
 Está en `src/calculos.js`. Los precios de mercado son reales (ver [Fuentes de datos](#fuentes-de-datos)) y el administrador los puede cambiar. Si cambian los precios de la app, los que el admin no había tocado se actualizan solos.
@@ -455,7 +465,7 @@ Hecho
 
 Pendiente
 
-- [ ] Fórmulas de beneficio definitivas.
+- [x] Fórmulas de beneficio definitivas, con la ganancia de cada cultivo.
 - [x] Fotos en siembras y cosechas.
 - [ ] Recordatorio de siembra según el calendario de cultivos.
 

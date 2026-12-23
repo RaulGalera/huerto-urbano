@@ -121,3 +121,56 @@ test('cada parcela puede tener su porcentaje de impuestos', () => {
   expect(r.impuestos).toBeCloseTo(2.4);
   expect(r.beneficio).toBeCloseTo(50 - 2 - 15 - 2.4);
 });
+
+describe('ganancia por cultivo', () => {
+  const sumaCultivos = (r) => r.porCultivo.reduce((a, x) => a + x.beneficio, 0) - r.sinSiembras;
+
+  function compartida() {
+    const datos = datosBase();
+    datos.siembras[1].parcelaId = 'p1';
+    datos.riegos = [{ id: 'r1', parcelaId: 'p1', fecha: '2026-04-01', litros: 1000 }];
+    return datos;
+  }
+
+  test('divide el agua y los gastos entre las siembras de la parcela', () => {
+    const r = calcularBeneficio(compartida(), config, temporada);
+    expect(r.porCultivo.map((x) => x.nombre)).toEqual(['Tomate', 'Lechugas']);
+    expect(r.porCultivo[0].beneficio).toBeCloseTo(20 - 6);
+    expect(r.porCultivo[1].beneficio).toBeCloseTo(6 - 6);
+    expect(sumaCultivos(r)).toBeCloseTo(r.beneficio);
+  });
+
+  test('los impuestos solo los paga el cultivo que se vende', () => {
+    const datos = compartida();
+    datos.cosechas[0].destino = 'venta';
+    const r = calcularBeneficio(datos, { ...config, impuestos: 20 }, temporada);
+    expect(r.impuestos).toBeGreaterThan(0);
+    expect(r.porCultivo.find((x) => x.clave === 'tomate').impuestos).toBeCloseTo(r.impuestos);
+    expect(r.porCultivo.find((x) => x.clave === 'lechugas').impuestos).toBe(0);
+    expect(sumaCultivos(r)).toBeCloseTo(r.beneficio);
+  });
+
+  test('junta el mismo cultivo de varias parcelas', () => {
+    const datos = datosBase();
+    datos.siembras[1].cultivo = ' tomate ';
+    const r = calcularBeneficio(datos, config, temporada);
+    expect(r.porCultivo).toHaveLength(1);
+    expect(r.porCultivo[0].beneficio).toBeCloseTo(r.beneficio);
+  });
+
+  test('un cultivo sin cosecha sale en negativo por sus costes', () => {
+    const datos = datosBase();
+    datos.cosechas = [datos.cosechas[0]];
+    const r = calcularBeneficio(datos, config, temporada);
+    expect(r.porCultivo[1]).toMatchObject({ nombre: 'Lechugas', ingresos: 0 });
+    expect(r.porCultivo[1].beneficio).toBeCloseTo(-6);
+  });
+
+  test('una parcela regada sin siembras va aparte', () => {
+    const datos = datosBase();
+    datos.riegos.push({ id: 'r4', parcelaId: 'p3', fecha: '2026-04-03', litros: 500 });
+    const r = calcularBeneficio(datos, config, temporada);
+    expect(r.sinSiembras).toBeCloseTo(101);
+    expect(sumaCultivos(r)).toBeCloseTo(r.beneficio);
+  });
+});

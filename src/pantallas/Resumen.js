@@ -6,7 +6,7 @@ import { hoy, useDatos } from '../datos';
 import { fechaCorta, nombrePor, nombreSiembra, numero, ordenarPorFecha, temporadaActual } from '../util';
 import { sinRegar } from '../avisos';
 import { useCuenta } from '../cuenta';
-import { calcularBeneficio, euros } from '../calculos';
+import { calcularBeneficio, euros, REPARTO } from '../calculos';
 import Tiempo from '../componentes/Tiempo';
 import Graficas from '../componentes/Graficas';
 import FrenteAnterior from '../componentes/FrenteAnterior';
@@ -215,6 +215,23 @@ export default function Resumen({ onPerfil, onIr }) {
                   color={x.beneficio >= 0 ? colores.verde : colores.rojo}
                 />
               ))}
+            </View>
+          ) : null}
+          {cuentas.porCultivo.length > 0 ? (
+            <View style={est.bloque}>
+              <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Por cultivo')}</Text>
+              {cuentas.porCultivo.map((x) => (
+                <Linea
+                  key={x.clave}
+                  texto={x.nombre}
+                  valor={euros(x.beneficio)}
+                  color={x.beneficio >= 0 ? colores.verde : colores.rojo}
+                />
+              ))}
+              {cuentas.sinSiembras > 0 ? (
+                <Linea texto={t('Parcelas sin siembras')} valor={euros(-cuentas.sinSiembras)} color={colores.rojo} />
+              ) : null}
+              <Text style={[estilos.tarjetaTexto, { marginTop: 10 }]}>{t(REPARTO)}</Text>
             </View>
           ) : null}
           {cuentas.sinPrecio.length > 0 ? (

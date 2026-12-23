@@ -229,6 +229,10 @@ const textos = {
     'Kilos por cultivo': 'Kilos per crop',
     'Aún no hay cosechas en esta temporada.': 'No harvests this season yet.',
     'Beneficio de la temporada': 'Season profit',
+    'Por cultivo': 'By crop',
+    'Parcelas sin siembras': 'Plots with no plantings',
+    'El agua y los gastos de cada parcela se reparten a partes iguales entre sus siembras.':
+      'The water and costs of each plot are split equally among its plantings.',
     'Venta a precio de mercado': 'Sales at market price',
     Agua: 'Water',
     'Gastos de las parcelas': 'Plot costs',

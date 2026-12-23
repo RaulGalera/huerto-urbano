@@ -22,6 +22,7 @@ test('el informe tiene el balance, las parcelas y los kilos', () => {
   expect(html).toContain('Tomate');
   expect(html).toContain('20,0 kg');
   expect(html).toContain('28,00 EUR');
+  expect(html).toContain('Por cultivo</h2><table><tr><td>Tomate</td><td class="n">28,00 EUR');
   expect(html).not.toContain('<2026>');
 });
 
