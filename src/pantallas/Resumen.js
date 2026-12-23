@@ -10,6 +10,7 @@ import { calcularBeneficio, euros, REPARTO } from '../calculos';
 import Tiempo from '../componentes/Tiempo';
 import Graficas from '../componentes/Graficas';
 import FrenteAnterior from '../componentes/FrenteAnterior';
+import CompararVariedades from '../componentes/CompararVariedades';
 import { estadoSiembra, nombreMes, paraSembrar, tiemposPropios, ultimosDias } from '../cultivos';
 import { zonaDe } from '../clima';
 import { nombreCultivo } from '../precios';
@@ -245,6 +246,7 @@ export default function Resumen({ onPerfil, onIr }) {
       ) : null}
 
       <FrenteAnterior datos={datos} config={config} temporada={datos.temporadas.find((x) => x.id === elegida)} />
+      <CompararVariedades datos={datos} />
     </>
   );
 

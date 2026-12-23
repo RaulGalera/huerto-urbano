@@ -94,5 +94,15 @@ export const textosFunciones = {
     'Escanéame para ver qué hay plantado y apuntar el riego.': 'Scan me to see what is planted and record watering.',
     'Un código QR para cada bancal: lo escaneas y ves qué hay plantado.':
       'A QR code for each bed: scan it and see what is planted.',
+    'Tus variedades, frente a frente': 'Your varieties, side by side',
+    'La que más te da': 'Your best producer',
+    'kg por planta': 'kg per plant',
+    'días hasta la primera cosecha': 'days to first harvest',
+    'Sin número de plantas': 'No plant count',
+    'Todavía puede dar más.': 'It may still give more.',
+    'Cuentan las siembras de todas las temporadas que ya han dado cosecha.':
+      'Counts sowings from every season that have already been harvested.',
+    problema: 'problem',
+    problemas: 'problems',
   },
 };

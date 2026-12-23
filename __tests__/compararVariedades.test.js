@@ -1,6 +1,9 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { compararVariedades } from '../src/compararVariedades';
+import CompararVariedades from '../src/componentes/CompararVariedades';
 import { crearDatosEjemplo } from '../src/ejemplo';
 
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
@@ -84,4 +87,23 @@ test('avisa de la variedad que aún se está cosechando', () => {
     ['Cherry', true],
     ['Raf', false],
   ]);
+});
+
+test('la tarjeta deja elegir el cultivo', async () => {
+  const lista = ['Tomate', 'Lechuga'].flatMap((cultivo) =>
+    ['Uno', 'Dos'].map((variedad, i) => {
+      const s = siembra(cultivo, cultivo + ' ' + variedad);
+      return [s, [cosecha(s, '2026-07-01', (i + 1) * (cultivo === 'Tomate' ? 8 : 2))]];
+    }),
+  );
+  await render(<CompararVariedades datos={huerto(lista)} />);
+  expect(screen.getByText('1,00 kg por planta')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Tomate'));
+  expect(screen.getByText('4,00 kg por planta')).toBeTruthy();
+  expect(screen.getByLabelText(/^Dos, La que más te da, 4,00 kg por planta, 1 siembra - 16,0 kg/)).toBeTruthy();
+});
+
+test('sin nada que comparar no sale la tarjeta', async () => {
+  await render(<CompararVariedades datos={huerto([])} />);
+  expect(screen.toJSON()).toBeNull();
 });
