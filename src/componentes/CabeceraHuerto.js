@@ -4,6 +4,7 @@ import { colores, estilos, fuentes, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { useCuenta } from '../cuenta';
 import { crecimiento } from '../crecimiento';
+import { tiemposPropios } from '../cultivos';
 import { cieloDe, estacionDe, momentoDe } from '../paisaje';
 import { fechaLarga, temporadaActual } from '../util';
 import { useEscritorio } from '../ancho';
@@ -14,9 +15,10 @@ import Paisaje from './Paisaje';
 
 export function plantasVivas(datos, dia) {
   const actual = temporadaActual(datos.temporadas, dia);
+  const tiempos = tiemposPropios(datos);
   return datos.siembras
     .filter((s) => (actual ? s.temporadaId === actual.id : true))
-    .map((s) => ({ cultivo: s.cultivo, ...crecimiento(s, datos.cosechas, dia) }));
+    .map((s) => ({ cultivo: s.cultivo, ...crecimiento(s, datos.cosechas, dia, tiempos) }));
 }
 
 export default function CabeceraHuerto({ onPerfil, children }) {

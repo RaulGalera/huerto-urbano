@@ -19,7 +19,7 @@ import {
   temporadaActual,
   verFecha,
 } from '../util';
-import { estadoSiembra } from '../cultivos';
+import { estadoSiembra, tiempoPropio, tiemposPropios } from '../cultivos';
 import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
 import { crecimiento } from '../crecimiento';
@@ -32,6 +32,7 @@ import { gastar } from '../semillas';
 export default function Siembras({ abrirNuevo, inicial }) {
   const { datos, guardar, puedeCambiar, subirFoto, quitarFoto, huerto } = useDatos();
   const [repetir, setRepetir] = useState(false);
+  const tiempos = tiemposPropios(datos);
   const actual = temporadaActual(datos.temporadas, hoy());
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
 
@@ -101,7 +102,7 @@ export default function Siembras({ abrirNuevo, inicial }) {
   ];
 
   function estimacion(s) {
-    const e = estadoSiembra(s, datos.cosechas, hoy());
+    const e = estadoSiembra(s, datos.cosechas, hoy(), tiempos);
     if (!e) return null;
     if (e.lista) return { texto: t('Lista para cosechar'), ...nivel('bien') };
     if (e.faltan > 0 && !e.cosechada)
@@ -113,8 +114,14 @@ export default function Siembras({ abrirNuevo, inicial }) {
   }
 
   function cosechaEstimada(s) {
-    const e = estadoSiembra(s, datos.cosechas, hoy());
+    const e = estadoSiembra(s, datos.cosechas, hoy(), tiempos);
     return e ? t('Cosecha estimada:') + ' ' + verFecha(e.fecha) : t('Cultivo sin fecha de cosecha conocida');
+  }
+
+  function textoTiempo(s) {
+    const propio = tiempoPropio(s, tiempos);
+    if (!propio || datos.cosechas.some((c) => c.siembraId === s.id)) return '';
+    return t('Fecha ajustada a tu huerto: aquí tarda unos') + ' ' + propio.dias + ' ' + t('días') + '.';
   }
 
   function cosechado(id) {
@@ -156,12 +163,12 @@ export default function Siembras({ abrirNuevo, inicial }) {
         alCrear={gastarSemillas}
         renderIcono={(s) => (
           <View style={{ borderRadius: 16, backgroundColor: colores.verdeClaro, padding: 3 }}>
-            <Planta cultivo={s.cultivo} fase={crecimiento(s, datos.cosechas, hoy()).fase} tamano={54} />
+            <Planta cultivo={s.cultivo} fase={crecimiento(s, datos.cosechas, hoy(), tiempos).fase} tamano={54} />
           </View>
         )}
         renderPie={(s) => (
           <>
-            <BarraCrecer avance={crecimiento(s, datos.cosechas, hoy()).avance} />
+            <BarraCrecer avance={crecimiento(s, datos.cosechas, hoy(), tiempos).avance} />
             <MiniFotos fotos={s.fotos} />
           </>
         )}
@@ -199,6 +206,7 @@ export default function Siembras({ abrirNuevo, inicial }) {
             .filter(Boolean)
             .join(' - '),
           cosechaEstimada(s) + ' - ' + cosechado(s.id),
+          textoTiempo(s),
         ]}
         renderDato={estimacion}
         avisoBorrar={t('Se borrarán también sus cosechas. ¿Continuar?')}

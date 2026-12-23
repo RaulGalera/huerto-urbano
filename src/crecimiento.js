@@ -1,4 +1,4 @@
-import { estadoSiembra, infoCultivo } from './cultivos';
+import { diasHastaCosecha, estadoSiembra, infoCultivo } from './cultivos';
 import { claveEnCatalogo } from './precios';
 
 export const FASES = ['semilla', 'brote', 'planta', 'casi', 'lista'];
@@ -17,11 +17,11 @@ function faseDe(avance) {
   return 'semilla';
 }
 
-export function crecimiento(siembra, cosechas, hoy) {
-  const estado = estadoSiembra(siembra, cosechas, hoy);
+export function crecimiento(siembra, cosechas, hoy, tiempos) {
+  const estado = estadoSiembra(siembra, cosechas, hoy, tiempos);
   if (!estado) return { fase: 'planta', avance: null };
   if (estado.cosechada) return { fase: 'lista', avance: 1 };
-  const { dias } = infoCultivo(siembra.cultivo);
+  const dias = diasHastaCosecha(siembra, tiempos);
   const avance = Math.min(1, Math.max(0, 1 - estado.faltan / dias));
   return { fase: faseDe(avance), avance };
 }

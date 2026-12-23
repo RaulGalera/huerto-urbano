@@ -50,5 +50,6 @@ export const textosFunciones = {
     'Cuántas plantas poner según los que sois en casa, y si te caben.':
       'How many plants to grow for your household, and whether they fit.',
     'libres, de': 'free, out of',
+    'Fecha ajustada a tu huerto: aquí tarda unos': 'Date adjusted to your garden: here it takes about',
   },
 };

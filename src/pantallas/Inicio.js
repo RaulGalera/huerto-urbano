@@ -6,7 +6,7 @@ import { hoy, nuevoId, useDatos } from '../datos';
 import { sinRegar, textoSiembra } from '../avisos';
 import { tieneGoteoAuto } from '../riego';
 import { ICONOS } from '../modo';
-import { estadoSiembra, recordatorioSiembra } from '../cultivos';
+import { estadoSiembra, recordatorioSiembra, tiemposPropios } from '../cultivos';
 import { nombrePor, nombreSiembra, temporadaActual } from '../util';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
@@ -94,9 +94,14 @@ export default function Inicio({ onPerfil, onIr }) {
   const racha = calcularRacha(datos, dia);
   const sedientas = sinRegar(datos, dia);
   const actual = temporadaActual(datos.temporadas, dia);
+  const tiempos = tiemposPropios(datos);
   const plantas = datos.siembras
     .filter((s) => (actual ? s.temporadaId === actual.id : true))
-    .map((s) => ({ s, e: estadoSiembra(s, datos.cosechas, dia), c: crecimiento(s, datos.cosechas, dia) }))
+    .map((s) => ({
+      s,
+      e: estadoSiembra(s, datos.cosechas, dia, tiempos),
+      c: crecimiento(s, datos.cosechas, dia, tiempos),
+    }))
     .filter((x) => !x.e || !x.e.cosechada)
     .sort((a, b) => (a.e ? a.e.faltan : 999) - (b.e ? b.e.faltan : 999))
     .slice(0, 4);

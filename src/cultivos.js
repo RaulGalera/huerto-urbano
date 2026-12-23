@@ -1,5 +1,6 @@
 import { buscarEnCatalogo, claveEnCatalogo } from './precios';
 import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
+import { calcularTiempos, tiempoDe } from './tiemposPropios';
 
 export const cultivos = {
   tomate: { familia: 'solanáceas', dias: 80, meses: [2, 3, 4, 5], agua: 'alta', heladiza: true },
@@ -87,14 +88,33 @@ function diferenciaDias(desde, hasta) {
   return Math.round((new Date(hasta + 'T00:00:00Z') - new Date(desde + 'T00:00:00Z')) / 86400000);
 }
 
-export function fechaCosecha(siembra) {
-  const info = infoCultivo(siembra.cultivo);
-  if (!info || !siembra.fecha) return null;
-  return sumarDias(siembra.fecha, info.dias);
+function claveDe(nombre) {
+  return claveEnCatalogo(cultivos, nombre || '');
 }
 
-export function estadoSiembra(siembra, cosechas, hoy) {
-  const fecha = fechaCosecha(siembra);
+export function tiemposPropios(datos) {
+  return calcularTiempos(datos, cultivos, claveDe);
+}
+
+export function tiempoPropio(siembra, tiempos) {
+  return tiempoDe(siembra, tiempos, claveDe);
+}
+
+export function diasHastaCosecha(siembra, tiempos) {
+  const propio = tiempoPropio(siembra, tiempos);
+  if (propio) return propio.dias;
+  const info = infoCultivo(siembra.cultivo);
+  return info ? info.dias : null;
+}
+
+export function fechaCosecha(siembra, tiempos) {
+  const dias = diasHastaCosecha(siembra, tiempos);
+  if (!dias || !siembra.fecha) return null;
+  return sumarDias(siembra.fecha, dias);
+}
+
+export function estadoSiembra(siembra, cosechas, hoy, tiempos) {
+  const fecha = fechaCosecha(siembra, tiempos);
   if (!fecha) return null;
   const faltan = diferenciaDias(hoy, fecha);
   const cosechada = cosechas.some((c) => c.siembraId === siembra.id);

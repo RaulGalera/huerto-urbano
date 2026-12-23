@@ -10,7 +10,7 @@ import { calcularBeneficio, euros, REPARTO } from '../calculos';
 import Tiempo from '../componentes/Tiempo';
 import Graficas from '../componentes/Graficas';
 import FrenteAnterior from '../componentes/FrenteAnterior';
-import { estadoSiembra, nombreMes, paraSembrar, ultimosDias } from '../cultivos';
+import { estadoSiembra, nombreMes, paraSembrar, tiemposPropios, ultimosDias } from '../cultivos';
 import { zonaDe } from '../clima';
 import { nombreCultivo } from '../precios';
 import { t } from '../idioma';
@@ -72,12 +72,13 @@ export default function Resumen({ onPerfil, onIr }) {
   const siembras = datos.siembras.filter((s) => s.temporadaId === elegida);
   const cosechas = datos.cosechas.filter((c) => siembras.some((s) => s.id === c.siembraId));
   const totalKilos = cosechas.reduce((a, c) => a + (Number(c.kilos) || 0), 0);
+  const tiempos = tiemposPropios(datos);
   const listas = siembras.filter((s) => {
-    const e = estadoSiembra(s, datos.cosechas, hoy());
+    const e = estadoSiembra(s, datos.cosechas, hoy(), tiempos);
     return e && e.lista;
   });
   const proximas = siembras
-    .map((s) => ({ s, e: estadoSiembra(s, datos.cosechas, hoy()) }))
+    .map((s) => ({ s, e: estadoSiembra(s, datos.cosechas, hoy(), tiempos) }))
     .filter((x) => x.e && !x.e.cosechada && x.e.faltan > 0 && x.e.faltan <= 14)
     .sort((a, b) => a.e.faltan - b.e.faltan);
   const mes = Number(hoy().slice(5, 7));
