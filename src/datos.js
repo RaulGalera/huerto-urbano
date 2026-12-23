@@ -20,6 +20,7 @@ import {
   sinElemento,
   sinResueltos,
   soloDatos,
+  sonDatos,
   tieneDatos,
   vacio,
 } from './modelo';
@@ -154,7 +155,9 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function traerCompletos(grabacion) {
-    const remotos = soloDatos(await nube.api('GET', conHuerto('/yo/datos', huerto)));
+    const respuesta = await nube.api('GET', conHuerto('/yo/datos', huerto));
+    if (!sonDatos(respuesta)) throw new Error('la respuesta no trae un huerto');
+    const remotos = soloDatos(respuesta);
     const vacia = !tieneDatos(remotos) && Object.keys(remotos.ajustes).length === 0;
     const {
       datos: completos,
@@ -217,7 +220,8 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     const { completos, vacia } = await traerCompletos(grabacion);
     const locales = ultimos.current;
     const paraSubir = !vacia || huerto || tieneDatos(locales) ? locales : await datosLocalesDe(nombreUsuario);
-    if (vacia && !huerto && tieneDatos(paraSubir)) {
+    const yaSubido = Boolean(await leerTexto(claveAlDia));
+    if (vacia && !huerto && !yaSubido && tieneDatos(paraSubir)) {
       const subir = soloDatos(paraSubir);
       await mandar({ metodo: 'POST', ruta: '/importar', cuerpo: subir });
       recibir({ ...vacio, ...subir }, grabacion);
@@ -243,7 +247,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     try {
       if (!(await traerDeLaNube())) return;
       if (cola.current.pendientes().length === 0) anotar(0, null);
-      await AsyncStorage.setItem(claveAlDia, '1');
+      await AsyncStorage.setItem(claveAlDia, '1').catch(() => {});
       ultimaVez.current = Date.now();
     } catch (e) {
       if (huerto && e.estado === 403 && onSinAcceso) {
