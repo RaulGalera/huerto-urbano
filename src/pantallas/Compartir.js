@@ -5,7 +5,7 @@ import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { codigoValido, crearCompartir, useHuerto, verCodigo } from '../compartir';
-import { olvidarHuerto } from '../limpiar';
+import { olvidarHuerto, olvidarHuertosSinAcceso } from '../limpiar';
 import { t } from '../idioma';
 import { verFecha } from '../util';
 
@@ -72,7 +72,11 @@ export default function Compartir({ onCerrar }) {
     setAviso('');
     try {
       await accion();
-      setEstado(await api.leer());
+      const nuevo = await api.leer();
+      setEstado(nuevo);
+      const mios = nuevo.huertos.map((h) => h.id);
+      if (huerto && !mios.includes(huerto.id)) elegir(null);
+      await olvidarHuertosSinAcceso(usuario.id, mios);
     } catch (err) {
       setAviso(err.message || t('No se ha podido conectar con el servidor'));
     }

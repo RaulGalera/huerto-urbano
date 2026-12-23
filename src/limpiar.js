@@ -27,6 +27,14 @@ export async function borrarDatosLocales(usuarioId, foto) {
   if (foto) await borrarFotoLocal(foto);
 }
 
+export async function olvidarHuertosSinAcceso(usuarioId, conAcceso) {
+  const inicio = PREFIJOS[0] + usuarioId + '_h_';
+  const guardados = (await AsyncStorage.getAllKeys())
+    .filter((c) => c.startsWith(inicio))
+    .map((c) => c.slice(inicio.length));
+  for (const id of guardados.filter((x) => !conAcceso.includes(x))) await olvidarHuerto(usuarioId, id);
+}
+
 export async function olvidarHuerto(usuarioId, huertoId) {
   const claves = PREFIJOS.map((p) => p + usuarioId + '_h_' + huertoId);
   await borrarClaves([...claves, ...claves.map((c) => c + DANADO)]);

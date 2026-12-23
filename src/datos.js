@@ -277,8 +277,10 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       alCambiar: anotar,
       leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
       guardar: (lista) => escribir(clave, lista),
-      rechazar: async (op, e) =>
-        guardarRechazos([...(await leerRechazos()), { ...(await sinLaFoto(op)), motivo: e.message }]),
+      rechazar: async (op, e) => {
+        if (huerto && e.estado === 403) sincronizar();
+        await guardarRechazos([...(await leerRechazos()), { ...(await sinLaFoto(op)), motivo: e.message }]);
+      },
     });
   }
 
