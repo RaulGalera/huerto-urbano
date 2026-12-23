@@ -112,6 +112,18 @@ describe('pantallas del modo sencillo', () => {
     expect(onIr).toHaveBeenCalledWith('siembras', true, { vuelve: 'inicio' });
   });
 
+  test('sin dias seguidos no se ensena la racha y las acciones van antes que la epoca', async () => {
+    const parcelas = [{ id: 'p', nombre: 'Patio' }];
+    const { montar } = require('./ayuda/montar');
+    await montar(<Inicio onIr={() => {}} onPerfil={() => {}} />, { parcelas, riegos: [], siembras: [], cosechas: [] });
+    expect(await screen.findByText('Segundo paso: qué has plantado')).toBeTruthy();
+    expect(screen.queryByText(/días? seguidos?/)).toBeNull();
+    const textos = screen.getAllByText(/^(¿Qué quieres hacer\?|Empieza la época de sembrar|Mis plantas)$/);
+    const orden = textos.map((x) => x.props.children);
+    expect(orden[0]).toBe('¿Qué quieres hacer?');
+    expect(orden[orden.length - 1]).toBe('Mis plantas');
+  });
+
   test('el plano sin parcelas lleva a crear la primera', async () => {
     const onIr = jest.fn();
     await entrar(<Mas onIr={onIr} onPerfil={() => {}} />);

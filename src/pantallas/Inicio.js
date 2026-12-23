@@ -36,8 +36,8 @@ function BotonGrande({ icono, texto, color, onPress }) {
           flexBasis: '47%',
           flexGrow: 1,
           alignItems: 'flex-start',
-          paddingVertical: 18,
-          paddingHorizontal: 16,
+          paddingVertical: 14,
+          paddingHorizontal: 14,
           marginBottom: 0,
           borderWidth: 0,
           backgroundColor: color + '1f',
@@ -48,15 +48,15 @@ function BotonGrande({ icono, texto, color, onPress }) {
     >
       <View
         style={{
-          width: 56,
-          height: 56,
-          borderRadius: 18,
+          width: 46,
+          height: 46,
+          borderRadius: 15,
           backgroundColor: color,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Ionicons name={icono} size={30} color={colores.blanco} />
+        <Ionicons name={icono} size={26} color={colores.blanco} />
       </View>
       <Text style={est.botonGrandeTexto}>{texto}</Text>
     </Pressable>
@@ -145,7 +145,7 @@ export default function Inicio({ onPerfil, onIr }) {
   return (
     <ScrollView style={est.lleno} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 30 }}>
       <CabeceraHuerto onPerfil={onPerfil}>
-        {datos.parcelas.length ? (
+        {racha.dias > 0 ? (
           <View style={[estilos.fila, { gap: 12, marginTop: 18 }]}>
             <View style={est.rachaIcono}>
               <Image source={IMAGEN_FUEGO} accessible={false} style={est.imagenFuego} />
@@ -222,20 +222,6 @@ export default function Inicio({ onPerfil, onIr }) {
         </View>
       ) : null}
 
-      {temporada.length > 0 ? (
-        <View
-          style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verde + '14', borderWidth: 0 }]}
-        >
-          <Ionicons name={ICONOS.siembras} size={28} color={colores.verde} />
-          <View style={est.lleno}>
-            <Text style={est.tarjetaTitulo}>{t('Empieza la época de sembrar')}</Text>
-            <Text style={[est.tarjetaTexto, { marginTop: 2 }]}>
-              {t('Ya puedes sembrar')}: {textoSiembra(temporada)}.
-            </Text>
-          </View>
-        </View>
-      ) : null}
-
       <Text style={[estilos.subtitulo, { marginTop: 8, marginBottom: 12 }]}>{t('¿Qué quieres hacer?')}</Text>
       <View style={est.rejilla}>
         <BotonGrande icono={ICONOS.riegos} texto={t('Regar')} color={colores.agua} onPress={pulsarRegar} />
@@ -258,6 +244,20 @@ export default function Inicio({ onPerfil, onIr }) {
           onPress={() => setGuia(true)}
         />
       </View>
+
+      {temporada.length > 0 ? (
+        <View
+          style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verde + '14', borderWidth: 0 }]}
+        >
+          <Ionicons name={ICONOS.siembras} size={28} color={colores.verde} />
+          <View style={est.lleno}>
+            <Text style={est.tarjetaTitulo}>{t('Empieza la época de sembrar')}</Text>
+            <Text style={[est.tarjetaTexto, { marginTop: 2 }]}>
+              {t('Ya puedes sembrar')}: {textoSiembra(temporada)}.
+            </Text>
+          </View>
+        </View>
+      ) : null}
 
       <Text style={[estilos.subtitulo, { marginBottom: 12 }]}>{t('Mis plantas')}</Text>
       {plantas.length === 0 ? (
@@ -364,7 +364,7 @@ export default function Inicio({ onPerfil, onIr }) {
 
 function crearEstilos() {
   return StyleSheet.create({
-    botonGrandeTexto: { marginTop: 14, fontSize: tam(18), fontWeight: '700', color: colores.texto },
+    botonGrandeTexto: { marginTop: 10, fontSize: tam(18), fontWeight: '700', color: colores.texto },
     cuandoRegada: { fontSize: tam(13), color: colores.gris, marginTop: 2 },
     lleno: { flex: 1 },
     marcoPlanta: { borderRadius: 18, backgroundColor: colores.verdeClaro, padding: 4 },

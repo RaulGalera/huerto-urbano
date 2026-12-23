@@ -16,6 +16,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - También en el modo completo, si no hay temporada para la fecha de la siembra, la app la crea sola. Antes había que salir del formulario para crearla.
 - En el modo sencillo, lo que se empieza en el inicio vuelve al inicio al guardar o cancelar. Así el siguiente paso está siempre a la vista.
+- En el inicio sencillo, Regar, Sembrar, Cosechar y Guía salen más arriba, antes que el aviso de la época, y los días seguidos solo aparecen cuando hay alguno.
 
 ### Corregido
 
