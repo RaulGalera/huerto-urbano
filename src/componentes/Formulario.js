@@ -433,11 +433,11 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
       {onBorrar ? (
         <Pressable
           accessibilityRole="button"
-          style={[estilos.fila, { marginTop: 20, justifyContent: 'center', padding: 8, gap: 6 }]}
+          style={[estilos.fila, { marginTop: 20, minHeight: 48, justifyContent: 'center', padding: 8, gap: 6 }]}
           onPress={onBorrar}
         >
           <Ionicons name="trash-outline" size={18} color={colores.rojo} />
-          <Text style={{ color: colores.rojo, fontWeight: '600' }}>{t('Borrar')}</Text>
+          <Text style={{ color: colores.rojo, fontSize: tam(15), fontWeight: '600' }}>{t('Borrar')}</Text>
         </Pressable>
       ) : null}
     </Pagina>
