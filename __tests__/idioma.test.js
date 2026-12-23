@@ -3,7 +3,7 @@ import path from 'path';
 import { ponerIdioma, t, tieneTraduccion } from '../src/idioma';
 import { numero } from '../src/util';
 import { euros } from '../src/calculos';
-import { nombreFicha } from '../src/guia';
+import { nombreEnFrase, nombreFicha } from '../src/guia';
 
 function archivos(dir) {
   return fs
@@ -58,6 +58,8 @@ test('los numeros usan el separador de cada idioma', () => {
 
 test('los cultivos salen con mayuscula solo al principio y en el idioma elegido', () => {
   expect(nombreFicha('col de bruselas')).toBe('Col de Bruselas');
+  expect(nombreEnFrase('col de bruselas')).toBe('col de Bruselas');
+  expect(nombreEnFrase('col de bruselas', 'en')).toBe('Brussels sprout');
   ponerIdioma('en');
   expect(nombreFicha('tomate')).toBe('Tomato');
   ponerIdioma('es');
