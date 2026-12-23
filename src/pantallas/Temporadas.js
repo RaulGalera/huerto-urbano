@@ -4,6 +4,7 @@ import { colores } from '../estilos';
 import { enTemporada, numero, ordenarPorFecha, verFecha } from '../util';
 import { useCuenta } from '../cuenta';
 import { calcularBeneficio, euros } from '../calculos';
+import { proponerTemporada } from '../temporadas';
 import { t } from '../idioma';
 
 export default function Temporadas({ abrirNuevo, inicial, onIr }) {
@@ -44,7 +45,7 @@ export default function Temporadas({ abrirNuevo, inicial, onIr }) {
       textoNuevo={t('Nueva temporada')}
       tituloEditar={t('Editar temporada')}
       campos={campos}
-      nuevo={() => ({ nombre: '', inicio: '', fin: '' })}
+      nuevo={() => proponerTemporada(datos.temporadas, f)}
       items={ordenarPorFecha(datos.temporadas, 'inicio')}
       renderTitulo={(tem) => tem.nombre}
       renderTexto={(tem) => [

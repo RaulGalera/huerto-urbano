@@ -16,6 +16,7 @@ import { zonaDe } from '../clima';
 import { nombreCultivo } from '../precios';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
+import { metodoHabitual } from '../riego';
 import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
 import { useEscritorio } from '../ancho';
@@ -304,7 +305,12 @@ export default function Resumen({ onPerfil, onIr }) {
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => {
-                    guardar('riegos', { parcelaId: a.parcela.id, fecha: hoy(), litros: '', metodo: 'Manguera' });
+                    guardar('riegos', {
+                      parcelaId: a.parcela.id,
+                      fecha: hoy(),
+                      litros: '',
+                      metodo: metodoHabitual(datos, a.parcela.id),
+                    });
                     festejar('riego');
                   }}
                   style={[

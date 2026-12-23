@@ -3,6 +3,7 @@ import {
   diasParaRegar,
   idAuto,
   litrosCalculados,
+  metodoHabitual,
   litrosDe,
   riegosAutomaticos,
   sumaLitros,
@@ -77,4 +78,19 @@ test('los dias para regar dependen del cultivo y la epoca', () => {
   expect(diasParaRegar(datos, { id: 'p3' }, '2026-05-15')).toBeNull();
   expect(diasParaRegar(datos, { id: 'p1' }, '2026-02-15')).toBeNull();
   expect(ajusteEpoca(9)).toBe(0);
+});
+
+test('el metodo habitual es el ultimo que se uso a mano en la parcela', () => {
+  const datos = {
+    riegos: [
+      { parcelaId: 'p1', fecha: '2026-05-01', metodo: 'Manguera' },
+      { parcelaId: 'p1', fecha: '2026-05-03', metodo: 'Regadera' },
+      { parcelaId: 'p1', fecha: '2026-05-04', metodo: 'Goteo', auto: 'si' },
+      { parcelaId: 'p2', fecha: '2026-05-05', metodo: 'Goteo' },
+    ],
+  };
+  expect(metodoHabitual(datos, 'p1')).toBe('Regadera');
+  expect(metodoHabitual(datos)).toBe('Goteo');
+  expect(metodoHabitual(datos, 'nueva')).toBe('Manguera');
+  expect(metodoHabitual({ riegos: [] })).toBe('Manguera');
 });

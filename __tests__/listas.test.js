@@ -7,7 +7,7 @@ import { fechaLocal, verFecha } from '../src/util';
 import Temporadas from '../src/pantallas/Temporadas';
 import Siembras from '../src/pantallas/Siembras';
 import Riegos from '../src/pantallas/Riegos';
-import Cosechas from '../src/pantallas/Cosechas';
+import Cosechas, { pistaKilos } from '../src/pantallas/Cosechas';
 import Parcelas, { estadoRiego } from '../src/pantallas/Parcelas';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -176,6 +176,8 @@ describe('Riegos', () => {
     await montar(<Riegos abrirNuevo />);
     await fireEvent.press(await screen.findByLabelText('Parcela: Elegir'));
     await fireEvent.press(screen.getAllByText('Bancal Norte').at(-1));
+    expect(screen.getByLabelText('Número de regaderas')).toBeTruthy();
+    await fireEvent.press(screen.getAllByText('Manguera').at(-1));
     expect(screen.getByText(/Calculamos los litros con el caudal de la parcela/)).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Minutos que estuvo abierta'), '5');
     expect(screen.getByText(/^Calculado: /)).toBeTruthy();
@@ -357,5 +359,27 @@ describe('Parcelas', () => {
     expect(await screen.findByText(/Una parcela es el sitio donde cultivas/)).toBeTruthy();
     expect(screen.queryByText('Plano')).toBeNull();
     expect(screen.queryByLabelText('Buscar')).toBeNull();
+  });
+});
+
+describe('ayudas al apuntar una cosecha', () => {
+  test('dice los gramos y avisa si parecen demasiados kilos', () => {
+    expect(pistaKilos({ kilos: '0,3' })).toBe('Son 300 gramos');
+    expect(pistaKilos({ kilos: '300' })).toMatch(/300 gramos son 0,3/);
+    expect(pistaKilos({ kilos: '2' })).toBe('');
+    expect(pistaKilos({ kilos: '' })).toBe('');
+    expect(pistaKilos({ kilos: 'x' })).toBe('');
+  });
+
+  test('las siembras de la temporada actual salen primero', async () => {
+    const siembras = [
+      { id: 'v', cultivo: 'Ajo', parcelaId: 'p1', temporadaId: 't2', fecha: '2020-02-01' },
+      { id: 'n', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2001-03-10' },
+    ];
+    await montar(<Cosechas abrirNuevo />, { ...base, siembras, cosechas: [] });
+    expect(await screen.findByLabelText('Siembra: Tomate - Bancal Norte')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Siembra: Tomate - Bancal Norte'));
+    const textos = screen.getAllByText(/ - Bancal Norte$/).map((x) => x.props.children);
+    expect(textos.slice(-2)).toEqual(['Tomate - Bancal Norte', 'Ajo - Bancal Norte']);
   });
 });

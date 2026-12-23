@@ -20,21 +20,43 @@ import { tituloMes } from '../grupos';
 import { t } from '../idioma';
 import { colores } from '../estilos';
 
+function esDe(siembra, temporada) {
+  return Boolean(temporada) && siembra.temporadaId === temporada.id;
+}
+
+export function pistaKilos(v) {
+  const kilos = Number(String(v.kilos || '').replace(',', '.'));
+  if (!(kilos > 0) || kilos >= 1000) return '';
+  if (kilos < 1) return t('Son') + ' ' + numero(kilos * 1000, 0) + ' ' + t('gramos');
+  return kilos >= 50 ? t('Son muchos kilos. Si querías poner gramos, 300 gramos son 0,3.') : '';
+}
+
 export default function Cosechas({ abrirNuevo, inicial, onIr }) {
   const { datos, subirFoto, quitarFoto, huerto } = useDatos();
   const { festejar } = useFestejo();
+  const actual = temporadaActual(datos.temporadas, hoy());
+  const deAhora = ordenarPorFecha(datos.siembras).sort((a, b) => Number(esDe(b, actual)) - Number(esDe(a, actual)));
+  const vigentes = deAhora.filter((s) => esDe(s, actual));
   const campos = [
     {
       clave: 'siembraId',
       etiqueta: t('Siembra'),
       tipo: 'desplegable',
       obligatorio: true,
-      opciones: ordenarPorFecha(datos.siembras).map((s) => ({ valor: s.id, texto: textoSiembra(s, datos.parcelas) })),
+      opciones: deAhora.map((s) => ({ valor: s.id, texto: textoSiembra(s, datos.parcelas) })),
     },
     { clave: 'fecha', etiqueta: t('Fecha'), tipo: 'fecha', obligatorio: true },
-    { clave: 'kilos', etiqueta: t('Kilos'), tipo: 'numero', obligatorio: true },
+    {
+      clave: 'kilos',
+      etiqueta: t('Kilos'),
+      tipo: 'numero',
+      obligatorio: true,
+      ejemplo: t('Ej: 1,5'),
+      pista: pistaKilos,
+    },
     {
       clave: 'destino',
+      extra: true,
       etiqueta: t('¿Para qué es?'),
       tipo: 'chips',
       defecto: 'consumo',
@@ -45,6 +67,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'precioVenta',
+      extra: true,
       etiqueta: t('Precio de venta (EUR/kg)'),
       tipo: 'numero',
       ejemplo: t('Si lo dejas vacío usamos el precio de mercado'),
@@ -52,12 +75,13 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'fotos',
+      extra: true,
       etiqueta: t('Fotos de la cosecha'),
       tipo: 'fotos',
       soloVer: Boolean(huerto),
       visible: (v) => !huerto || Boolean(v.fotos && v.fotos.length),
     },
-    { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
+    { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo', extra: true },
   ];
 
   function siembra(c) {
@@ -71,7 +95,6 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
   }
 
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
-  const actual = temporadaActual(datos.temporadas, hoy());
   const cosechadas = datos.siembras.filter((s) => datos.cosechas.some((c) => c.siembraId === s.id));
   const filtros = [
     {
@@ -132,7 +155,13 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
       textoNuevo={t('Nueva cosecha')}
       tituloEditar={t('Editar cosecha')}
       campos={campos}
-      nuevo={() => ({ siembraId: undefined, fecha: hoy(), kilos: '', destino: 'consumo', notas: '' })}
+      nuevo={() => ({
+        siembraId: vigentes.length === 1 ? vigentes[0].id : undefined,
+        fecha: hoy(),
+        kilos: '',
+        destino: 'consumo',
+        notas: '',
+      })}
       filtros={filtros}
       resumen={resumen}
       validar={(v) => {

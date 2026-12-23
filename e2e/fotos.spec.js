@@ -31,6 +31,7 @@ test('una parcela guarda sus fotos y siguen al recargar', async ({ page }) => {
   await pestana(page, 'Parcelas');
   await page.getByRole('button', { name: /Nueva parcela/ }).click();
   await page.getByLabel('Nombre').fill('Bancal con fotos');
+  await page.getByRole('button', { name: 'Más datos (opcional)' }).click();
   await subir(page, 'Añadir foto');
   await subir(page, 'Añadir foto');
   await expect(page.getByRole('img', { name: 'Foto 2 de 2' })).toBeVisible();
@@ -67,6 +68,7 @@ test('una siembra con variedad y su cosecha guardan fotos y se ven en grande', a
     .getByRole('button', { name: /^Tomate Cherry/ })
     .first()
     .click();
+  await page.getByRole('button', { name: 'Más datos (opcional)' }).click();
   await subir(page, 'Añadir foto');
   await subir(page, 'Añadir foto');
   await page.getByRole('button', { name: 'Guardar' }).click();

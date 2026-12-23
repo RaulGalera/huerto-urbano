@@ -92,6 +92,7 @@ test('el goteo automatico apunta el riego del dia solo', async ({ page }) => {
   await pestana(page, 'Parcelas');
   await page.getByRole('button', { name: /Nueva parcela/ }).click();
   await page.getByLabel('Nombre').fill('Bancal goteo');
+  await page.getByRole('button', { name: 'Más datos (opcional)' }).click();
   await page.getByLabel('Número de goteros').fill('10');
   await page.getByRole('button', { name: /se apunta solo/ }).click();
   await page.getByLabel('Minutos de goteo al día').fill('30');
@@ -252,4 +253,10 @@ test('sembrar sin nada creado lleva paso a paso hasta la siembra', async ({ page
   await page.getByRole('button', { name: 'Guardar' }).click();
   await page.getByRole('button', { name: 'Crear la temporada' }).click();
   await expect(page.getByRole('dialog', { name: 'Nueva temporada' })).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('dialog', { name: 'Nueva siembra' })).toBeVisible();
+  await revisar(page);
+  await page.getByLabel('Cultivo').fill('Lechuga');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('button', { name: /^Lechuga/ })).toBeVisible();
 });

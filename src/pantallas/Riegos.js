@@ -5,7 +5,7 @@ import { colores } from '../estilos';
 import { enTemporada, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { tituloDia } from '../grupos';
 import { t } from '../idioma';
-import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, sumaLitros } from '../riego';
+import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, metodoHabitual, sumaLitros } from '../riego';
 
 export default function Riegos({ abrirNuevo, inicial, onIr }) {
   const { datos } = useDatos();
@@ -110,6 +110,7 @@ export default function Riegos({ abrirNuevo, inicial, onIr }) {
       ejemplo: t('Ej: 20'),
       rapidos: [5, 10, 15, 20, 30],
       unidad: 'min',
+      pista: pistaLitros,
       visible: (v) => v.metodo === 'Manguera',
     },
     {
@@ -119,6 +120,7 @@ export default function Riegos({ abrirNuevo, inicial, onIr }) {
       ejemplo: t('Ej: 30'),
       rapidos: [15, 30, 45, 60],
       unidad: 'min',
+      pista: pistaLitros,
       visible: (v) => v.metodo === 'Goteo',
     },
     {
@@ -127,9 +129,10 @@ export default function Riegos({ abrirNuevo, inicial, onIr }) {
       tipo: 'numero',
       ejemplo: t('Ej: 3'),
       rapidos: [1, 2, 3, 4, 5],
+      pista: pistaLitros,
       visible: (v) => v.metodo === 'Regadera',
     },
-    { clave: 'litros', etiqueta: t('Litros (solo si los sabes)'), tipo: 'numero', pista: pistaLitros },
+    { clave: 'litros', etiqueta: t('Litros (solo si los sabes)'), tipo: 'numero', extra: true },
   ];
   return (
     <ListaEditable
@@ -150,7 +153,7 @@ export default function Riegos({ abrirNuevo, inicial, onIr }) {
       nuevo={(f) => ({
         parcelaId: f.parcela !== 'todas' ? f.parcela : datos.parcelas.length === 1 ? datos.parcelas[0].id : undefined,
         fecha: hoy(),
-        metodo: 'Manguera',
+        metodo: metodoHabitual(datos, f.parcela !== 'todas' ? f.parcela : null),
         minutos: '',
         litros: '',
       })}
