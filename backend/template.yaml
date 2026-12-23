@@ -217,6 +217,7 @@ Resources:
     Properties:
       CodeUri: ./
       Handler: src/handler.handler
+      MemorySize: 512
       Role: !Ref RolLambda
       LoggingConfig:
         LogGroup: !Ref LogsApi
