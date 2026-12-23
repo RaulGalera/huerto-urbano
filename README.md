@@ -84,6 +84,7 @@ Gestión del huerto
 - Plagas y tratamientos por parcela o planta: qué se ha visto, qué se le ha echado y si funcionó, con filtro por resultado.
 - Calendario del año: tus siembras en una línea del tiempo, los próximos meses sin cosecha con lo que se puede sembrar a tiempo para llenarlos, y los meses de siembra y cosecha de cada cultivo según el clima.
 - ¿Cuánto siembro?: plantas, metros y kilos orientativos de 31 cultivos según las personas de casa, comparados con el sitio libre de las parcelas.
+- Comparación de variedades: kilos por planta, días hasta la primera cosecha y problemas de cada variedad de un mismo cultivo, con todas las temporadas (`src/compararVariedades.js`).
 - Diario del huerto: lo que ha pasado día a día, con fotos y notas, por parcela, y lo que había hace un año por estas fechas. Se hace con lo ya apuntado, sin guardar nada más.
 - Etiquetas con código QR para cada parcela: se imprimen desde la web y, al escanearlas con la cámara del móvil, abren la ficha de esa parcela con el último riego, las plantas y los botones para apuntar. El código solo lleva la dirección de la web y el identificador de la parcela; para ver algo hay que entrar con la cuenta. En el móvil y en el programa de Windows salen si `EXPO_PUBLIC_WEB_URL` tiene la dirección de la web.
 - Buscador en todas las listas (sin distinguir mayúsculas ni tildes) y panel de filtros combinables por temporada, parcela, verdura y método de riego, con los filtros activos visibles y fáciles de quitar.
