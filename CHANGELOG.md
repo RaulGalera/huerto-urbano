@@ -12,6 +12,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Corregido
 
+- En Android, el teclado ya no tapa el botón Guardar de los formularios ni los campos de la pantalla de entrada.
 - En el móvil, Probar sin cuenta se ve nada más abrir la app. Antes quedaba por debajo de la pantalla.
 - En Android, los botones de atrás e inicio del sistema se ven bien sobre el fondo claro. Antes salían blancos y no se distinguían.
 - Con la letra muy grande en un móvil pequeño, los botones y los textos bajan de línea en lugar de taparse o salirse de la pantalla.
