@@ -61,5 +61,18 @@ export const textosFunciones = {
     minutos: 'minutes',
     'y enfríalo en agua con hielo.': 'and cool it in iced water.',
     'Mejor gastarlo antes del': 'Best used before',
+    'Siembra de': 'Sowing of',
+    'Primera cosecha de': 'First harvest of',
+    'Cosecha de': 'Harvest of',
+    Riego: 'Watering',
+    'Tratamiento:': 'Treatment:',
+    'Diario del huerto': 'Garden diary',
+    'Hace un año por estas fechas': 'A year ago around now',
+    'Ver también los riegos': 'Show watering too',
+    'Aquí irá saliendo lo que siembres, coseches y veas en el huerto.':
+      'What you sow, harvest and see in the garden will appear here.',
+    'Ver días anteriores': 'Show earlier days',
+    'Todo lo que ha pasado en el huerto, día a día y con tus fotos.':
+      'Everything that has happened in the garden, day by day and with your photos.',
   },
 };
