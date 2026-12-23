@@ -9,6 +9,7 @@ export const HUMEDAD_MINIMA = 30;
 const MAX_HISTORIAL = 144;
 const PAUSA_AUTO = 3 * 3600000;
 const MINUTOS_DEFECTO = 10;
+export const MAX_DISPOSITIVOS = 30;
 
 function fechaMadrid(iso) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(iso));
@@ -68,7 +69,7 @@ export async function conectar(cuerpo, deps) {
 }
 
 function conDispositivos(parcelas) {
-  return parcelas.filter((p) => p.sensor || p.valvula);
+  return parcelas.filter((p) => p.sensor || p.valvula).slice(0, MAX_DISPOSITIVOS);
 }
 
 async function leerParcela(proveedor, parcela, anterior, conexion, ahora) {
@@ -194,14 +195,20 @@ export async function ciclo(pk, deps) {
   const { conexion, parcelas, lecturas } = await cargar(pk, deps.almacen);
   const proveedor = proveedorDe(conexion, deps);
   const ahora = Date.parse(deps.ahora());
+  const sinTiempo = () => Boolean(deps.tope) && Date.parse(deps.ahora()) - ahora > deps.tope;
   const regadas = [];
   for (const [id, abierta] of Object.entries(conexion.abiertas)) {
     const sinParcela = !parcelas.some((p) => p.id === id);
+    if (sinTiempo()) break;
     if (!sinParcela && Date.parse(abierta.hasta) > ahora) continue;
     if (await cerrarAbierta(id, abierta, { parcelas, proveedor, siempre: sinParcela })) delete conexion.abiertas[id];
   }
   const nuevas = {};
   for (const p of conDispositivos(parcelas)) {
+    if (sinTiempo()) {
+      if (lecturas[p.id]) nuevas[p.id] = lecturas[p.id];
+      continue;
+    }
     const l = await leerParcela(proveedor, p, lecturas[p.id], conexion, deps.ahora);
     nuevas[p.id] = l;
     const minimo = p.humedadMin === undefined ? HUMEDAD_MINIMA : p.humedadMin;
