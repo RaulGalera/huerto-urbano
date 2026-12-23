@@ -28,7 +28,7 @@ export function calcularTiempos(datos, catalogo, claveDe) {
     const antes = primeras.get(c.siembraId);
     if (!antes || c.fecha < antes) primeras.set(c.siembraId, c.fecha);
   });
-  const muestras = {};
+  const muestras = Object.create(null);
   datos.siembras.forEach((s) => {
     if (!s.fecha || !primeras.has(s.id)) return;
     const d = dias(s.fecha, primeras.get(s.id));

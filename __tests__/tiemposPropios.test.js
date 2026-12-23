@@ -75,6 +75,12 @@ test('aprende también de cultivos que no están en la guía', () => {
   expect(crecimiento(quinoa, [], '2027-06-01', tiempos).avance).toBeCloseTo(61 / 125);
 });
 
+test('un cultivo con nombre raro no rompe las cuentas', () => {
+  const tiempos = tiemposPropios(historial('constructor', [50, 60]));
+  expect(diasHastaCosecha({ cultivo: 'constructor', fecha: '2027-04-01' }, tiempos)).toBe(55);
+  expect(diasHastaCosecha({ cultivo: 'toString', fecha: '2027-04-01' }, tiempos)).toBeNull();
+});
+
 test('la planta crece al ritmo de tu huerto', () => {
   const tiempos = tiemposPropios(historial('Tomate', [100, 100]));
   expect(crecimiento(nueva, [], sumarDias('2027-04-01', 80)).fase).toBe('lista');
