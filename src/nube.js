@@ -37,7 +37,6 @@ async function llamar(pedir, url, opciones) {
     const r = await pedir(url, { ...opciones, signal: corte.signal });
     const datos = r.status === 204 ? null : await r.json().catch(() => undefined);
     if (corte.signal.aborted) throw new Error('tiempo agotado');
-    if (r.ok && datos === undefined) throw new Error('la respuesta no es del servidor');
     return { r, datos };
   } catch {
     throw new ErrorNube('No hay conexión con el servidor', 0);
@@ -197,7 +196,9 @@ export function crearNube({
       opciones.headers['Content-Type'] = 'application/json';
       opciones.body = JSON.stringify(cuerpo);
     }
-    return llamar(pedir, config.api + ruta, opciones);
+    const respuesta = await llamar(pedir, config.api + ruta, opciones);
+    if (respuesta.r.ok && respuesta.datos === undefined) throw new ErrorNube('No hay conexión con el servidor', 0);
+    return respuesta;
   }
 
   async function api(metodo, ruta, cuerpo) {
