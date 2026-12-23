@@ -146,12 +146,24 @@ describe('los dos modos tienen lo mismo', () => {
     await montar(<Mas onIr={onIr} onPerfil={() => {}} />, vacio2, { modo: 'completo' });
     for (const texto of ['Temporadas', 'Plano del huerto', 'Guía de cultivos', 'Huerto Urbano y los ODS', 'Mi cuenta'])
       expect(await screen.findByText(texto)).toBeTruthy();
-    ['Mi huerto', 'Aprender', 'Ajustes'].forEach((x) => expect(screen.getByRole('header', { name: x })).toBeTruthy());
+    ['Planificar', 'Mi huerto', 'Aprender', 'Ajustes'].forEach((x) =>
+      expect(screen.getByRole('header', { name: x })).toBeTruthy(),
+    );
+    ['Plano del huerto', 'Mis semillas'].forEach((x) => expect(screen.getAllByText(x)).toHaveLength(1));
     expect(screen.getByText('Cambiar a modo sencillo')).toBeTruthy();
     expect(screen.queryByText('Estadísticas y dinero')).toBeNull();
     await fireEvent.press(screen.getByText('Temporadas'));
     expect(onIr).toHaveBeenCalledWith('temporadas');
   });
+});
+
+test('Más del modo sencillo no separa lo de planificar', async () => {
+  const { montar } = require('./ayuda/montar');
+  await montar(<Mas onIr={jest.fn()} onPerfil={() => {}} />, {}, { modo: 'sencillo' });
+  expect(await screen.findByText('Plano del huerto')).toBeTruthy();
+  ['Planificar', 'Calendario del año', '¿Cuánto siembro?', 'Diario del huerto'].forEach((x) =>
+    expect(screen.queryByText(x)).toBeNull(),
+  );
 });
 
 describe('el dia a dia desde el inicio', () => {
