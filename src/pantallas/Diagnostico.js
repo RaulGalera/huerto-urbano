@@ -8,19 +8,24 @@ import { hoy, useDatos } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { idioma, t } from '../idioma';
 import { buscarProblemas, sintomasDe, ZONAS } from '../problemas';
-import { nombrePor, nombreSiembra, ordenarPorFecha, temporadaActual } from '../util';
+import { cultivosDe, nombrePor, nombreSiembra, ordenarPorFecha, temporadaActual } from '../util';
 
 const OTRA = 'otra';
+const MAX_SUELTAS = 12;
 const CLASES = { plaga: 'Plaga', enfermedad: 'Enfermedad', cuidado: 'Cuidados' };
 
 function opcionesDe(datos) {
   const actual = temporadaActual(datos.temporadas, hoy());
   const siembras = ordenarPorFecha(datos.siembras.filter((s) => !actual || s.temporadaId === actual.id));
+  if (siembras.length > MAX_SUELTAS)
+    return [...cultivosDe(siembras).map((c) => ({ ...c, cultivo: c.texto })), { id: OTRA, texto: t('Otra planta') }];
   const veces = {};
   siembras.forEach((s) => (veces[nombreSiembra(s)] = (veces[nombreSiembra(s)] || 0) + 1));
   return [
     ...siembras.map((s) => ({
       id: s.id,
+      cultivo: s.cultivo,
+      siembra: s,
       texto:
         nombreSiembra(s) + (veces[nombreSiembra(s)] > 1 ? ' (' + nombrePor(datos.parcelas, s.parcelaId) + ')' : ''),
     })),
@@ -74,8 +79,7 @@ export default function Diagnostico({ onCerrar, onApuntar }) {
   const [marcados, setMarcados] = useState([]);
   const [verResultados, setVerResultados] = useState(false);
   const refScroll = useRef(null);
-  const siembra = datos.siembras.find((s) => s.id === planta) || null;
-  const cultivo = siembra ? siembra.cultivo : null;
+  const { siembra, cultivo = null } = opciones.find((x) => x.id === planta) || {};
   const sintomas = sintomasDe(cultivo);
   const lengua = idioma();
   const encontrados = buscarProblemas(cultivo, marcados);
@@ -103,7 +107,12 @@ export default function Diagnostico({ onCerrar, onApuntar }) {
     return (
       <Pagina titulo={t('Puede ser')} onCerrar={() => cambiarVista(false)} refScroll={refScroll}>
         {encontrados.map((p) => (
-          <Resultado key={p.id} p={p} marcados={marcados.length} onApuntar={onApuntar ? apuntar : null} />
+          <Resultado
+            key={p.id}
+            p={p}
+            marcados={marcados.length}
+            onApuntar={onApuntar && datos.parcelas.length ? apuntar : null}
+          />
         ))}
         <View style={[estilos.fila, est.aviso]}>
           <Ionicons name="information-circle-outline" size={20} color={colores.gris} />
