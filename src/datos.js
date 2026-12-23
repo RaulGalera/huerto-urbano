@@ -10,122 +10,23 @@ import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
 import { crearCola, esPasajero } from './cola';
 import { leerJson, leerTexto } from './lectura';
+import { CLAVE_ANTIGUA, claveDatos, datosLocalesDe, leerDatos } from './copiaLocal';
+import {
+  cambiosDe,
+  conCambios,
+  conPendientes,
+  conRechazados,
+  rutaDe,
+  sinElemento,
+  sinResueltos,
+  soloDatos,
+  tieneDatos,
+  vacio,
+} from './modelo';
 import { alCambiarEnOtra } from './otraPestana';
 import { alVolver, esperaDe, REFRESCO } from './reconectar';
 
-export { crearCola };
-
-const CLAVE_ANTIGUA = 'huerto_datos_v1';
-const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas', 'semillas'];
-
-const PADRE = { parcelas: 'parcelaId', temporadas: 'temporadaId', siembras: 'siembraId' };
-
 const ESPERA_COPIA = 3000;
-
-export function tieneDatos(d) {
-  return Boolean(d) && LISTAS.some((l) => (d[l] || []).length > 0);
-}
-
-export function soloDatos(d) {
-  const r = { ajustes: d.ajustes || {} };
-  LISTAS.forEach((l) => (r[l] = d[l] || []));
-  return r;
-}
-
-export async function datosLocalesDe(nombreUsuario) {
-  const texto = await AsyncStorage.getItem('huerto_usuarios');
-  const lista = texto ? JSON.parse(texto) : [];
-  const cuenta = lista.find((u) => u.usuario.toLowerCase() === String(nombreUsuario).toLowerCase());
-  const datos = cuenta ? await AsyncStorage.getItem(claveDatos(cuenta.id)) : await AsyncStorage.getItem(CLAVE_ANTIGUA);
-  return datos ? JSON.parse(datos) : null;
-}
-
-export function rutaDe(op) {
-  const [tipo, id] = String(op.ruta || '')
-    .split('?')[0]
-    .split('/')
-    .filter(Boolean);
-  return { tipo, id };
-}
-
-function conElemento(datos, op) {
-  const { tipo, id } = rutaDe(op);
-  if (op.metodo !== 'PUT' || !LISTAS.includes(tipo) || !op.cuerpo || op.cuerpo.id !== id) return datos;
-  const lista = datos[tipo] || [];
-  const nueva = lista.some((x) => x.id === id)
-    ? lista.map((x) => (x.id === id ? op.cuerpo : x))
-    : [...lista, op.cuerpo];
-  return { ...datos, [tipo]: nueva };
-}
-
-export function conRechazados(datos, rechazos) {
-  return rechazos.reduce(conElemento, datos);
-}
-
-export function sinResueltos(rechazos, op) {
-  const { tipo, id } = rutaDe(op);
-  if (tipo === 'importar') return [];
-  if (!LISTAS.includes(tipo) || !id) return rechazos;
-  const deEse = (x) => rutaDe(x).tipo === tipo && rutaDe(x).id === id;
-  const colgado = ({ cuerpo }) => op.metodo === 'DELETE' && cuerpo && cuerpo[PADRE[tipo]] === id;
-  return rechazos.filter((x) => !deEse(x) && !colgado(x));
-}
-
-export function cambiosDe(antes, ahora) {
-  const claves = [...new Set([...Object.keys(antes), ...Object.keys(ahora)])];
-  const distintas = claves.filter((c) => JSON.stringify(antes[c]) !== JSON.stringify(ahora[c]));
-  return Object.fromEntries(distintas.map((c) => [c, ahora[c] === undefined ? null : ahora[c]]));
-}
-
-export function conCambios(ajustes, cambios) {
-  return Object.fromEntries(Object.entries({ ...ajustes, ...cambios }).filter(([, v]) => v !== null));
-}
-
-export function conPendientes(datos, ops) {
-  return ops.reduce((d, op) => {
-    const { tipo, id } = rutaDe(op);
-    if (tipo === 'importar') return { ...d, ...soloDatos(op.cuerpo) };
-    if (tipo === 'ajustes') return { ...d, ajustes: op.cambios ? conCambios(d.ajustes, op.cambios) : op.cuerpo };
-    if (op.siFalta && (d[tipo] || []).some((x) => x.id === id)) return d;
-    if (op.metodo === 'DELETE' && LISTAS.includes(tipo)) return sinElemento({ ...vacio, ...d }, tipo, id);
-    return conElemento(d, op);
-  }, datos);
-}
-
-export function claveDatos(usuarioId) {
-  return 'huerto_datos_' + usuarioId;
-}
-
-export async function leerDatos(usuarioId) {
-  return { ...vacio, ...(await leerJson(claveDatos(usuarioId))) };
-}
-
-export const vacio = {
-  temporadas: [],
-  parcelas: [],
-  siembras: [],
-  riegos: [],
-  cosechas: [],
-  plagas: [],
-  semillas: [],
-  ajustes: {},
-};
-
-export function sinElemento(d, tipo, id) {
-  const n = { ...d, [tipo]: d[tipo].filter((x) => x.id !== id) };
-  if (tipo === 'parcelas') {
-    n.riegos = n.riegos.filter((r) => r.parcelaId !== id);
-    n.plagas = n.plagas.filter((x) => x.parcelaId !== id);
-  }
-  if (tipo === 'parcelas' || tipo === 'temporadas') {
-    const campo = tipo === 'parcelas' ? 'parcelaId' : 'temporadaId';
-    const siembrasBorradas = n.siembras.filter((s) => s[campo] === id).map((s) => s.id);
-    n.siembras = n.siembras.filter((s) => s[campo] !== id);
-    n.cosechas = n.cosechas.filter((c) => !siembrasBorradas.includes(c.siembraId));
-  }
-  if (tipo === 'siembras') n.cosechas = n.cosechas.filter((c) => c.siembraId !== id);
-  return n;
-}
 
 const DatosContext = createContext(null);
 const CONECTADO = { estado: 'bien', faltan: 0, intento: 0 };
@@ -277,8 +178,10 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       alCambiar: anotar,
       leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
       guardar: (lista) => escribir(clave, lista),
-      rechazar: async (op, e) =>
-        guardarRechazos([...(await leerRechazos()), { ...(await sinLaFoto(op)), motivo: e.message }]),
+      rechazar: async (op, e) => {
+        if (huerto && e.estado === 403) sincronizar();
+        await guardarRechazos([...(await leerRechazos()), { ...(await sinLaFoto(op)), motivo: e.message }]);
+      },
     });
   }
 

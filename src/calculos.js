@@ -1,13 +1,12 @@
 import { precioDe } from './precios';
 import { litrosDe } from './riego';
 import { delGrupo } from './indice';
-import { claveCultivo, enTemporada, finDe, numero } from './util';
+import { claveCultivo, enTemporada, finDe, leerNumero, numero } from './util';
 
 export const REPARTO = 'El agua y los gastos de cada parcela se reparten a partes iguales entre sus siembras.';
 
 function num(v) {
-  const n = Number(String(v === undefined || v === null ? '' : v).replace(',', '.'));
-  return isNaN(n) ? 0 : n;
+  return leerNumero(v) || 0;
 }
 
 function diasDe(temporada) {

@@ -1,7 +1,9 @@
 import { Alert, Text } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { claveDatos, conRechazados, DatosProvider, useDatos } from '../src/datos';
+import { DatosProvider, useDatos } from '../src/datos';
+import { claveDatos } from '../src/copiaLocal';
+import { conRechazados } from '../src/modelo';
 import { CuentaContext } from '../src/contextoCuenta';
 import { ErrorNube } from '../src/nube';
 import {
@@ -13,6 +15,7 @@ import {
   puedeCambiar,
   verCodigo,
 } from '../src/compartir';
+import { olvidarHuertosSinAcceso } from '../src/limpiar';
 import Compartir from '../src/pantallas/Compartir';
 import AvisoHuerto from '../src/componentes/AvisoHuerto';
 
@@ -238,4 +241,30 @@ test('sin nube se explica que hace falta una cuenta en la nube', async () => {
     </CuentaContext.Provider>,
   );
   expect(screen.getByText('Para compartir el huerto tienes que entrar con una cuenta en la nube.')).toBeTruthy();
+});
+
+test('si te sacan mientras lo tienes abierto, apuntar algo te devuelve al tuyo y borra la copia', async () => {
+  const nube = crearNube({ parcelas: [{ id: 'p1', nombre: 'Bancal' }], riegos: [], ajustes: {} });
+  await montar(nube, ANA);
+  await screen.findByText('Ana 1 parcelas');
+  nube.sinAcceso = true;
+  await act(async () => acciones.guardar('riegos', { id: 'r1', parcelaId: 'p1', fecha: '2026-12-01' }));
+  expect(await screen.findByText('mio 0 parcelas')).toBeTruthy();
+  await waitFor(async () => expect((await AsyncStorage.getAllKeys()).filter((c) => c.includes('_h_ana'))).toEqual([]));
+});
+
+test('olvidarHuertosSinAcceso borra solo los huertos en los que ya no estas', async () => {
+  await AsyncStorage.multiSet([
+    ['huerto_datos_u1', '{}'],
+    ['huerto_datos_u1_h_ana', '{}'],
+    ['huerto_al_dia_u1_h_ana', '1'],
+    ['huerto_datos_u1_h_eva', '{}'],
+    ['huerto_datos_u2_h_ana', '{}'],
+  ]);
+  await olvidarHuertosSinAcceso('u1', ['eva']);
+  expect((await AsyncStorage.getAllKeys()).sort()).toEqual([
+    'huerto_datos_u1',
+    'huerto_datos_u1_h_eva',
+    'huerto_datos_u2_h_ana',
+  ]);
 });

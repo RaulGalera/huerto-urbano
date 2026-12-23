@@ -26,6 +26,7 @@ builder
       directories: { output: path.join(__dirname, 'salida') },
       files: ['main.js', 'icono.png', 'package.json'],
       extraResources: [{ from: path.join(raiz, 'dist'), to: 'web' }],
+      electronLanguages: ['es', 'en-US'],
       win: { icon: 'icono.png', target: 'nsis' },
       nsis: {
         oneClick: false,

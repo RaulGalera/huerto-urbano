@@ -22,7 +22,7 @@ Este documento resume qué leyes afectan a la app, qué hace ya la app para cump
 
 ## Qué falta antes de publicar
 
-- Poner en la ficha de Google Play la URL de la página `/borrar-cuenta` de la API cuando este desplegada en la UE.
+- Poner en la ficha de Google Play la URL de la página `/borrar-cuenta` de la API cuando esté desplegada en la UE.
 - Rellenar el formulario de seguridad de datos de Google Play Console y la etiqueta de privacidad de App Store.
 
 ## Cómo lo cumple la API REST en AWS

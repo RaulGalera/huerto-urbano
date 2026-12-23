@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaNubeProvider, mezclarConfig, validarRegistro } from '../src/cuentaNube';
 import { useCuenta } from '../src/cuenta';
-import { crearCola, DatosProvider, useDatos } from '../src/datos';
+import { crearCola } from '../src/cola';
+import { DatosProvider, useDatos } from '../src/datos';
 import { ErrorNube } from '../src/nube';
 import Login from '../src/pantallas/Login';
 

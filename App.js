@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
@@ -16,7 +17,7 @@ import Condiciones from './src/pantallas/Condiciones';
 import { faltaAceptar } from './src/legal';
 import Perfil from './src/pantallas/Perfil';
 import Bienvenida from './src/componentes/Bienvenida';
-import { colores, esSencillo, fuentes, ponerTema, tam } from './src/estilos';
+import { colores, ponerTema, tam } from './src/estilos';
 import Resumen from './src/pantallas/Resumen';
 import Parcelas from './src/pantallas/Parcelas';
 import Siembras from './src/pantallas/Siembras';
@@ -28,7 +29,8 @@ import Semillas from './src/pantallas/Semillas';
 import Inicio from './src/pantallas/Inicio';
 import Mas from './src/pantallas/Mas';
 import FichaParcela from './src/pantallas/FichaParcela';
-import FotoPerfil from './src/componentes/FotoPerfil';
+import BarraPestanas from './src/componentes/BarraPestanas';
+import MenuLateral from './src/componentes/MenuLateral';
 import AvisoConexion from './src/componentes/AvisoConexion';
 import AvisoRechazos from './src/componentes/AvisoRechazos';
 import Transicion from './src/componentes/Transicion';
@@ -39,7 +41,7 @@ import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
 import { useClima } from './src/useClima';
 import { useEscritorio } from './src/ancho';
-import { conEspacio, enfocar, estiloFoco } from './src/web';
+import { enfocar, estiloFoco, recuperarFoco } from './src/web';
 import { olvidarEscaneo, parcelaEscaneada } from './src/enlaces';
 
 const PANTALLAS = { inicio: Inicio, resumen: Resumen, parcelas: Parcelas, siembras: Siembras, riegos: Riegos };
@@ -77,10 +79,14 @@ function Contenido({ perfil, setPerfil }) {
   const [actual, setActual] = useState(pestanas[0].clave);
   const [abrir, setAbrir] = useState({ clave: null, vez: 0, inicial: null });
   const [escaneada, setEscaneada] = useState(parcelaEscaneada);
-  const { escritorio, ancho } = useEscritorio();
+  const { escritorio } = useEscritorio();
   const Pantalla = PANTALLAS[actual];
   const e = crearEstilos();
   const marcada = pestanaMarcada(pestanas, actual);
+
+  useEffect(() => {
+    recuperarFoco('contenido');
+  }, [actual, perfil]);
 
   function ir(clave, nuevo, inicial = null) {
     setActual(clave);
@@ -135,57 +141,16 @@ function Contenido({ perfil, setPerfil }) {
     return (
       <View style={e.filaLlena}>
         <Saltar />
-        <View role="navigation" aria-label={t('Menú principal')} style={e.menu}>
-          <View style={e.marca}>
-            <View style={e.marcaIcono}>
-              <Ionicons name="leaf" size={22} color={colores.verdeOscuro} />
-            </View>
-            <Text style={e.marcaTexto}>Huerto Urbano</Text>
-          </View>
-          <View role="tablist" aria-orientation="vertical">
-            {pestanas.map((p) => {
-              const activo = !perfil && p.clave === marcada;
-              return (
-                <Pressable
-                  accessibilityRole="tab"
-                  accessibilityLabel={t(p.largo || p.texto)}
-                  aria-selected={activo}
-                  key={p.clave}
-                  onPress={() => {
-                    setPerfil(false);
-                    ir(p.clave);
-                  }}
-                  style={({ hovered }) => [e.opcionMenu, fondoMenu(activo, hovered)]}
-                >
-                  <Ionicons
-                    name={activo ? p.icono : p.icono + '-outline'}
-                    size={20}
-                    color={activo ? colores.heroFondo : colores.heroSuave}
-                  />
-                  <Text style={[e.opcionMenuTexto, activo && e.opcionMenuTextoActivo]}>{t(p.largo || p.texto)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <View style={e.lleno} />
-          <Pressable
-            accessibilityRole="button"
-            aria-current={perfil ? 'page' : undefined}
-            onPress={() => setPerfil(true)}
-            style={({ hovered }) => [e.opcionMenu, e.miCuenta, fondoMenu(perfil, hovered)]}
-          >
-            {usuario && usuario.foto ? (
-              <FotoPerfil tamano={26} />
-            ) : (
-              <Ionicons
-                name={perfil ? 'person-circle' : 'person-circle-outline'}
-                size={24}
-                color={perfil ? colores.heroFondo : colores.heroSuave}
-              />
-            )}
-            <Text style={[e.opcionMenuTexto, perfil && e.opcionMenuTextoActivo]}>{t('Mi cuenta')}</Text>
-          </Pressable>
-        </View>
+        <MenuLateral
+          pestanas={pestanas}
+          marcada={marcada}
+          perfil={perfil}
+          onIr={(clave) => {
+            setPerfil(false);
+            ir(clave);
+          }}
+          onPerfil={() => setPerfil(true)}
+        />
         <View style={e.lleno}>
           <View role="main" nativeID="contenido" tabIndex={-1} style={e.contenidoAncho}>
             {perfil ? <Perfil incrustado onCerrar={() => setPerfil(false)} /> : pantalla}
@@ -202,37 +167,7 @@ function Contenido({ perfil, setPerfil }) {
       <View role="main" nativeID="contenido" tabIndex={-1} style={e.lleno}>
         {pantalla}
       </View>
-      <View role="tablist" aria-label={t('Menú principal')} style={e.barra}>
-        {pestanas.map((p) => {
-          const activo = p.clave === marcada;
-          return (
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityLabel={t(p.largo || p.texto)}
-              aria-selected={activo}
-              key={p.clave}
-              onPress={() => ir(p.clave)}
-              {...conEspacio(() => ir(p.clave))}
-              style={e.pestana}
-            >
-              <View style={[e.pestanaIcono, activo && e.pestanaIconoActivo]}>
-                <Ionicons
-                  name={activo ? p.icono : p.icono + '-outline'}
-                  size={sencillo ? 26 : 22}
-                  color={activo ? colores.verde : colores.gris}
-                />
-              </View>
-              <Text
-                maxFontSizeMultiplier={1.3}
-                numberOfLines={1}
-                style={[e.pestanaTexto, ancho < 360 && e.pestanaEstrecha, activo && e.pestanaTextoActiva]}
-              >
-                {t(p.texto)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <BarraPestanas pestanas={pestanas} marcada={marcada} sencillo={sencillo} onIr={ir} />
       {extras}
     </View>
   );
@@ -287,13 +222,7 @@ function Cargando() {
   );
 }
 
-function fondoMenu(activo, encima) {
-  if (activo) return { backgroundColor: colores.heroTexto };
-  return { backgroundColor: encima ? 'rgba(255,255,255,0.08)' : 'transparent' };
-}
-
 function crearEstilos() {
-  const sencillo = esSencillo();
   return StyleSheet.create({
     lleno: { flex: 1 },
     filaLlena: { flex: 1, flexDirection: 'row' },
@@ -324,51 +253,7 @@ function crearEstilos() {
       paddingHorizontal: 12,
     },
     volverTexto: { color: colores.verde, fontSize: tam(16), fontWeight: '700' },
-    menu: { width: 248, backgroundColor: colores.heroFondo, paddingTop: 28, paddingHorizontal: 14 },
-    marca: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginBottom: 32 },
-    marcaIcono: {
-      width: 40,
-      height: 40,
-      borderRadius: 14,
-      backgroundColor: colores.verdeSuave,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    marcaTexto: { flexShrink: 1, fontSize: 20, fontFamily: fuentes.titulo, color: colores.heroTexto },
-    opcionMenu: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      paddingVertical: 12,
-      paddingHorizontal: 14,
-      borderRadius: 14,
-      marginBottom: 4,
-    },
-    miCuenta: { marginBottom: 18 },
-    opcionMenuTexto: { fontSize: tam(15), fontWeight: '500', color: colores.heroTexto },
-    opcionMenuTextoActivo: { fontWeight: '700', color: colores.heroFondo },
     contenidoAncho: { flex: 1, width: '100%', maxWidth: 1600, alignSelf: 'center', paddingHorizontal: 16 },
-    barra: {
-      flexDirection: 'row',
-      borderTopWidth: 1,
-      borderColor: colores.borde,
-      backgroundColor: colores.superficie,
-      paddingTop: 8,
-      paddingBottom: sencillo ? 12 : 10,
-      paddingHorizontal: 4,
-    },
-    pestana: { flex: 1, alignItems: 'center' },
-    pestanaIcono: {
-      width: sencillo ? 64 : 56,
-      height: sencillo ? 36 : 32,
-      borderRadius: 999,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    pestanaIconoActivo: { backgroundColor: colores.verdeClaro },
-    pestanaTexto: { fontSize: sencillo ? 13 : tam(11), marginTop: 4, fontWeight: '500', color: colores.gris },
-    pestanaEstrecha: { fontSize: 11 },
-    pestanaTextoActiva: { fontWeight: '700', color: colores.verde },
   });
 }
 
@@ -405,6 +290,7 @@ function Marco() {
         <Sesion perfil={perfil} setPerfil={setPerfil} />
       </View>
       <StatusBar style={actual === 'oscuro' ? 'light' : 'dark'} />
+      <NavigationBar style={actual === 'oscuro' ? 'light' : 'dark'} />
     </SafeAreaView>
   );
 }

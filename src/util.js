@@ -97,6 +97,12 @@ export function leerFecha(texto) {
   return f.toISOString().slice(0, 10);
 }
 
+export function leerNumero(v) {
+  if (v === '' || v === undefined || v === null) return null;
+  const n = Number(String(v).replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
 export function numero(n, decimales = 1) {
   const fijo = Number(n || 0).toFixed(decimales);
   const texto = decimales === 1 ? fijo.replace(/\.0$/, '') : fijo;
@@ -111,6 +117,16 @@ export function nombreSiembra(s) {
 
 export function textoSiembra(s, parcelas) {
   return nombreSiembra(s) + ' - ' + nombrePor(parcelas, s.parcelaId);
+}
+
+export function opcionesSiembra(siembras, parcelas) {
+  const textos = siembras.map((s) => textoSiembra(s, parcelas));
+  const veces = {};
+  textos.forEach((x) => (veces[x] = (veces[x] || 0) + 1));
+  return siembras.map((s, i) => ({
+    valor: s.id,
+    texto: veces[textos[i]] > 1 ? textos[i] + ' (' + verFecha(s.fecha) + ')' : textos[i],
+  }));
 }
 
 export function enTemporada(fecha, temporada) {

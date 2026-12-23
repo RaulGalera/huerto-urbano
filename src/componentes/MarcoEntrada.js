@@ -1,13 +1,6 @@
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { useContext } from 'react';
+import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { Ionicons } from './Icono';
 import Paisaje from './Paisaje';
 import { colores, fuentes, sombra, tam } from '../estilos';
@@ -15,6 +8,7 @@ import { useEscritorio } from '../ancho';
 import { fechaLocal } from '../util';
 import { estacionDe, momentoDe } from '../paisaje';
 import { t } from '../idioma';
+import { EVITAR_TECLADO } from '../teclado';
 
 const LOGO = require('../../assets/logo.png');
 
@@ -32,7 +26,7 @@ const VENTAJAS = [
   { icono: 'shield-checkmark', texto: 'Sin anuncios y sin pedirte el correo' },
 ];
 
-function Marca({ grande }) {
+function Marca({ grande, estrecha }) {
   const est = crearEstilos();
   return (
     <View style={est.marca}>
@@ -45,22 +39,24 @@ function Marca({ grande }) {
         alt=""
       />
       <View style={est.encoger}>
-        <Text style={[est.nombre, grande && { fontSize: tam(38) }]}>Huerto Urbano</Text>
+        <Text style={[est.nombre, grande && { fontSize: tam(38) }, estrecha && { fontSize: tam(24) }]}>
+          Huerto Urbano
+        </Text>
         <Text style={est.lema}>{t('Tu huerto, siempre al día')}</Text>
       </View>
     </View>
   );
 }
 
-export default function MarcoEntrada({ children, bajo, refScroll }) {
+export default function MarcoEntrada({ children, bajo, esquina, refScroll }) {
   const est = crearEstilos();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const { top: arriba } = useContext(SafeAreaInsetsContext) || { top: 0 };
   const { escritorio } = useEscritorio();
   const estacion = estacionDe(fechaLocal());
   const paisaje = (alto) => (
     <Paisaje estacion={estacion} momento={momentoDe(new Date().getHours(), estacion)} plantas={PLANTAS} alto={alto} />
   );
-  const lateral = Platform.OS === 'ios' ? 'padding' : undefined;
 
   if (escritorio) {
     return (
@@ -82,14 +78,17 @@ export default function MarcoEntrada({ children, bajo, refScroll }) {
           </View>
         </View>
         <ScrollView ref={refScroll} style={est.lleno} contentContainerStyle={est.ladoFormulario}>
-          <View style={est.columna}>{children}</View>
+          <View style={est.columna}>
+            {esquina ? <View style={est.esquinaLado}>{esquina}</View> : null}
+            {children}
+          </View>
         </ScrollView>
       </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView style={est.lleno} behavior={lateral}>
+    <KeyboardAvoidingView style={est.lleno} behavior={EVITAR_TECLADO} keyboardVerticalOffset={arriba}>
       <ScrollView
         ref={refScroll}
         style={est.lleno}
@@ -97,9 +96,10 @@ export default function MarcoEntrada({ children, bajo, refScroll }) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={est.cabecera}>
-          {paisaje(bajo ? 104 : 150)}
+          {paisaje(bajo || height < 960 ? 104 : 150)}
+          {esquina ? <View style={est.esquina}>{esquina}</View> : null}
           <View style={est.cabeceraTexto}>
-            <Marca />
+            <Marca estrecha={width < 400} />
           </View>
         </View>
         <View style={est.hoja}>
@@ -134,6 +134,8 @@ function crearEstilos() {
       justifyContent: 'center',
     },
     ventajaTexto: { flex: 1, fontSize: tam(16), lineHeight: tam(22), color: colores.heroTexto },
+    esquina: { position: 'absolute', top: 10, right: 16 },
+    esquinaLado: { alignSelf: 'flex-end', marginBottom: 10 },
     movil: { flexGrow: 1 },
     cabecera: { backgroundColor: colores.heroFondo, paddingBottom: 48 },
     cabeceraTexto: { paddingHorizontal: 24, paddingTop: 14, width: '100%', maxWidth: 528, alignSelf: 'center' },

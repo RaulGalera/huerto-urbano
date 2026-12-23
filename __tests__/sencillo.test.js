@@ -105,7 +105,7 @@ describe('pantallas del modo sencillo', () => {
     expect(await screen.findByText('Primer paso: tu parcela')).toBeTruthy();
     expect(screen.getByLabelText('Sembrar')).toBeTruthy();
     expect(screen.getByLabelText('Cosechar')).toBeTruthy();
-    expect(screen.getByText('0 días seguidos')).toBeTruthy();
+    expect(screen.queryByText('0 días seguidos')).toBeNull();
     await fireEvent.press(screen.getByText('Crear mi parcela'));
     expect(onIr).toHaveBeenCalledWith('parcelas', true);
     await fireEvent.press(screen.getByLabelText('Sembrar'));
@@ -210,10 +210,23 @@ describe('el dia a dia desde el inicio', () => {
     await fireEvent.press(await screen.findByLabelText('Regar'));
     await fireEvent.press(screen.getByText('Todas'));
     await waitFor(() => expect(leer().riegos).toHaveLength(4));
-    await fireEvent.press(screen.getByLabelText('Regar'));
+  });
+
+  test('un riego de hoy no se apunta dos veces', async () => {
+    await montar(inicio(), datos);
+    await fireEvent.press(await screen.findByLabelText('Regar'));
     await fireEvent.press(screen.getByText('Sur'));
-    await waitFor(() => expect(leer().riegos).toHaveLength(5));
-    expect(leer().riegos[4].parcelaId).toBe('Sur');
+    await waitFor(() => expect(leer().riegos).toHaveLength(1));
+    await fireEvent.press(screen.getByLabelText('Regar'));
+    expect(screen.getByText('Regada hoy')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Las que faltan'));
+    await waitFor(() => expect(leer().riegos).toHaveLength(4));
+    expect(new Set(leer().riegos.map((r) => r.parcelaId)).size).toBe(4);
+    await fireEvent.press(screen.getByLabelText('Regar'));
+    expect(screen.queryByText('Las que faltan')).toBeNull();
+    await fireEvent.press(screen.getAllByText('Sur').pop());
+    expect(screen.getByText('El riego de hoy ya estaba apuntado.')).toBeTruthy();
+    expect(leer().riegos).toHaveLength(4);
   });
 
   test('una planta lista lleva a su cosecha ya elegida', async () => {

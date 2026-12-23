@@ -17,7 +17,7 @@ export default function Legal({ onCerrar }) {
             {s.titulo}
           </Text>
           {s.parrafos.map((p, i) => (
-            <Text key={i} style={{ fontSize: tam(14), color: colores.texto, lineHeight: 20, marginTop: 6 }}>
+            <Text key={i} style={{ fontSize: tam(14), color: colores.texto, lineHeight: tam(20), marginTop: 6 }}>
               {p}
             </Text>
           ))}

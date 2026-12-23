@@ -43,3 +43,15 @@ test('las opciones que no caben bajan a otra linea en vez de esconderse', async 
   );
   expect(StyleSheet.flatten(screen.toJSON().props.style).flexWrap).toBe('wrap');
 });
+
+test('el interlineado crece con el tamano del texto', () => {
+  const { readdirSync, readFileSync } = require('fs');
+  const { join } = require('path');
+  const fijos = ['pantallas', 'componentes'].flatMap((carpeta) => {
+    const ruta = join(__dirname, '..', 'src', carpeta);
+    return readdirSync(ruta).filter(
+      (f) => f.endsWith('.js') && /lineHeight: \d/.test(readFileSync(join(ruta, f), 'utf8')),
+    );
+  });
+  expect(fijos).toEqual([]);
+});

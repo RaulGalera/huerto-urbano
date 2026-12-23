@@ -1,24 +1,14 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { codigoValido, crearCompartir, useHuerto, verCodigo } from '../compartir';
-import { olvidarHuerto } from '../limpiar';
+import { olvidarHuerto, olvidarHuertosSinAcceso } from '../limpiar';
+import { confirmar } from '../confirmar';
 import { t } from '../idioma';
 import { verFecha } from '../util';
-
-function confirmar(mensaje, boton, accion) {
-  if (Platform.OS === 'web') {
-    if (window.confirm(mensaje)) accion();
-    return;
-  }
-  Alert.alert(t('Confirmar'), mensaje, [
-    { text: t('Cancelar'), style: 'cancel' },
-    { text: boton, style: 'destructive', onPress: accion },
-  ]);
-}
 
 function Boton({ texto, onPress, secundario, icono }) {
   const e = crearEstilos();
@@ -72,7 +62,11 @@ export default function Compartir({ onCerrar }) {
     setAviso('');
     try {
       await accion();
-      setEstado(await api.leer());
+      const nuevo = await api.leer();
+      setEstado(nuevo);
+      const mios = nuevo.huertos.map((h) => h.id);
+      if (huerto && !mios.includes(huerto.id)) elegir(null);
+      await olvidarHuertosSinAcceso(usuario.id, mios);
     } catch (err) {
       setAviso(err.message || t('No se ha podido conectar con el servidor'));
     }
@@ -100,19 +94,17 @@ export default function Compartir({ onCerrar }) {
   }
 
   function sacar(m) {
-    confirmar(t('¿Sacar a') + ' ' + m.nombre + ' ' + t('de tu huerto?'), t('Sacar'), () =>
-      intentar(() => api.sacar(m.id)),
-    );
+    const pregunta = t('¿Sacar a') + ' ' + m.nombre + ' ' + t('de tu huerto?');
+    confirmar(pregunta, () => intentar(() => api.sacar(m.id)), 'Sacar');
   }
 
   function salir(h) {
-    confirmar(t('¿Salir del huerto de') + ' ' + h.nombre + '?', t('Salir'), () =>
-      intentar(async () => {
-        await api.salir(h.id);
-        if (huerto && huerto.id === h.id) elegir(null);
-        await olvidarHuerto(usuario.id, h.id);
-      }),
-    );
+    const dejar = async () => {
+      await api.salir(h.id);
+      if (huerto && huerto.id === h.id) elegir(null);
+      await olvidarHuerto(usuario.id, h.id);
+    };
+    confirmar(t('¿Salir del huerto de') + ' ' + h.nombre + '?', () => intentar(dejar), 'Salir');
   }
 
   function abrir(h) {

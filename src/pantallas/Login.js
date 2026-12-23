@@ -190,10 +190,11 @@ export default function Login({ conGoogle = hayGoogle() }) {
   const coinciden = registro && valores.repetir !== '' && valores.repetir === valores.contrasena;
 
   return (
-    <MarcoEntrada bajo={registro} refScroll={refScroll}>
-      <View style={est.arriba}>
-        <Idiomas valor={idiomaElegido} onCambiar={elegirIdioma} />
-      </View>
+    <MarcoEntrada
+      bajo={registro}
+      esquina={<Idiomas valor={idiomaElegido} onCambiar={elegirIdioma} />}
+      refScroll={refScroll}
+    >
       <Text style={est.titulo} accessibilityRole="header" aria-level={1}>
         {t(registro ? 'Crea tu cuenta' : 'Hola de nuevo')}
       </Text>
@@ -343,7 +344,6 @@ export default function Login({ conGoogle = hayGoogle() }) {
 
 function crearEstilos() {
   return StyleSheet.create({
-    arriba: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10 },
     titulo: { fontSize: tam(28), fontFamily: fuentes.titulo, color: colores.texto, letterSpacing: -0.3 },
     subtitulo: { fontSize: tam(15), color: colores.gris, marginTop: 4, marginBottom: 4 },
     casillas: { marginTop: 6 },

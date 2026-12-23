@@ -1,4 +1,4 @@
-import { fechaLocal, leerFecha, numero, verFecha } from '../src/util';
+import { fechaLocal, leerFecha, leerNumero, numero, opcionesSiembra, verFecha } from '../src/util';
 import { normalizar, precioDe } from '../src/precios';
 
 test('convierte fechas entre DD/MM/AAAA e ISO', () => {
@@ -47,4 +47,27 @@ test('fechaLarga escribe el día de la semana y el mes', () => {
   expect(fechaLarga('2026-12-15')).toBe('Tuesday, December 15');
   ponerIdioma('es');
   expect(fechaLarga('mal')).toBe('');
+});
+
+test('al elegir una siembra, las que se llaman igual se distinguen por la fecha', () => {
+  const parcelas = [{ id: 'p1', nombre: 'Macetas' }];
+  const siembras = [
+    { id: 'a', cultivo: 'Rábano', parcelaId: 'p1', fecha: '2026-12-01' },
+    { id: 'b', cultivo: 'Fresa', parcelaId: 'p1', fecha: '2026-11-01' },
+    { id: 'c', cultivo: 'Rábano', parcelaId: 'p1', fecha: '2026-06-06' },
+  ];
+  expect(opcionesSiembra(siembras, parcelas)).toEqual([
+    { valor: 'a', texto: 'Rábano - Macetas (01/12/2026)' },
+    { valor: 'b', texto: 'Fresa - Macetas' },
+    { valor: 'c', texto: 'Rábano - Macetas (06/06/2026)' },
+  ]);
+});
+
+test('lee numeros con coma o con punto y no inventa un cero', () => {
+  expect(leerNumero('1,5')).toBe(1.5);
+  expect(leerNumero('2.25')).toBe(2.25);
+  expect(leerNumero(0)).toBe(0);
+  expect(leerNumero('')).toBeNull();
+  expect(leerNumero(undefined)).toBeNull();
+  expect(leerNumero('dos')).toBeNull();
 });

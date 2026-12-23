@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as N from 'expo-notifications';
 import { montar } from './ayuda/montar';
 import { CuentaContext } from '../src/contextoCuenta';
-import { vacio } from '../src/datos';
+import { vacio } from '../src/modelo';
 import TarjetaAvisos from '../src/pantallas/perfil/TarjetaAvisos';
 import TarjetaPrivacidad from '../src/pantallas/perfil/TarjetaPrivacidad';
 import TarjetaPrueba from '../src/pantallas/perfil/TarjetaPrueba';
