@@ -6,6 +6,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Cambiado
 
+- En el modo sencillo, con el huerto vacío, el inicio y Estadísticas y dinero solo enseñan cuál es el siguiente paso, sin ceros ni gráficas vacías.
 - En el modo sencillo ya no hace falta crear una temporada para empezar. Con la parcela hecha se puede sembrar, y la app crea sola la temporada de esa fecha. En el modo completo se sigue eligiendo a mano.
 
 ### Corregido

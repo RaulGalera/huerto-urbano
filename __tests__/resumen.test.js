@@ -156,6 +156,14 @@ describe('Resumen', () => {
     expect(onPerfil).toHaveBeenCalled();
   });
 
+  test('en modo sencillo sin siembras solo invita a apuntar la primera', async () => {
+    const onIr = jest.fn();
+    await montar(<Resumen onIr={onIr} />, { ...datos, temporadas: [], siembras: [] }, { modo: 'sencillo' });
+    await fireEvent.press(await screen.findByText('Apuntar una siembra'));
+    expect(onIr).toHaveBeenCalledWith('siembras', true);
+    expect(screen.queryByText('Crea una temporada para ver el resumen.')).toBeNull();
+  });
+
   test('abre la guia de cultivos', async () => {
     await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos, { modo: 'completo' });
     await fireEvent.press(await screen.findByText('¿Empiezas en el huerto?'));
