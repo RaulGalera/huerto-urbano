@@ -20,7 +20,7 @@ export function descifrar(cifrado, hex) {
   const [iv, etiqueta, datos] = String(cifrado)
     .split('.')
     .map((p) => Buffer.from(p, 'base64'));
-  const descifrador = createDecipheriv('aes-256-gcm', claveDe(hex), iv);
+  const descifrador = createDecipheriv('aes-256-gcm', claveDe(hex), iv, { authTagLength: 16 });
   descifrador.setAuthTag(etiqueta);
   return Buffer.concat([descifrador.update(datos), descifrador.final()]).toString('utf8');
 }

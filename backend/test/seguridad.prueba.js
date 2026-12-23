@@ -264,3 +264,51 @@ test('una temporada no puede acabar antes de empezar', async () => {
   const abierta = await pedir('POST', '/temporadas', { nombre: 'T', inicio: '2026-05-01' });
   assert.equal(abierta.estado, 201);
 });
+
+test('un alta directa contra Cognito con un usuario o un nombre raros no se confirma', async () => {
+  const pedirAlta = async (userName, name, triggerSource = 'PreSignUp_SignUp') => {
+    const evento = { triggerSource, userName, request: { userAttributes: name ? { name } : {} }, response: {} };
+    return (await alta(evento)).response.autoConfirmUser;
+  };
+  assert.equal(await pedirAlta('ana.lopez-1', 'Ana López'), true);
+  assert.equal(await pedirAlta('google_1234567890123456789012', 'Ana', 'PreSignUp_ExternalProvider'), true);
+  for (const malo of ['<script>', 'ab', 'x'.repeat(21), 'ana\u202Eluis']) assert.equal(await pedirAlta(malo), false);
+  assert.equal(await pedirAlta('ana', '<b>Ana</b>'), false);
+  assert.equal(await pedirAlta('ana', 'x'.repeat(61)), false);
+});
+
+test('el nombre que llega en el token no se guarda si lleva codigo', async () => {
+  const { pedir } = crearEntorno();
+  const malo = await pedir('GET', '/yo', undefined, { extraClaims: { name: '<img src=x>' } });
+  assert.equal(malo.datos.nombre, 'ana');
+  const bueno = await pedir('GET', '/yo', undefined, { ...luis, extraClaims: { name: ' Luis Gil ' } });
+  assert.equal(bueno.datos.nombre, 'Luis Gil');
+});
+
+test('los datos que la base no puede guardar se rechazan con 400 y no con un error interno', async () => {
+  const { pedir } = crearEntorno();
+  const hondo = '['.repeat(9000) + ']'.repeat(9000);
+  assert.equal((await pedir('PUT', '/ajustes', '{"a":' + hondo + '}')).estado, 400);
+  assert.equal((await pedir('PUT', '/ajustes', { a: 1e-200 })).estado, 400);
+  assert.equal((await pedir('PUT', '/ajustes', '{"__proto__":{"admin":true}}')).estado, 400);
+  assert.equal((await pedir('PUT', '/ajustes', { a: { b: [0, 1.5, 'x', null, true] } })).estado, 200);
+  assert.equal((await pedir('POST', '/parcelas', { ...parcela, metros: 1e-200 })).estado, 400);
+  assert.equal((await pedir('POST', '/parcelas', { ...parcela, metros: 0 })).estado, 201);
+  falla(() => validarConfig({ precioAgua: 1e-200 }), 400);
+});
+
+test('los ids que JavaScript usa por dentro no valen', async () => {
+  const { pedir } = crearEntorno();
+  for (const id of ['__proto__', 'constructor', 'prototype'])
+    assert.equal((await pedir('PUT', '/parcelas/' + id, parcela)).estado, 400);
+  assert.equal((await pedir('PATCH', '/usuarios/' + 'x'.repeat(3000), { rol: 'admin' }, jefe)).estado, 400);
+});
+
+test('un token del mismo segundo en que se quita el rol ya no es de administrador', async () => {
+  const { pedir } = crearEntorno();
+  const otro = { sub: 'otro', usuario: 'otro', grupos: ['admin'] };
+  await pedir('GET', '/yo', undefined, otro);
+  assert.equal((await pedir('PATCH', '/usuarios/otro', { rol: 'usuario' }, jefe)).estado, 200);
+  const iat = String(Date.parse('2026-12-01T10:00:00.000Z') / 1000);
+  assert.equal((await pedir('GET', '/usuarios', undefined, { ...otro, extraClaims: { iat } })).estado, 403);
+});
