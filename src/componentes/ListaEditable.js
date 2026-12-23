@@ -13,7 +13,7 @@ import { hacerFilas } from '../grupos';
 import { useNotificacion } from './Notificacion';
 import { useEscritorio } from '../ancho';
 
-const SUELTOS = ['riegos', 'cosechas', 'plagas'];
+const SUELTOS = ['riegos', 'cosechas', 'plagas', 'semillas'];
 
 export default function ListaEditable({
   tipo,
@@ -39,6 +39,7 @@ export default function ListaEditable({
   renderPie,
   alCrear,
   abrirNuevo,
+  inicial,
   grupo,
   buscarEn,
   celebra,
@@ -47,7 +48,10 @@ export default function ListaEditable({
   const { guardar, borrar, puedeCambiar, copiarFotos, recuperar, huerto } = useDatos();
   const editable = !puedeCambiar || puedeCambiar(tipo);
   const { notificar } = useNotificacion();
-  const [editando, setEditando] = useState(() => (abrirNuevo && editable ? nuevo(valoresFiltros(filtros, {})) : null));
+  const [partida, setPartida] = useState(abrirNuevo && editable ? inicial : null);
+  const [editando, setEditando] = useState(() =>
+    abrirNuevo && editable ? { ...nuevo(valoresFiltros(filtros, {})), ...(partida && partida.valores) } : null,
+  );
   const [busqueda, setBusqueda] = useState('');
   const [elegidos, setElegidos] = useState({});
   const [panel, setPanel] = useState(false);
@@ -64,6 +68,11 @@ export default function ListaEditable({
 
   function cambiar(clave, id) {
     setElegidos({ ...elegidos, [clave]: id });
+  }
+
+  function cerrar() {
+    setEditando(null);
+    setPartida(null);
   }
 
   function limpiar() {
@@ -298,12 +307,12 @@ export default function ListaEditable({
           ayuda={ayuda}
           validar={validar}
           inicial={editando}
-          onCerrar={() => setEditando(null)}
+          onCerrar={cerrar}
           onGuardar={(v) => {
             guardar(tipo, preparar ? preparar(v) : v);
-            if (!editando.id && alCrear) alCrear(v);
-            if (editando.id || !celebra) notificar(t('Guardado'));
-            setEditando(null);
+            const aviso = !editando.id && alCrear ? alCrear(v, partida) : null;
+            if (editando.id || !celebra) notificar(aviso || t('Guardado'));
+            cerrar();
           }}
           onBorrar={
             editando.id

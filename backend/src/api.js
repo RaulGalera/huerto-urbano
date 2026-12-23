@@ -144,6 +144,7 @@ function agrupar(filas) {
     riegos: [],
     cosechas: [],
     plagas: [],
+    semillas: [],
     ajustes: {},
   };
   filas.forEach((f) => {
@@ -191,6 +192,8 @@ async function comprobarHueco(almacen, pk) {
   if ((await almacen.contar(pk)) >= MAX_FILAS_USUARIO)
     throw new Fallo(409, 'Has llegado al máximo de ' + MAX_FILAS_USUARIO + ' registros');
 }
+
+const PRIVADOS = ['semillas'];
 
 const CON_FOTOS = ['parcelas', 'siembras', 'cosechas'];
 
@@ -359,7 +362,13 @@ async function atenderHuerto(metodo, [a, b, c, d], pkDueno, cuerpo, deps) {
   const { almacen } = deps;
   if (a === 'yo' && b === 'datos' && !c && metodo === 'GET') {
     const datos = agrupar(await almacen.leerTodo(pkDueno));
-    return respuesta(200, { ...datos, parcelas: datos.parcelas.map(sinDispositivos), perfil: null, ajustes: {} });
+    return respuesta(200, {
+      ...datos,
+      parcelas: datos.parcelas.map(sinDispositivos),
+      semillas: [],
+      perfil: null,
+      ajustes: {},
+    });
   }
   if (a === 'fotos' && b && !c && metodo === 'GET') {
     if (!esId(b)) throw new Fallo(400, 'id no es un id válido');
@@ -367,7 +376,7 @@ async function atenderHuerto(metodo, [a, b, c, d], pkDueno, cuerpo, deps) {
     if (!foto) throw new Fallo(404, 'Esa foto no existe');
     return respuesta(200, foto);
   }
-  if (TIPOS.includes(a) && !c && !d) {
+  if (TIPOS.includes(a) && !PRIVADOS.includes(a) && !c && !d) {
     if (SOLO_DUENO.includes(a) && metodo !== 'GET')
       throw new Fallo(403, 'Solo quien comparte el huerto puede cambiar parcelas y temporadas');
     if (a === 'parcelas' && !b) {

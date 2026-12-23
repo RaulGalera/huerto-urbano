@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 
-export const SOLO_DUENO = ['parcelas', 'temporadas'];
+export const SOLO_DUENO = ['parcelas', 'temporadas', 'semillas'];
 const LETRAS = /^[A-HJ-NP-Z2-9]{8}$/;
 
 const HuertoContext = createContext({ huerto: null, elegir: () => {} });

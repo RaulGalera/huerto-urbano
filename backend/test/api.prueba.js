@@ -452,3 +452,21 @@ test('la siembra guarda la variedad y no deja meter codigo', async () => {
   assert.equal((await pedir('PUT', '/siembras/s1', { ...base, variedad: '<b>' })).estado, 400);
   assert.equal((await pedir('PUT', '/siembras/s1', { ...base, variedad: 'a'.repeat(101) })).estado, 400);
 });
+
+test('las semillas se guardan, se validan, se importan y se borran', async () => {
+  const { pedir } = crearEntorno();
+  const semilla = { cultivo: 'Tomate', variedad: 'Raf', cantidad: 30, caducidad: '2028-01-01' };
+  assert.equal((await pedir('PUT', '/semillas/e1', semilla)).estado, 200);
+  assert.deepEqual((await pedir('GET', '/yo/datos')).datos.semillas, [{ id: 'e1', ...semilla }]);
+  for (const malo of [
+    { variedad: 'Raf' },
+    { ...semilla, cantidad: -1 },
+    { ...semilla, caducidad: 'ayer' },
+    { ...semilla, cultivo: '<b>' },
+    { ...semilla, otro: 1 },
+  ])
+    assert.equal((await pedir('POST', '/semillas', malo)).estado, 400);
+  assert.equal((await pedir('DELETE', '/semillas/e1')).estado, 204);
+  assert.equal((await pedir('POST', '/importar', { semillas: [{ id: 'e2', cultivo: 'Ajo' }] })).estado, 200);
+  assert.equal((await pedir('GET', '/semillas')).datos[0].cultivo, 'Ajo');
+});

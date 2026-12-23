@@ -8,12 +8,11 @@ function clave(cultivo) {
   return claveCultivoCatalogo(cultivo) || claveCultivo(cultivo);
 }
 
-export function sugerirVariedades(siembras, cultivo) {
-  const titulo = t('Variedades que ya has sembrado');
+export function sugerirVariedades(siembras, cultivo, semillas = []) {
+  const titulo = t(semillas.length ? 'Tus variedades' : 'Variedades que ya has sembrado');
   if (!cultivo || !cultivo.trim()) return { titulo, opciones: [], sinIcono: true };
   const vistas = new Map();
-  [...siembras]
-    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))
+  [...semillas, ...[...siembras].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))]
     .filter((s) => s.variedad && clave(s.cultivo) === clave(cultivo))
     .forEach((s) => {
       const k = claveCultivo(s.variedad);

@@ -1,6 +1,6 @@
 import { Fallo } from './fallo.js';
 
-export const TIPOS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas'];
+export const TIPOS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas', 'semillas'];
 
 const ESQUEMAS = {
   temporadas: { nombre: ['texto', true], inicio: ['fecha', true], fin: ['fecha'], notas: ['largo'] },
@@ -66,6 +66,13 @@ const ESQUEMAS = {
     clase: ['opcion', false, ['plaga', 'enfermedad']],
     tratamiento: ['texto'],
     resultado: ['opcion', false, ['pendiente', 'bien', 'regular', 'mal']],
+    notas: ['largo'],
+  },
+  semillas: {
+    cultivo: ['texto', true],
+    variedad: ['texto'],
+    cantidad: ['numero'],
+    caducidad: ['fecha'],
     notas: ['largo'],
   },
 };

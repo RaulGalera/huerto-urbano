@@ -209,3 +209,35 @@ test('se prueba sin cuenta y al registrarse no se pierde nada', async ({ page })
   await pestana(page, 'Parcelas');
   await expect(page.getByText('Macetas del balcón')).toBeVisible();
 });
+
+test('se apuntan semillas y al sembrarlas se descuentan', async ({ page }) => {
+  await entrar(page, 'admin', 'admin123');
+  await page.getByRole('tab', { name: 'Más' }).click();
+  await expect(page.getByRole('button', { name: /Mis semillas/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Cambiar a modo completo/ }).click();
+  await expect(page.getByRole('tab', { name: 'Parcelas' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Inicio' }).click();
+  await page.getByLabel('Mi cuenta').click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await page.getByRole('tab', { name: 'Más' }).click();
+  await page.getByRole('button', { name: /Mis semillas/ }).click();
+  await revisar(page);
+  await page.getByRole('button', { name: /Nuevas semillas/ }).click();
+  await page.getByLabel('Cultivo').fill('Lechuga');
+  await page.getByLabel('Variedad').fill('Romana');
+  await page.getByLabel(/Semillas que quedan/).fill('50');
+  await revisar(page);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('50 semillas')).toBeVisible();
+  await revisar(page);
+  await page.getByRole('button', { name: 'Sembrar Lechuga Romana' }).click();
+  await expect(page.getByLabel('Variedad', { exact: true })).toHaveValue('Romana');
+  await page.getByRole('button', { name: 'Parcela: Elegir' }).click();
+  await page.getByRole('button', { name: 'Bancal 1', exact: true }).click();
+  await page.getByLabel('Plantas o semillas').fill('8');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Guardado. Semillas que te quedan: 42')).toBeVisible();
+  await expect(page.getByText('Lechuga Romana').first()).toBeVisible();
+});
