@@ -7,6 +7,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Corregido
 
 - Si la app se queda abierta de un día para otro, la fecha, los avisos de riego y el goteo automático se ponen al día solos.
+- Si la red devuelve una página que no es de la app (por ejemplo, la de entrada de una wifi pública), los cambios ya no se dan por guardados ni se toca lo que hay en el dispositivo.
+- Lo que se borra del todo en un dispositivo ya no vuelve a aparecer al abrir la app en otro.
+- Con el almacenamiento lleno ya no se avisa de que falta la conexión cuando sí la hay.
+- Unas cuentas locales dañadas ya no impiden sincronizar una cuenta nueva.
 
 ## [1.16.0] - 2026-12-23
 
