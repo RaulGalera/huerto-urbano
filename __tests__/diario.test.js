@@ -46,6 +46,13 @@ const datos = {
   ],
 };
 
+const MENOS_LA_FECHA = [
+  ...['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate'],
+  ...['nextTick', 'queueMicrotask', 'performance', 'hrtime', 'requestAnimationFrame', 'cancelAnimationFrame'],
+];
+
+afterEach(() => jest.useRealTimers());
+
 test('junta todo por días, del más nuevo al más viejo', () => {
   const dias = diasDelDiario(datos);
   expect(dias.map((d) => d.fecha)).toEqual(['2026-07-20', '2026-07-01', '2026-06-01', '2026-04-01']);
@@ -79,6 +86,7 @@ test('recuerda lo de hace un año, primero lo que tiene foto', () => {
 });
 
 test('la pantalla enseña cada entrada con sus detalles y los riegos si se piden', async () => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 23, 12), doNotFake: MENOS_LA_FECHA });
   await montar(<Diario onCerrar={jest.fn()} />, datos);
   expect(await screen.findByText('Primera cosecha de Tomate Raf: 1,5 kg')).toBeTruthy();
   expect(screen.getByText('Cosecha de Tomate Raf: 2 kg')).toBeTruthy();

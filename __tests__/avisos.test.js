@@ -161,3 +161,31 @@ test('sinRegar no avisa de parcelas sin cultivos ni con goteo automatico', () =>
   ];
   expect(sinRegar(otros, '2026-09-27').map((a) => a.parcela.id)).toEqual(['a', 'c']);
 });
+
+test('con varios cambios seguidos solo quedan los avisos del ultimo', async () => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 17, 10, 0, 0), doNotFake: ['nextTick', 'setImmediate'] });
+  const puestos = new Map();
+  N.getAllScheduledNotificationsAsync.mockImplementation(async () =>
+    [...puestos].map(([identifier]) => ({ identifier })),
+  );
+  N.cancelScheduledNotificationAsync.mockImplementation(async (id) => puestos.delete(id));
+  N.scheduleNotificationAsync.mockImplementation(async (a) => {
+    await new Promise((listo) => setImmediate(listo));
+    puestos.set(a.identifier, a.content.title);
+  });
+  const uno = programarAvisos(datos, true);
+  await new Promise((listo) => setImmediate(listo));
+  const dos = programarAvisos(datos, true);
+  const tres = programarAvisos(datos, false);
+  await Promise.all([uno, dos, tres]);
+  jest.useRealTimers();
+  expect(puestos.size).toBe(0);
+});
+
+test('un fallo al poner los avisos no estropea los siguientes', async () => {
+  N.getAllScheduledNotificationsAsync.mockImplementationOnce(async () => {
+    throw new Error('fallo');
+  });
+  await expect(programarAvisos(datos, true)).rejects.toThrow('fallo');
+  await expect(programarAvisos(datos, false)).resolves.toBe(0);
+});

@@ -17,6 +17,11 @@ export function tieneDatos(d) {
   return Boolean(d) && LISTAS.some((l) => (d[l] || []).length > 0);
 }
 
+export function sonDatos(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.parcelas)) return false;
+  return LISTAS.every((l) => d[l] === undefined || (Array.isArray(d[l]) && d[l].every((x) => x && x.id)));
+}
+
 export function soloDatos(d) {
   const r = { ajustes: d.ajustes || {} };
   LISTAS.forEach((l) => (r[l] = d[l] || []));

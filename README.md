@@ -329,6 +329,7 @@ src/
     otraPestana.js          Enterarse de los cambios hechos en otra pestaña del navegador
     indice.js               Buscar por id y por grupo sin recorrer la lista entera cada vez
     fotos.js                Elegir, reducir y guardar fotos
+    pedir.js                Pedir el tiempo y el clima sin quedarse esperando para siempre
     ejemplo.js              Huerto de ejemplo para demostraciones
 
   Reglas del huerto

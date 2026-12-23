@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { leerJson } from './lectura';
 import { vacio } from './modelo';
 
@@ -13,9 +12,7 @@ export async function leerDatos(usuarioId) {
 }
 
 export async function datosLocalesDe(nombreUsuario) {
-  const texto = await AsyncStorage.getItem('huerto_usuarios');
-  const lista = texto ? JSON.parse(texto) : [];
+  const lista = await leerJson('huerto_usuarios', []);
   const cuenta = lista.find((u) => u.usuario.toLowerCase() === String(nombreUsuario).toLowerCase());
-  const datos = cuenta ? await AsyncStorage.getItem(claveDatos(cuenta.id)) : await AsyncStorage.getItem(CLAVE_ANTIGUA);
-  return datos ? JSON.parse(datos) : null;
+  return leerJson(cuenta ? claveDatos(cuenta.id) : CLAVE_ANTIGUA);
 }
