@@ -174,7 +174,7 @@ function Contenido({ perfil, setPerfil }) {
 }
 
 function Sesion({ perfil, setPerfil }) {
-  const { cargado, usuario, usuarios } = useCuenta();
+  const { cargado, usuario, usuarios, nube } = useCuenta();
   const e = crearEstilos();
   if (usuario) ponerIdioma(usuario.idioma || 'es');
   if (!cargado) return <Cargando />;
@@ -193,7 +193,7 @@ function Sesion({ perfil, setPerfil }) {
     );
   }
   return (
-    <HuertoActivo>
+    <HuertoActivo key={usuario.id} usuarioId={nube ? usuario.id : null}>
       {(huerto, elegir) => (
         <DatosProvider
           key={usuario.id + (huerto ? '#' + huerto.id : '')}

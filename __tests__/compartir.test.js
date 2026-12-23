@@ -10,12 +10,13 @@ import {
   codigoValido,
   conHuerto,
   crearCompartir,
+  CLAVE_ABIERTO,
   HuertoActivo,
   limpiarCodigo,
   puedeCambiar,
   verCodigo,
 } from '../src/compartir';
-import { olvidarHuertosSinAcceso } from '../src/limpiar';
+import { borrarDatosLocales, olvidarHuertosSinAcceso } from '../src/limpiar';
 import Compartir from '../src/pantallas/Compartir';
 import AvisoHuerto from '../src/componentes/AvisoHuerto';
 
@@ -269,4 +270,46 @@ test('olvidarHuertosSinAcceso borra solo los huertos en los que ya no estas', as
     'huerto_datos_u1_h_eva',
     'huerto_datos_u2_h_ana',
   ]);
+});
+
+function Abierto({ usuarioId }) {
+  return (
+    <HuertoActivo usuarioId={usuarioId}>
+      {(huerto, elegir) => (
+        <>
+          <Text>{huerto ? 'En el de ' + huerto.nombre : 'En el mio'}</Text>
+          <Text onPress={() => elegir(ANA)}>Abrir</Text>
+          <Text onPress={() => elegir(null)}>Volver</Text>
+        </>
+      )}
+    </HuertoActivo>
+  );
+}
+
+test('al volver a entrar se abre el huerto compartido en el que estabas', async () => {
+  const { unmount } = await render(<Abierto usuarioId="u1" />);
+  await fireEvent.press(await screen.findByText('Abrir'));
+  expect(screen.getByText('En el de Ana')).toBeTruthy();
+  await unmount();
+  const otra = await render(<Abierto usuarioId="u1" />);
+  expect(await screen.findByText('En el de Ana')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Volver'));
+  await otra.unmount();
+  await render(<Abierto usuarioId="u1" />);
+  expect(await screen.findByText('En el mio')).toBeTruthy();
+});
+
+test('el huerto abierto es de cada cuenta y se olvida al borrar sus datos', async () => {
+  await AsyncStorage.setItem(CLAVE_ABIERTO + 'u1', JSON.stringify(ANA));
+  const { unmount } = await render(<Abierto usuarioId="u2" />);
+  expect(await screen.findByText('En el mio')).toBeTruthy();
+  await unmount();
+  await borrarDatosLocales('u1');
+  expect(await AsyncStorage.getItem(CLAVE_ABIERTO + 'u1')).toBeNull();
+});
+
+test('si lo guardado del huerto abierto esta roto se entra en el tuyo', async () => {
+  await AsyncStorage.setItem(CLAVE_ABIERTO + 'u1', '{"id":3');
+  await render(<Abierto usuarioId="u1" />);
+  expect(await screen.findByText('En el mio')).toBeTruthy();
 });

@@ -20,6 +20,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Al sembrar, las sugerencias empiezan por lo que más plantas y por los cultivos más comunes, como tomate, lechuga o pimiento. Antes iban por orden alfabético y el tomate no salía.
 - En el inicio completo, si varias parcelas piden agua, Las he regado todas las apunta de una vez, con Deshacer.
 - Al apuntar una cosecha salen primero las plantas que están listas y las que ya están dando.
+- Si estás en el huerto de otra persona, al volver a abrir la app sigues en él. Antes había que entrar cada vez en Más, Huerto compartido, Abrir. Volver a mi huerto sigue a un toque.
 - El consejo para principiantes del inicio completo desaparece a partir de la quinta siembra. La guía sigue en Más.
 
 ### Corregido
