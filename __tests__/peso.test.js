@@ -34,3 +34,11 @@ test('un cultivo desconocido se dibuja como un brote', async () => {
   expect(figura.type).toBe('Image');
   expect(figura.props.source).toEqual(imagenCultivo('brote'));
 });
+
+test('la web enseña el nombre de la app antes de cargar el codigo', () => {
+  const html = fs.readFileSync(path.join(raiz, 'public', 'index.html'), 'utf8');
+  const dentro = html.slice(html.indexOf('<div id="root">'), html.indexOf('</body>'));
+  expect(html).toContain('<html lang="es">');
+  expect(dentro).toContain('Huerto Urbano');
+  expect(html).not.toMatch(/<script/);
+});

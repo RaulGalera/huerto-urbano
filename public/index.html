@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="App para llevar un huerto urbano: parcelas, siembras, riegos y cosechas." />
+    <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1411" media="(prefers-color-scheme: dark)" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <style>
+      body {
+        margin: 0;
+        background: #f5f2ea;
+      }
+      .arranque {
+        margin: auto;
+        text-align: center;
+        font-family: system-ui, sans-serif;
+        color: #1b4332;
+      }
+      .arranque p {
+        margin: 0 0 20px;
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .arranque div {
+        width: 36px;
+        height: 36px;
+        margin: auto;
+        border: 4px solid #95d5b2;
+        border-top-color: #2d6a4f;
+        border-radius: 50%;
+        animation: girar 0.9s linear infinite;
+      }
+      @keyframes girar {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0d1411;
+        }
+        .arranque {
+          color: #e7eee9;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .arranque div {
+          animation-duration: 4s;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Para usar Huerto Urbano hay que tener JavaScript activado.</noscript>
+    <div id="root">
+      <main class="arranque">
+        <p>Huerto Urbano</p>
+        <div></div>
+      </main>
+    </div>
+  </body>
+</html>
