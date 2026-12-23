@@ -25,3 +25,13 @@ test('el calendario del año cumple WCAG AA y lleva a sembrar', async ({ page })
   await expect(page.getByText(/^Se siembra en enero/)).toBeVisible();
   await revisar(page);
 });
+
+test('cuánto siembro cumple WCAG AA y lleva la cantidad al formulario', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, '¿Cuánto siembro?');
+  await expect(page.getByText(/m2 - unos .* kg$/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Añadir uno: Personas' }).click();
+  await revisar(page);
+  await page.getByRole('checkbox', { name: 'Ajo' }).click();
+  await expect(page.getByLabel(/^Plantas de Ajo: 42/)).toBeVisible();
+});
