@@ -6,7 +6,6 @@ import { nombreFicha } from '../src/guia';
 import { fechaLocal } from '../src/util';
 import { montar } from './ayuda/montar';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
