@@ -24,6 +24,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Con teclado o lector de pantalla, al entrar en una opción de Más se sigue desde esa pantalla y no desde el principio de la página.
 - En el inicio sencillo, tocar dos veces Regar ya no apunta dos riegos el mismo día. Un segundo riego de verdad se apunta desde Riegos.
 - El botón Borrar de los formularios es más grande.
+- El aviso de Guardado, con su botón Deshacer, ya no tapa la última tarjeta de la lista: sale debajo.
+- Los riegos sin litros apuntados ya no dicen "0 litros en total".
 - Si te sacan de un huerto compartido, la app vuelve al tuyo al momento y borra la copia que quedaba en el dispositivo.
 
 ## [1.14.0] - 2026-12-23

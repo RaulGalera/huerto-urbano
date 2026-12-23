@@ -173,6 +173,12 @@ describe('Riegos', () => {
     expect(screen.getByText('7,5 litros')).toBeTruthy();
   });
 
+  test('sin litros apuntados no dice cero litros', async () => {
+    await montar(<Riegos />, { ...base, riegos: [{ id: 'r1', parcelaId: 'p1', fecha: '2001-04-01' }] });
+    expect(await screen.findByText('1 riego')).toBeTruthy();
+    expect(screen.queryByText(/0 litros/)).toBeNull();
+  });
+
   test('calcula los litros segun el metodo mientras se rellena', async () => {
     await montar(<Riegos abrirNuevo />);
     await fireEvent.press(await screen.findByLabelText('Parcela: Elegir'));
