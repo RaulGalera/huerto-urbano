@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { borrarFotoLocal, fotosEnUso } from './fotos';
 
-const PREFIJOS = ['huerto_datos_', 'huerto_pendientes_', 'huerto_rechazados_', 'huerto_sin_subir_'];
+const PREFIJOS = ['huerto_datos_', 'huerto_pendientes_', 'huerto_rechazados_', 'huerto_sin_subir_', 'huerto_al_dia_'];
 
 function fotosDe(texto) {
   try {

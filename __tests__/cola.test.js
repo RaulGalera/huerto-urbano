@@ -135,11 +135,14 @@ test('grabar devuelve lo mandado desde entonces y lo que falta', async () => {
   const p = preparar();
   const cola = p.nueva();
   await cola.enviar(put('p0'));
-  const parar = cola.grabar();
+  const grabacion = cola.grabar();
   await cola.enviar(put('p1'));
   p.red.caida = true;
   await cola.enviar(put('p2'));
-  expect(parar().map((o) => o.ruta)).toEqual(['/parcelas/p1', '/parcelas/p2']);
+  expect(grabacion.ver().map((o) => o.ruta)).toEqual(['/parcelas/p1', '/parcelas/p2']);
+  await cola.enviar(put('p3'));
+  expect(grabacion.ver()).toHaveLength(3);
+  grabacion.cerrar();
 });
 
 test('si no se puede apartar un rechazo no se atasca el resto', async () => {
