@@ -25,6 +25,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - La web se abre por https también en el laboratorio de AWS. La dirección antigua y las etiquetas QR ya impresas llevan solas a la nueva, sin perder lo que quede por subir.
 - La web ya no se puede abrir dentro de otra página y solo puede enviar datos a la API, Cognito y Open-Meteo.
+- El programa de Windows solo puede pedir la ubicación, no abre páginas sin cifrar y no se puede usar para ejecutar otro código.
+- La app de Android ya no guarda los datos del huerto en la copia de seguridad de Google ni pide permiso para dibujar encima de otras apps.
 - El servidor no confirma las altas con un usuario o un nombre que la app no dejaría poner.
 - Unos sensores que no responden ya no pueden retrasar el cierre de la válvula de otra persona.
 - El servidor rechaza los datos preparados para provocar errores internos.
