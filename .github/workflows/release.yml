@@ -147,6 +147,8 @@ jobs:
   publicar:
     needs: [apk, exe]
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.notas.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -156,10 +158,21 @@ jobs:
           merge-multiple: true
 
       - name: Notas del CHANGELOG
-        run: node scripts/notas-release.js "${GITHUB_REF_NAME#v}" > notas.md
+        id: notas
+        run: |
+          node scripts/notas-release.js "${GITHUB_REF_NAME#v}" > notas.md
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - uses: softprops/action-gh-release@v3
         with:
           name: Huerto Urbano ${{ github.ref_name }}
           body_path: notas.md
           files: archivos/*
+
+  probar:
+    needs: publicar
+    permissions:
+      contents: read
+    uses: ./.github/workflows/prueba-instalables.yml
+    with:
+      version: ${{ needs.publicar.outputs.version }}
