@@ -12,6 +12,7 @@ import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
 import Guia from './Guia';
+import { useNotificacion } from '../componentes/Notificacion';
 import { useFestejo } from '../componentes/Festejo';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
 import Planta from '../componentes/Planta';
@@ -88,7 +89,7 @@ export default function Inicio({ onPerfil, onIr }) {
   const { datos, guardar, borrar } = useDatos();
   const { festejar } = useFestejo();
   const [regar, setRegar] = useState(false);
-  const [aviso, setAviso] = useState(null);
+  const { notificar } = useNotificacion();
   const [guia, setGuia] = useState(false);
   const dia = hoy();
   const racha = calcularRacha(datos, dia);
@@ -108,16 +109,27 @@ export default function Inicio({ onPerfil, onIr }) {
   const regables = datos.parcelas.filter((p) => !tieneGoteoAuto(p));
   const temporada = datos.parcelas.length ? recordatorioSiembra(datos, dia) : [];
 
-  function apuntarRiego(parcela) {
-    const id = nuevoId();
-    guardar('riegos', { id, parcelaId: parcela.id, fecha: dia, litros: '', metodo: metodoHabitual(datos, parcela.id) });
+  function apuntarRiego(parcelas) {
+    const nuevos = parcelas.map((p) => ({
+      id: nuevoId(),
+      parcelaId: p.id,
+      fecha: dia,
+      litros: '',
+      metodo: metodoHabitual(datos, p.id),
+    }));
+    nuevos.forEach((r) => guardar('riegos', r));
     festejar('riego');
     setRegar(false);
-    setAviso({ id, texto: t('¡Apuntado! Has regado') + ' ' + parcela.nombre + '.' });
+    const cuales = parcelas.length === 1 ? parcelas[0].nombre : parcelas.length + ' ' + t('parcelas');
+    notificar(t('¡Apuntado! Has regado') + ' ' + cuales + '.', () => nuevos.forEach((r) => borrar('riegos', r.id)));
+  }
+
+  function cosechar(s) {
+    onIr('cosechas', true, { valores: { siembraId: s.id } });
   }
 
   function pulsarRegar() {
-    if (regables.length === 1) apuntarRiego(regables[0]);
+    if (regables.length === 1) apuntarRiego([regables[0]]);
     else if (regables.length > 1) setRegar(true);
     else onIr('riegos', true);
   }
@@ -136,36 +148,7 @@ export default function Inicio({ onPerfil, onIr }) {
             <Text style={est.rachaTexto}>{t(mensajeRacha(racha))}</Text>
           </View>
         </View>
-        {actual ? (
-          <View style={est.rachaMejor}>
-            <Text style={est.rachaMejorTexto}>
-              {t('Temporada')}: {actual.nombre}
-            </Text>
-          </View>
-        ) : null}
       </CabeceraHuerto>
-
-      {aviso ? (
-        <View
-          accessibilityLiveRegion="polite"
-          style={[estilos.tarjeta, estilos.fila, { gap: 10, backgroundColor: colores.verdeClaro, borderWidth: 0 }]}
-        >
-          <Ionicons name="checkmark-circle" size={26} color={colores.verde} />
-          <Text style={est.avisoTexto}>{aviso.texto}</Text>
-          {aviso.id ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                borrar('riegos', aviso.id);
-                setAviso({ texto: t('Riego quitado.') });
-              }}
-              style={est.deshacer}
-            >
-              <Text style={est.deshacerTexto}>{t('Deshacer')}</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
 
       {datos.parcelas.length === 0 ? (
         <PasoPendiente
@@ -200,13 +183,27 @@ export default function Inicio({ onPerfil, onIr }) {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('Ya he regado') + ' ' + a.parcela.nombre}
-                onPress={() => apuntarRiego(a.parcela)}
+                onPress={() => apuntarRiego([a.parcela])}
                 style={[estilos.boton, { minHeight: 48, paddingHorizontal: 16, backgroundColor: colores.agua }]}
               >
                 <Text style={estilos.botonTexto}>{t('Ya he regado')}</Text>
               </Pressable>
             </View>
           ))}
+          {sedientas.length > 3 ? (
+            <Text style={[est.tarjetaTexto, { marginTop: 12 }]}>
+              {t('Y')} {sedientas.length - 3} {t(sedientas.length === 4 ? 'parcela más' : 'parcelas más')}
+            </Text>
+          ) : null}
+          {sedientas.length > 1 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => apuntarRiego(sedientas.map((a) => a.parcela))}
+              style={[estilos.botonSecundario, { marginTop: 14 }]}
+            >
+              <Text style={estilos.botonSecundarioTexto}>{t('Las he regado todas')}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : datos.siembras.length > 0 ? (
         <View style={[estilos.tarjeta, estilos.fila, { gap: 10 }]}>
@@ -269,9 +266,19 @@ export default function Inicio({ onPerfil, onIr }) {
                 {nombrePor(datos.parcelas, s.parcelaId)} - {textoPlanta(e)}
               </Text>
               <BarraCrecer avance={c.avance} />
-              {c.avance !== null ? <Text style={est.fase}>{t(textoFase(c.fase))}</Text> : null}
+              {e && e.lista ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('Cosechar') + ' ' + nombreSiembra(s)}
+                  onPress={() => cosechar(s)}
+                  style={[estilos.botonSecundario, { minHeight: 48, marginTop: 12 }]}
+                >
+                  <Text style={estilos.botonSecundarioTexto}>{t('Cosechar')}</Text>
+                </Pressable>
+              ) : c.avance !== null ? (
+                <Text style={est.fase}>{t(textoFase(c.fase))}</Text>
+              ) : null}
             </View>
-            {e && e.lista ? <Ionicons name="checkmark-circle" size={26} color={colores.verde} /> : null}
           </View>
         ))
       )}
@@ -285,21 +292,39 @@ export default function Inicio({ onPerfil, onIr }) {
           onRequestClose={() => setRegar(false)}
         >
           <View style={est.fondoModal}>
-            <View style={[estilos.tarjeta, { width: '100%', maxWidth: 440, alignSelf: 'center', padding: 22 }]}>
+            <View
+              style={[
+                estilos.tarjeta,
+                { width: '100%', maxWidth: 440, maxHeight: '100%', alignSelf: 'center', padding: 22 },
+              ]}
+            >
               <Text style={[estilos.titulo, { fontSize: tam(22) }]} accessibilityRole="header">
                 {t('¿Qué parcela has regado?')}
               </Text>
-              {regables.map((p) => (
-                <Pressable
-                  key={p.id}
-                  accessibilityRole="button"
-                  onPress={() => apuntarRiego(p)}
-                  style={[estilos.botonSecundario, estilos.fila, { gap: 10, marginBottom: 10, paddingHorizontal: 16 }]}
-                >
-                  <Ionicons name={ICONOS.riegos} size={24} color={colores.agua} />
-                  <Text style={[estilos.botonSecundarioTexto, { flex: 1, fontSize: tam(17) }]}>{p.nombre}</Text>
-                </Pressable>
-              ))}
+              <ScrollView style={{ flexGrow: 0, flexShrink: 1 }}>
+                {regables.map((p) => (
+                  <Pressable
+                    key={p.id}
+                    accessibilityRole="button"
+                    onPress={() => apuntarRiego([p])}
+                    style={[
+                      estilos.botonSecundario,
+                      estilos.fila,
+                      { gap: 10, marginBottom: 10, paddingHorizontal: 16 },
+                    ]}
+                  >
+                    <Ionicons name={ICONOS.riegos} size={24} color={colores.agua} />
+                    <Text style={[estilos.botonSecundarioTexto, { flex: 1, fontSize: tam(17) }]}>{p.nombre}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => apuntarRiego(regables)}
+                style={[estilos.boton, { marginBottom: 6 }]}
+              >
+                <Text style={estilos.botonTexto}>{t('Todas')}</Text>
+              </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
@@ -310,12 +335,8 @@ export default function Inicio({ onPerfil, onIr }) {
               >
                 <Text style={est.opcionTexto}>{t('Apuntar con más detalle')}</Text>
               </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setRegar(false)}
-                style={[estilos.boton, { backgroundColor: colores.gris }]}
-              >
-                <Text style={estilos.botonTexto}>{t('Cancelar')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setRegar(false)} style={estilos.botonSecundario}>
+                <Text style={estilos.botonSecundarioTexto}>{t('Cancelar')}</Text>
               </Pressable>
             </View>
           </View>
@@ -343,22 +364,11 @@ function crearEstilos() {
     imagenFuego: { width: 32, height: 32 },
     rachaTitulo: { fontSize: tam(19), fontWeight: '800', color: colores.heroTexto },
     rachaTexto: { fontSize: tam(13), color: colores.heroSuave, marginTop: 2 },
-    rachaMejor: {
-      alignSelf: 'flex-start',
-      marginTop: 14,
-      backgroundColor: 'rgba(255,255,255,0.12)',
-      borderRadius: 999,
-      paddingHorizontal: 12,
-      paddingVertical: 5,
-    },
-    rachaMejorTexto: { fontSize: tam(12), fontWeight: '700', color: colores.heroTexto },
     avisoTexto: { flex: 1, fontSize: tam(16), color: colores.texto },
     tarjetaTitulo: { flex: 1, fontSize: tam(18), fontWeight: '700', color: colores.texto },
     tarjetaTexto: { flex: 1, fontSize: tam(15), color: colores.texto },
     rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
     fondoModal: { flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 24 },
-    deshacer: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
-    deshacerTexto: { color: colores.verde, fontSize: tam(15), fontWeight: '800', textDecorationLine: 'underline' },
     opcion: { paddingVertical: 12, alignItems: 'center' },
     opcionTexto: { color: colores.verde, fontSize: tam(15), fontWeight: '600' },
   });

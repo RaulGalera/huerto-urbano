@@ -153,3 +153,61 @@ describe('los dos modos tienen lo mismo', () => {
     expect(onIr).toHaveBeenCalledWith('temporadas');
   });
 });
+
+describe('el dia a dia desde el inicio', () => {
+  const { waitFor } = require('@testing-library/react-native');
+  const { leer, montar } = require('./ayuda/montar');
+  const { NotificacionProvider } = require('../src/componentes/Notificacion');
+  const { fechaLocal } = require('../src/util');
+  const hoy = fechaLocal();
+  const temporadas = [{ id: 't1', nombre: 'Siempre', inicio: '2000-01-01', fin: '2099-12-31' }];
+  const parcelas = ['Norte', 'Sur', 'Este', 'Oeste'].map((nombre) => ({ id: nombre, nombre }));
+  const siembras = parcelas.map((p) => ({
+    id: 's' + p.id,
+    cultivo: 'Lechuga',
+    parcelaId: p.id,
+    temporadaId: 't1',
+    fecha: '2001-03-01',
+  }));
+  const datos = { ...vacio, temporadas, parcelas, siembras };
+
+  function inicio(onIr = () => {}) {
+    return (
+      <NotificacionProvider>
+        <Inicio onIr={onIr} onPerfil={() => {}} />
+      </NotificacionProvider>
+    );
+  }
+
+  beforeEach(() => AsyncStorage.clear());
+
+  test('apunta el riego de todas las que tienen sed y se puede deshacer', async () => {
+    await montar(inicio(), datos);
+    expect(await screen.findByText('Y 1 parcela más')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Las he regado todas'));
+    await waitFor(() => expect(leer().riegos).toHaveLength(4));
+    expect(leer().riegos.every((r) => r.fecha === hoy)).toBe(true);
+    expect(screen.getByText('¡Apuntado! Has regado 4 parcelas.')).toBeTruthy();
+    expect(screen.queryByText('Tus plantas tienen sed')).toBeNull();
+    await fireEvent.press(screen.getByText('Deshacer'));
+    await waitFor(() => expect(leer().riegos).toHaveLength(0));
+  });
+
+  test('el boton Regar deja elegir una parcela o todas', async () => {
+    await montar(inicio(), datos);
+    await fireEvent.press(await screen.findByLabelText('Regar'));
+    await fireEvent.press(screen.getByText('Todas'));
+    await waitFor(() => expect(leer().riegos).toHaveLength(4));
+    await fireEvent.press(screen.getByLabelText('Regar'));
+    await fireEvent.press(screen.getByText('Sur'));
+    await waitFor(() => expect(leer().riegos).toHaveLength(5));
+    expect(leer().riegos[4].parcelaId).toBe('Sur');
+  });
+
+  test('una planta lista lleva a su cosecha ya elegida', async () => {
+    const onIr = jest.fn();
+    await montar(inicio(onIr), { ...datos, siembras: siembras.slice(0, 1) });
+    await fireEvent.press(await screen.findByLabelText('Cosechar Lechuga'));
+    expect(onIr).toHaveBeenCalledWith('cosechas', true, { valores: { siembraId: 'sNorte' } });
+  });
+});

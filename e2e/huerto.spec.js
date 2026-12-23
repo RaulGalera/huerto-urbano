@@ -142,7 +142,7 @@ test('un riego borrado se puede recuperar', async ({ page }) => {
   await pestana(page, 'Inicio');
   await page.getByRole('button', { name: 'Regar' }).click();
   await page.getByRole('button', { name: 'Deshacer' }).click();
-  await expect(page.getByText('Riego quitado.')).toBeVisible();
+  await expect(page.getByText('Deshecho')).toBeVisible();
   await page.getByRole('button', { name: 'Regar' }).click();
   await pestana(page, 'Riegos');
   await expect(page.getByRole('heading', { name: /^Hoy, / })).toBeVisible();
