@@ -17,16 +17,17 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Corregido
 
+- En Android, el teclado ya no tapa el botón Guardar de los formularios ni los campos de la pantalla de entrada.
 - En el móvil, Probar sin cuenta se ve nada más abrir la app. Antes quedaba por debajo de la pantalla.
 - En Android, los botones de atrás e inicio del sistema se ven bien sobre el fondo claro. Antes salían blancos y no se distinguían.
-- Al apuntar una cosecha o una plaga, las siembras que se llaman igual en la misma parcela llevan la fecha para distinguirlas.
 - Con la letra muy grande en un móvil pequeño, los botones y los textos bajan de línea en lugar de taparse o salirse de la pantalla.
 - Con teclado o lector de pantalla, al entrar en una opción de Más se sigue desde esa pantalla y no desde el principio de la página.
 - En el inicio sencillo, tocar dos veces Regar ya no apunta dos riegos el mismo día. Un segundo riego de verdad se apunta desde Riegos.
 - El botón Borrar de los formularios es más grande.
+- Si te sacan de un huerto compartido, la app vuelve al tuyo al momento y borra la copia que quedaba en el dispositivo.
+- Al apuntar una cosecha o una plaga, las siembras que se llaman igual en la misma parcela llevan la fecha para distinguirlas.
 - El aviso de Guardado, con su botón Deshacer, ya no tapa la última tarjeta de la lista: sale debajo.
 - Los riegos sin litros apuntados ya no dicen "0 litros en total".
-- Si te sacan de un huerto compartido, la app vuelve al tuyo al momento y borra la copia que quedaba en el dispositivo.
 
 ## [1.14.0] - 2026-12-23
 
