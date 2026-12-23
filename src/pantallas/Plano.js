@@ -7,7 +7,7 @@ import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { cultivos } from '../cultivos';
 import { claveCultivoCatalogo, siguienteRotacion, textoRotacion } from '../consejos';
-import { temporadaActual } from '../util';
+import { mayuscula, temporadaActual } from '../util';
 import { fichasGuia } from '../guia';
 import { nombreCultivo } from '../precios';
 import { idioma, t } from '../idioma';
@@ -47,10 +47,6 @@ function crearNombres() {
 function lista(nombres) {
   if (nombres.length <= 1) return nombres.join('');
   return nombres.slice(0, -1).join(', ') + ' ' + t('y') + ' ' + nombres[nombres.length - 1];
-}
-
-function mayuscula(texto) {
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function avisar(texto) {
@@ -117,7 +113,7 @@ function Opciones({ titulo, claves, nombre, marca, onElegir }) {
             >
               {marca === 'mal' ? <Ionicons name="warning" size={14} color={colores.rojo} /> : null}
               {marca === 'bien' ? <Ionicons name="heart" size={14} color={colores.verde} /> : null}
-              <Text style={[e.texto, { textTransform: 'capitalize' }]}>{nombre(k)}</Text>
+              <Text style={e.texto}>{mayuscula(nombre(k))}</Text>
             </Pressable>
           );
         })}
@@ -320,7 +316,7 @@ export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
                           )}
                           {conNombre ? (
                             <Text numberOfLines={1} style={est.textoCelda}>
-                              {nombre(cultivo)}
+                              {mayuscula(nombre(cultivo))}
                             </Text>
                           ) : null}
                         </>
@@ -448,7 +444,6 @@ function crearEstilos() {
       fontWeight: '700',
       color: BANCAL.texto,
       marginTop: 1,
-      textTransform: 'capitalize',
     },
     marcaCelda: { position: 'absolute', top: 2, right: 2 },
     textoAviso: { flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) },

@@ -5,7 +5,8 @@ import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { hoy, leerDatos, useDatos, vacio } from '../datos';
 import { crearDatosEjemplo } from '../ejemplo';
-import { nombreCultivo, normalizar, origenPrecio, preciosIniciales } from '../precios';
+import { nombreFicha } from '../guia';
+import { normalizar, origenPrecio, preciosIniciales } from '../precios';
 import { numero, verFecha } from '../util';
 import { sumaLitros } from '../riego';
 import { AVISO_CODIGO, pareceCodigo } from '../seguro';
@@ -195,13 +196,13 @@ export default function Admin() {
           .map((p) => (
             <View key={p.cultivo} style={[estilos.fila, { gap: 8, marginTop: 6 }]}>
               <View style={est.lleno}>
-                <Text style={est.cultivo}>{nombreCultivo(p.cultivo)}</Text>
+                <Text style={est.cultivo}>{nombreFicha(p.cultivo)}</Text>
                 {textoOrigen(p.cultivo, p.precio) ? (
                   <Text style={est.detalle}>{textoOrigen(p.cultivo, p.precio)}</Text>
                 ) : null}
               </View>
               <TextInput
-                accessibilityLabel={t('Precio') + ' ' + nombreCultivo(p.cultivo)}
+                accessibilityLabel={t('Precio') + ' ' + nombreFicha(p.cultivo)}
                 style={[estilos.input, { width: 90, minHeight: 38, textAlign: 'right' }]}
                 value={p.precio}
                 keyboardType="decimal-pad"
@@ -213,7 +214,7 @@ export default function Admin() {
                 hitSlop={8}
                 onPress={() => setPrecios(precios.filter((x) => x.cultivo !== p.cultivo))}
                 accessibilityRole="button"
-                accessibilityLabel={t('Quitar') + ' ' + nombreCultivo(p.cultivo)}
+                accessibilityLabel={t('Quitar') + ' ' + nombreFicha(p.cultivo)}
               >
                 <Ionicons name="close-circle-outline" size={22} color={colores.rojo} />
               </Pressable>
@@ -356,7 +357,7 @@ function crearEstilos() {
   return StyleSheet.create({
     separado: { marginTop: 6 },
     lleno: { flex: 1 },
-    cultivo: { textTransform: 'capitalize', color: colores.texto },
+    cultivo: { color: colores.texto },
     detalle: { fontSize: tam(12), color: colores.gris },
     vacio: { alignItems: 'center', marginTop: 12 },
     vacioTexto: { color: colores.gris },

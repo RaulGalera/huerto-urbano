@@ -4,7 +4,7 @@ import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
 import { basicos, fichasGuia } from '../guia';
-import { filtrar, fechaCorta } from '../util';
+import { filtrar, fechaCorta, mayuscula } from '../util';
 import { epocaSiembra, textoZona, zonaDe } from '../clima';
 import { textoMeses } from '../consejos';
 import { textoConservar } from '../conservar';
@@ -37,11 +37,8 @@ function Ficha({ f, epoca }) {
     <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { justifyContent: 'space-between', gap: 8 }]}>
         <IconoCultivo cultivo={f.clave} tamano={48} />
-        <Text
-          style={[estilos.tarjetaTitulo, { flex: 1, fontSize: tam(17), textTransform: 'capitalize' }]}
-          accessibilityRole="header"
-        >
-          {f.nombre}
+        <Text style={[estilos.tarjetaTitulo, { flex: 1, fontSize: tam(17) }]} accessibilityRole="header">
+          {mayuscula(f.nombre)}
         </Text>
         <View
           accessible
@@ -134,7 +131,7 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
       <View dataSet={{ caja: '' }} style={[estilos.fila, estilos.input, { gap: 8, marginBottom: 10 }]}>
         <Ionicons name="search" size={18} color={colores.gris} />
         <TextInput
-          style={{ flex: 1, minHeight: 44, fontSize: tam(15), color: colores.texto }}
+          style={{ flex: 1, minWidth: 0, minHeight: 44, fontSize: tam(15), color: colores.texto }}
           value={busqueda}
           onChangeText={setBusqueda}
           accessibilityLabel={t('Buscar un cultivo')}

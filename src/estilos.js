@@ -174,7 +174,7 @@ export function tema() {
 export function estiloChip(activo) {
   return {
     caja: {
-      minHeight: 36,
+      minHeight: 44,
       paddingVertical: 6,
       paddingHorizontal: 16,
       borderRadius: 999,

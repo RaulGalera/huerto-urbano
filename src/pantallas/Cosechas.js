@@ -186,7 +186,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
                 (c.precioVenta !== undefined && c.precioVenta !== '' ? ' ' + numero(c.precioVenta, 2) + ' EUR/kg' : ''),
               color: colores.verde,
             }
-          : { texto: t('Consumo propio'), color: colores.gris }
+          : null
       }
     />
   );

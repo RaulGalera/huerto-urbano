@@ -23,6 +23,10 @@ export function t(texto) {
   return d && d[texto] !== undefined ? d[texto] : texto;
 }
 
+export function tieneTraduccion(texto) {
+  return Object.keys(textos).every((x) => textos[x][texto] !== undefined);
+}
+
 const textos = {
   en: {
     ...textosFunciones.en,
@@ -315,6 +319,7 @@ const textos = {
     'Alquiler, IBI, abono, semillas...': 'Rent, taxes, fertilizer, seeds...',
     Notas: 'Notes',
     'Cultivos:': 'Crops:',
+    Cultivos: 'Crops',
     'Sin riegos': 'Not watered',
     'Regada hoy': 'Watered today',
     'Regada ayer': 'Watered yesterday',
@@ -336,7 +341,6 @@ const textos = {
     'Cosecha en': 'Harvest in',
     'Cosecha estimada:': 'Estimated harvest:',
     'Cultivo sin fecha de cosecha conocida': 'Crop without a known harvest date',
-    'Sin cosechas': 'No harvests',
     cosecha: 'harvest',
     cosechas: 'harvests',
     'Se borrarán también sus cosechas. ¿Continuar?': 'Its harvests will also be deleted. Continue?',

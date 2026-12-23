@@ -13,7 +13,7 @@ import FrenteAnterior from '../componentes/FrenteAnterior';
 import CompararVariedades from '../componentes/CompararVariedades';
 import { estadoSiembra, nombreMes, paraSembrar, tiemposPropios, ultimosDias } from '../cultivos';
 import { zonaDe } from '../clima';
-import { nombreCultivo } from '../precios';
+import { nombreFicha } from '../guia';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
 import { metodoHabitual } from '../riego';
@@ -148,13 +148,13 @@ export default function Resumen({ onPerfil, onIr }) {
         <Text style={[estilos.etiqueta, { marginTop: 14 }]}>
           {t('Para sembrar en')} {t(nombreMes(mes))}
         </Text>
-        <Text style={est.mes}>{sembrarAhora.map(nombreCultivo).join(', ')}</Text>
+        <Text style={est.mes}>{sembrarAhora.map((k) => nombreFicha(k)).join(', ')}</Text>
         {seAcaba.length ? (
           <>
             <Text style={[estilos.etiqueta, { marginTop: 14 }]}>{t('Últimos días para sembrar')}</Text>
             <Text style={est.mes}>
               {seAcaba
-                .map((x) => nombreCultivo(x.clave) + ' (' + t('hasta el') + ' ' + fechaCorta(x.hasta) + ')')
+                .map((x) => nombreFicha(x.clave) + ' (' + t('hasta el') + ' ' + fechaCorta(x.hasta) + ')')
                 .join(', ')}
             </Text>
           </>
@@ -174,8 +174,7 @@ export default function Resumen({ onPerfil, onIr }) {
             <Text style={est.subtituloFila}>{t('Beneficio de la temporada')}</Text>
             <Pressable
               onPress={pdf}
-              hitSlop={10}
-              style={[estilos.fila, { gap: 4 }]}
+              style={[estilos.fila, { gap: 4, minHeight: 44, minWidth: 44, justifyContent: 'flex-end' }]}
               accessibilityRole="button"
               accessibilityLabel={t('Descargar PDF')}
             >
@@ -304,6 +303,7 @@ export default function Resumen({ onPerfil, onIr }) {
                 </Text>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel={t('Regar hoy') + ' ' + a.parcela.nombre}
                   onPress={() => {
                     guardar('riegos', {
                       parcelaId: a.parcela.id,
@@ -319,14 +319,14 @@ export default function Resumen({ onPerfil, onIr }) {
                       gap: 4,
                       backgroundColor: colores.superficie,
                       borderRadius: 14,
-                      paddingVertical: 4,
-                      paddingHorizontal: 10,
+                      minHeight: 44,
+                      paddingHorizontal: 14,
                       borderWidth: 1,
                       borderColor: colores.borde,
                     },
                   ]}
                 >
-                  <Ionicons name="water" size={14} color={colores.verde} />
+                  <Ionicons name="water" size={18} color={colores.verde} />
                   <Text style={est.enlacePequeno}>{t('Regar hoy')}</Text>
                 </Pressable>
               </View>
@@ -380,7 +380,7 @@ function crearEstilos() {
     botones: { flexDirection: 'row', gap: 6, marginTop: 16 },
     subtitulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto },
     textoFila: { color: colores.texto, fontSize: tam(14), flex: 1 },
-    mes: { color: colores.texto, fontSize: tam(14), textTransform: 'capitalize' },
+    mes: { color: colores.texto, fontSize: tam(14) },
     subtituloFila: { fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 },
     enlace: { color: colores.verde, fontSize: tam(13), fontWeight: '600' },
     separador: { height: 1, backgroundColor: colores.borde, marginTop: 10 },
@@ -389,7 +389,7 @@ function crearEstilos() {
     alerta: { backgroundColor: colores.rojoClaro, borderRadius: 10, padding: 14, marginTop: 18, flexDirection: 'row' },
     alertaIcono: { marginRight: 12 },
     alertaTitulo: { color: colores.rojo, fontWeight: '600', fontSize: tam(14), marginBottom: 6 },
-    enlacePequeno: { color: colores.verde, fontSize: tam(12), fontWeight: '600' },
+    enlacePequeno: { color: colores.verde, fontSize: tam(14), fontWeight: '600' },
     columnas: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
     columnaDerecha: { flex: 1, marginTop: 16 },
   });

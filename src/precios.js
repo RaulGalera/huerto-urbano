@@ -142,6 +142,7 @@ export function precioDe(config, cultivo) {
 }
 
 const CON_ACENTO = {
+  'col de bruselas': 'col de Bruselas',
   calabacin: 'calabacín',
   'judia verde': 'judía verde',
   brocoli: 'brócoli',

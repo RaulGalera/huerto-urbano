@@ -77,7 +77,7 @@ function Contenido({ perfil, setPerfil }) {
   const [actual, setActual] = useState(pestanas[0].clave);
   const [abrir, setAbrir] = useState({ clave: null, vez: 0, inicial: null });
   const [escaneada, setEscaneada] = useState(parcelaEscaneada);
-  const { escritorio } = useEscritorio();
+  const { escritorio, ancho } = useEscritorio();
   const Pantalla = PANTALLAS[actual];
   const e = crearEstilos();
   const marcada = pestanaMarcada(pestanas, actual);
@@ -95,7 +95,7 @@ function Contenido({ perfil, setPerfil }) {
   const pantalla = (
     <View style={e.lleno}>
       {marcada !== actual ? (
-        <Pressable accessibilityRole="button" onPress={() => ir('mas')} hitSlop={10} style={e.volver}>
+        <Pressable accessibilityRole="button" onPress={() => ir('mas')} style={e.volver}>
           <Ionicons name="chevron-back" size={22} color={colores.verde} />
           <Text style={e.volverTexto}>{t('Volver a Más')}</Text>
         </Pressable>
@@ -225,7 +225,7 @@ function Contenido({ perfil, setPerfil }) {
               <Text
                 maxFontSizeMultiplier={1.3}
                 numberOfLines={1}
-                style={[e.pestanaTexto, activo && e.pestanaTextoActiva]}
+                style={[e.pestanaTexto, ancho < 360 && e.pestanaEstrecha, activo && e.pestanaTextoActiva]}
               >
                 {t(p.texto)}
               </Text>
@@ -313,7 +313,16 @@ function crearEstilos() {
       borderRadius: 8,
     },
     saltarTexto: { color: colores.blanco, fontWeight: '700', fontSize: tam(15) },
-    volver: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 16, paddingHorizontal: 16 },
+    volver: {
+      alignSelf: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      minHeight: 48,
+      marginTop: 6,
+      marginBottom: -14,
+      paddingHorizontal: 12,
+    },
     volverTexto: { color: colores.verde, fontSize: tam(16), fontWeight: '700' },
     menu: { width: 248, backgroundColor: colores.heroFondo, paddingTop: 28, paddingHorizontal: 14 },
     marca: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginBottom: 32 },
@@ -358,6 +367,7 @@ function crearEstilos() {
     },
     pestanaIconoActivo: { backgroundColor: colores.verdeClaro },
     pestanaTexto: { fontSize: sencillo ? 13 : tam(11), marginTop: 4, fontWeight: '500', color: colores.gris },
+    pestanaEstrecha: { fontSize: 11 },
     pestanaTextoActiva: { fontWeight: '700', color: colores.verde },
   });
 }

@@ -117,15 +117,14 @@ export default function ListaEditable({
     const dato = renderDato ? renderDato(item) : null;
     const contenido = (
       <>
-        <View style={[estilos.fila, { justifyContent: 'space-between', alignItems: 'flex-start' }]}>
-          <Text style={[estilos.tarjetaTitulo, { flex: 1 }]}>{renderTitulo(item)}</Text>
+        <View style={[estilos.fila, { flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8, rowGap: 4 }]}>
+          <Text style={[estilos.tarjetaTitulo, { flexShrink: 1 }]}>{renderTitulo(item)}</Text>
           {dato ? (
             <View
               style={[
                 estilos.fila,
                 {
                   gap: 4,
-                  marginLeft: 8,
                   flexShrink: 1,
                   backgroundColor: colores.grisClaro,
                   borderRadius: 999,
@@ -204,7 +203,7 @@ export default function ListaEditable({
           <View dataSet={{ caja: '' }} style={[estilos.fila, estilos.input, { flex: 1, gap: 8 }]}>
             <Ionicons name="search" size={18} color={colores.gris} />
             <TextInput
-              style={{ flex: 1, minHeight: 40, fontSize: tam(15), color: colores.texto }}
+              style={{ flex: 1, minWidth: 0, minHeight: 44, fontSize: tam(15), color: colores.texto }}
               value={busqueda}
               onChangeText={setBusqueda}
               accessibilityLabel={t('Buscar')}
