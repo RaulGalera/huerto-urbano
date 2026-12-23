@@ -158,5 +158,7 @@ export const textosFunciones = {
       'Find out what is wrong with a plant and record whether the remedy worked.',
     'Lo que ha pasado día a día, con tus fotos, y tus logros.':
       'What has happened day by day, with your photos, and your achievements.',
+    'Este huerto': 'This garden',
+    'Este huerto todavía no tiene parcelas.': 'This garden has no plots yet.',
   },
 };

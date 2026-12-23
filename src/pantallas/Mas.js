@@ -215,7 +215,7 @@ export default function Mas({ onPerfil, onIr }) {
       {calendario ? <Calendario onCerrar={() => setCalendario(false)} onIr={onIr} /> : null}
       {cantidades ? <Cantidades onCerrar={() => setCantidades(false)} onIr={onIr} /> : null}
       {diario ? <Diario onCerrar={() => setDiario(false)} /> : null}
-      {etiquetas ? <Etiquetas onCerrar={() => setEtiquetas(false)} /> : null}
+      {etiquetas ? <Etiquetas onCerrar={() => setEtiquetas(false)} onIr={onIr} /> : null}
       {ods ? <Ods onCerrar={() => setOds(false)} /> : null}
       {compartir ? <Compartir onCerrar={() => setCompartir(false)} /> : null}
     </ScrollView>

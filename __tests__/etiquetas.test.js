@@ -106,6 +106,13 @@ describe('pantalla de etiquetas', () => {
     expect(screen.queryByText(/^Imprimir/)).toBeNull();
   });
 
+  test('sin parcelas lleva a crear la primera', async () => {
+    const onIr = jest.fn();
+    await montar(<Etiquetas onCerrar={jest.fn()} onIr={onIr} />, {});
+    await fireEvent.press(await screen.findByText('Crear mi parcela'));
+    expect(onIr).toHaveBeenCalledWith('parcelas', true);
+  });
+
   test('en Más solo sale si hay dirección web', async () => {
     await montar(<Mas onIr={jest.fn()} />, datos, { modo: 'completo' });
     expect(await screen.findByLabelText('Etiquetas de las parcelas')).toBeTruthy();
