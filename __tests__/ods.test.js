@@ -49,6 +49,12 @@ test('la pantalla de ODS enseña lo que aporta el huerto', async () => {
   expect(screen.getByText('ODS 6: Agua limpia y saneamiento')).toBeTruthy();
 });
 
+test('sin cosechas no sale el agua por kilo', async () => {
+  await montar(<Ods onCerrar={() => {}} />, vacio);
+  expect(await screen.findByText(/de zona verde cultivada/)).toBeTruthy();
+  expect(screen.queryByText(/de agua por kilo cosechado/)).toBeNull();
+});
+
 test('quien tiene textos viejos los vuelve a aceptar', async () => {
   await montar(<Condiciones />, vacio, { legal: { version: '2026-11-25' } });
   expect(await screen.findByText(/Hemos actualizado la política/)).toBeTruthy();

@@ -38,11 +38,9 @@ export default function Ods({ onCerrar }) {
       <View style={est.lista}>
         <Dato icono="basket-outline" valor={numero(i.propios) + ' kg'} texto={t('de comida de kilómetro cero')} />
         <Dato icono="leaf-outline" valor={numero(i.metros, 0) + ' m2'} texto={t('de zona verde cultivada')} />
-        <Dato
-          icono="water-outline"
-          valor={i.litrosPorKilo === null ? '-' : numero(i.litrosPorKilo) + ' L'}
-          texto={t('de agua por kilo cosechado')}
-        />
+        {i.litrosPorKilo === null ? null : (
+          <Dato icono="water-outline" valor={numero(i.litrosPorKilo) + ' L'} texto={t('de agua por kilo cosechado')} />
+        )}
       </View>
       {ODS.map((o) => (
         <View key={o.numero} style={[estilos.tarjeta, estilos.fila, { gap: 14, alignItems: 'flex-start' }]}>
