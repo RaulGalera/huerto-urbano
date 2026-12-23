@@ -8,6 +8,7 @@ import { mockFicheros } from 'expo-file-system';
 import { leer, montar } from './ayuda/montar';
 import { fechaLocal } from '../src/util';
 import { olvidarTiempo } from '../src/useTiempo';
+import { crearDatosEjemplo } from '../src/ejemplo';
 import Resumen from '../src/pantallas/Resumen';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -247,4 +248,21 @@ describe('Tiempo', () => {
     await fireEvent.press(await screen.findByText('Usar mi ubicación (GPS)'));
     expect(await screen.findByText('No se pudo usar el GPS. Revisa el permiso de ubicación.')).toBeTruthy();
   });
+});
+
+test('en PC la comparacion va a la izquierda y en el movil al final', async () => {
+  const medidas = jest.spyOn(require('react-native'), 'useWindowDimensions');
+  const orden = async (width) => {
+    medidas.mockReturnValue({ width, height: 800, scale: 1, fontScale: 1 });
+    await montar(<Resumen onPerfil={jest.fn()} onIr={jest.fn()} />, crearDatosEjemplo(hoy));
+    await screen.findByText('Frente a Temporada anterior');
+    const texto = JSON.stringify(screen.toJSON());
+    const antes =
+      texto.indexOf('Temporada anterior', texto.indexOf('Frente a')) < texto.indexOf('Beneficio de la temporada');
+    await screen.unmount();
+    return antes;
+  };
+  expect(await orden(1366)).toBe(true);
+  expect(await orden(390)).toBe(false);
+  medidas.mockRestore();
 });
