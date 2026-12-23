@@ -352,7 +352,9 @@ export function validarFoto(cuerpo) {
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(datos);
   if (!m || m[2].length % 4 !== 0) throw new Fallo(400, 'La foto tiene que ser JPEG, PNG o WebP en base64');
   const bytes = Buffer.from(m[2], 'base64');
-  if (bytes.length < 12 || !FIRMAS.get(m[1])(bytes)) throw new Fallo(400, 'El archivo no es una imagen válida');
+  const firma = FIRMAS.get(m[1]);
+  if (typeof firma !== 'function' || bytes.length < 12 || !firma(bytes))
+    throw new Fallo(400, 'El archivo no es una imagen válida');
   if (CODIGO_EN_FOTO.test(bytes.toString('latin1'))) throw new Fallo(400, 'El archivo no es una imagen válida');
   return { datos };
 }
