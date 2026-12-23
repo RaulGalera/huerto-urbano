@@ -311,7 +311,7 @@ export default function ListaEditable({
           onGuardar={(v) => {
             guardar(tipo, preparar ? preparar(v) : v);
             const aviso = !editando.id && alCrear ? alCrear(v, partida) : null;
-            if (editando.id || !celebra) notificar(aviso || t('Guardado'));
+            if (editando.id || !celebra || aviso) notificar(aviso || t('Guardado'));
             cerrar();
           }}
           onBorrar={

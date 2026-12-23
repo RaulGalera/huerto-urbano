@@ -2,6 +2,7 @@ import ListaEditable from '../componentes/ListaEditable';
 import IconoCultivo from '../componentes/IconoCultivo';
 import MiniFotos from '../componentes/MiniFotos';
 import { prepararFotos } from '../fotos';
+import { conservarDe, textoAguante, textoGastar } from '../conservar';
 import { useFestejo } from '../componentes/Festejo';
 import { hoy, useDatos } from '../datos';
 import {
@@ -63,6 +64,12 @@ export default function Cosechas({ abrirNuevo }) {
     return datos.siembras.find((x) => x.id === c.siembraId);
   }
 
+  function celebrar(v) {
+    const cultivo = siembra(v) ? siembra(v).cultivo : '';
+    festejar('cosecha', cultivo);
+    return textoGastar(v, cultivo, hoy()) ? textoAguante(conservarDe(cultivo)) : null;
+  }
+
   const temporadas = ordenarPorFecha(datos.temporadas, 'inicio');
   const actual = temporadaActual(datos.temporadas, hoy());
   const cosechadas = datos.siembras.filter((s) => datos.cosechas.some((c) => c.siembraId === s.id));
@@ -103,7 +110,7 @@ export default function Cosechas({ abrirNuevo }) {
   return (
     <ListaEditable
       abrirNuevo={abrirNuevo}
-      alCrear={(v) => festejar('cosecha', siembra(v) ? siembra(v).cultivo : '')}
+      alCrear={celebrar}
       renderIcono={(c) => <IconoCultivo cultivo={siembra(c) ? siembra(c).cultivo : ''} />}
       renderPie={(c) => <MiniFotos fotos={c.fotos} />}
       preparar={(v) =>
@@ -138,6 +145,7 @@ export default function Cosechas({ abrirNuevo }) {
       }
       renderTexto={(c) => [
         (siembra(c) ? nombrePor(datos.parcelas, siembra(c).parcelaId) + ' - ' : '') + verFecha(c.fecha),
+        siembra(c) ? textoGastar(c, siembra(c).cultivo, hoy()) : '',
       ]}
       renderDato={(c) =>
         c.destino === 'venta'
