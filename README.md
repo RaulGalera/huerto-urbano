@@ -378,6 +378,7 @@ src/
     movimiento.js, useTiempo.js, useClima.js
                             Hooks de animación, del tiempo y del clima
     teclado.js              Dejar sitio al teclado del móvil en los formularios
+    arranque.js             Pasar la web de la dirección http antigua a la https
     web.js                  Foco y teclado en la versión web
     seguro.js               No dejar escribir código en los textos
     legal.js                Privacidad, aviso legal, condiciones y versión aceptada
