@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Con la letra muy grande en un móvil pequeño, los botones y los textos bajan de línea en lugar de taparse o salirse de la pantalla.
+
 ## [1.14.0] - 2026-12-23
 
 ### Añadido

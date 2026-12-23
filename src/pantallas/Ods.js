@@ -87,6 +87,6 @@ function crearEstilos() {
     numero: { color: '#ffffff', fontSize: 22, fontWeight: '800' },
     lleno: { flex: 1 },
     meta: { fontSize: tam(12), fontWeight: '700', color: colores.gris, marginTop: 2 },
-    texto: { fontSize: tam(14), color: colores.texto, lineHeight: 20, marginTop: 6 },
+    texto: { fontSize: tam(14), color: colores.texto, lineHeight: tam(20), marginTop: 6 },
   });
 }

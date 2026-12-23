@@ -48,7 +48,7 @@ export default function CabeceraHuerto({ onPerfil, children }) {
             size={18}
             color={colores.heroTexto}
           />
-          <Text numberOfLines={1} style={est.tiempoTexto}>
+          <Text style={est.tiempoTexto}>
             {tiempo.nombre}: {tiempo.grados} °C, {t(tiempo.texto).toLowerCase()}
           </Text>
         </View>
@@ -103,7 +103,7 @@ function crearEstilos() {
       alignItems: 'center',
       gap: 6,
       backgroundColor: colores.heroFondo,
-      borderRadius: 999,
+      borderRadius: 18,
       paddingHorizontal: 12,
       paddingVertical: 5,
     },

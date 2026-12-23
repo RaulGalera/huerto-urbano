@@ -38,7 +38,7 @@ import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, t
 import { ponerIdioma, t } from './src/idioma';
 import { programarAvisos } from './src/avisos';
 import { useClima } from './src/useClima';
-import { useEscritorio } from './src/ancho';
+import { letraPestana, useEscritorio } from './src/ancho';
 import { conEspacio, enfocar, estiloFoco } from './src/web';
 import { olvidarEscaneo, parcelaEscaneada } from './src/enlaces';
 
@@ -80,6 +80,11 @@ function Contenido({ perfil, setPerfil }) {
   const { escritorio, ancho } = useEscritorio();
   const Pantalla = PANTALLAS[actual];
   const e = crearEstilos();
+  const letra = letraPestana(
+    ancho,
+    pestanas.map((p) => t(p.texto)),
+    sencillo ? 13 : tam(11),
+  );
   const marcada = pestanaMarcada(pestanas, actual);
 
   function ir(clave, nuevo, inicial = null) {
@@ -225,7 +230,7 @@ function Contenido({ perfil, setPerfil }) {
               <Text
                 maxFontSizeMultiplier={1.3}
                 numberOfLines={1}
-                style={[e.pestanaTexto, ancho < 360 && e.pestanaEstrecha, activo && e.pestanaTextoActiva]}
+                style={[e.pestanaTexto, { fontSize: letra }, activo && e.pestanaTextoActiva]}
               >
                 {t(p.texto)}
               </Text>
@@ -366,8 +371,7 @@ function crearEstilos() {
       justifyContent: 'center',
     },
     pestanaIconoActivo: { backgroundColor: colores.verdeClaro },
-    pestanaTexto: { fontSize: sencillo ? 13 : tam(11), marginTop: 4, fontWeight: '500', color: colores.gris },
-    pestanaEstrecha: { fontSize: 11 },
+    pestanaTexto: { marginTop: 4, fontWeight: '500', color: colores.gris },
     pestanaTextoActiva: { fontWeight: '700', color: colores.verde },
   });
 }

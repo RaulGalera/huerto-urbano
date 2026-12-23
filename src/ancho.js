@@ -10,6 +10,11 @@ export function columnasPara(ancho) {
   return 1;
 }
 
+export function letraPestana(ancho, textos, maxima) {
+  const largo = Math.max(...textos.map((x) => x.length));
+  return Math.min(maxima, Math.max(10, Math.floor((ancho - 8) / textos.length / largo / 0.64)));
+}
+
 export function useEscritorio() {
   const { width } = useWindowDimensions();
   return { escritorio: width >= ANCHO_ESCRITORIO, columnas: columnasPara(width), ancho: width };
