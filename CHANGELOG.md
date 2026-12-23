@@ -11,6 +11,14 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - La temporada nueva viene con el nombre y las fechas puestos según la época del año. Se guarda con un toque y se puede cambiar.
 - Al regar, la app recuerda el método que usaste la última vez en esa parcela.
 - Al apuntar una cosecha salen primero las siembras de la temporada actual, y la app dice cuántos gramos son o avisa si parecen demasiados kilos.
+- Los botones de opciones, filtros, regar hoy, actualizar el tiempo y descargar el PDF son más grandes. Las opciones que no caben bajan de línea en lugar de quedar escondidas a un lado.
+- Las tarjetas dicen menos y mejor: la siembra ya cosechada enseña sus kilos en lugar de la fecha estimada, y en las cosechas solo se marca lo que es para vender.
+
+### Corregido
+
+- Al escribir los cultivos y las fechas ya no sale cada palabra con mayúscula («Hasta El 31 De Diciembre»).
+- En inglés, los cultivos del resumen, los avisos y los precios salen traducidos, y los números llevan punto decimal.
+- En pantallas de 320 px el buscador ya no se sale por la derecha y la pestaña Cosechas no aparece cortada.
 
 ## [1.13.0] - 2026-12-23
 
