@@ -44,6 +44,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Al corregir algo que el servidor había rechazado, la versión equivocada ya no reaparece al sincronizar.
 - El riego por goteo que la app apunta sola ya no pisa el que habías corregido desde otro dispositivo.
 - Sin cuenta, tener la web abierta en dos pestañas ya no hace que una borre lo que apuntas en la otra.
+- El servidor lee siempre lo último guardado. Antes, al apuntar una parcela y sembrar en ella enseguida, podía decir que la parcela no existía.
+- Una válvula de riego conectada se cierra aunque se corte la conexión justo al abrirla, se borre la parcela, se desconecten los sensores o se borre la cuenta. Hay que volver a desplegar el backend.
 
 ### Seguridad
 

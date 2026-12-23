@@ -122,10 +122,18 @@ function minutosValidos(m) {
 }
 
 async function abrirValvula(pk, parcela, minutos, { conexion, proveedor, deps, auto }) {
-  const preciso = await proveedor.abrir(parcela, Math.round(minutos * 60));
   const ahora = deps.ahora();
   const hasta = new Date(Date.parse(ahora) + minutos * 60000).toISOString();
-  conexion.abiertas[parcela.id] = { hasta, preciso };
+  const abierta = { hasta, preciso: false, valvula: parcela.valvula };
+  conexion.abiertas[parcela.id] = abierta;
+  await deps.almacen.escribir(pk, IOT, conexion);
+  try {
+    abierta.preciso = await proveedor.abrir(parcela, Math.round(minutos * 60));
+  } catch (e) {
+    abierta.hasta = ahora;
+    await deps.almacen.escribir(pk, IOT, conexion);
+    throw e;
+  }
   if (auto) conexion.ultimoAuto[parcela.id] = ahora;
   const riego = {
     id: deps.nuevoId(),
@@ -137,6 +145,27 @@ async function abrirValvula(pk, parcela, minutos, { conexion, proveedor, deps, a
   };
   await deps.almacen.escribir(pk, 'riegos#' + riego.id, riego);
   return riego;
+}
+
+async function cerrarAbierta(id, abierta, { parcelas, proveedor, siempre }) {
+  const parcela = parcelas.find((p) => p.id === id);
+  const valvula = abierta.valvula || (parcela && parcela.valvula);
+  if (!valvula || (abierta.preciso && !siempre)) return true;
+  try {
+    await proveedor.cerrar({ id, valvula });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function cerrarTodas(pk, deps) {
+  if (!(await deps.almacen.leer(pk, IOT))) return;
+  const { conexion, parcelas } = await cargar(pk, deps.almacen);
+  const abiertas = Object.entries(conexion.abiertas);
+  if (!abiertas.length) return;
+  const proveedor = proveedorDe(conexion, deps);
+  for (const [id, abierta] of abiertas) await cerrarAbierta(id, abierta, { parcelas, proveedor, siempre: true });
 }
 
 export async function regar(pk, parcelaId, cuerpo, deps) {
@@ -166,15 +195,10 @@ export async function ciclo(pk, deps) {
   const proveedor = proveedorDe(conexion, deps);
   const ahora = Date.parse(deps.ahora());
   const regadas = [];
-  for (const p of parcelas) {
-    const abierta = conexion.abiertas[p.id];
-    if (!abierta || Date.parse(abierta.hasta) > ahora) continue;
-    try {
-      if (p.valvula && !abierta.preciso) await proveedor.cerrar(p);
-      delete conexion.abiertas[p.id];
-    } catch {
-      continue;
-    }
+  for (const [id, abierta] of Object.entries(conexion.abiertas)) {
+    const sinParcela = !parcelas.some((p) => p.id === id);
+    if (!sinParcela && Date.parse(abierta.hasta) > ahora) continue;
+    if (await cerrarAbierta(id, abierta, { parcelas, proveedor, siempre: sinParcela })) delete conexion.abiertas[id];
   }
   const nuevas = {};
   for (const p of conDispositivos(parcelas)) {

@@ -2,7 +2,7 @@ import { litrosDe } from './litros.js';
 import { Fallo } from './fallo.js';
 import { huellasDe, paginaBorrar } from './pagina-borrar.js';
 import { atenderCompartir, duenoDe, esFilaCompartir, limpiarCompartir, SOLO_DUENO } from './compartir.js';
-import { cerrar, conectar, IOT, LECTURAS, leerTodo, regar, vista } from './iot.js';
+import { cerrar, cerrarTodas, conectar, IOT, LECTURAS, leerTodo, regar, vista } from './iot.js';
 import {
   TIPOS,
   esId,
@@ -230,7 +230,9 @@ async function borrarTodo(almacen, pk) {
   }
 }
 
-async function darDeBaja(sub, usuario, { almacen, cuentas, ahora }) {
+async function darDeBaja(sub, usuario, deps) {
+  const { almacen, cuentas, ahora } = deps;
+  await cerrarTodas(pkDe(sub), deps).catch(() => {});
   await cuentas.borrar(usuario);
   await borrarTodo(almacen, pkDe(sub));
   await almacen.escribir(pkBaja(sub), BAJA, { fecha: ahora() }, segundos(ahora()) + HORAS_BAJA * 3600);
@@ -272,11 +274,13 @@ async function atenderIot(metodo, b, c, yo, cuerpo, deps) {
   }
   if (!b && metodo === 'PUT') {
     const conexion = await conectar(cuerpo(), deps);
+    await cerrarTodas(yo.pk, deps).catch(() => {});
     await almacen.escribir(yo.pk, IOT, conexion);
     await almacen.borrar(yo.pk, LECTURAS);
     return respuesta(200, vista(conexion, {}, claveIot));
   }
   if (!b && metodo === 'DELETE') {
+    await cerrarTodas(yo.pk, deps).catch(() => {});
     await almacen.borrarVarios(yo.pk, [IOT, LECTURAS]);
     return respuesta(204);
   }

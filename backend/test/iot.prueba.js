@@ -18,6 +18,7 @@ function reloj(inicio) {
 function tuyaFalsa({ humedad = 22, tieneCuentaAtras = true } = {}) {
   const llamadas = [];
   const valvula = { abierta: false };
+  const fallo = { alAbrir: false };
   async function pedir(url, opciones) {
     const ruta = new URL(url).pathname;
     llamadas.push({ url, ruta, opciones });
@@ -37,10 +38,11 @@ function tuyaFalsa({ humedad = 22, tieneCuentaAtras = true } = {}) {
       const { commands } = JSON.parse(opciones.body);
       valvula.abierta = commands[0].value;
       result = true;
+      if (fallo.alAbrir && valvula.abierta) return { ok: false, status: 504, json: async () => null };
     } else return { ok: false, status: 404, json: async () => ({ success: false, msg: 'no' }) };
     return { ok: true, status: 200, json: async () => ({ success: true, result }) };
   }
-  return { pedir, llamadas, valvula };
+  return { pedir, llamadas, valvula, fallo };
 }
 
 const parcela = { id: 'p1', nombre: 'Bancal', sensor: 'sen1', valvula: 'val1', riegoMinutos: 15 };
@@ -228,5 +230,62 @@ test('la tarea programada no riega si no esta activado el riego automatico', asy
   await pedir('PUT', '/iot', { modo: 'tuya', region: 'eu', accessId: 'abcdef12', accessSecret: 'secreto12' });
   await pedir('POST', '/parcelas', parcela);
   assert.equal((await crearHandler(deps)()).regadas, 0);
+  assert.equal(t.valvula.abierta, false);
+});
+
+async function conValvulaSinReloj(extra = {}) {
+  const r = reloj('2026-12-01T10:00:00.000Z');
+  const t = tuyaFalsa({ humedad: 50, tieneCuentaAtras: false });
+  const entorno = crearEntorno({ claveIot: CLAVE, pedir: t.pedir, ahora: r.ahora });
+  await entorno.pedir('PUT', '/iot', { modo: 'tuya', region: 'eu', accessId: 'abcdef12', accessSecret: 'secreto12' });
+  await entorno.pedir('POST', '/parcelas', { ...parcela, ...extra });
+  return { ...entorno, r, t, tarea: crearHandler({ ...entorno.deps, registrar: () => {} }) };
+}
+
+test('si se corta al apuntar el riego, la valvula se cierra igual', async () => {
+  const { pedir, almacen, r, t, tarea } = await conValvulaSinReloj();
+  const escribir = almacen.escribir;
+  almacen.escribir = async (pk, sk, ...resto) => {
+    if (sk.startsWith('riegos#')) throw new Error('corte');
+    return escribir.call(almacen, pk, sk, ...resto);
+  };
+  assert.equal((await pedir('POST', '/iot/regar/p1', { minutos: 5 })).estado, 500);
+  assert.equal(t.valvula.abierta, true);
+  r.avanzar(6);
+  await tarea();
+  assert.equal(t.valvula.abierta, false);
+});
+
+test('si Tuya no contesta al abrir, se manda cerrar en la siguiente vuelta', async () => {
+  const { pedir, t, tarea, r } = await conValvulaSinReloj();
+  t.fallo.alAbrir = true;
+  assert.equal((await pedir('POST', '/iot/regar/p1', { minutos: 60 })).estado, 502);
+  assert.equal(t.valvula.abierta, true);
+  r.avanzar(1);
+  await tarea();
+  assert.equal(t.valvula.abierta, false);
+  assert.deepEqual((await pedir('GET', '/riegos')).datos, []);
+});
+
+test('borrar la parcela con la valvula abierta la cierra', async () => {
+  const { pedir, t, tarea, almacen } = await conValvulaSinReloj();
+  await pedir('POST', '/iot/regar/p1', { minutos: 60 });
+  await pedir('DELETE', '/parcelas/p1');
+  await tarea();
+  assert.equal(t.valvula.abierta, false);
+  assert.deepEqual((await almacen.leer('U#ana', 'IOT')).abiertas, {});
+});
+
+test('desconectar los sensores cierra antes lo que estuviera abierto', async () => {
+  const { pedir, t } = await conValvulaSinReloj();
+  await pedir('POST', '/iot/regar/p1', { minutos: 60 });
+  assert.equal((await pedir('DELETE', '/iot')).estado, 204);
+  assert.equal(t.valvula.abierta, false);
+});
+
+test('borrar la cuenta tambien cierra las valvulas', async () => {
+  const { pedir, t } = await conValvulaSinReloj();
+  await pedir('POST', '/iot/regar/p1', { minutos: 60 });
+  assert.equal((await pedir('DELETE', '/yo')).estado, 204);
   assert.equal(t.valvula.abierta, false);
 });
