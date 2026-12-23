@@ -6,6 +6,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Cambiado
 
+- El APK pesa unos 18 MB menos, y la versión de Windows ocupa unos 48 MB menos instalada.
 - En el inicio sencillo, al pulsar Regar se ve cuándo se regó cada parcela por última vez.
 - En el modo sencillo, con el huerto vacío, el inicio y Estadísticas y dinero solo enseñan cuál es el siguiente paso, sin ceros ni gráficas vacías.
 - En el modo sencillo ya no hace falta crear una temporada para empezar. Con la parcela hecha se puede sembrar, y la app crea sola la temporada de esa fecha. En el modo completo se sigue eligiendo a mano.
