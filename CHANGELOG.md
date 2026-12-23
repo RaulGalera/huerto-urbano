@@ -14,6 +14,13 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - La web arranca mucho antes: con una conexión lenta de móvil, de unos 11 segundos a 3,5. Ya no carga 17 familias de iconos que no se usan, enseña el nombre de la app mientras baja y el código se publica comprimido. La app de Android y el programa de Windows también pesan menos.
 
+### Corregido
+
+- Un cambio hecho con la red muy lenta se podía perder si se cerraba la app antes de que terminara de mandarse el anterior. Ahora cada cambio queda apuntado en el dispositivo al momento.
+- Si una vez fallaba el guardado en el dispositivo, los cambios siguientes dejaban de mandarse a la nube hasta volver a abrir la app.
+- Con dos dispositivos, cambiar un ajuste en uno ya no borra los ajustes que se cambiaron en el otro.
+- Las fotos hechas sin conexión no se guardan dos veces, y en Android hay diez veces más sitio para ellas.
+
 ## [1.12.1] - 2026-12-23
 
 ### Cambiado
