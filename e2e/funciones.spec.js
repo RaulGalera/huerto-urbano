@@ -71,3 +71,11 @@ test('al escanear la etiqueta de una parcela se abre su ficha después de entrar
   await expect(page.getByRole('dialog', { name: 'Nueva cosecha' })).toBeVisible();
   expect(new URL(page.url()).search).toBe('');
 });
+
+test('el resumen compara las variedades y cumple WCAG AA', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, 'Inicio');
+  await expect(page.getByLabel(/^Cherry, La que más te da/)).toBeVisible();
+  await expect(page.getByLabel(/^Raf, /)).toBeVisible();
+  await revisar(page);
+});
