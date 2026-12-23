@@ -1,9 +1,10 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { marcadasAlAbrir, moverFecha, propuestas, temporadaDestino, temporadasOrigen } from '../src/repetir';
 import { leer, montar } from './ayuda/montar';
 import { NotificacionProvider } from '../src/componentes/Notificacion';
 import Siembras from '../src/pantallas/Siembras';
+import { useDatos } from '../src/datos';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -118,5 +119,28 @@ test('se puede elegir otra temporada y sin nada marcado no se apunta', async () 
 test('sin temporadas anteriores no sale el boton', async () => {
   await montar(<Siembras />, { ...datos, temporadas: [primavera26], siembras: [datos.siembras[4]] });
   expect(await screen.findByText('Lechuga')).toBeTruthy();
+  expect(screen.queryByLabelText('Repetir siembras de otra temporada')).toBeNull();
+});
+
+test('si se borran las temporadas con la lista abierta no falla', async () => {
+  let acciones;
+  const Espia = () => {
+    acciones = useDatos();
+    return null;
+  };
+  await montar(
+    <>
+      <Espia />
+      <Siembras />
+    </>,
+    datos,
+  );
+  await fireEvent.press(await screen.findByLabelText('Repetir siembras de otra temporada'));
+  expect(screen.getByLabelText('Rábano, Bancal 1, 15/03/2026')).toBeTruthy();
+  await act(async () => acciones.borrar('temporadas', 'p25'));
+  expect(screen.queryByLabelText('Rábano, Bancal 1, 15/03/2026')).toBeNull();
+  expect(screen.getByLabelText(/^Ajo/)).toBeTruthy();
+  await act(async () => acciones.borrar('temporadas', 'o25'));
+  expect(screen.queryByLabelText(/^Ajo/)).toBeNull();
   expect(screen.queryByLabelText('Repetir siembras de otra temporada')).toBeNull();
 });

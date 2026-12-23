@@ -206,3 +206,42 @@ test('sin cuenta, si no queda sitio se avisa', async () => {
   await act(async () => d.guardar('parcelas', { ...bancal, nombre: 'Otro' }));
   await waitFor(() => expect(screen.queryByText(/No queda sitio/)).toBeNull());
 });
+
+test.each([
+  ['nada', null],
+  ['otra cosa', { mensaje: 'hola' }],
+  ['listas rotas', { ...vacio, riegos: {} }],
+  ['elementos vacios', { ...vacio, parcelas: [null] }],
+])('si el servidor contesta con %s no se borra lo guardado', async (_, raro) => {
+  await yaUsada({ parcelas: [bancal] });
+  const nube = crearNube();
+  const api = nube.api;
+  nube.api = async (m, ruta, c) => (ruta === '/yo/datos' ? raro : api.call(nube, m, ruta, c));
+  await montar(nube);
+  expect(await screen.findByText(/Sin conexión/)).toBeTruthy();
+  expect(screen.getByText('parcelas: Bancal')).toBeTruthy();
+  expect(JSON.parse(await AsyncStorage.getItem('huerto_datos_u1')).parcelas).toEqual([bancal]);
+  expect(nube.llamadas).toEqual([]);
+});
+
+test('lo que se borro del todo en otro dispositivo no vuelve', async () => {
+  await yaUsada({ parcelas: [bancal] });
+  const nube = crearNube();
+  await montar(nube);
+  expect(await screen.findByText('parcelas:')).toBeTruthy();
+  expect(nube.llamadas.filter((l) => l.startsWith('POST'))).toEqual([]);
+  expect(nube.servidor.parcelas).toEqual([]);
+});
+
+test('si no cabe la marca de estar al dia no se dice que falta la conexion', async () => {
+  const nube = crearNube({ parcelas: [bancal] });
+  const guardar = AsyncStorage.setItem.getMockImplementation();
+  AsyncStorage.setItem.mockImplementation(async (c, v) => {
+    if (c === 'huerto_al_dia_u1') throw new Error('lleno');
+    return guardar(c, v);
+  });
+  await montar(nube);
+  await screen.findByText('parcelas: Bancal');
+  expect(screen.queryByText(/Sin conexión/)).toBeNull();
+  AsyncStorage.setItem.mockImplementation(guardar);
+});

@@ -1,3 +1,4 @@
+import { pedirJson } from './pedir';
 import { numero } from './util';
 
 export const CIUDAD_POR_DEFECTO = { nombre: 'Madrid', latitud: 40.4168, longitud: -3.7038 };
@@ -22,9 +23,7 @@ export function describirCodigo(codigo) {
 export async function buscarCiudad(nombre) {
   const url =
     'https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name=' + encodeURIComponent(nombre.trim());
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('No se pudo buscar la ciudad');
-  const j = await r.json();
+  const j = await pedirJson(url, 'No se pudo buscar la ciudad');
   return (j.results || []).map((x) => ({
     nombre: x.name,
     detalle: [x.admin1, x.country].filter(Boolean).join(', '),
@@ -33,6 +32,7 @@ export async function buscarCiudad(nombre) {
   }));
 }
 
+const SIN_TIEMPO = 'No se pudo obtener el tiempo';
 export const DIAS_PASADOS = 3;
 
 function urlPrevision(latitud, longitud, modelo) {
@@ -49,10 +49,8 @@ function urlPrevision(latitud, longitud, modelo) {
   );
 }
 
-async function pedir(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('No se pudo obtener el tiempo');
-  return r.json();
+function pedir(url) {
+  return pedirJson(url, SIN_TIEMPO);
 }
 
 function valor(lista, i, otro) {
@@ -66,15 +64,19 @@ export function combinarPrevision(precisa, general) {
   const todos = base.daily.time.map((fecha, i) => ({
     fecha,
     codigo: valor(base.daily.weather_code, i, valor(respaldo.daily.weather_code, i, 0)),
-    maxima: valor(base.daily.temperature_2m_max, i, valor(respaldo.daily.temperature_2m_max, i, 0)),
-    minima: valor(base.daily.temperature_2m_min, i, valor(respaldo.daily.temperature_2m_min, i, 0)),
-    lluvia: valor(base.daily.precipitation_sum, i, valor(respaldo.daily.precipitation_sum, i, 0)),
+    maxima: valor(base.daily.temperature_2m_max, i, valor(respaldo.daily.temperature_2m_max, i, null)),
+    minima: valor(base.daily.temperature_2m_min, i, valor(respaldo.daily.temperature_2m_min, i, null)),
+    lluvia: valor(base.daily.precipitation_sum, i, valor(respaldo.daily.precipitation_sum, i, null)),
     probabilidad: valor(respaldo.daily.precipitation_probability_max, i, null),
   }));
   const hoyLugar = base.current.time ? String(base.current.time).slice(0, 10) : null;
-  const dias = hoyLugar ? todos.filter((d) => d.fecha >= hoyLugar) : todos;
+  const dias = todos
+    .filter((d) => (!hoyLugar || d.fecha >= hoyLugar) && d.maxima !== null && d.minima !== null)
+    .map((d) => ({ ...d, lluvia: d.lluvia || 0 }));
+  if (!dias.length) throw new Error(SIN_TIEMPO);
   const lluvias = {};
-  if (hoyLugar) todos.filter((d) => d.fecha < hoyLugar).forEach((d) => (lluvias[d.fecha] = d.lluvia));
+  if (hoyLugar)
+    todos.filter((d) => d.fecha < hoyLugar && d.lluvia !== null).forEach((d) => (lluvias[d.fecha] = d.lluvia));
   return {
     actual: {
       temperatura: valor([base.current.temperature_2m], 0, respaldo.current.temperature_2m),
@@ -91,7 +93,7 @@ export async function obtenerTiempo(latitud, longitud) {
     pedir(urlPrevision(latitud, longitud, 'meteofrance_seamless')).catch(() => null),
     pedir(urlPrevision(latitud, longitud)).catch(() => null),
   ]);
-  if (!precisa && !general) throw new Error('No se pudo obtener el tiempo');
+  if (!precisa && !general) throw new Error(SIN_TIEMPO);
   const valida =
     precisa && precisa.daily && precisa.daily.temperature_2m_max && precisa.daily.temperature_2m_max[0] !== null
       ? precisa

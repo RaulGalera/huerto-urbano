@@ -73,11 +73,13 @@ function crearNube(servidor) {
   const nube = {
     llamadas: [],
     sinAcceso: false,
+    mio: { parcelas: [], ajustes: {} },
     async api(metodo, ruta, cuerpo) {
       nube.llamadas.push([metodo, ruta]);
       if (ruta.includes('huerto=') && nube.sinAcceso) throw new ErrorNube('No tienes acceso a ese huerto', 403);
       if (ruta === '/yo/datos?huerto=ana') return JSON.parse(JSON.stringify(servidor));
-      if (ruta === '/yo/datos') return { parcelas: [], ajustes: {} };
+      if (ruta === '/yo/datos') return nube.mio;
+      if (ruta === '/importar') nube.mio = cuerpo;
       if (ruta === '/compartir') return JSON.parse(JSON.stringify(nube.compartir));
       if (ruta === '/compartir/unirse') {
         if (cuerpo.codigo !== 'ABCD2345') throw new ErrorNube('El código no existe o ha caducado', 404);

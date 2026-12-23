@@ -9,6 +9,18 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Al apuntar una siembra en el modo completo se recomiendan las parcelas donde mejor le va a ese cultivo, con el motivo: rotación, compañías y sitio libre. Se elige con un toque.
 - Al sembrar se puede decir de qué semillas tuyas salen y se descuentan, también si vienes del calendario, de ¿Cuánto siembro? o de una parcela. Si solo hay un sobre de ese cultivo, sale ya elegido.
 
+### Corregido
+
+- Si la app se queda abierta de un día para otro, la fecha, los avisos de riego y el goteo automático se ponen al día solos.
+- Si la red devuelve una página que no es de la app (por ejemplo, la de entrada de una wifi pública), los cambios ya no se dan por guardados ni se toca lo que hay en el dispositivo.
+- Lo que se borra del todo en un dispositivo ya no vuelve a aparecer al abrir la app en otro.
+- Con el almacenamiento lleno ya no se avisa de que falta la conexión cuando sí la hay.
+- Unas cuentas locales dañadas ya no impiden sincronizar una cuenta nueva.
+- El tiempo y el clima dejan de cargar a los 15 segundos si la red no contesta, en vez de quedarse esperando.
+- Si faltan las temperaturas de un día ya no se avisa de helada por error.
+- Al hacer varios cambios seguidos, los avisos del móvil corresponden siempre al último.
+- La pantalla de repetir siembras ya no falla si otra persona o dispositivo borra la temporada mientras está abierta.
+
 ## [1.16.0] - 2026-12-23
 
 ### Seguridad

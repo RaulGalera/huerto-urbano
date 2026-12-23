@@ -25,7 +25,7 @@ export default function Repetir({ onCerrar }) {
   const [origenId, setOrigenId] = useState(origenes[0].id);
   const [rotar, setRotar] = useState(datos.parcelas.length > 1);
   const [cambios, setCambios] = useState({});
-  const origen = origenes.find((x) => x.id === origenId);
+  const origen = origenes.find((x) => x.id === origenId) || origenes[0];
   const lista = propuestas(datos, { origen, destino, hoy: hoy(), rotar });
   const deInicio = marcadasAlAbrir(lista);
   const marcada = (x) => (cambios[x.clave] === undefined ? deInicio.includes(x.clave) : cambios[x.clave]);

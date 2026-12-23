@@ -11,7 +11,7 @@ export function olvidarTiempo() {
 export function tiempoGuardado(latitud, longitud, { ahora = Date.now(), otraVez = false } = {}) {
   const clave = latitud + ',' + longitud;
   const previo = guardados.get(clave);
-  if (!otraVez && previo && ahora - previo.hora < VALIDEZ) return previo.promesa;
+  if (!otraVez && previo && Math.abs(ahora - previo.hora) < VALIDEZ) return previo.promesa;
   const promesa = obtenerTiempo(latitud, longitud);
   guardados.set(clave, { hora: ahora, promesa });
   promesa.catch(() => {
