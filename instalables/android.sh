@@ -6,12 +6,21 @@ nueva=$(realpath "$2")
 salida=$(mkdir -p "$3" && realpath "$3")
 flujos=$(realpath "$(dirname "$0")/android")
 paquete=com.huertourbano.app
+sin_tapar=1.15.0
 
 version_de() { basename "$1" | sed -E 's/.*-v([0-9.]+)\.apk/\1/'; }
 instalada() { adb shell dumpsys package "$paquete" | sed -nE 's/.*versionName=([0-9.]+).*/\1/p' | head -1; }
 
+tapa_teclado() {
+  if [ "$(printf '%s\n' "$sin_tapar" "$(version_de "$1")" | sort -V | head -1)" = "$sin_tapar" ]; then
+    echo no
+  else
+    echo si
+  fi
+}
+
 flujo() {
-  (cd "$salida" && maestro test --test-output-dir "$salida/registro" -e FOTO="$2" "$flujos/$1.yaml")
+  (cd "$salida" && maestro test --test-output-dir "$salida/registro" -e FOTO="$2" -e TAPADO="${3:-no}" "$flujos/$1.yaml")
 }
 
 comprobar_version() {
@@ -41,7 +50,7 @@ trap al_salir EXIT
 
 adb logcat -c || true
 adb install "$anterior"
-flujo crear "actualizar"
+flujo crear "actualizar" "$(tapa_teclado "$anterior")"
 flujo comprobar "actualizar-antes"
 
 adb install -r "$nueva"
@@ -50,7 +59,7 @@ flujo comprobar "actualizar-despues"
 
 adb uninstall "$paquete"
 adb install "$nueva"
-flujo crear "nueva"
+flujo crear "nueva" "$(tapa_teclado "$nueva")"
 flujo comprobar "nueva-vuelve"
 tiempo=$(arranque)
 

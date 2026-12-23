@@ -16,7 +16,11 @@ appId: com.huertourbano.app
 - tapOn: 'Nombre'
 - inputText: 'Bancal de prueba'
 - takeScreenshot: ${FOTO + '-parcela'}
-- hideKeyboard
+- runFlow:
+    when:
+      true: ${TAPADO == 'si'}
+    commands:
+      - hideKeyboard
 - tapOn: 'Guardar'
 - extendedWaitUntil:
     visible: 'Ya he regado Bancal de prueba'
@@ -35,7 +39,11 @@ appId: com.huertourbano.app
 - tapOn: 'Cultivo'
 - inputText: 'Tomate'
 - takeScreenshot: ${FOTO + '-siembra'}
-- hideKeyboard
+- runFlow:
+    when:
+      true: ${TAPADO == 'si'}
+    commands:
+      - hideKeyboard
 - tapOn: 'Guardar'
 - extendedWaitUntil:
     visible: '(?s)Tomate.*Bancal de prueba.*'
