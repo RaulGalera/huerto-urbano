@@ -17,7 +17,7 @@ export function datoResultado(valor) {
   return { texto: t(r.texto), color: colores[r.color] || colores.gris };
 }
 
-export default function Plagas({ abrirNuevo }) {
+export default function Plagas({ abrirNuevo, inicial }) {
   const { datos } = useDatos();
   const plagas = datos.plagas || [];
 
@@ -90,6 +90,7 @@ export default function Plagas({ abrirNuevo }) {
   return (
     <ListaEditable
       abrirNuevo={abrirNuevo}
+      inicial={inicial}
       tipo="plagas"
       icono="bug"
       titulo={t('Plagas y tratamientos')}
