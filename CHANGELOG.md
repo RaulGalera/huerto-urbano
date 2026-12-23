@@ -11,6 +11,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - La fecha de cosecha aprende de tu huerto. Cuando un cultivo (o una variedad) se ha cosechado al menos dos veces, la app usa lo que tardó de verdad en lugar de la media de la guía, y lo dice en la siembra. También sirve para cultivos que no están en la guía. Son cuentas sencillas con tus datos, sin IA.
 - Cuánto aguanta cada cosecha. Al apuntarla, y en su tarjeta, sale hasta qué día conviene gastarla. La guía explica dónde guardar cada cultivo y cómo congelarlo.
 - Diario del huerto, en Más (modo completo): siembras, cosechas, plagas y, si quieres, riegos, día a día con sus fotos y notas. Se puede ver una sola parcela y recuerda qué hacías hace un año por estas fechas.
+- Etiquetas con código QR para las parcelas, en Más (modo completo, desde la web). Se imprimen y se ponen en cada bancal. Al escanear una con la cámara del móvil se abre esa parcela: cuándo se regó, qué hay plantado y botones para apuntar el riego, la cosecha o una plaga.
 
 ### Cambiado
 
