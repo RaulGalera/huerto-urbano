@@ -17,6 +17,8 @@ export { crearCola };
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas', 'semillas'];
 
+const PADRE = { parcelas: 'parcelaId', temporadas: 'temporadaId', siembras: 'siembraId' };
+
 const ESPERA_COPIA = 3000;
 
 export function tieneDatos(d) {
@@ -57,6 +59,15 @@ function conElemento(datos, op) {
 
 export function conRechazados(datos, rechazos) {
   return rechazos.reduce(conElemento, datos);
+}
+
+export function sinResueltos(rechazos, op) {
+  const { tipo, id } = rutaDe(op);
+  if (tipo === 'importar') return [];
+  if (!LISTAS.includes(tipo) || !id) return rechazos;
+  const deEse = (x) => rutaDe(x).tipo === tipo && rutaDe(x).id === id;
+  const colgado = ({ cuerpo }) => op.metodo === 'DELETE' && cuerpo && cuerpo[PADRE[tipo]] === id;
+  return rechazos.filter((x) => !deEse(x) && !colgado(x));
 }
 
 export function cambiosDe(antes, ahora) {
@@ -170,6 +181,12 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     await escribir(claveRechazos, lista);
   }
 
+  async function quitarResueltos(op) {
+    const apartados = await leerRechazos();
+    const quedan = sinResueltos(apartados, op);
+    if (quedan.length !== apartados.length) await guardarRechazos(quedan);
+  }
+
   async function escribir(clave, valor) {
     const texto = JSON.stringify(valor);
     try {
@@ -216,6 +233,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     if (!op) return;
     const nuevos = await mandarCompatible(nube, op);
     if (Object.keys(nuevos).length) await guardarSinSubir(juntarGuardados(await leerSinSubir(), nuevos));
+    await quitarResueltos(op);
   }
 
   async function traerCompletos(grabacion) {

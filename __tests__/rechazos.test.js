@@ -1,7 +1,7 @@
 import { Text } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { conRechazados, crearCola, DatosProvider, useDatos } from '../src/datos';
+import { conRechazados, crearCola, DatosProvider, sinResueltos, useDatos } from '../src/datos';
 import { CuentaContext } from '../src/contextoCuenta';
 import { ErrorNube } from '../src/nube';
 import AvisoRechazos from '../src/componentes/AvisoRechazos';
@@ -124,4 +124,37 @@ test('reintentar vuelve a mandar lo rechazado', async () => {
   });
   await waitFor(() => expect(servidor.parcelas).toEqual([{ id: 'p1', nombre: 'Buena' }]));
   expect(screen.queryByText(/no se ha podido guardar/)).toBeNull();
+});
+
+test('si se corrige lo rechazado, la version vieja no vuelve al sincronizar', async () => {
+  const servidor = { temporadas: [], parcelas: [], siembras: [], riegos: [], cosechas: [], ajustes: {} };
+  const nube = crearNube(servidor);
+  nube.malos.add('p1');
+  await montar(nube);
+  await screen.findByText('0 parcelas');
+  await act(async () => acciones.guardar('parcelas', { id: 'p1', nombre: 'Mala' }));
+  await screen.findByText(/no se ha podido guardar/);
+  nube.malos.clear();
+  await act(async () => acciones.guardar('parcelas', { id: 'p1', nombre: 'Corregida' }));
+  await waitFor(() => expect(screen.queryByText(/no se ha podido guardar/)).toBeNull());
+  await screen.unmount();
+  await montar(nube);
+  await screen.findByText('1 parcelas');
+  await waitFor(async () =>
+    expect(JSON.parse(await AsyncStorage.getItem('huerto_datos_u1')).parcelas).toEqual([
+      { id: 'p1', nombre: 'Corregida' },
+    ]),
+  );
+});
+
+test('sinResueltos quita lo del mismo elemento y lo que colgaba de lo borrado', () => {
+  const parcela = { metodo: 'PUT', ruta: '/parcelas/p1', cuerpo: { id: 'p1' } };
+  const riego = { metodo: 'PUT', ruta: '/riegos/r1', cuerpo: { id: 'r1', parcelaId: 'p1' } };
+  const otra = { metodo: 'PUT', ruta: '/parcelas/p2?huerto=h', cuerpo: { id: 'p2' } };
+  const foto = { metodo: 'PUT', ruta: '/fotos/f1', foto: 'f1' };
+  const todos = [parcela, riego, otra, foto];
+  expect(sinResueltos(todos, parcela)).toEqual([riego, otra, foto]);
+  expect(sinResueltos(todos, { metodo: 'DELETE', ruta: '/parcelas/p1' })).toEqual([otra, foto]);
+  expect(sinResueltos(todos, { metodo: 'PUT', ruta: '/ajustes' })).toEqual(todos);
+  expect(sinResueltos(todos, { metodo: 'POST', ruta: '/importar' })).toEqual([]);
 });
