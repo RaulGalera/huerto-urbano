@@ -128,8 +128,16 @@ describe('Resumen', () => {
     expect(screen.queryByText(/Frente a/)).toBeNull();
   });
 
-  test('avisa de las parcelas sin regar y apunta el riego de hoy', async () => {
+  test('en el modo sencillo no repite el inicio', async () => {
     await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos);
+    expect(await screen.findByRole('header', { name: 'Estadísticas y dinero' })).toBeTruthy();
+    expect(screen.queryByText('Toca regar')).toBeNull();
+    expect(screen.queryByText('¿Empiezas en el huerto?')).toBeNull();
+    expect(screen.queryByLabelText(/Mi cuenta/)).toBeNull();
+  });
+
+  test('avisa de las parcelas sin regar y apunta el riego de hoy', async () => {
+    await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos, { modo: 'completo' });
     expect(await screen.findByText('Toca regar')).toBeTruthy();
     expect(screen.getByText(/nunca regada/)).toBeTruthy();
     await fireEvent.press(screen.getAllByText('Regar hoy')[0]);
@@ -140,16 +148,16 @@ describe('Resumen', () => {
   test('sin temporadas lleva a crear una', async () => {
     const onIr = jest.fn();
     const onPerfil = jest.fn();
-    await montar(<Resumen onPerfil={onPerfil} onIr={onIr} />, { ...datos, temporadas: [] });
+    await montar(<Resumen onPerfil={onPerfil} onIr={onIr} />, { ...datos, temporadas: [] }, { modo: 'completo' });
     await fireEvent.press(await screen.findByText('Crea una temporada para ver el resumen.'));
-    expect(onIr).toHaveBeenCalledWith('temporadas');
+    expect(onIr).toHaveBeenCalledWith('temporadas', true);
     expect(screen.queryByText('Beneficio de la temporada')).toBeNull();
     await fireEvent.press(screen.getByLabelText('ADMIN, Mi cuenta'));
     expect(onPerfil).toHaveBeenCalled();
   });
 
   test('abre la guia de cultivos', async () => {
-    await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos);
+    await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos, { modo: 'completo' });
     await fireEvent.press(await screen.findByText('¿Empiezas en el huerto?'));
     expect(await screen.findByText('Lo básico')).toBeTruthy();
   });
