@@ -3,7 +3,7 @@ import { borrarDatosLocales } from './limpiar';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaContext } from './contextoCuenta';
-import { tieneDatos } from './datos';
+import { tieneDatos } from './modelo';
 import { hayPrueba, llevarPrueba, useInvitado } from './invitado';
 import { pareceCodigo } from './seguro';
 import { VERSION_LEGAL } from './legal';

@@ -1,27 +1,19 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
-import { hoy, leerDatos, useDatos, vacio } from '../datos';
+import { hoy, useDatos } from '../datos';
+import { leerDatos } from '../copiaLocal';
+import { vacio } from '../modelo';
 import { crearDatosEjemplo } from '../ejemplo';
 import { nombreFicha } from '../guia';
 import { normalizar, origenPrecio, preciosIniciales } from '../precios';
 import { numero, verFecha } from '../util';
 import { sumaLitros } from '../riego';
 import { AVISO_CODIGO, pareceCodigo } from '../seguro';
+import { confirmar } from '../confirmar';
 import { t } from '../idioma';
-
-function confirmar(mensaje, accion) {
-  if (Platform.OS === 'web') {
-    if (window.confirm(mensaje)) accion();
-    return;
-  }
-  Alert.alert(t('Confirmar'), mensaje, [
-    { text: t('Cancelar'), style: 'cancel' },
-    { text: t('Aceptar'), style: 'destructive', onPress: accion },
-  ]);
-}
 
 function Seccion({ icono, titulo, aviso, children }) {
   return (
@@ -142,10 +134,14 @@ export default function Admin() {
   }
 
   function restaurar() {
-    confirmar(t('¿Volver a los precios por defecto?'), () => {
-      setPrecios(Object.entries(preciosIniciales).map(([k, v]) => ({ cultivo: k, precio: aTexto(v) })));
-      avisar('precios', t('Precios restaurados. Pulsa Guardar precios para confirmar.'));
-    });
+    confirmar(
+      t('¿Volver a los precios por defecto?'),
+      () => {
+        setPrecios(Object.entries(preciosIniciales).map(([k, v]) => ({ cultivo: k, precio: aTexto(v) })));
+        avisar('precios', t('Precios restaurados. Pulsa Guardar precios para confirmar.'));
+      },
+      'Aceptar',
+    );
   }
 
   return (
@@ -211,10 +207,14 @@ export default function Admin() {
                 accessibilityRole="button"
                 accessibilityLabel={t('Borrar usuario') + ' ' + u.usuario}
                 onPress={() =>
-                  confirmar(t('¿Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'), async () => {
-                    const error = await borrarUsuario(u.id);
-                    avisar('usuarios', t(error || 'Usuario borrado'), !!error);
-                  })
+                  confirmar(
+                    t('¿Borrar a') + ' ' + u.usuario + ' ' + t('y todos sus datos?'),
+                    async () => {
+                      const error = await borrarUsuario(u.id);
+                      avisar('usuarios', t(error || 'Usuario borrado'), !!error);
+                    },
+                    'Aceptar',
+                  )
                 }
               >
                 <Ionicons name="trash-outline" size={20} color={colores.rojo} />
@@ -234,10 +234,14 @@ export default function Admin() {
           accessibilityRole="button"
           style={[estilos.botonSecundario, estilos.fila, { gap: 8 }]}
           onPress={() =>
-            confirmar(t('Se sustituirán tus datos por los de ejemplo. ¿Continuar?'), () => {
-              reemplazar(crearDatosEjemplo(hoy()));
-              avisar('herramientas', t('Datos de ejemplo cargados'));
-            })
+            confirmar(
+              t('Se sustituirán tus datos por los de ejemplo. ¿Continuar?'),
+              () => {
+                reemplazar(crearDatosEjemplo(hoy()));
+                avisar('herramientas', t('Datos de ejemplo cargados'));
+              },
+              'Aceptar',
+            )
           }
         >
           <Ionicons name="sparkles-outline" size={18} color={colores.texto} />
@@ -247,10 +251,14 @@ export default function Admin() {
           accessibilityRole="button"
           style={[estilos.botonSecundario, estilos.fila, { gap: 8, marginTop: 10 }]}
           onPress={() =>
-            confirmar(t('Se borrarán todos tus datos. ¿Continuar?'), () => {
-              reemplazar(vacio);
-              avisar('herramientas', t('Datos borrados'));
-            })
+            confirmar(
+              t('Se borrarán todos tus datos. ¿Continuar?'),
+              () => {
+                reemplazar(vacio);
+                avisar('herramientas', t('Datos borrados'));
+              },
+              'Aceptar',
+            )
           }
         >
           <Ionicons name="trash-outline" size={18} color={colores.rojo} />
