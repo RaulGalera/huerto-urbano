@@ -1,10 +1,11 @@
 import { espacioDeParcela, metrosPorPlanta } from './cantidades';
 import { claveCultivoCatalogo, grupoDe, repiteFamilia, siguienteRotacion, vecinas } from './consejos';
 import { t } from './idioma';
+import { nombreProblema, plagaEnTierra } from './memoriaPlagas';
 import { leerFecha, leerNumero } from './util';
 
 const MAX_PARCELAS = 3;
-const PUNTOS = { repite: -4, enemigas: -3, lleno: -3, toca: 2, amigas: 1, cabe: 1 };
+const PUNTOS = { repite: -4, enemigas: -3, lleno: -3, plaga: -3, toca: 2, amigas: 1, cabe: 1 };
 
 function motivosDe(datos, siembra, parcela) {
   const { cultivo, temporadaId, fecha } = siembra;
@@ -16,6 +17,8 @@ function motivosDe(datos, siembra, parcela) {
       id: 'repite',
       texto: t('hubo') + ' ' + repite.cultivos.join(', ').toLowerCase() + ' ' + t('en') + ' ' + repite.temporada,
     });
+  const plaga = plagaEnTierra(datos, { ...aqui, fecha });
+  if (plaga) motivos.push({ id: 'plaga', texto: t('hubo') + ' ' + nombreProblema(plaga.id).toLowerCase() });
   const { amigas, enemigas } = vecinas(datos, aqui);
   if (enemigas.length)
     motivos.push({ id: 'enemigas', texto: t('se lleva mal con') + ' ' + enemigas.join(', ').toLowerCase() });

@@ -6,6 +6,8 @@ import { hoy, useDatos } from '../datos';
 import { colores, estilos } from '../estilos';
 import { nombrePor, nombreSiembra, opcionesSiembra, ordenarPorFecha, verFecha } from '../util';
 import { t } from '../idioma';
+import { antecedentes, textoAntecedentes } from '../memoriaPlagas';
+import { problemaDe } from '../problemas';
 import Diagnostico from './Diagnostico';
 
 export const RESULTADOS = [
@@ -29,6 +31,11 @@ export default function Plagas({ abrirNuevo, inicial, onIr }) {
 
   function siembra(p) {
     return p.siembraId ? datos.siembras.find((s) => s.id === p.siembraId) : null;
+  }
+
+  function loDeAntes(v) {
+    const id = problemaDe(v.problema);
+    return id ? textoAntecedentes(antecedentes(datos, id, v.id)) : '';
   }
 
   const campos = [
@@ -60,7 +67,7 @@ export default function Plagas({ abrirNuevo, inicial, onIr }) {
       ],
     },
     { clave: 'problema', etiqueta: t('¿Qué has visto?'), obligatorio: true, ejemplo: t('Ej: pulgón, oídio') },
-    { clave: 'tratamiento', etiqueta: t('Tratamiento aplicado'), ejemplo: t('Ej: jabón potásico') },
+    { clave: 'tratamiento', etiqueta: t('Tratamiento aplicado'), ejemplo: t('Ej: jabón potásico'), pista: loDeAntes },
     {
       clave: 'resultado',
       etiqueta: t('¿Funcionó?'),
