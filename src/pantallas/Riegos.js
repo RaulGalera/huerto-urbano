@@ -5,7 +5,15 @@ import { colores } from '../estilos';
 import { enTemporada, nombrePor, numero, ordenarPorFecha, temporadaActual, verFecha } from '../util';
 import { tituloDia } from '../grupos';
 import { t } from '../idioma';
-import { CAUDAL_MANGUERA, litrosCalculados, litrosDe, LITROS_REGADERA, metodoHabitual, sumaLitros } from '../riego';
+import {
+  CAUDAL_MANGUERA,
+  litrosCalculados,
+  litrosDe,
+  LITROS_REGADERA,
+  metodoHabitual,
+  metodoUsado,
+  sumaLitros,
+} from '../riego';
 
 export default function Riegos({ abrirNuevo, inicial, onIr }) {
   const { datos } = useDatos();
@@ -91,6 +99,10 @@ export default function Riegos({ abrirNuevo, inicial, onIr }) {
       tipo: 'desplegable',
       obligatorio: true,
       opciones: datos.parcelas.map((p) => ({ valor: p.id, texto: p.nombre })),
+      arrastra: (id, v) => {
+        const metodo = v.id ? null : metodoUsado(datos, id);
+        return metodo ? { metodo } : {};
+      },
     },
     { clave: 'fecha', etiqueta: t('Fecha'), tipo: 'fecha', obligatorio: true },
     {
