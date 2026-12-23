@@ -14,6 +14,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - El tiempo y el clima dejan de cargar a los 15 segundos si la red no contesta, en vez de quedarse esperando.
 - Si faltan las temperaturas de un día ya no se avisa de helada por error.
 - Al hacer varios cambios seguidos, los avisos del móvil corresponden siempre al último.
+- La pantalla de repetir siembras ya no falla si otra persona o dispositivo borra la temporada mientras está abierta.
 
 ## [1.16.0] - 2026-12-23
 
