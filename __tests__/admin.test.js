@@ -80,6 +80,7 @@ test('carga el huerto de ejemplo y borra los datos solo si se confirma', async (
   await fireEvent.press(screen.getByText('Borrar mis datos'));
   expect(leer().parcelas).toEqual([]);
   await fireEvent.press(screen.getByText('Cargar datos de ejemplo'));
+  expect(alerta.mock.calls.at(-1)[2][1].text).toBe('Aceptar');
   expect(leer().parcelas.length).toBeGreaterThan(1);
 });
 
