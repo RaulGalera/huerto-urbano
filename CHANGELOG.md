@@ -16,6 +16,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Cambiado
 
 - La web arranca mucho antes: con una conexión lenta de móvil, de unos 11 segundos a 3,5. Ya no carga 17 familias de iconos que no se usan, enseña el nombre de la app mientras baja y el código se publica comprimido. La app de Android y el programa de Windows también pesan menos.
+- Con la sesión iniciada, la app se abre con lo que ya tenía guardado y se pone al día por detrás. Con el servidor en frío se pasa de unos 8 segundos de espera a menos de uno y medio.
+- Al volver a la app se traen los cambios hechos desde otro dispositivo. Antes había que cerrarla y abrirla.
+- Sin conexión, la app lo dice y cuenta los cambios que faltan por subir. En cuanto vuelve la red se suben solos. También avisa si la sesión ha caducado o si no queda sitio en el dispositivo.
 
 ### Corregido
 
