@@ -98,8 +98,10 @@ export async function borrarFotoLocal(id) {
   await AsyncStorage.removeItem(PREFIJO + id);
 }
 
-export async function vaciarCopiasDeFotos() {
-  const claves = (await AsyncStorage.getAllKeys()).filter((c) => c.startsWith(PREFIJO));
+export async function vaciarCopiasDeFotos(conservar = []) {
+  const claves = (await AsyncStorage.getAllKeys()).filter(
+    (c) => c.startsWith(PREFIJO) && !conservar.includes(c.slice(PREFIJO.length)),
+  );
   await AsyncStorage.multiRemove(claves);
 }
 

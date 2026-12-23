@@ -59,7 +59,7 @@ export default function CabeceraHuerto({ onPerfil, children }) {
               {t('Mi huerto')}
             </Text>
             <Text style={est.saludo}>
-              {t('Hola,')} {usuario ? usuario.nombre : ''}
+              {usuario && usuario.nombre ? t('Hola,') + ' ' + usuario.nombre : t('Te damos la bienvenida')}
             </Text>
           </View>
           <Pressable

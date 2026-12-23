@@ -80,6 +80,10 @@ Al añadir el huerto compartido se actualizó la política de privacidad (`VERSI
 - Se puede cortar en cualquier momento (quitar el código, sacar a alguien o salir) y al borrar la cuenta se quita de todos los huertos.
 - Minimización: los miembros no pueden cambiar parcelas ni temporadas, y el código caduca a los 7 días.
 
+## Probar sin cuenta (22/12/2026)
+
+Se puede usar la app sin registrarse. Los datos se quedan en el dispositivo y no llegan al servidor, así que no hay tratamiento por nuestra parte hasta que la persona crea una cuenta y deja marcado que quiere llevárselos. Se añadió a la política de privacidad (`VERSION_LEGAL` pasa a 2026-12-22.2 y se vuelve a pedir aceptarla).
+
 ## Fotos en siembras y cosechas (22/12/2026)
 
 Las fotos se pueden poner también en siembras y cosechas, y en un huerto compartido las ven los miembros. Se actualizó la política de privacidad (`VERSION_LEGAL` pasa a 2026-12-22.1 y se vuelve a pedir aceptarla) y los tratamientos 2 y 2 bis del registro. Los miembros no pueden poner ni quitar fotos, así que nadie guarda fotos en la cuenta de otra persona.

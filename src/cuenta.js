@@ -6,7 +6,8 @@ import { comprobarClave, crearClave, esAntigua } from './claves';
 import { pareceCodigo } from './seguro';
 import { VERSION_LEGAL } from './legal';
 import { actualizarPrecios, configInicial, VERSION_PRECIOS } from './precios';
-import { CuentaContext } from './contextoCuenta';
+import { CuentaContext, ID_INVITADO } from './contextoCuenta';
+import { llevarPrueba, useInvitado } from './invitado';
 import { CuentaNubeProvider } from './cuentaNube';
 import { hayNube } from './nube';
 
@@ -26,6 +27,7 @@ export function CuentaProvider({ children }) {
 }
 
 export function CuentaLocalProvider({ children }) {
+  const invitado = useInvitado();
   const [usuarios, setUsuarios] = useState([]);
   const [sesion, setSesion] = useState(null);
   const [config, setConfig] = useState(configInicial);
@@ -77,6 +79,11 @@ export function CuentaLocalProvider({ children }) {
     AsyncStorage.setItem(CLAVE_USUARIOS, JSON.stringify(lista));
   }
 
+  function cambiarDe(id, cambios) {
+    if (id === ID_INVITADO) invitado.cambiar(cambios);
+    else guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, ...cambios } : x)));
+  }
+
   function entrar(usuario, contrasena) {
     const u = usuarios.find((x) => x.usuario.toLowerCase() === usuario.trim().toLowerCase());
     if (!u || !comprobarClave(u, contrasena)) return 'Usuario o contraseña incorrectos';
@@ -107,10 +114,18 @@ export function CuentaLocalProvider({ children }) {
       creado: ahora,
       legal: { version: VERSION_LEGAL, fecha: ahora },
     };
-    guardarUsuarios([...usuarios, nuevo]);
-    setSesion(nuevo.id);
-    AsyncStorage.setItem(CLAVE_SESION, nuevo.id);
-    return null;
+    function empezar(perfil) {
+      guardarUsuarios([...usuarios, perfil]);
+      setSesion(perfil.id);
+      AsyncStorage.setItem(CLAVE_SESION, perfil.id);
+      return null;
+    }
+    if (!acepta.prueba) return empezar(nuevo);
+    return llevarPrueba(nuevo.id).then((llevada) => {
+      if (!llevada) return empezar(nuevo);
+      invitado.olvidar();
+      return empezar({ ...nuevo, ...invitado.preferencias() });
+    });
   }
 
   function aceptarCondiciones(acepta) {
@@ -122,6 +137,7 @@ export function CuentaLocalProvider({ children }) {
   }
 
   function salir() {
+    if (!sesion) return invitado.salir();
     setSesion(null);
     AsyncStorage.removeItem(CLAVE_SESION);
   }
@@ -143,6 +159,7 @@ export function CuentaLocalProvider({ children }) {
   }
 
   function borrarMiCuenta(contrasena) {
+    if (!sesion) return invitado.borrar();
     const u = usuarios.find((x) => x.id === sesion);
     if (!u || !comprobarClave(u, contrasena)) return 'La contraseña actual no es correcta';
     const admins = usuarios.filter((x) => x.rol === 'admin');
@@ -161,31 +178,31 @@ export function CuentaLocalProvider({ children }) {
   }
 
   function cambiarTema(id, tema) {
-    guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, tema } : x)));
+    cambiarDe(id, { tema });
   }
 
   function cambiarTexto(id, texto) {
-    guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, texto } : x)));
+    cambiarDe(id, { texto });
   }
 
   function cambiarModo(id, modo) {
-    guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, modo } : x)));
+    cambiarDe(id, { modo });
   }
 
   function cambiarFoto(id, foto) {
-    guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, foto } : x)));
+    cambiarDe(id, { foto });
   }
 
   function cambiarAvisos(id, avisos) {
-    guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, avisos } : x)));
+    cambiarDe(id, { avisos });
   }
 
   function marcarBienvenida(id) {
-    guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, bienvenida: true } : x)));
+    cambiarDe(id, { bienvenida: true });
   }
 
   function cambiarIdioma(id, idioma) {
-    guardarUsuarios(usuarios.map((x) => (x.id === id ? { ...x, idioma } : x)));
+    cambiarDe(id, { idioma });
   }
 
   function cambiarRol(id, rol) {
@@ -209,7 +226,7 @@ export function CuentaLocalProvider({ children }) {
     AsyncStorage.setItem(CLAVE_CONFIG, JSON.stringify(nueva));
   }
 
-  const usuario = usuarios.find((x) => x.id === sesion) || null;
+  const usuario = usuarios.find((x) => x.id === sesion) || invitado.usuario;
 
   return (
     <CuentaContext.Provider
@@ -219,7 +236,11 @@ export function CuentaLocalProvider({ children }) {
         usuario,
         esAdmin: usuario ? usuario.rol === 'admin' : false,
         config,
-        cargado,
+        cargado: cargado && invitado.cargado,
+        probar: invitado.probar,
+        pedirCuenta: invitado.pedirCuenta,
+        quiereRegistro: invitado.quiereRegistro,
+        registroVisto: invitado.registroVisto,
         entrar,
         registrar,
         aceptarCondiciones,

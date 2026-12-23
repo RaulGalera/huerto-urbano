@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Añadido
+
+- Probar sin cuenta: en la entrada hay un botón para usar la app sin registrarse. Todo se guarda solo en el dispositivo y, al crear una cuenta nueva, se puede llevar lo apuntado, también las fotos.
+
 ## [1.11.0] - 2026-12-22
 
 ### Añadido

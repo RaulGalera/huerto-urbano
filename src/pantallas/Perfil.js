@@ -9,6 +9,7 @@ import { useEscritorio } from '../ancho';
 import { IDIOMAS, t } from '../idioma';
 import { programarAvisos } from '../avisos';
 import { esModoSencillo, textoDe } from '../modo';
+import TarjetaPrueba from './perfil/TarjetaPrueba';
 import TarjetaFoto from './perfil/TarjetaFoto';
 import TarjetaNombre from './perfil/TarjetaNombre';
 import TarjetaOpciones from './perfil/TarjetaOpciones';
@@ -38,8 +39,14 @@ export default function Perfil({ onCerrar, incrustado }) {
     <>
       <View style={dosColumnas ? e.columnas : null}>
         <View style={dosColumnas ? e.columna : null}>
-          <TarjetaFoto />
-          <TarjetaNombre />
+          {usuario.invitado ? (
+            <TarjetaPrueba onBorrada={quitarAvisos} />
+          ) : (
+            <>
+              <TarjetaFoto />
+              <TarjetaNombre />
+            </>
+          )}
           <TarjetaOpciones
             titulo={t('Idioma de la app')}
             opciones={IDIOMAS}
@@ -80,7 +87,7 @@ export default function Perfil({ onCerrar, incrustado }) {
         </View>
         <View style={dosColumnas ? e.columna : null}>
           <TarjetaAvisos />
-          {conGoogle ? null : <TarjetaContrasena />}
+          {conGoogle || usuario.invitado ? null : <TarjetaContrasena />}
           <TarjetaUbicacion />
           <TarjetaPrivacidad onBorrada={quitarAvisos} />
         </View>
@@ -90,7 +97,7 @@ export default function Perfil({ onCerrar, incrustado }) {
 
       <Pressable accessibilityRole="button" style={e.salir} onPress={salirDeLaCuenta}>
         <Ionicons name="log-out-outline" size={20} color={colores.blanco} />
-        <Text style={estilos.botonTexto}>{t('Cerrar sesión')}</Text>
+        <Text style={estilos.botonTexto}>{t(usuario.invitado ? 'Volver a la entrada' : 'Cerrar sesión')}</Text>
       </Pressable>
     </>
   );

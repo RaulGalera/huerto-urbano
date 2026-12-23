@@ -91,6 +91,20 @@ const textos = {
     'Idioma de la app': 'App language',
     Entrar: 'Log in',
     'Crear cuenta': 'Create account',
+    'Probar sin cuenta': 'Try without an account',
+    'Seguir probando sin cuenta': 'Keep trying without an account',
+    'Lo que apuntes se guarda solo en este dispositivo.': 'What you log is stored only on this device.',
+    'Llevar a mi cuenta lo que he apuntado probando': 'Move what I logged while trying to my account',
+    'Estás probando sin cuenta. Todo se guarda solo en este dispositivo.':
+      'You are trying the app without an account. Everything is stored only on this device.',
+    'Estás probando sin cuenta': 'You are trying the app without an account',
+    'Lo que apuntas se guarda solo en este dispositivo. Si creas una cuenta, puedes llevártelo y no lo pierdes si cambias de móvil.':
+      'What you log is stored only on this device. If you create an account you can take it with you and keep it if you change phones.',
+    'Borrar lo que he apuntado': 'Delete what I logged',
+    'Se borrará todo lo que has apuntado probando. No se puede deshacer. ¿Continuar?':
+      'Everything you logged while trying will be deleted. This cannot be undone. Continue?',
+    'Volver a la entrada': 'Back to the start screen',
+    'Te damos la bienvenida': 'Welcome',
     'No tengo cuenta, quiero registrarme': "I don't have an account, sign me up",
     'Ya tengo cuenta, quiero entrar': 'I already have an account, log in',
     'Las contraseñas no coinciden': 'Passwords do not match',
