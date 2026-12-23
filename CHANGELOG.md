@@ -7,6 +7,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Cambiado
 
 - Las listas vacías explican para qué sirve cada una. Si para sembrar, regar o cosechar falta algo antes, la app lo dice, lleva a crearlo y después vuelve a donde estabas. Antes se abría un formulario que no se podía guardar. El plano sin parcelas también lleva a crear la primera.
+- En el modo sencillo, los formularios enseñan solo lo necesario. El resto está en Más datos (opcional), que se abre solo si ya hay algo apuntado. Si hay pocas parcelas o siembras, se eligen con un toque en lugar de con un desplegable.
+- La temporada nueva viene con el nombre y las fechas puestos según la época del año. Se guarda con un toque y se puede cambiar.
+- Al regar, la app recuerda el método que usaste la última vez en esa parcela.
+- Al apuntar una cosecha salen primero las siembras de la temporada actual, y la app dice cuántos gramos son o avisa si parecen demasiados kilos.
 
 ## [1.13.0] - 2026-12-23
 

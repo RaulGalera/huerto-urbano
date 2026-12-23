@@ -102,6 +102,21 @@ describe('modo sencillo', () => {
     expect(onGuardar).toHaveBeenCalledWith({ nombre: 'Bancal', metros: 4 });
   });
 
+  test('con pocas opciones se elige con un toque y con muchas en un desplegable', async () => {
+    const opciones = ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((x) => ({ valor: x, texto: x }));
+    const lista = [
+      { clave: 'corta', etiqueta: 'Corta', tipo: 'desplegable', obligatorio: true, opciones: opciones.slice(0, 2) },
+      { clave: 'larga', etiqueta: 'Larga', tipo: 'desplegable', opciones },
+    ];
+    const onGuardar = jest.fn();
+    await render(<Formulario titulo="Prueba" campos={lista} inicial={{}} onGuardar={onGuardar} onCerrar={() => {}} />);
+    expect(screen.queryByLabelText('Corta: Elegir')).toBeNull();
+    expect(screen.getByLabelText('Larga: Elegir')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Dos'));
+    await fireEvent.press(screen.getByText('Guardar'));
+    expect(onGuardar.mock.calls[0][0].corta).toBe('Dos');
+  });
+
   test('si un dato opcional ya esta puesto se abre desplegado', async () => {
     await abrirCon({ nombre: 'Bancal', notas: 'Con compost' });
     expect(screen.getByLabelText('Notas').props.value).toBe('Con compost');

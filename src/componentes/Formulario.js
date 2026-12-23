@@ -155,6 +155,10 @@ function estaVacio(v) {
   return v === undefined || v === null || String(v).trim() === '';
 }
 
+function aBotones(campo) {
+  return esSencillo() && campo.opciones.length > 0 && campo.opciones.length <= 4;
+}
+
 export function tieneExtras(campos, valores) {
   return campos.some((c) => c.extra && !estaVacio(valores[c.clave]) && valores[c.clave] !== c.defecto);
 }
@@ -317,7 +321,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
         {c.etiqueta}
         {c.obligatorio ? ' *' : ''}
       </Text>
-      {c.tipo === 'desplegable' ? (
+      {c.tipo === 'desplegable' && !aBotones(c) ? (
         <Desplegable
           etiqueta={c.etiqueta}
           opciones={c.opciones}
@@ -338,7 +342,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
           valor={valores[c.clave]}
           onCambio={(v) => cambiar(c.clave, v)}
         />
-      ) : c.tipo === 'chips' ? (
+      ) : c.tipo === 'chips' || c.tipo === 'desplegable' ? (
         <Chips
           etiqueta={c.etiqueta}
           opciones={c.opciones}
