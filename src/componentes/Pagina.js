@@ -5,6 +5,7 @@ import { Ionicons } from './Icono';
 import { colores, estilos, sombra, tam } from '../estilos';
 import { useEscritorio } from '../ancho';
 import { t } from '../idioma';
+import { EVITAR_TECLADO } from '../teclado';
 
 export default function Pagina({ titulo, onCerrar, children, pie, refScroll, ancho = 900 }) {
   const { escritorio } = useEscritorio();
@@ -18,7 +19,7 @@ export default function Pagina({ titulo, onCerrar, children, pie, refScroll, anc
       animationType={escritorio ? 'fade' : 'none'}
       onRequestClose={onCerrar}
     >
-      <KeyboardAvoidingView style={est.fondo} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView testID="evita-teclado" style={est.fondo} behavior={EVITAR_TECLADO}>
         {escritorio ? (
           <Pressable accessible={false} focusable={false} aria-hidden style={est.cubrir} onPress={onCerrar} />
         ) : null}

@@ -2,7 +2,8 @@ import { Text } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CuentaLocalProvider, useCuenta } from '../../src/cuenta';
-import { claveDatos, DatosProvider, useDatos } from '../../src/datos';
+import { DatosProvider, useDatos } from '../../src/datos';
+import { claveDatos } from '../../src/copiaLocal';
 import { crearClave } from '../../src/claves';
 
 export const ID = 'u1';

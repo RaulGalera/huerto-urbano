@@ -3,7 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Admin from '../src/pantallas/Admin';
 import { CuentaContext } from '../src/contextoCuenta';
-import { DatosProvider, vacio } from '../src/datos';
+import { DatosProvider } from '../src/datos';
+import { vacio } from '../src/modelo';
 import { configInicial } from '../src/precios';
 import { leer, montar } from './ayuda/montar';
 
@@ -79,6 +80,7 @@ test('carga el huerto de ejemplo y borra los datos solo si se confirma', async (
   await fireEvent.press(screen.getByText('Borrar mis datos'));
   expect(leer().parcelas).toEqual([]);
   await fireEvent.press(screen.getByText('Cargar datos de ejemplo'));
+  expect(alerta.mock.calls.at(-1)[2][1].text).toBe('Aceptar');
   expect(leer().parcelas.length).toBeGreaterThan(1);
 });
 
@@ -109,4 +111,17 @@ test('cambia roles y borra usuarios, y ensena el error si la nube lo rechaza', a
   expect(borrarUsuario).toHaveBeenCalledWith('u2');
   expect(await screen.findByText('Error del servidor')).toBeTruthy();
   expect(screen.queryByLabelText('Borrar usuario jefa')).toBeNull();
+});
+
+test('las herramientas y los usuarios salen antes que la lista larga de precios', async () => {
+  await montar(<Admin />, DATOS);
+  await screen.findByText(/Kilos cosechados entre todos/);
+  const titulos = screen.getAllByRole('header').map((x) => x.props.children);
+  expect(titulos).toEqual([
+    'Modo admin',
+    'Estadísticas de la app',
+    'Usuarios',
+    'Herramientas',
+    'Precios de mercado (EUR/kg)',
+  ]);
 });

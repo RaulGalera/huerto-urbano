@@ -179,6 +179,9 @@ test('se riega desde la tarjeta de la parcela', async ({ page }) => {
   await regar.click();
   await expect(page.getByText('Regada hoy')).toBeVisible();
   await expect(regar).toHaveCount(0);
+  const nueva = await page.getByRole('button', { name: /Nueva parcela/ }).boundingBox();
+  const aviso = await page.getByRole('button', { name: 'Deshacer' }).boundingBox();
+  expect(aviso.y).toBeGreaterThanOrEqual(nueva.y + nueva.height);
   await page.getByRole('button', { name: 'Deshacer' }).click();
   await expect(regar).toBeVisible();
 });
