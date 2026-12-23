@@ -37,6 +37,8 @@ function Dato({ valor, texto, icono, color }) {
   );
 }
 
+const SIEMBRAS_CON_SOLTURA = 5;
+
 export default function Resumen({ onPerfil, onIr }) {
   const est = crearEstilos();
   const { datos, guardarAjustes, guardarLluvias } = useDatos();
@@ -207,7 +209,7 @@ export default function Resumen({ onPerfil, onIr }) {
         </View>
       ) : null}
 
-      {completo ? (
+      {completo && datos.siembras.length < SIEMBRAS_CON_SOLTURA ? (
         <Pressable
           accessibilityRole="button"
           onPress={() => setGuia(true)}

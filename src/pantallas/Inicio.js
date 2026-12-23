@@ -9,7 +9,7 @@ import { useRegar } from '../useRegar';
 import { ICONOS } from '../modo';
 import { estadoSiembra, recordatorioSiembra, tiemposPropios } from '../cultivos';
 import { nombrePor, nombreSiembra } from '../util';
-import { siembrasVivas } from '../vivas';
+import { porCosechar } from '../vivas';
 import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
@@ -20,6 +20,7 @@ import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
 import { crecimiento, textoFase } from '../crecimiento';
 
+const MAX_PLANTAS = 4;
 const VUELVE = { vuelve: 'inicio' };
 
 function BotonGrande({ icono, texto, color, onPress }) {
@@ -83,7 +84,7 @@ function PasoPendiente({ icono, titulo, texto, boton, onPress }) {
 function textoPlanta(e) {
   if (!e) return t('Creciendo');
   if (e.lista) return t('Lista para cosechar');
-  if (e.cosechada) return t('Ya cosechada');
+  if (e.cosechada) return t('Ya está dando cosecha');
   return t('Cosecha en') + ' ' + e.faltan + ' ' + t(e.faltan === 1 ? 'día' : 'días');
 }
 
@@ -97,15 +98,14 @@ export default function Inicio({ onPerfil, onIr }) {
   const racha = calcularRacha(datos, dia);
   const sedientas = sinRegar(datos, dia);
   const tiempos = tiemposPropios(datos);
-  const plantas = siembrasVivas(datos, dia)
-    .map((s) => ({
+  const plantas = porCosechar(datos, dia)
+    .filter((x) => x.puesto < 3)
+    .map(({ siembra: s, puesto }) => ({
       s,
+      dando: puesto === 1,
       e: estadoSiembra(s, datos.cosechas, dia, tiempos),
       c: crecimiento(s, datos.cosechas, dia, tiempos),
-    }))
-    .filter((x) => !x.e || !x.e.cosechada)
-    .sort((a, b) => (a.e ? a.e.faltan : 999) - (b.e ? b.e.faltan : 999))
-    .slice(0, 4);
+    }));
   const regables = datos.parcelas.filter((p) => !tieneGoteoAuto(p));
   const temporada = datos.parcelas.length ? recordatorioSiembra(datos, dia) : [];
 
@@ -247,7 +247,7 @@ export default function Inicio({ onPerfil, onIr }) {
           {t('Pulsa Sembrar para apuntar tu primera planta.')}
         </Text>
       ) : (
-        plantas.map(({ s, e, c }) => (
+        plantas.slice(0, MAX_PLANTAS).map(({ s, e, c, dando }) => (
           <View key={s.id} style={[estilos.tarjeta, estilos.fila, { gap: 14 }]}>
             <View style={est.marcoPlanta}>
               <Planta cultivo={s.cultivo} fase={c.fase} tamano={64} />
@@ -258,7 +258,7 @@ export default function Inicio({ onPerfil, onIr }) {
                 {nombrePor(datos.parcelas, s.parcelaId)} - {textoPlanta(e)}
               </Text>
               <BarraCrecer avance={c.avance} />
-              {e && e.lista ? (
+              {dando || (e && e.lista) ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('Cosechar') + ' ' + nombreSiembra(s)}
@@ -274,6 +274,14 @@ export default function Inicio({ onPerfil, onIr }) {
           </View>
         ))
       )}
+
+      {plantas.length > MAX_PLANTAS ? (
+        <Pressable accessibilityRole="button" onPress={() => onIr('siembras')} style={estilos.botonSecundario}>
+          <Text style={estilos.botonSecundarioTexto}>
+            {t('Ver todas mis plantas')} ({plantas.length})
+          </Text>
+        </Pressable>
+      ) : null}
 
       {eligiendo ? (
         <Modal

@@ -19,7 +19,7 @@ import {
   opcionesSiembra,
   verFecha,
 } from '../util';
-import { siembrasVivas } from '../vivas';
+import { porCosechar } from '../vivas';
 import { tituloMes } from '../grupos';
 import { t } from '../idioma';
 import { colores } from '../estilos';
@@ -39,9 +39,9 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
   const { datos, subirFoto, quitarFoto, huerto } = useDatos();
   const { festejar } = useFestejo();
   const actual = temporadaActual(datos.temporadas, hoy());
-  const vigentes = siembrasVivas(datos, hoy());
+  const vigentes = porCosechar(datos, hoy()).map((x) => x.siembra);
   const enTierra = new Set(vigentes);
-  const deAhora = ordenarPorFecha(datos.siembras).sort((a, b) => Number(enTierra.has(b)) - Number(enTierra.has(a)));
+  const deAhora = [...vigentes, ...ordenarPorFecha(datos.siembras.filter((s) => !enTierra.has(s)))];
   const mezcladas =
     actual && datos.cosechas.some((c) => siembra(c) && enTemporada(c.fecha, actual) && !esDe(siembra(c), actual));
   const campos = [

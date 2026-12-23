@@ -1,5 +1,5 @@
 import { sinRegar } from '../src/avisos';
-import { siembrasVivas, vivasDeAntes } from '../src/vivas';
+import { porCosechar, siembrasVivas, vivasDeAntes } from '../src/vivas';
 
 const temporadas = [
   { id: 'verano', inicio: '2026-03-01', fin: '2026-08-31' },
@@ -50,4 +50,23 @@ test('vivasDeAntes deja fuera las de la temporada actual', () => {
 test('al acabar la temporada se sigue avisando de regar', () => {
   const datos = con([siembra('t', 'Tomate', '2026-06-20')], [], temporadas.slice(0, 1));
   expect(sinRegar(datos, '2026-09-05').map((a) => a.parcela.id)).toEqual(['p1']);
+});
+
+test('para cosechar salen antes las listas, luego las que siguen dando y al final las que ya acabaron', () => {
+  const siembras = [
+    siembra('verde', 'Tomate', '2026-06-15'),
+    siembra('casi', 'Zanahoria', '2026-05-10'),
+    siembra('dando', 'Calabacín', '2026-04-01'),
+    siembra('cogida', 'Cebolla', '2026-03-01'),
+    siembra('lista', 'Pepino', '2026-04-10'),
+  ];
+  const cosechas = [cosecha('dando', '2026-06-18'), cosecha('cogida', '2026-06-18')];
+  const orden = porCosechar(con(siembras, cosechas), '2026-06-20').map((x) => x.siembra.id);
+  expect(orden).toEqual(['lista', 'dando', 'casi', 'verde', 'cogida']);
+});
+
+test('una tomatera deja de salir como que sigue dando a las dos semanas de la ultima cosecha', () => {
+  const datos = con([siembra('t', 'Tomate', '2026-04-01')], [cosecha('t', '2026-06-20')]);
+  expect(porCosechar(datos, '2026-07-04')[0].puesto).toBe(1);
+  expect(porCosechar(datos, '2026-07-05')[0].puesto).toBe(3);
 });
