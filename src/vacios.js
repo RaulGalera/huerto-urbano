@@ -16,11 +16,11 @@ const PARCELA = { va: 'parcelas', boton: 'Crear mi parcela' };
 const TEMPORADA = { va: 'temporadas', boton: 'Crear la temporada' };
 const SIEMBRA = { va: 'siembras', boton: 'Apuntar una siembra' };
 
-export function loQueFalta(tipo, datos) {
+export function loQueFalta(tipo, datos, temporadaSola = false) {
   const sinParcelas = datos.parcelas.length === 0;
   if (tipo === 'siembras') {
     if (sinParcelas) return { ...PARCELA, texto: 'Para sembrar, primero dinos dónde: crea tu parcela.' };
-    if (datos.temporadas.length === 0)
+    if (datos.temporadas.length === 0 && !temporadaSola)
       return { ...TEMPORADA, texto: 'Ya casi está. Crea la temporada y podrás apuntar lo que siembras.' };
   }
   if (tipo === 'riegos' && sinParcelas)

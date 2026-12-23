@@ -46,8 +46,7 @@ describe('navegacion entre pestanas', () => {
     await fireEvent.press(screen.getByText('Crear mi parcela'));
     await fireEvent.changeText(await screen.findByLabelText('Nombre'), 'Terraza');
     await fireEvent.press(screen.getByText('Guardar'));
-    expect(await screen.findByText(/Crea la temporada y podrás apuntar/)).toBeTruthy();
-    await fireEvent.press(screen.getByText('Crear la temporada'));
-    expect(await screen.findByText('Guardar')).toBeTruthy();
+    expect(await screen.findByLabelText('Cultivo')).toBeTruthy();
+    expect(screen.queryByText(/Temporada/)).toBeNull();
   });
 });

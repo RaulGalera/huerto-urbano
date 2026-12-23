@@ -21,6 +21,18 @@ function epocas(anio) {
   ];
 }
 
+export function temporadaPara(temporadas, fecha) {
+  const anio = Number(fecha.slice(0, 4));
+  const epoca = [anio - 1, anio].flatMap(epocas).find((e) => e.inicio <= fecha && fecha <= e.fin);
+  const anteriores = temporadas.map((x) => x.fin).filter((fin) => fin && fin < fecha && fin >= epoca.inicio);
+  const siguientes = temporadas.map((x) => x.inicio).filter((inicio) => inicio > fecha && inicio <= epoca.fin);
+  return {
+    ...epoca,
+    inicio: anteriores.length ? sumarDias(anteriores.sort()[anteriores.length - 1], 1) : epoca.inicio,
+    fin: siguientes.length ? sumarDias(siguientes.sort()[0], -1) : epoca.fin,
+  };
+}
+
 export function proponerTemporada(temporadas, hoy) {
   const anio = Number(hoy.slice(0, 4));
   const libres = [anio - 1, anio, anio + 1, anio + 2].flatMap(epocas).filter((e) => e.fin >= hoy);

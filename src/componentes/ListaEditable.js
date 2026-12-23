@@ -47,10 +47,11 @@ export default function ListaEditable({
   celebra,
   renderAccion,
   onIr,
+  temporadaSola,
 }) {
   const { datos, guardar, borrar, puedeCambiar, copiarFotos, recuperar, huerto } = useDatos();
   const editable = !puedeCambiar || puedeCambiar(tipo);
-  const falta = editable && onIr ? loQueFalta(tipo, datos) : null;
+  const falta = editable && onIr ? loQueFalta(tipo, datos, temporadaSola) : null;
   const puedeCrear = editable && !falta;
   const { notificar } = useNotificacion();
   const [partida, setPartida] = useState(abrirNuevo && editable ? inicial : null);
