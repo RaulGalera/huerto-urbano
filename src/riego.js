@@ -98,8 +98,12 @@ export function diasParaRegar(datos, parcela, fecha) {
   return Math.max(1, base + ajusteEpoca(Number(fecha.slice(5, 7))));
 }
 
-export function metodoHabitual(datos, parcelaId) {
+export function metodoUsado(datos, parcelaId) {
   const suyos = datos.riegos.filter((r) => r.metodo && r.auto !== 'si' && (!parcelaId || r.parcelaId === parcelaId));
   const ultimo = suyos.reduce((a, r) => (!a || r.fecha >= a.fecha ? r : a), null);
-  return ultimo ? ultimo.metodo : 'Manguera';
+  return ultimo ? ultimo.metodo : null;
+}
+
+export function metodoHabitual(datos, parcelaId) {
+  return metodoUsado(datos, parcelaId) || 'Manguera';
 }

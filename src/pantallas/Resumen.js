@@ -247,7 +247,11 @@ export default function Resumen({ onPerfil, onIr }) {
           ) : null}
         </View>
       ) : null}
+    </>
+  );
 
+  const comparaciones = (
+    <>
       <FrenteAnterior datos={datos} config={config} temporada={datos.temporadas.find((x) => x.id === elegida)} />
       <CompararVariedades datos={datos} />
     </>
@@ -388,13 +392,17 @@ export default function Resumen({ onPerfil, onIr }) {
 
       {escritorio ? (
         <View style={est.columnas}>
-          <View style={est.lleno}>{columnaIzquierda}</View>
+          <View style={est.lleno}>
+            {columnaIzquierda}
+            {comparaciones}
+          </View>
           <View style={est.columnaDerecha}>{columnaDerecha}</View>
         </View>
       ) : (
         <>
           {columnaIzquierda}
           {columnaDerecha}
+          {comparaciones}
         </>
       )}
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}

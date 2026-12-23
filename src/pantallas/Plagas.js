@@ -4,7 +4,7 @@ import { Ionicons } from '../componentes/Icono';
 import ListaEditable from '../componentes/ListaEditable';
 import { hoy, useDatos } from '../datos';
 import { colores, estilos } from '../estilos';
-import { nombrePor, nombreSiembra, ordenarPorFecha, textoSiembra, verFecha } from '../util';
+import { nombrePor, nombreSiembra, opcionesSiembra, ordenarPorFecha, verFecha } from '../util';
 import { t } from '../idioma';
 import Diagnostico from './Diagnostico';
 
@@ -45,7 +45,7 @@ export default function Plagas({ abrirNuevo, inicial, onIr }) {
       tipo: 'desplegable',
       opciones: [
         { valor: '', texto: t('Toda la parcela') },
-        ...ordenarPorFecha(datos.siembras).map((s) => ({ valor: s.id, texto: textoSiembra(s, datos.parcelas) })),
+        ...opcionesSiembra(ordenarPorFecha(datos.siembras), datos.parcelas),
       ],
     },
     { clave: 'fecha', etiqueta: t('Fecha'), tipo: 'fecha', obligatorio: true },

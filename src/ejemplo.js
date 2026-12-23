@@ -4,6 +4,10 @@ function dia(base, desplazamiento) {
   return d.toISOString().slice(0, 10);
 }
 
+function plano(filas, columnas, celdas) {
+  return { filas, columnas, celdas };
+}
+
 export function crearDatosEjemplo(hoy) {
   let n = 0;
   const id = () => 'ej' + Date.now().toString(36) + (n++).toString(36);
@@ -18,6 +22,23 @@ export function crearDatosEjemplo(hoy) {
     { id: id(), nombre: 'Macetas', metros: 1, ubicacion: 'Balcón', gastos: 2, notas: '' },
   ];
   const [b1, b2, mesa, macetas] = parcelas;
+  b1.plano = plano(3, 4, [
+    'tomate',
+    'tomate',
+    'tomate',
+    'tomate',
+    '',
+    '',
+    '',
+    '',
+    'pimiento',
+    'pimiento',
+    'pimiento',
+    '',
+  ]);
+  b2.plano = plano(2, 4, ['calabacin', '', 'calabacin', '', '', 'calabacin', '', 'calabacin']);
+  mesa.plano = plano(2, 4, ['lechuga', 'lechuga', 'lechuga', 'lechuga', 'zanahoria', 'zanahoria', 'zanahoria', '']);
+  macetas.plano = plano(1, 4, ['fresa', 'fresa', 'rabano', 'rabano']);
 
   const siembras = [
     {
@@ -171,6 +192,17 @@ export function crearDatosEjemplo(hoy) {
       riegos.push({ id: id(), parcelaId: p.id, fecha: dia(hoy, d), litros, metodo });
     }
     riegos.push({ id: id(), parcelaId: p.id, fecha: dia(hoy, -ultimo), litros, metodo });
+  });
+
+  const planAnterior = [
+    [b1, 4, 10, 'Goteo'],
+    [b2, 6, 12, 'Manguera'],
+    [macetas, 3, 3, 'Regadera'],
+  ];
+  planAnterior.forEach(([p, cada, litros, metodo]) => {
+    for (let d = -240; d < -110; d += cada) {
+      riegos.push({ id: id(), parcelaId: p.id, fecha: dia(hoy, d), litros, metodo });
+    }
   });
 
   const plagas = [

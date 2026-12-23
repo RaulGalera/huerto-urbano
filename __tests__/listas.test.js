@@ -195,6 +195,37 @@ describe('Riegos', () => {
     expect(nuevo.minutos).toBeUndefined();
   });
 
+  test('al elegir la parcela sale su metodo de siempre, si no se ha elegido otro', async () => {
+    const datos = {
+      ...base,
+      riegos: [
+        { id: 'r1', parcelaId: 'p1', fecha: '2001-04-01', metodo: 'Manguera', minutos: 10 },
+        { id: 'r2', parcelaId: 'p2', fecha: '2001-04-02', metodo: 'Regadera', regaderas: 1 },
+      ],
+    };
+    const elegir = async (actual, parcela) => {
+      await fireEvent.press(screen.getByLabelText('Parcela: ' + actual));
+      await fireEvent.press(screen.getAllByText(parcela).at(-1));
+    };
+    await montar(<Riegos abrirNuevo />, datos);
+    await screen.findByLabelText('Parcela: Elegir');
+    expect(screen.getByLabelText('Número de regaderas')).toBeTruthy();
+    await elegir('Elegir', 'Bancal Norte');
+    expect(screen.getByLabelText('Minutos que estuvo abierta')).toBeTruthy();
+    await fireEvent.press(screen.getAllByText('Goteo').at(-1));
+    await elegir('Bancal Norte', 'Bancal Sur');
+    expect(screen.getByLabelText('Minutos de goteo')).toBeTruthy();
+  });
+
+  test('al cambiar de parcela un riego ya apuntado no se toca su metodo', async () => {
+    const otro = { id: 'r4', parcelaId: 'p2', fecha: '2001-04-04', metodo: 'Manguera', minutos: 5 };
+    await montar(<Riegos />, { ...base, riegos: [...base.riegos, otro] });
+    await fireEvent.press(await screen.findByText('1 regadera, 10 litros'));
+    await fireEvent.press(await screen.findByLabelText('Parcela: Bancal Norte'));
+    await fireEvent.press(screen.getAllByText('Bancal Sur').at(-1));
+    expect(screen.getByLabelText('Número de regaderas')).toBeTruthy();
+  });
+
   test('filtra por metodo con el panel de filtros', async () => {
     await montar(<Riegos />);
     await fireEvent.press(await screen.findByLabelText(/Filtros/));

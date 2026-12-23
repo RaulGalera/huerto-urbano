@@ -14,7 +14,7 @@ import {
   numero,
   ordenarPorFecha,
   temporadaActual,
-  textoSiembra,
+  opcionesSiembra,
   verFecha,
 } from '../util';
 import { tituloMes } from '../grupos';
@@ -44,7 +44,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
       etiqueta: t('Siembra'),
       tipo: 'desplegable',
       obligatorio: true,
-      opciones: deAhora.map((s) => ({ valor: s.id, texto: textoSiembra(s, datos.parcelas) })),
+      opciones: opcionesSiembra(deAhora, datos.parcelas),
     },
     { clave: 'fecha', etiqueta: t('Fecha'), tipo: 'fecha', obligatorio: true },
     {

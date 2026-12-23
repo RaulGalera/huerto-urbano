@@ -190,10 +190,18 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
   const [esperando, setEsperando] = useState(false);
   const refs = useRef({});
   const alturas = useRef({});
+  const tocados = useRef(new Set());
   const refScroll = useRef(null);
 
   function cambiar(clave, valor) {
-    setValores((v) => ({ ...v, [clave]: typeof valor === 'function' ? valor(v[clave]) : valor }));
+    tocados.current.add(clave);
+    const campo = campos.find((c) => c.clave === clave);
+    setValores((v) => {
+      const nuevo = typeof valor === 'function' ? valor(v[clave]) : valor;
+      const arrastra = campo && campo.arrastra ? campo.arrastra(nuevo, v) : {};
+      const libres = Object.entries(arrastra).filter(([otra]) => !tocados.current.has(otra));
+      return { ...v, ...Object.fromEntries(libres), [clave]: nuevo };
+    });
     setError('');
     setMalo(null);
   }

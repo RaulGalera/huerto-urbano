@@ -113,6 +113,16 @@ export function textoSiembra(s, parcelas) {
   return nombreSiembra(s) + ' - ' + nombrePor(parcelas, s.parcelaId);
 }
 
+export function opcionesSiembra(siembras, parcelas) {
+  const textos = siembras.map((s) => textoSiembra(s, parcelas));
+  const veces = {};
+  textos.forEach((x) => (veces[x] = (veces[x] || 0) + 1));
+  return siembras.map((s, i) => ({
+    valor: s.id,
+    texto: veces[textos[i]] > 1 ? textos[i] + ' (' + verFecha(s.fecha) + ')' : textos[i],
+  }));
+}
+
 export function enTemporada(fecha, temporada) {
   return Boolean(fecha) && fecha >= temporada.inicio && (!temporada.fin || fecha <= temporada.fin);
 }

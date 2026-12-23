@@ -6,15 +6,20 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ### Cambiado
 
-- El APK pesa unos 18 MB menos, y la versión de Windows ocupa unos 48 MB menos instalada.
 - En el inicio sencillo, al pulsar Regar se ve cuándo se regó cada parcela por última vez.
 - En el modo sencillo, con el huerto vacío, el inicio y Estadísticas y dinero solo enseñan cuál es el siguiente paso, sin ceros ni gráficas vacías.
 - En el modo sencillo ya no hace falta crear una temporada para empezar. Con la parcela hecha se puede sembrar, y la app crea sola la temporada de esa fecha. En el modo completo se sigue eligiendo a mano.
+- El APK pesa unos 18 MB menos, y la versión de Windows ocupa unos 48 MB menos instalada.
+- Al registrar un riego, elegir la parcela pone el método que usas siempre en ella. Si ya habías elegido otro, se respeta.
+- En el modo admin, los usuarios y las herramientas salen antes que la lista larga de precios.
+- En PC, el inicio completo reparte mejor las tarjetas y no deja un hueco a la izquierda.
+- El huerto de ejemplo trae el plano de cada parcela y los riegos de la temporada anterior, para que se vea la comparación completa.
 
 ### Corregido
 
 - En el móvil, Probar sin cuenta se ve nada más abrir la app. Antes quedaba por debajo de la pantalla.
 - En Android, los botones de atrás e inicio del sistema se ven bien sobre el fondo claro. Antes salían blancos y no se distinguían.
+- Al apuntar una cosecha o una plaga, las siembras que se llaman igual en la misma parcela llevan la fecha para distinguirlas.
 - Con la letra muy grande en un móvil pequeño, los botones y los textos bajan de línea en lugar de taparse o salirse de la pantalla.
 - Con teclado o lector de pantalla, al entrar en una opción de Más se sigue desde esa pantalla y no desde el principio de la página.
 - En el inicio sencillo, tocar dos veces Regar ya no apunta dos riegos el mismo día. Un segundo riego de verdad se apunta desde Riegos.

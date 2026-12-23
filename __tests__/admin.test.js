@@ -110,3 +110,16 @@ test('cambia roles y borra usuarios, y ensena el error si la nube lo rechaza', a
   expect(await screen.findByText('Error del servidor')).toBeTruthy();
   expect(screen.queryByLabelText('Borrar usuario jefa')).toBeNull();
 });
+
+test('las herramientas y los usuarios salen antes que la lista larga de precios', async () => {
+  await montar(<Admin />, DATOS);
+  await screen.findByText(/Kilos cosechados entre todos/);
+  const titulos = screen.getAllByRole('header').map((x) => x.props.children);
+  expect(titulos).toEqual([
+    'Modo admin',
+    'Estadísticas de la app',
+    'Usuarios',
+    'Herramientas',
+    'Precios de mercado (EUR/kg)',
+  ]);
+});
