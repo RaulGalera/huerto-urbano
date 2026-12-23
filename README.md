@@ -144,6 +144,10 @@ Modo admin
 | <img src="docs/capturas/mas.png" width="220" alt="Pantalla Más del modo sencillo" /> | <img src="docs/capturas/ods.png" width="220" alt="Pantalla de los ODS" /> | <img src="docs/capturas/siembras.png" width="220" alt="Siembras con su planta y su barra hasta la cosecha" /> |
 | **Plano del huerto** | **Entrada** | **Riegos por día** |
 | <img src="docs/capturas/plano.png" width="220" alt="Plano del huerto con los cultivos dibujados sobre la tierra" /> | <img src="docs/capturas/entrada.png" width="220" alt="Pantalla de entrada con el paisaje del huerto" /> | <img src="docs/capturas/riegos.png" width="220" alt="Riegos agrupados por día" /> |
+| **Calendario del año** | **¿Cuánto siembro?** | **Diario del huerto** |
+| <img src="docs/capturas/calendario.png" width="220" alt="Meses con y sin cosecha y qué sembrar para llenarlos" /> | <img src="docs/capturas/cantidades.png" width="220" alt="Plantas, metros y kilos según los que sois en casa" /> | <img src="docs/capturas/diario.png" width="220" alt="Lo que ha pasado en el huerto, día a día" /> |
+| **Etiquetas QR** | **¿Qué le pasa a mi planta?** | **Comparar variedades** |
+| <img src="docs/capturas/etiquetas.png" width="220" alt="Etiquetas con código QR para cada parcela" /> | <img src="docs/capturas/diagnostico.png" width="220" alt="Qué puede tener la planta, cómo comprobarlo y qué hacer" /> | <img src="docs/capturas/variedades.png" width="220" alt="Kilos por planta de dos variedades de tomate" /> |
 
 Versión de PC (pantallas de 1000 px o más): menú lateral, inicio en dos columnas y listas en cuadrícula.
 
