@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.15.0] - 2026-12-23
+
 ### Cambiado
 
 - En el inicio sencillo, al pulsar Regar se ve cuándo se regó cada parcela por última vez.
