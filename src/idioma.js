@@ -535,9 +535,9 @@ const textos = {
     'Generado el': 'Created on',
     'Descargar PDF': 'Download PDF',
     'No se pudo crear el PDF': 'The PDF could not be created',
-    'Crea una temporada': 'Create a season',
-    'Añade tu parcela y la temporada. El inicio te guía paso a paso.':
-      'Add your plot and the season. The home screen guides you step by step.',
+    'Crea tu parcela': 'Create your plot',
+    'Un bancal, una mesa o unas macetas. El inicio te guía paso a paso.':
+      'A bed, a table or some pots. The home screen guides you step by step.',
     'Apunta lo que haces': 'Write down what you do',
     'Guarda siembras, riegos y cosechas. Pulsa una tarjeta para editarla o borrarla.':
       'Save sowings, waterings and harvests. Tap a card to edit or delete it.',

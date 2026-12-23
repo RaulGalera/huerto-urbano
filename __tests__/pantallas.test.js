@@ -42,7 +42,7 @@ describe('Bienvenida', () => {
   test('pasa por los tres pasos y termina', async () => {
     const onFin = jest.fn();
     await render(<Bienvenida onFin={onFin} />);
-    expect(screen.getByText('Crea una temporada')).toBeTruthy();
+    expect(screen.getByText('Crea tu parcela')).toBeTruthy();
     await fireEvent.press(screen.getByText('Siguiente'));
     expect(screen.getByText('Apunta lo que haces')).toBeTruthy();
     await fireEvent.press(screen.getByText('Siguiente'));

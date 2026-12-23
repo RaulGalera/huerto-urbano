@@ -8,8 +8,8 @@ import { t } from '../idioma';
 export const PASOS = [
   {
     dibujo: 'parcelas',
-    titulo: 'Crea una temporada',
-    texto: 'Añade tu parcela y la temporada. El inicio te guía paso a paso.',
+    titulo: 'Crea tu parcela',
+    texto: 'Un bancal, una mesa o unas macetas. El inicio te guía paso a paso.',
   },
   {
     dibujo: 'siembras',
