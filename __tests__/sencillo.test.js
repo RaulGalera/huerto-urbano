@@ -105,7 +105,7 @@ describe('pantallas del modo sencillo', () => {
     expect(await screen.findByText('Primer paso: tu parcela')).toBeTruthy();
     expect(screen.getByLabelText('Sembrar')).toBeTruthy();
     expect(screen.getByLabelText('Cosechar')).toBeTruthy();
-    expect(screen.getByText('0 días seguidos')).toBeTruthy();
+    expect(screen.queryByText('0 días seguidos')).toBeNull();
     await fireEvent.press(screen.getByText('Crear mi parcela'));
     expect(onIr).toHaveBeenCalledWith('parcelas', true);
     await fireEvent.press(screen.getByLabelText('Sembrar'));
