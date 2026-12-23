@@ -17,6 +17,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - En el modo sencillo, el inicio deja regar todas las parcelas de una vez, y las plantas listas llevan un botón Cosechar que abre la cosecha con la planta ya elegida. El aviso de riego apuntado sale abajo, siempre a la vista, y se puede deshacer.
 - En el modo sencillo, Estadísticas y dinero ya no repite la portada, el aviso de regar y la guía.
 - En el plano se ve primero lo que has sembrado en la parcela y lo que toca este mes. El resto está en el buscador o en Ver todos los cultivos.
+- En los formularios, el aviso de lo que falta o está mal sale junto a ese dato y no abajo del todo. Las sugerencias de cultivos se quitan cuando ya has elegido uno.
+- ¿Cuánto siembro? tiene un buscador de cultivos.
+- En PC, los filtros se abren en una ventana en el centro de la pantalla.
+- Los números redondos salen sin el cero de más: 4 kg en lugar de 4,0 kg.
 
 ### Corregido
 
@@ -24,6 +28,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Al escribir los cultivos y las fechas ya no sale cada palabra con mayúscula («Hasta El 31 De Diciembre»).
 - En inglés, los cultivos del resumen, los avisos y los precios salen traducidos, y los números llevan punto decimal.
 - En pantallas de 320 px el buscador ya no se sale por la derecha y la pestaña Cosechas no aparece cortada.
+- El riego apuntado desde la etiqueta de una parcela usa el método de siempre en lugar de poner manguera.
+- La bienvenida empieza por crear la parcela, igual que el inicio.
+- Las casillas de marcar son más fáciles de tocar.
 
 ## [1.13.0] - 2026-12-23
 

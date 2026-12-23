@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Bienvenida from '../src/componentes/Bienvenida';
 import Graficas from '../src/componentes/Graficas';
@@ -135,6 +135,21 @@ describe('Filtros', () => {
     expect(onLimpiar).toHaveBeenCalled();
     await fireEvent.press(screen.getByText('Ver 3 resultados'));
     expect(onCerrar).toHaveBeenCalled();
+  });
+
+  test('en PC se abre como una ventana en el centro', async () => {
+    const medidas = jest.spyOn(require('react-native'), 'useWindowDimensions');
+    const abrir = () =>
+      render(<PanelFiltros filtros={filtros} valores={{ parcela: 'todas' }} total={3} onCerrar={jest.fn()} />);
+    const ancho = () => StyleSheet.flatten(screen.getByTestId('hoja-filtros').props.style).maxWidth;
+    medidas.mockReturnValue({ width: 1366, height: 800 });
+    await abrir();
+    expect(ancho()).toBe(560);
+    await screen.unmount();
+    medidas.mockReturnValue({ width: 390, height: 800 });
+    await abrir();
+    expect(ancho()).toBe(900);
+    medidas.mockRestore();
   });
 
   test('las pastillas muestran los filtros activos y se pueden quitar', async () => {
