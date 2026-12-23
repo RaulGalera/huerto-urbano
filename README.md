@@ -232,6 +232,7 @@ En modo local la primera vez se crea un administrador: usuario `admin`, contrase
 | `npm run lint` | Revisa el código con ESLint y el formato con Prettier |
 | `npm run format` | Formatea el código con Prettier y arregla lo que pueda ESLint |
 | `npm run e2e` | Genera la versión web y lanza las pruebas de principio a fin |
+| `npm run capturas` | Vuelve a hacer las capturas de este README con la versión web ya exportada en `dist` |
 | `cd escritorio && npm start` | Abre la versión web exportada como programa de escritorio |
 | `cd escritorio && npm run exe` | Crea el instalador de Windows |
 
@@ -396,7 +397,7 @@ __tests__/                Tests de Jest
 e2e/                      Pruebas de principio a fin con Playwright
 backend/                  API REST en AWS (ver backend/README.md)
 escritorio/               Programa de escritorio con Electron e instalador de Windows
-scripts/                  Versión y notas del Release, insignia de cobertura y política de seguridad de la web
+scripts/                  Versión y notas del Release, insignia de cobertura, capturas y política de seguridad de la web
 docs/                     Legal, ODS, accesibilidad, Google, redespliegue y capturas
 .github/workflows/        Tests en cada PR y Release con APK y .exe al subir un tag
 ```
