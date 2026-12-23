@@ -112,7 +112,7 @@ test('se anade una foto a una cosecha y se sube antes que la cosecha', async () 
   const nube = crearNube(servidor);
   await abrir(nube, <Cosechas />);
   expect(screen.getByText('1 foto')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText(/^Tomate - 2,0 kg/));
+  await fireEvent.press(screen.getByLabelText(/^Tomate - 2 kg/));
   await fireEvent.press(screen.getByText('Añadir foto'));
   await screen.findByLabelText('Foto 2 de 2');
   nube.llamadas.length = 0;
@@ -136,7 +136,7 @@ test('al deshacer el borrado de una cosecha vuelven sus fotos', async () => {
   const servidor = copia();
   const nube = crearNube(servidor);
   await abrir(nube, <Cosechas />);
-  await fireEvent.press(screen.getByLabelText(/^Tomate - 2,0 kg/));
+  await fireEvent.press(screen.getByLabelText(/^Tomate - 2 kg/));
   await fireEvent.press(screen.getByText('Borrar'));
   await waitFor(() => expect(servidor.cosechas).toEqual([]));
   await waitFor(() => expect(nube.fotos.fc).toBeUndefined());

@@ -81,7 +81,7 @@ test('recuerda lo de hace un año, primero lo que tiene foto', () => {
 test('la pantalla enseña cada entrada con sus detalles y los riegos si se piden', async () => {
   await montar(<Diario onCerrar={jest.fn()} />, datos);
   expect(await screen.findByText('Primera cosecha de Tomate Raf: 1,5 kg')).toBeTruthy();
-  expect(screen.getByText('Cosecha de Tomate Raf: 2,0 kg')).toBeTruthy();
+  expect(screen.getByText('Cosecha de Tomate Raf: 2 kg')).toBeTruthy();
   expect(screen.getByLabelText('Foto 1, Tomate Raf')).toBeTruthy();
   expect(screen.getByText('Pulgón en Tomate Raf')).toBeTruthy();
   expect(screen.getByText('Bancal - Tratamiento: Jabón')).toBeTruthy();

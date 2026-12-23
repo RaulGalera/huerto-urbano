@@ -123,7 +123,7 @@ describe('Resumen', () => {
   test('se puede ver otra temporada', async () => {
     await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos);
     await fireEvent.press(await screen.findByText('Vieja'));
-    expect(screen.getAllByText('10,0').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('10').length).toBeGreaterThan(0);
     expect(screen.getByText('Ninguna siembra pendiente de cosechar.')).toBeTruthy();
     expect(screen.queryByText(/Frente a/)).toBeNull();
   });
@@ -203,7 +203,7 @@ describe('Tiempo', () => {
   test('aconseja saltarse el riego si va a llover', async () => {
     responder(prevision({ lluvia: [0, 2, 3, 0] }));
     await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos);
-    expect(await screen.findByText('Van a caer unos 5,0 mm en dos días. Puedes saltarte el riego.')).toBeTruthy();
+    expect(await screen.findByText('Van a caer unos 5 mm en dos días. Puedes saltarte el riego.')).toBeTruthy();
   });
 
   test('avisa del calor', async () => {

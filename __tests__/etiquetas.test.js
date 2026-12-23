@@ -136,6 +136,13 @@ describe('ficha de la parcela escaneada', () => {
     expect(screen.getByText('Ya he regado')).toBeTruthy();
   });
 
+  test('se apunta con el método de la última vez', async () => {
+    const riegos = [{ id: 'r0', parcelaId: 'p1', fecha: '2024-05-01', metodo: 'Regadera', regaderas: 2 }];
+    await montar(<FichaParcela id="p1" onCerrar={jest.fn()} onIr={jest.fn()} />, { ...datos, riegos });
+    await fireEvent.press(await screen.findByText('Ya he regado'));
+    expect(leer().riegos.find((r) => r.fecha === hoy).metodo).toBe('Regadera');
+  });
+
   test('lleva a cosechar, sembrar o apuntar una plaga con todo puesto', async () => {
     const onIr = jest.fn();
     const onCerrar = jest.fn();

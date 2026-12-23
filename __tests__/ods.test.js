@@ -44,8 +44,8 @@ test('faltaAceptar pide aceptar a Google sin textos y a quien tiene una version 
 test('la pantalla de ODS enseña lo que aporta el huerto', async () => {
   await montar(<Ods onCerrar={() => {}} />, datos);
   expect(await screen.findByText('Huerto Urbano y los ODS')).toBeTruthy();
-  expect(screen.getByText('3,0 kg')).toBeTruthy();
-  expect(screen.getByText('10,0 L')).toBeTruthy();
+  expect(screen.getByText('3 kg')).toBeTruthy();
+  expect(screen.getByText('10 L')).toBeTruthy();
   expect(screen.getByText('ODS 6: Agua limpia y saneamiento')).toBeTruthy();
 });
 

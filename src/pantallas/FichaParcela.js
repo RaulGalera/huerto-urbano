@@ -11,7 +11,7 @@ import { hoy, nuevoId, useDatos } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
-import { diasParaRegar, tieneGoteoAuto } from '../riego';
+import { diasParaRegar, metodoHabitual, tieneGoteoAuto } from '../riego';
 import { nombreSiembra, temporadaActual, verFecha } from '../util';
 import { estadoRiego } from './Parcelas';
 
@@ -79,7 +79,7 @@ export default function FichaParcela({ id, onCerrar, onIr }) {
 
   function regar() {
     const riegoId = nuevoId();
-    guardar('riegos', { id: riegoId, parcelaId: id, fecha: dia, litros: '', metodo: 'Manguera' });
+    guardar('riegos', { id: riegoId, parcelaId: id, fecha: dia, litros: '', metodo: metodoHabitual(datos, id) });
     setApuntado(riegoId);
   }
 

@@ -207,12 +207,12 @@ describe('Riegos', () => {
 describe('Cosechas', () => {
   test('muestra venta, consumo y siembras borradas', async () => {
     await montar(<Cosechas />);
-    expect(await screen.findByText('Tomate - 3,0 kg')).toBeTruthy();
+    expect(await screen.findByText('Tomate - 3 kg')).toBeTruthy();
     expect(screen.getByText('Venta 2,50 EUR/kg')).toBeTruthy();
     expect(screen.getByText('2 cosechas - 4,5 kg en total')).toBeTruthy();
-    expect(screen.queryByText('Siembra borrada - 1,0 kg')).toBeNull();
+    expect(screen.queryByText('Siembra borrada - 1 kg')).toBeNull();
     await fireEvent.press(screen.getByText('Siempre'));
-    expect(screen.getByText('Siembra borrada - 1,0 kg')).toBeTruthy();
+    expect(screen.getByText('Siembra borrada - 1 kg')).toBeTruthy();
     expect(screen.queryByText('Consumo propio')).toBeNull();
     expect(screen.getByText('3 cosechas - 5,5 kg en total')).toBeTruthy();
   });
@@ -242,7 +242,7 @@ describe('Cosechas', () => {
 
   test('editar y cancelar no cambia nada', async () => {
     await montar(<Cosechas />);
-    await fireEvent.press(await screen.findByText('Tomate - 3,0 kg'));
+    await fireEvent.press(await screen.findByText('Tomate - 3 kg'));
     expect(screen.getByText('Editar cosecha')).toBeTruthy();
     await fireEvent.press(screen.getByText('Cancelar'));
     expect(screen.queryByText('Editar cosecha')).toBeNull();

@@ -86,6 +86,7 @@ const textos = {
     Ayer: 'Yesterday',
     'Sin fecha': 'No date',
     'Buscar un cultivo': 'Search for a crop',
+    'No hay ningún cultivo con ese nombre.': 'There is no crop with that name.',
     'No está en la guía con ese nombre.': 'There is no crop with that name in the guide.',
     Nombre: 'Name',
     'Ej: Ana': 'E.g. Anna',

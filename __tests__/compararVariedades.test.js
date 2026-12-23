@@ -99,7 +99,7 @@ test('la tarjeta deja elegir el cultivo', async () => {
   expect(screen.getByText('1,00 kg por planta')).toBeTruthy();
   await fireEvent.press(screen.getByText('Tomate'));
   expect(screen.getByText('4,00 kg por planta')).toBeTruthy();
-  expect(screen.getByLabelText(/^Dos, La que más te da, 4,00 kg por planta, 1 siembra - 16,0 kg/)).toBeTruthy();
+  expect(screen.getByLabelText(/^Dos, La que más te da, 4,00 kg por planta, 1 siembra - 16 kg/)).toBeTruthy();
 });
 
 test('sin nada que comparar no sale la tarjeta', async () => {

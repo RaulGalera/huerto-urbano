@@ -15,7 +15,7 @@ export default function Casilla({ marcada, onCambiar, texto, error }) {
         aria-invalid={error ? true : undefined}
         accessibilityLabel={texto}
         accessibilityHint={error || undefined}
-        style={[estilos.fila, { gap: 10, paddingVertical: 8, alignItems: 'flex-start' }]}
+        style={[estilos.fila, { gap: 10, minHeight: 44, paddingVertical: 10, alignItems: 'flex-start' }]}
       >
         <Ionicons name={marcada ? 'checkbox' : 'square-outline'} size={24} color={color} />
         <Text style={{ flex: 1, fontSize: tam(15), color: colores.texto, lineHeight: tam(22) }}>{texto}</Text>
