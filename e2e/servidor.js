@@ -17,8 +17,8 @@ const tipos = {
 http
   .createServer((req, res) => {
     const ruta = decodeURIComponent(req.url.split('?')[0]);
-    let archivo = path.join(raiz, ruta);
-    if (!archivo.startsWith(raiz) || !fs.existsSync(archivo) || fs.statSync(archivo).isDirectory())
+    let archivo = path.resolve(raiz, '.' + path.posix.join('/', ruta));
+    if (!archivo.startsWith(raiz + path.sep) || !fs.existsSync(archivo) || fs.statSync(archivo).isDirectory())
       archivo = path.join(raiz, 'index.html');
     res.writeHead(200, { 'Content-Type': tipos[path.extname(archivo)] || 'application/octet-stream' });
     fs.createReadStream(archivo).pipe(res);
