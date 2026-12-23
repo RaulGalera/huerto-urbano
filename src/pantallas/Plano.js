@@ -13,6 +13,7 @@ import { nombreCultivo } from '../precios';
 import { idioma, t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
 import Planta from '../componentes/Planta';
+import RellenarBancal from '../componentes/RellenarBancal';
 import Tierra, { BANCAL } from '../componentes/Tierra';
 import {
   cambiarTamano,
@@ -323,6 +324,17 @@ export default function Plano({ onCerrar, parcelaId }) {
             ))}
           </View>
 
+          {editable ? (
+            <RellenarBancal
+              key={parcela.id}
+              datos={datos}
+              parcela={parcela}
+              temporada={temporada}
+              plano={plano}
+              nombre={nombre}
+              onPoner={guardarPlano}
+            />
+          ) : null}
           <View accessibilityLiveRegion="polite" aria-live="polite">
             {parejasMalas.map((p) => (
               <View
