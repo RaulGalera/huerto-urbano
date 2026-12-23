@@ -10,6 +10,7 @@ appId: com.huertourbano.app
     commands:
       - tapOn: 'Nombre'
       - inputText: 'Temporada de prueba'
+      - hideKeyboard
       - tapOn: 'Fecha de inicio: Elegir fecha'
       - tapOn: 'Hoy'
       - tapOn: 'Fecha de fin: Elegir fecha'
