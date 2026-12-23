@@ -1,6 +1,7 @@
 import { infoCultivo, sumarDias } from './cultivos';
 import { porId } from './indice';
 import { leerNumero } from './util';
+import { siembrasVivas } from './vivas';
 
 export const CAUDAL_MANGUERA = 12;
 export const LITROS_REGADERA = 10;
@@ -73,11 +74,8 @@ export function ajusteEpoca(mes) {
 }
 
 export function cultivosActivos(datos, parcela, fecha) {
-  const temporadas = (datos.temporadas || [])
-    .filter((x) => x.inicio <= fecha && (!x.fin || fecha <= x.fin))
-    .map((x) => x.id);
-  return (datos.siembras || [])
-    .filter((s) => s.parcelaId === parcela.id && temporadas.includes(s.temporadaId) && s.fecha <= fecha)
+  return siembrasVivas(datos, fecha)
+    .filter((s) => s.parcelaId === parcela.id && s.fecha <= fecha)
     .map((s) => s.cultivo);
 }
 

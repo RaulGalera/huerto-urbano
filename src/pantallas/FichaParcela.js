@@ -12,7 +12,8 @@ import { colores, estiloChip, estilos, tam } from '../estilos';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
 import { diasParaRegar, riegoRapido, tieneGoteoAuto } from '../riego';
-import { nombreSiembra, ordenarPorFecha, temporadaActual, verFecha } from '../util';
+import { nombreSiembra, ordenarPorFecha, verFecha } from '../util';
+import { siembrasVivas } from '../vivas';
 import Diagnostico from './Diagnostico';
 import { estadoRiego } from './Parcelas';
 import { RESULTADOS } from './Plagas';
@@ -65,10 +66,9 @@ function PlagaAbierta({ plaga, onResultado }) {
 }
 
 export function plantasDeParcela(datos, parcelaId, dia) {
-  const actual = temporadaActual(datos.temporadas, dia);
   const tiempos = tiemposPropios(datos);
-  return datos.siembras
-    .filter((s) => s.parcelaId === parcelaId && (!actual || s.temporadaId === actual.id) && s.fecha <= dia)
+  return siembrasVivas(datos, dia)
+    .filter((s) => s.parcelaId === parcelaId && s.fecha <= dia)
     .map((s) => ({
       siembra: s,
       estado: estadoSiembra(s, datos.cosechas, dia, tiempos),

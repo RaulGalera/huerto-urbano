@@ -12,6 +12,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Aviso al sembrar si en esa parcela hubo una plaga que se queda en la tierra, como los nematodos.
 - Al sembrar se puede decir de qué semillas tuyas salen y se descuentan, también si vienes del calendario, de ¿Cuánto siembro? o de una parcela. Si solo hay un sobre de ese cultivo, sale ya elegido.
 
+### Cambiado
+
+- También en el modo completo, si no hay temporada para la fecha de la siembra, la app la crea sola. Antes había que salir del formulario para crearla.
+
 ### Corregido
 
 - Si la app se queda abierta de un día para otro, la fecha, los avisos de riego y el goteo automático se ponen al día solos.
@@ -23,6 +27,9 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Si faltan las temperaturas de un día ya no se avisa de helada por error.
 - Al hacer varios cambios seguidos, los avisos del móvil corresponden siempre al último.
 - La pantalla de repetir siembras ya no falla si otra persona o dispositivo borra la temporada mientras está abierta.
+- Al acabar una temporada, las plantas que siguen en la tierra ya no desaparecen del inicio, y la app sigue avisando de regarlas. Antes, el 1 de septiembre decía que todo tenía agua, y un ajo sembrado en noviembre dejaba de contar en marzo.
+- La lista de siembras junta las de ahora con las que siguen de la temporada anterior, y una cosecha recién apuntada de una de ellas ya no queda escondida por el filtro.
+- Repetir siembras sale también cuando la temporada acaba de terminar, y al cambiar de parcela reparte las plantas en lugar de juntarlas todas en la primera.
 
 ## [1.16.0] - 2026-12-23
 

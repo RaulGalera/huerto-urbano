@@ -139,8 +139,43 @@ test('si se borran las temporadas con la lista abierta no falla', async () => {
   expect(screen.getByLabelText('Rábano, Bancal 1, 15/03/2026')).toBeTruthy();
   await act(async () => acciones.borrar('temporadas', 'p25'));
   expect(screen.queryByLabelText('Rábano, Bancal 1, 15/03/2026')).toBeNull();
-  expect(screen.getByLabelText(/^Ajo/)).toBeTruthy();
+  expect(screen.getByLabelText(/^Ajo, /)).toBeTruthy();
   await act(async () => acciones.borrar('temporadas', 'o25'));
-  expect(screen.queryByLabelText(/^Ajo/)).toBeNull();
+  expect(screen.queryByLabelText(/^Ajo, /)).toBeNull();
   expect(screen.queryByLabelText('Repetir siembras de otra temporada')).toBeNull();
+});
+
+test('si la temporada ha acabado se repite en una nueva y deshacer la quita', async () => {
+  await montar(
+    <NotificacionProvider>
+      <Siembras />
+    </NotificacionProvider>,
+    { ...datos, temporadas: [primavera25, otono25] },
+  );
+  await fireEvent.press(await screen.findByLabelText('Repetir siembras de otra temporada'));
+  await fireEvent.press(screen.getByText(/^Apuntar \d siembras?$/));
+  const { temporadas, siembras } = leer();
+  expect(temporadas).toHaveLength(3);
+  expect(temporadas[2]).toMatchObject({ inicio: '2026-03-01', fin: '2026-08-31' });
+  expect(siembras.length).toBeGreaterThan(5);
+  expect(siembras.slice(5).every((s) => s.temporadaId === temporadas[2].id)).toBe(true);
+  await fireEvent.press(screen.getByText('Deshacer'));
+  expect(leer().temporadas).toHaveLength(2);
+  expect(leer().siembras).toHaveLength(5);
+});
+
+test('al rotar reparte las plantas entre las parcelas libres', () => {
+  const parcelas = ['a', 'b', 'c', 'd'].map((id) => ({ id, nombre: id }));
+  const siembras = ['Tomate', 'Lechuga', 'Zanahoria'].map((cultivo, i) => ({
+    id: 's' + i,
+    cultivo,
+    parcelaId: 'd',
+    temporadaId: 'p25',
+    fecha: '2025-04-1' + i,
+  }));
+  const lista = propuestas(
+    { ...datos, parcelas, siembras, temporadas: [primavera25, primavera26] },
+    { origen: primavera25, destino: primavera26, hoy: HOY, rotar: true },
+  );
+  expect(new Set(lista.map((x) => x.siembra.parcelaId)).size).toBe(3);
 });

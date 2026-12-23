@@ -8,7 +8,7 @@ import { useNotificacion } from '../componentes/Notificacion';
 import { colores, estilos, tam } from '../estilos';
 import { hoy, nuevoId, useDatos } from '../datos';
 import { nombrePor, nombreSiembra, verFecha } from '../util';
-import { marcadasAlAbrir, propuestas, temporadaDestino, temporadasOrigen } from '../repetir';
+import { marcadasAlAbrir, NUEVA, propuestas, temporadaDestino, temporadaNueva, temporadasOrigen } from '../repetir';
 import { t } from '../idioma';
 
 const AVISOS = {
@@ -20,7 +20,7 @@ const AVISOS = {
 export default function Repetir({ onCerrar }) {
   const { datos, guardar, borrar } = useDatos();
   const { notificar } = useNotificacion();
-  const destino = temporadaDestino(datos, hoy());
+  const destino = temporadaDestino(datos, hoy()) || temporadaNueva(datos, hoy());
   const origenes = temporadasOrigen(datos, destino);
   const [origenId, setOrigenId] = useState(origenes[0].id);
   const [rotar, setRotar] = useState(datos.parcelas.length > 1);
@@ -32,11 +32,18 @@ export default function Repetir({ onCerrar }) {
   const elegidas = lista.filter(marcada);
 
   function sembrar() {
-    const nuevas = elegidas.map((x) => ({ ...x.siembra, id: nuevoId() }));
+    const creada = destino.id === NUEVA ? { ...destino, id: nuevoId() } : null;
+    if (creada) guardar('temporadas', creada);
+    const nuevas = elegidas.map((x) => ({
+      ...x.siembra,
+      id: nuevoId(),
+      temporadaId: creada ? creada.id : destino.id,
+    }));
     nuevas.forEach((s) => guardar('siembras', s));
-    notificar(nuevas.length + ' ' + t(nuevas.length === 1 ? 'siembra apuntada' : 'siembras apuntadas'), () =>
-      nuevas.forEach((s) => borrar('siembras', s.id)),
-    );
+    notificar(nuevas.length + ' ' + t(nuevas.length === 1 ? 'siembra apuntada' : 'siembras apuntadas'), () => {
+      nuevas.forEach((s) => borrar('siembras', s.id));
+      if (creada) borrar('temporadas', creada.id);
+    });
     onCerrar();
   }
 

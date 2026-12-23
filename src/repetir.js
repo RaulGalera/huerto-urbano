@@ -1,7 +1,10 @@
 import { infoCultivo } from './cultivos';
 import { epocaSiembra, zonaDe } from './clima';
 import { claveCultivoCatalogo, repiteFamilia, vecinas } from './consejos';
+import { temporadaPara } from './temporadas';
 import { claveCultivo, enTemporada, temporadaActual } from './util';
+
+export const NUEVA = 'nueva';
 
 function clave(nombre) {
   return claveCultivoCatalogo(nombre) || claveCultivo(nombre);
@@ -20,6 +23,10 @@ export function temporadaDestino(datos, hoy) {
   const actual = temporadaActual(datos.temporadas, hoy);
   if (actual) return actual;
   return datos.temporadas.filter((x) => x.inicio > hoy).sort((a, b) => (a.inicio < b.inicio ? -1 : 1))[0] || null;
+}
+
+export function temporadaNueva(datos, hoy) {
+  return datos.temporadas.length ? { id: NUEVA, ...temporadaPara(datos.temporadas, hoy) } : null;
 }
 
 export function temporadasOrigen(datos, destino) {
@@ -41,10 +48,14 @@ export function moverFecha(fecha, destino, hoy) {
 
 function parcelaQueRota(datos, siembra) {
   if (!repiteFamilia(datos, siembra)) return siembra.parcelaId;
-  const otra = datos.parcelas.find((p) => {
-    const nueva = { ...siembra, parcelaId: p.id };
-    return !repiteFamilia(datos, nueva) && !vecinas(datos, nueva).enemigas.length;
-  });
+  const puestas = (p) =>
+    datos.siembras.filter((s) => s.parcelaId === p.id && s.temporadaId === siembra.temporadaId).length;
+  const otra = [...datos.parcelas]
+    .sort((a, b) => puestas(a) - puestas(b))
+    .find((p) => {
+      const nueva = { ...siembra, parcelaId: p.id };
+      return !repiteFamilia(datos, nueva) && !vecinas(datos, nueva).enemigas.length;
+    });
   return otra ? otra.id : siembra.parcelaId;
 }
 
