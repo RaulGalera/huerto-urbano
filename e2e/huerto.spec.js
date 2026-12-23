@@ -183,6 +183,10 @@ test('se riega desde la tarjeta de la parcela', async ({ page }) => {
   await expect(regar).toBeVisible();
 });
 
+test('probar sin cuenta se ve al abrir, sin tener que bajar', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Probar sin cuenta' })).toBeInViewport({ ratio: 1 });
+});
+
 test('se prueba sin cuenta y al registrarse no se pierde nada', async ({ page }) => {
   await revisar(page);
   await page.getByRole('button', { name: 'Probar sin cuenta' }).click();
