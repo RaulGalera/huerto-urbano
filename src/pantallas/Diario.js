@@ -92,7 +92,9 @@ function Dias({ datos }) {
           }}
         />
       ) : null}
-      <Casilla marcada={conRiegos} onCambiar={setConRiegos} texto={t('Ver también los riegos')} />
+      {datos.riegos.length ? (
+        <Casilla marcada={conRiegos} onCambiar={setConRiegos} texto={t('Ver también los riegos')} />
+      ) : null}
       {visibles.map((d, i) => {
         const mes = tituloMes(d.fecha);
         const cambia = !i || tituloMes(visibles[i - 1].fecha) !== mes;
