@@ -81,7 +81,7 @@ jobs:
             --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
             --out "$APK" android/app/build/outputs/apk/release/app-release.apk
           "$TOOLS/apksigner" verify --print-certs "$APK" | head -3
-          unzip -p "$APK" assets/index.android.bundle | grep -q "$EXPO_PUBLIC_COGNITO_CLIENTE" || { echo "::error::El APK no lleva la config de la nube"; exit 1; }
+          unzip -p "$APK" assets/index.android.bundle | grep "$EXPO_PUBLIC_COGNITO_CLIENTE" > /dev/null || { echo "::error::El APK no lleva la config de la nube"; exit 1; }
           rm -f "$RUNNER_TEMP/huerto.jks"
           sha256sum "$APK" > "$APK.sha256"
 
