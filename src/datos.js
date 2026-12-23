@@ -8,12 +8,14 @@ import { riegosAutomaticos } from './riego';
 import { olvidarHuerto } from './limpiar';
 import { completar, juntarGuardados, mandarCompatible } from './compatibilidad';
 import { conHuerto, puedeCambiar, sufijoHuerto } from './compartir';
+import { crearCola } from './cola';
+
+export { crearCola };
 
 const CLAVE_ANTIGUA = 'huerto_datos_v1';
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas', 'semillas'];
 
 const ESPERA_COPIA = 3000;
-const REINTENTAR = [401, 408, 429];
 
 export function tieneDatos(d) {
   return Boolean(d) && LISTAS.some((l) => (d[l] || []).length > 0);
@@ -31,43 +33,6 @@ export async function datosLocalesDe(nombreUsuario) {
   const cuenta = lista.find((u) => u.usuario.toLowerCase() === String(nombreUsuario).toLowerCase());
   const datos = cuenta ? await AsyncStorage.getItem(claveDatos(cuenta.id)) : await AsyncStorage.getItem(CLAVE_ANTIGUA);
   return datos ? JSON.parse(datos) : null;
-}
-
-export function crearCola({ nube, mandar = (op) => nube.api(op.metodo, op.ruta, op.cuerpo), leer, guardar, rechazar }) {
-  let cadena = Promise.resolve();
-
-  async function vaciar() {
-    let pendientes = await leer();
-    while (pendientes.length > 0) {
-      const [op] = pendientes;
-      try {
-        await mandar(op);
-      } catch (e) {
-        if (!e.estado || REINTENTAR.includes(e.estado) || e.estado >= 500) return false;
-        if (rechazar) await rechazar(op, e);
-      }
-      pendientes = (await leer()).slice(1);
-      await guardar(pendientes);
-    }
-    return true;
-  }
-
-  return {
-    enviar(op) {
-      cadena = cadena.then(async () => {
-        await guardar([...(await leer()), op]);
-        await vaciar();
-      });
-      return cadena;
-    },
-    vaciar() {
-      let ok;
-      cadena = cadena.then(async () => {
-        ok = await vaciar();
-      });
-      return cadena.then(() => ok);
-    },
-  };
 }
 
 export function rutaDe(op) {
@@ -157,8 +122,8 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   }
 
   async function guardarRechazos(lista) {
-    await escribir(claveRechazos, lista);
     setRechazos(lista);
+    await escribir(claveRechazos, lista);
   }
 
   async function escribir(clave, valor) {
