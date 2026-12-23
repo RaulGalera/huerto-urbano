@@ -165,6 +165,8 @@ const textos = {
       'To log a pest, first create the plot where you saw it.',
     'Para apuntar una cosecha, primero apunta lo que has sembrado.': 'To log a harvest, first log what you have sown.',
     'Apuntar una siembra': 'Log a sowing',
+    'Primavera-verano': 'Spring-summer',
+    'Otoño-invierno': 'Autumn-winter',
     'No hay opciones. Crea primero el dato necesario.': 'No options. Create the needed item first.',
     'Falta rellenar:': 'Missing field:',
     'La fecha de fin no puede ser anterior a la de inicio': 'The end date cannot be before the start date',
