@@ -229,7 +229,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
         renderDato={estimacion}
         avisoBorrar={t('Se borrarán también sus cosechas. ¿Continuar?')}
       />
-      {repetir ? <Repetir onCerrar={() => setRepetir(false)} /> : null}
+      {repetir && puedeRepetir ? <Repetir onCerrar={() => setRepetir(false)} /> : null}
     </>
   );
 }
