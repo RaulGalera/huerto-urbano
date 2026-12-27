@@ -1,3 +1,4 @@
+import { claveDeCultivo } from './cultivos';
 import { precioDe } from './precios';
 import { litrosDe } from './riego';
 import { delGrupo } from './indice';
@@ -28,7 +29,7 @@ export function gastosEnTemporada(parcela, temporada) {
 function agruparPorCultivo(filas) {
   const grupos = {};
   filas.forEach(({ cultivo, ...importes }) => {
-    const clave = claveCultivo(cultivo);
+    const clave = claveDeCultivo(cultivo) || claveCultivo(cultivo);
     if (!grupos[clave]) grupos[clave] = { clave, nombre: cultivo.trim(), ingresos: 0, costes: 0, impuestos: 0 };
     const g = grupos[clave];
     g.ingresos += importes.ingresos;

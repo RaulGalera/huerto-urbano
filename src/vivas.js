@@ -34,7 +34,11 @@ function ultimaCosecha(cosechas, siembraId) {
   return delGrupo(cosechas, 'siembraId', siembraId).reduce((a, c) => (c.fecha > a ? c.fecha : a), '');
 }
 
-function sigueEnTierra(siembra, cosechas, hoy, tiempos) {
+export function daVariasVeces(cultivo) {
+  return DAN_VARIAS_VECES.has(claveDeCultivo(cultivo));
+}
+
+export function sigueEnTierra(siembra, cosechas, hoy, tiempos) {
   const ultima = ultimaCosecha(cosechas, siembra.id);
   if (ultima) return sumarDias(ultima, DIAS_TRAS_COSECHAR) >= hoy;
   const estado = estadoSiembra(siembra, cosechas, hoy, tiempos);
@@ -57,11 +61,7 @@ export function siembrasVivas(datos, hoy) {
 
 export function sigueDando(siembra, cosechas, hoy) {
   const ultima = ultimaCosecha(cosechas, siembra.id);
-  return (
-    Boolean(ultima) &&
-    DAN_VARIAS_VECES.has(claveDeCultivo(siembra.cultivo)) &&
-    sumarDias(ultima, DIAS_TRAS_COSECHAR) >= hoy
-  );
+  return Boolean(ultima) && daVariasVeces(siembra.cultivo) && sumarDias(ultima, DIAS_TRAS_COSECHAR) >= hoy;
 }
 
 export function porCosechar(datos, hoy) {

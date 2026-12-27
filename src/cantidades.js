@@ -1,13 +1,13 @@
-import { cultivos, fechaCosecha, infoCultivo, sumarDias } from './cultivos';
+import { cultivos, tiemposPropios } from './cultivos';
 import { epocaSiembra, zonaDe } from './clima';
 import { claveCultivoCatalogo } from './consejos';
 import { FICHAS } from './guia';
 import { leerNumero } from './util';
+import { sigueEnTierra } from './vivas';
 
 export const MAX_PERSONAS = 12;
 export const MAX_PLANTAS = 500;
 const ENTRE_FILAS = 25;
-const DIAS_SIN_COGER = 30;
 
 export const RENDIMIENTO = {
   acelga: { plantas: 3, kilos: 2.5 },
@@ -65,17 +65,12 @@ export function calcularPlan(elegidos, personas, cambios = {}) {
   return { filas, metros: sumar('metros'), kilos: sumar('kilos') };
 }
 
-function sigueEnLaTierra(siembra, cosechas, fecha) {
-  const cogidas = cosechas.filter((c) => c.siembraId === siembra.id && c.fecha).map((c) => c.fecha);
-  if (cogidas.length) return sumarDias(cogidas.sort()[cogidas.length - 1], DIAS_SIN_COGER) >= fecha;
-  return sumarDias(fechaCosecha(siembra), infoCultivo(siembra.cultivo).dias) >= fecha;
-}
-
-function ocupadoPor(siembras, cosechas, fecha) {
+function ocupadoPor(siembras, datos, fecha) {
+  const tiempos = tiemposPropios(datos);
   return siembras.reduce((a, s) => {
     const clave = claveCultivoCatalogo(s.cultivo || '');
     if (!clave || !leerNumero(s.cantidad) || s.fecha > fecha) return a;
-    if (sigueEnLaTierra(s, cosechas, fecha)) return a + leerNumero(s.cantidad) * metrosPorPlanta(clave);
+    if (sigueEnTierra(s, datos.cosechas, fecha, tiempos)) return a + leerNumero(s.cantidad) * metrosPorPlanta(clave);
     return a;
   }, 0);
 }
@@ -86,14 +81,14 @@ function espacio(total, ocupado) {
 
 export function espacioDelHuerto(datos, fecha) {
   const total = datos.parcelas.reduce((a, p) => a + (leerNumero(p.metros) || 0), 0);
-  return espacio(total, ocupadoPor(datos.siembras, datos.cosechas, fecha));
+  return espacio(total, ocupadoPor(datos.siembras, datos, fecha));
 }
 
 export function espacioDeParcela(datos, parcela, fecha) {
   const total = leerNumero(parcela.metros);
   if (!total) return null;
   const suyas = datos.siembras.filter((s) => s.parcelaId === parcela.id);
-  return espacio(total, ocupadoPor(suyas, datos.cosechas, fecha));
+  return espacio(total, ocupadoPor(suyas, datos, fecha));
 }
 
 export function cultivosParaCalcular(datos, fecha, soloAhora) {
