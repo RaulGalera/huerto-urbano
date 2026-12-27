@@ -1,7 +1,7 @@
 import { litrosDe } from './litros.js';
 import { Fallo } from './fallo.js';
 import { huellasDe, paginaBorrar } from './pagina-borrar.js';
-import { atenderCompartir, duenoDe, esFilaCompartir, limpiarCompartir, SOLO_DUENO } from './compartir.js';
+import { atenderCompartir, avisarNombre, duenoDe, esFilaCompartir, limpiarCompartir, SOLO_DUENO } from './compartir.js';
 import { cerrar, cerrarTodas, conectar, IOT, LECTURAS, leerTodo, regar, vista } from './iot.js';
 import {
   TIPOS,
@@ -452,6 +452,7 @@ async function atender(evento, deps) {
       const cambios = validarPerfil(cuerpo());
       const perfil = { ...miPerfil, ...cambios };
       await almacen.escribir(yo.pk, 'PERFIL', perfil);
+      if (perfil.nombre !== miPerfil.nombre) await avisarNombre(almacen, yo, perfil);
       return respuesta(200, { id: yo.sub, ...perfil });
     }
     if (metodo === 'DELETE') {

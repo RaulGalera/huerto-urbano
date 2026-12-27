@@ -4,6 +4,11 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Si cambias de nombre, lo ven también las personas con las que compartes huerto. Antes seguían viendo el antiguo.
+- Si al salir de un huerto compartido fallaba la conexión a medias, con un código nuevo se puede volver a entrar.
+
 ## [1.17.0] - 2026-12-23
 
 ### Añadido

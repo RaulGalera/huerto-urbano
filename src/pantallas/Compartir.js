@@ -67,13 +67,18 @@ export default function Compartir({ onCerrar }) {
       const mios = nuevo.huertos.map((h) => h.id);
       if (huerto && !mios.includes(huerto.id)) elegir(null);
       await olvidarHuertosSinAcceso(usuario.id, mios);
+      return nuevo;
     } catch (err) {
       setAviso(err.message || t('No se ha podido conectar con el servidor'));
+      return null;
     }
   }
 
-  const cargar = useEffectEvent(() => {
-    if (api) intentar(async () => {});
+  const cargar = useEffectEvent(async () => {
+    if (!api) return;
+    const leido = await intentar(async () => {});
+    const abierto = huerto && leido && leido.huertos.find((h) => h.id === huerto.id);
+    if (abierto && abierto.nombre !== huerto.nombre) elegir(abierto);
   });
 
   useEffect(() => {
