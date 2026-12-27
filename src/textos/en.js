@@ -577,7 +577,8 @@ export const en = {
   noviembre: 'November',
   diciembre: 'December',
   Calculado: 'Calculated',
-  'Pon los goteros en la parcela para calcular los litros.': 'Add the drippers to the plot to work out the litres.',
+  'Pon los goteros en la parcela, en Más datos, para calcular los litros.':
+    'Add the drippers to the plot, under More details, to work out the litres.',
   'Calculamos los litros con el caudal de la parcela': 'We work out the litres with the hose flow of the plot',
   'Calculamos los litros con la regadera de la parcela': 'We work out the litres with the watering can of the plot',
   'Minutos que estuvo abierta': 'Minutes it was running',
@@ -695,7 +696,7 @@ export const en = {
     "are next to each other and don't get along. Keep them at least one square apart.",
   'Buenas parejas en tu plano:': 'Good pairs in your plan:',
   'Todo bien: no hay plantas juntas que se lleven mal.': "All good: no plants next to each other that don't get along.",
-  'Vaciar casilla': 'Empty square',
+  'Vaciar casilla': 'Clear square',
   'Buenas para esta casilla': 'Good for this square',
   'Otros cultivos': 'Other crops',
   'Elige un cultivo': 'Pick a crop',

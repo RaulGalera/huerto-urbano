@@ -13,6 +13,12 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Los formularios del modo completo son más cortos: el caudal, los goteros, los gastos, los impuestos y los sensores de una parcela, y la temporada de una siembra, quedan en Más datos. Si ya están puestos, salen abiertos.
 - En el modo sencillo, al apuntar una plaga ya no se pregunta si el tratamiento funcionó. Se pregunta después, al abrirla.
 
+### Corregido
+
+- Al regar por goteo sin goteros puestos, la app dice dónde se ponen: en Más datos de la parcela.
+- En inglés, el botón de vaciar una casilla del plano ya no parece decir que la casilla está vacía.
+- En pantallas estrechas, la fecha del inicio ya no toca la foto de la cuenta.
+
 ## [1.18.0] - 2026-12-27
 
 ### Añadido

@@ -192,7 +192,7 @@ describe('Riegos', () => {
     expect(screen.getByText(/Calculamos los litros con la regadera/)).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Número de regaderas'), '2');
     await fireEvent.press(screen.getAllByText('Goteo').at(-1));
-    expect(screen.getByText('Pon los goteros en la parcela para calcular los litros.')).toBeTruthy();
+    expect(screen.getByText('Pon los goteros en la parcela, en Más datos, para calcular los litros.')).toBeTruthy();
     await fireEvent.press(screen.getAllByText('Regadera').at(-1));
     await fireEvent.press(screen.getByText('Guardar'));
     await waitFor(() => expect(leer().riegos).toHaveLength(4));
