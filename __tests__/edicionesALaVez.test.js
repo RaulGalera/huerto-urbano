@@ -1,0 +1,124 @@
+import { act, render, waitFor } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DatosProvider, useDatos } from '../src/datos';
+import { CuentaContext } from '../src/contextoCuenta';
+import { conPendientes, mezclar, vacio } from '../src/modelo';
+import { crearCola } from '../src/cola';
+import { crearApiReal } from './ayuda/apiReal';
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
+beforeEach(() => AsyncStorage.clear());
+
+test('mezclar solo lleva lo que ha cambiado', () => {
+  const antes = { id: 's1', cultivo: 'Ajo', cantidad: 5, notas: '' };
+  const actual = { id: 's1', cultivo: 'Ajo', cantidad: 8, variedad: 'Morado' };
+  expect(mezclar(actual, antes, { ...antes, notas: 'con paja' })).toEqual({ ...actual, notas: 'con paja' });
+  expect(mezclar(actual, antes, { id: 's1', cultivo: 'Ajo' })).toEqual({
+    id: 's1',
+    cultivo: 'Ajo',
+    variedad: 'Morado',
+  });
+  expect(mezclar(actual, { id: 's1', cultivo: 'Ajo', cantidad: 5 }, antes)).toEqual(actual);
+});
+
+test('mezclar junta las fotos de los dos', () => {
+  const fotos = (actual, antes, ahora) => mezclar({ fotos: actual }, { fotos: antes }, { fotos: ahora }).fotos;
+  expect(fotos(['a', 'b'], ['a'], ['a', 'c'])).toEqual(['a', 'b', 'c']);
+  expect(fotos(['a', 'b'], ['a'], undefined)).toEqual(['b']);
+  expect(fotos(['a'], ['a'], undefined)).toBeUndefined();
+  expect(fotos(['a', 'b'], ['a', 'b'], ['b', 'a'])).toEqual(['b', 'a']);
+  expect(fotos(['1', '2', '3', '4', '5', '6'], ['1'], ['1', '7'])).toHaveLength(6);
+});
+
+test('lo pendiente se enseña encima de lo que ha cambiado otra persona', () => {
+  const remotos = { ...vacio, siembras: [{ id: 's1', cultivo: 'Ajo', cantidad: 8 }] };
+  const op = {
+    metodo: 'PUT',
+    ruta: '/siembras/s1',
+    antes: { id: 's1', cultivo: 'Ajo', cantidad: 5 },
+    cuerpo: { id: 's1', cultivo: 'Ajo', cantidad: 5, notas: 'x' },
+  };
+  expect(conPendientes(remotos, [op]).siembras).toEqual([{ id: 's1', cultivo: 'Ajo', cantidad: 8, notas: 'x' }]);
+});
+
+test('dos cambios seguidos de lo mismo se juntan contando desde el primero', async () => {
+  const cola = crearCola({
+    nube: {},
+    mandar: async () => {
+      throw new Error('sin red');
+    },
+    leer: async () => [],
+    guardar: async () => {},
+  });
+  await cola.enviar({ metodo: 'PUT', ruta: '/siembras/s1', antes: { n: 1 }, cuerpo: { n: 2 } });
+  await cola.enviar({ metodo: 'PUT', ruta: '/siembras/s1', antes: { n: 2 }, cuerpo: { n: 3 } });
+  await cola.enviar({ metodo: 'PUT', ruta: '/siembras/s2', cuerpo: { n: 1 } });
+  await cola.enviar({ metodo: 'PUT', ruta: '/siembras/s2', antes: { n: 1 }, cuerpo: { n: 2 } });
+  const [uno, dos] = cola.pendientes();
+  expect([uno.antes, uno.cuerpo]).toEqual([{ n: 1 }, { n: 3 }]);
+  expect([dos.antes, dos.cuerpo]).toEqual([undefined, { n: 2 }]);
+});
+
+test('al juntar dos cambios no se cuenta como mio lo que llego de otra persona', async () => {
+  const cola = crearCola({
+    nube: {},
+    mandar: async () => {
+      throw new Error('sin red');
+    },
+    leer: async () => [],
+    guardar: async () => {},
+  });
+  const put = { metodo: 'PUT', ruta: '/siembras/s1' };
+  await cola.enviar({ ...put, antes: { n: 1, notas: 'a' }, cuerpo: { n: 2, notas: 'a' } });
+  await cola.enviar({ ...put, antes: { n: 2, notas: 'de luis' }, cuerpo: { n: 3, notas: 'de luis' } });
+  const [op] = cola.pendientes();
+  expect(mezclar({ n: 1, notas: 'la ultima de luis' }, op.antes, op.cuerpo)).toEqual({
+    n: 3,
+    notas: 'la ultima de luis',
+  });
+});
+
+test('dos personas cambian la misma siembra sin red y no se pisan', async () => {
+  const api = crearApiReal();
+  const siembra = { id: 's1', cultivo: 'Ajo', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-11-01', cantidad: 5 };
+  await api.pedir('ana', 'POST', '/temporadas', { id: 't1', nombre: 'Otoño', inicio: '2026-09-01' });
+  await api.pedir('ana', 'POST', '/parcelas', { id: 'p1', nombre: 'Bancal' });
+  await api.pedir('ana', 'POST', '/siembras', siembra);
+  await api.compartir('ana', 'luis');
+  const nubes = { ana: api.nubeDe('ana'), luis: api.nubeDe('luis') };
+  const d = {};
+  const Espia = ({ quien }) => {
+    d[quien] = useDatos();
+    return null;
+  };
+  await render(
+    <>
+      {['ana', 'luis'].map((quien) => (
+        <CuentaContext.Provider key={quien} value={{ nube: nubes[quien], usuario: { usuario: quien } }}>
+          <DatosProvider usuarioId={quien} huerto={quien === 'luis' ? { id: 'ana', nombre: 'Ana' } : null}>
+            <Espia quien={quien} />
+          </DatosProvider>
+        </CuentaContext.Provider>
+      ))}
+    </>,
+  );
+  await waitFor(() => expect([d.ana.datos.siembras, d.luis.datos.siembras]).toEqual([[siembra], [siembra]]));
+
+  nubes.ana.red.caida = true;
+  nubes.luis.red.caida = true;
+  await act(async () => d.ana.guardar('siembras', { ...siembra, cantidad: 9 }));
+  await act(async () => d.luis.guardar('siembras', { ...siembra, notas: 'con paja' }));
+  nubes.ana.red.caida = false;
+  nubes.luis.red.caida = false;
+  await act(async () => d.ana.sincronizar());
+  await act(async () => d.luis.sincronizar());
+  await act(async () => d.ana.sincronizar());
+
+  const junta = { ...siembra, cantidad: 9, notas: 'con paja' };
+  expect((await api.pedir('ana', 'GET', '/yo/datos')).siembras).toEqual([junta]);
+  expect(d.ana.datos.siembras).toEqual([junta]);
+  expect(d.luis.datos.siembras).toEqual([junta]);
+});
