@@ -88,6 +88,12 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
+test('la entrada saluda a quien llega nuevo y ofrece probar sin cuenta', async () => {
+  await abrir(CuentaNubeProvider, { nube: crearNube() });
+  expect(await screen.findByRole('header', { name: 'Hola' })).toBeTruthy();
+  expect(screen.getByText('Entra o prueba la app sin cuenta')).toBeTruthy();
+});
+
 test('se prueba sin cuenta, no se manda nada y sigue al volver a abrir', async () => {
   const nube = crearNube();
   await abrir(CuentaNubeProvider, { nube });

@@ -196,10 +196,10 @@ export default function Login({ conGoogle = hayGoogle() }) {
       refScroll={refScroll}
     >
       <Text style={est.titulo} accessibilityRole="header" aria-level={1}>
-        {t(registro ? 'Crea tu cuenta' : 'Hola de nuevo')}
+        {t(registro ? 'Crea tu cuenta' : 'Hola')}
       </Text>
       <Text style={est.subtitulo}>
-        {t(registro ? 'Es gratis y se tarda un minuto' : 'Inicia sesión para ver tu huerto')}
+        {t(registro ? 'Es gratis y se tarda un minuto' : 'Entra o prueba la app sin cuenta')}
       </Text>
 
       <View role="form" aria-label={t(registro ? 'Crea tu cuenta' : 'Inicia sesión')}>

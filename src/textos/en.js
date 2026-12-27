@@ -12,9 +12,9 @@ export const en = {
   Temporadas: 'Seasons',
   Temporada: 'Season',
 
-  'Inicia sesión para ver tu huerto': 'Log in to see your garden',
+  Hola: 'Hello',
+  'Entra o prueba la app sin cuenta': 'Log in or try the app without an account',
   'Crea tu cuenta': 'Create your account',
-  'Hola de nuevo': 'Welcome back',
   'Inicia sesión': 'Log in',
   'Es gratis y se tarda un minuto': 'It is free and takes a minute',
   'Tu huerto, siempre al día': 'Your garden, always up to date',

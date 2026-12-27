@@ -107,7 +107,7 @@ describe('pantalla de entrada', () => {
 
   test('el idioma se cambia antes de entrar', async () => {
     await fireEvent.press(screen.getByText('English'));
-    expect(screen.getByText('Welcome back')).toBeTruthy();
+    expect(screen.getByText('Hello')).toBeTruthy();
     expect(screen.getByLabelText('Password')).toBeTruthy();
   });
 

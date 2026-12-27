@@ -10,6 +10,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Los meses de siembra y de cosecha se leen como un tramo, por ejemplo de febrero a septiembre, en lugar de la lista entera de meses.
 - Al repetir siembras de otra temporada salen primero las que ya se pueden sembrar, y al final las que están fuera de época o ya tienes.
 - El botón para apuntar un riego se llama igual en toda la app: Ya he regado. En el inicio completo ponía Regar hoy.
+- La entrada ya no saluda con Hola de nuevo a quien abre la app por primera vez, y dice desde arriba que se puede probar sin cuenta.
 
 ## [1.17.0] - 2026-12-23
 

@@ -3,7 +3,7 @@ appId: com.huertourbano.app
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: 'Hola de nuevo'
+    visible: 'Hola de nuevo|Hola'
     timeout: 90000
 - takeScreenshot: ${FOTO + '-entrada'}
 - scrollUntilVisible:
