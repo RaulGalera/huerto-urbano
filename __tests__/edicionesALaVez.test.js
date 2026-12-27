@@ -4,6 +4,7 @@ import { DatosProvider, useDatos } from '../src/datos';
 import { CuentaContext } from '../src/contextoCuenta';
 import { conPendientes, mezclar, vacio } from '../src/modelo';
 import { crearCola } from '../src/cola';
+import { ErrorNube } from '../src/nube';
 import { crearApiReal } from './ayuda/apiReal';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -121,4 +122,39 @@ test('dos personas cambian la misma siembra sin red y no se pisan', async () => 
   expect((await api.pedir('ana', 'GET', '/yo/datos')).siembras).toEqual([junta]);
   expect(d.ana.datos.siembras).toEqual([junta]);
   expect(d.luis.datos.siembras).toEqual([junta]);
+});
+
+test('editar no borra los campos que un servidor antiguo todavia no guarda', async () => {
+  const sinVariedad = { id: 's1', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-04-01' };
+  const servidor = { ...vacio, siembras: [sinVariedad] };
+  const nube = {
+    async api(metodo, ruta, cuerpo) {
+      if (ruta === '/yo/datos') return JSON.parse(JSON.stringify(servidor));
+      if (metodo === 'GET') return servidor.siembras;
+      if ('variedad' in cuerpo) throw new ErrorNube('Campo no permitido: variedad', 400);
+      servidor.siembras = [cuerpo];
+      return cuerpo;
+    },
+  };
+  await AsyncStorage.setItem('huerto_sin_subir_ana', JSON.stringify({ 'siembras/s1': { variedad: 'Raf' } }));
+  let d;
+  const Espia = () => {
+    d = useDatos();
+    return null;
+  };
+  await render(
+    <CuentaContext.Provider value={{ nube, usuario: { usuario: 'ana' } }}>
+      <DatosProvider usuarioId="ana">
+        <Espia />
+      </DatosProvider>
+    </CuentaContext.Provider>,
+  );
+  await waitFor(() => expect(d.datos.siembras[0].variedad).toBe('Raf'));
+  await act(async () => d.guardar('siembras', { ...d.datos.siembras[0], notas: 'con caña' }));
+  await act(async () => d.sincronizar());
+  expect(servidor.siembras[0].notas).toBe('con caña');
+  expect(d.datos.siembras[0]).toMatchObject({ variedad: 'Raf', notas: 'con caña' });
+  expect(JSON.parse(await AsyncStorage.getItem('huerto_sin_subir_ana'))).toEqual({
+    'siembras/s1': { variedad: 'Raf' },
+  });
 });
