@@ -30,6 +30,7 @@ export default function Repetir({ onCerrar }) {
   const deInicio = marcadasAlAbrir(lista);
   const marcada = (x) => (cambios[x.clave] === undefined ? deInicio.includes(x.clave) : cambios[x.clave]);
   const elegidas = lista.filter(marcada);
+  const recomendadasAntes = [...lista].sort((a, b) => deInicio.includes(b.clave) - deInicio.includes(a.clave));
 
   function sembrar() {
     const creada = destino.id === NUEVA ? { ...destino, id: nuevoId() } : null;
@@ -86,7 +87,7 @@ export default function Repetir({ onCerrar }) {
           texto={t('Cambiar de parcela cuando haga falta para no cansar la tierra')}
         />
       ) : null}
-      {lista.map((x) => {
+      {recomendadasAntes.map((x) => {
         const parcela = nombrePor(datos.parcelas, x.siembra.parcelaId);
         const cambia = x.siembra.parcelaId !== x.antes;
         return (

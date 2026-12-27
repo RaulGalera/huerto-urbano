@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { textoMeses } from '../../consejos';
+import { cuandoMeses } from '../../consejos';
 import { hoy } from '../../datos';
 import { colores, estilos, tam } from '../../estilos';
 import { t } from '../../idioma';
@@ -27,7 +27,7 @@ function Lista({ lista, parcela, nombre, onSembrar }) {
             <Text style={est.detalle}>{detalle(x)}</Text>
             {x.sembrado ? <Text style={est.hecho}>{t('Ya está sembrado')}</Text> : null}
             {!x.sembrado && !x.epoca.enEpoca ? (
-              <Text style={est.detalle}>{t('Se siembra en') + ' ' + textoMeses(x.epoca.meses) + '.'}</Text>
+              <Text style={est.detalle}>{t('Se siembra') + ' ' + cuandoMeses(x.epoca.meses) + '.'}</Text>
             ) : null}
           </View>
           {!x.sembrado && x.epoca.enEpoca ? (

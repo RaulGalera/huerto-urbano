@@ -108,7 +108,7 @@ Diseño
 
 Pantalla de inicio
 
-- Aviso de las parcelas que toca regar según lo que piden sus cultivos y la época del año, con botón "Regar hoy".
+- Aviso de las parcelas que toca regar según lo que piden sus cultivos y la época del año, con botón "Ya he regado".
 - Tiempo de los próximos 3 días con Open-Meteo y consejo de riego (lluvia, calor o helada).
 - Calendario del huerto: siembras listas para cosechar, próximas cosechas y qué sembrar este mes.
 - Gráficas: kilos por cultivo y por mes, agua por parcela (con litros por m2) y por mes, con el total y lo que cuesta el agua, y beneficio por temporada.

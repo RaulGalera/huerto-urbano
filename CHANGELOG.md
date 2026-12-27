@@ -14,6 +14,12 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Si dos personas o dos dispositivos cambian la misma siembra, cosecha o parcela sin conexión, se juntan los cambios de los dos, también las fotos. Antes se quedaba solo lo último que llegaba.
 - Al pasar un huerto del dispositivo a una cuenta, si la nube no acepta un dato se suben los demás y se avisa del que falla. Antes no se subía nada y no se decía.
 - Si se daña la lista de cambios por subir se guarda una copia aparte, y al volver a intentar un cambio rechazado ya no puede perderse si la app se cierra justo entonces.
+- En un huerto vacío, Cosechas lleva directamente a crear la parcela. Antes mandaba a apuntar una siembra y allí volvía a pedir otra cosa.
+- Los meses de siembra y de cosecha se leen como un tramo, por ejemplo de febrero a septiembre, en lugar de la lista entera de meses.
+- Al repetir siembras de otra temporada salen primero las que ya se pueden sembrar, y al final las que están fuera de época o ya tienes.
+- El botón para apuntar un riego se llama igual en toda la app: Ya he regado. En el inicio completo ponía Regar hoy.
+- La entrada ya no saluda con Hola de nuevo a quien abre la app por primera vez, y dice desde arriba que se puede probar sin cuenta.
+- En el calendario del inicio completo, lo que se puede sembrar sale en una sola lista: primero lo que se acaba, con su fecha, y después lo más habitual. Antes un mismo cultivo salía en dos listas.
 
 ## [1.17.1] - 2026-12-27
 

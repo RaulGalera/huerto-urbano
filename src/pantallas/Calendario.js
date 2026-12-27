@@ -6,7 +6,8 @@ import IconoCultivo from '../componentes/IconoCultivo';
 import Pagina from '../componentes/Pagina';
 import { aniosConDatos, barrasDelAnio, filasCultivos, mesesDeCosecha, posicionEnAnio } from '../calendarioAnual';
 import { textoZona, zonaDe } from '../clima';
-import { textoMeses } from '../consejos';
+import { cuandoMeses } from '../consejos';
+import { nombreMes } from '../cultivos';
 import { hoy, useDatos } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { MESES_CORTOS } from '../graficas';
@@ -50,7 +51,7 @@ function Cabecera({ mes, onMes }) {
           <Pressable
             key={m}
             accessibilityRole="button"
-            accessibilityLabel={t('Ver solo') + ' ' + textoMeses([m])}
+            accessibilityLabel={t('Ver solo') + ' ' + t(nombreMes(m))}
             {...marcado(m === mes)}
             onPress={() => onMes(m === mes ? null : m)}
             style={[est.mes, est.mesBoton, m === mes && est.mesActivo]}
@@ -97,7 +98,7 @@ function Meses({ datos, onSembrar }) {
               color={m.cultivos.length ? colores.verde : colores.gris}
             />
             <Text style={est.mesNombre}>
-              {textoMeses([m.mes])} {m.anio}
+              {t(nombreMes(m.mes))} {m.anio}
             </Text>
           </View>
           {m.cultivos.length ? <Text style={est.texto}>{m.cultivos.join(', ')}</Text> : null}
@@ -192,14 +193,7 @@ function FilaCultivo({ fila, abierta, onPress, onSembrar }) {
   const est = crearEstilos();
   const nombre = nombreFicha(fila.clave, idioma());
   const detalle =
-    t('Se siembra en') +
-    ' ' +
-    textoMeses(fila.siembra) +
-    '. ' +
-    t('Se cosecha en') +
-    ' ' +
-    textoMeses(fila.cosecha) +
-    '.';
+    t('Se siembra') + ' ' + cuandoMeses(fila.siembra) + '. ' + t('Se cosecha') + ' ' + cuandoMeses(fila.cosecha) + '.';
   const enEpoca = fila.siembra.includes(Number(hoy().slice(5, 7)));
   return (
     <View style={est.filaBarra}>
@@ -263,7 +257,7 @@ function Todos({ datos, onSembrar }) {
       />
       <Cabecera mes={mes} onMes={setMes} />
       <Text style={[est.textoSuave, { marginTop: 8 }]} accessibilityLiveRegion="polite">
-        {filas.length} {t('cultivos')} {mes ? t('en') + ' ' + textoMeses([mes]) : ''}
+        {filas.length} {t('cultivos')} {mes ? t('en') + ' ' + t(nombreMes(mes)) : ''}
       </Text>
       {filas.map((f) => (
         <FilaCultivo

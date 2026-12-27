@@ -179,3 +179,14 @@ test('al rotar reparte las plantas entre las parcelas libres', () => {
   );
   expect(new Set(lista.map((x) => x.siembra.parcelaId)).size).toBe(3);
 });
+
+test('las que se pueden repetir ya salen antes que las que no', async () => {
+  await montar(<Siembras />, datos);
+  await fireEvent.press(await screen.findByLabelText('Repetir siembras de otra temporada'));
+  const marcadas = screen
+    .getAllByRole('checkbox')
+    .slice(1)
+    .map((x) => x.props.accessibilityState.checked);
+  expect(marcadas).toContain(true);
+  expect(marcadas).toEqual([...marcadas].sort((a, b) => b - a));
+});
