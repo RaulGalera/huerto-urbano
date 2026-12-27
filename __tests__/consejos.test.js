@@ -1,5 +1,6 @@
 import {
   consejosSiembra,
+  cuandoMeses,
   familiaDe,
   grupoDe,
   relacion,
@@ -170,11 +171,24 @@ test('dice si la fecha es buena para el clima del huerto', () => {
     texto: 'En tu zona todavía puede helar: siémbralo en semillero o a cubierto.',
   });
   expect(con('Tomate', '10/02/2027', { zona: 'fria' })).toEqual([
-    { tono: 'mal', texto: 'Fuera de época: en tu clima se siembra en marzo, abril, mayo.' },
+    { tono: 'mal', texto: 'Fuera de época: en tu clima se siembra de marzo a mayo.' },
   ]);
   expect(con('Tomate', '10/02/2027', { zona: 'calida' })).toHaveLength(1);
   expect(con('Rábano', '10/12/2027', { zona: 'calida' })).toEqual([]);
   expect(con('Kiwi', '10/02/2027')).toEqual([]);
   expect(con('Tomate', '10/02/2027', {}, 's9')).toEqual([]);
   expect(con('Tomate', '')).toEqual([]);
+});
+
+test('los meses seguidos se dicen como un tramo', () => {
+  expect(cuandoMeses([2, 3, 4, 5, 6, 7, 8, 9])).toBe('de febrero a septiembre');
+  expect(cuandoMeses([1, 10, 11, 12])).toBe('de octubre a enero');
+  expect(cuandoMeses([3, 4, 9, 10, 11])).toBe('en marzo y abril y de septiembre a noviembre');
+  expect(cuandoMeses([1])).toBe('en enero');
+  expect(cuandoMeses([1, 4, 9])).toBe('en enero, abril y septiembre');
+  expect(cuandoMeses([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).toBe('todo el año');
+  ponerIdioma('en');
+  expect(cuandoMeses([2, 3, 4])).toBe('from February to April');
+  expect(cuandoMeses([1, 2])).toBe('in January and February');
+  ponerIdioma('es');
 });

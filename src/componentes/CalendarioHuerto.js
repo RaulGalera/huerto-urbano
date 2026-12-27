@@ -2,12 +2,15 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import IconoCultivo from './IconoCultivo';
 import { zonaDe } from '../clima';
-import { estadoSiembra, nombreMes, paraSembrar, tiemposPropios, ultimosDias } from '../cultivos';
+import { estadoSiembra, nombreMes, tiemposPropios } from '../cultivos';
 import { hoy } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { nombreFicha } from '../guia';
 import { t } from '../idioma';
+import { paraSembrarAhora } from '../sugerencias';
 import { fechaCorta, nombrePor, nombreSiembra } from '../util';
+
+const MAXIMO = 8;
 
 export default function CalendarioHuerto({ datos, siembras }) {
   const est = crearEstilos();
@@ -22,8 +25,12 @@ export default function CalendarioHuerto({ datos, siembras }) {
     .sort((a, b) => a.e.faltan - b.e.faltan);
   const mes = Number(hoy().slice(5, 7));
   const zona = zonaDe(datos.ajustes);
-  const sembrarAhora = paraSembrar(mes, zona);
-  const seAcaba = ultimosDias(hoy(), zona);
+  const ahora = paraSembrarAhora(hoy(), zona, datos.siembras);
+  const resto = ahora.length - MAXIMO;
+  const nombres = ahora
+    .slice(0, MAXIMO)
+    .map((x) => nombreFicha(x.clave) + (x.hasta ? ' (' + t('hasta el') + ' ' + fechaCorta(x.hasta) + ')' : ''))
+    .join(', ');
 
   return (
     <View style={[estilos.tarjeta, { marginTop: 16 }]}>
@@ -54,17 +61,7 @@ export default function CalendarioHuerto({ datos, siembras }) {
       <Text style={[estilos.etiqueta, { marginTop: 14 }]}>
         {t('Para sembrar en')} {t(nombreMes(mes))}
       </Text>
-      <Text style={est.mes}>{sembrarAhora.map((k) => nombreFicha(k)).join(', ')}</Text>
-      {seAcaba.length ? (
-        <>
-          <Text style={[estilos.etiqueta, { marginTop: 14 }]}>{t('Últimos días para sembrar')}</Text>
-          <Text style={est.mes}>
-            {seAcaba
-              .map((x) => nombreFicha(x.clave) + ' (' + t('hasta el') + ' ' + fechaCorta(x.hasta) + ')')
-              .join(', ')}
-          </Text>
-        </>
-      ) : null}
+      <Text style={est.mes}>{resto > 0 ? nombres + ' ' + t('y') + ' ' + resto + ' ' + t('más') : nombres}</Text>
     </View>
   );
 }

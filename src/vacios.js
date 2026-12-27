@@ -27,6 +27,8 @@ export function loQueFalta(tipo, datos, temporadaSola = false) {
     return { ...PARCELA, texto: 'Para apuntar un riego, primero crea la parcela que riegas.' };
   if (tipo === 'plagas' && sinParcelas)
     return { ...PARCELA, texto: 'Para apuntar una plaga, primero crea la parcela donde la has visto.' };
+  if (tipo === 'cosechas' && sinParcelas)
+    return { ...PARCELA, texto: 'Para apuntar una cosecha, primero crea tu parcela y luego lo que siembras en ella.' };
   if (tipo === 'cosechas' && datos.siembras.length === 0)
     return { ...SIEMBRA, texto: 'Para apuntar una cosecha, primero apunta lo que has sembrado.' };
   return null;

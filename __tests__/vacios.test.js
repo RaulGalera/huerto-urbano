@@ -19,6 +19,7 @@ test('regar y apuntar plagas piden parcela, y cosechar pide siembra', () => {
   expect(loQueFalta('riegos', nada).va).toBe('parcelas');
   expect(loQueFalta('plagas', nada).va).toBe('parcelas');
   expect(loQueFalta('riegos', conParcela)).toBeNull();
+  expect(loQueFalta('cosechas', nada).va).toBe('parcelas');
   expect(loQueFalta('cosechas', conParcela).va).toBe('siembras');
   expect(loQueFalta('cosechas', completo)).toBeNull();
 });

@@ -1,4 +1,4 @@
-import { claveDeCultivo, cultivos } from './cultivos';
+import { claveDeCultivo, cultivos, paraSembrar, ultimosDias } from './cultivos';
 import { fichasGuia } from './guia';
 import { filtrar, mayuscula } from './util';
 import { t } from './idioma';
@@ -25,4 +25,12 @@ export function sugerirCultivos(texto, mes, idioma, zona, siembras = []) {
   if (!escrito) fichas.sort(deMasAMenosUsado(siembras));
   const opciones = filtrar(fichas, escrito, (f) => f.texto).slice(0, MAXIMO);
   return { titulo: t(escrito ? 'Cultivos que coinciden' : 'Para sembrar este mes'), opciones };
+}
+
+export function paraSembrarAhora(fecha, zona, siembras = []) {
+  const acaban = Object.fromEntries(ultimosDias(fecha, zona).map((x) => [x.clave, x.hasta]));
+  return paraSembrar(Number(fecha.slice(5, 7)), zona)
+    .map((clave) => ({ clave, hasta: acaban[clave] || null }))
+    .sort(deMasAMenosUsado(siembras))
+    .sort((a, b) => Boolean(b.hasta) - Boolean(a.hasta));
 }

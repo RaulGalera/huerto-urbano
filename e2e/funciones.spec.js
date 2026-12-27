@@ -22,7 +22,7 @@ test('el calendario del año cumple WCAG AA y lleva a sembrar', async ({ page })
   await expect(page.getByText(/cultivos en diciembre/)).toBeVisible();
   await page.getByRole('button', { name: 'Ver solo diciembre' }).click();
   await page.getByRole('button', { name: 'Rábano', exact: true }).click();
-  await expect(page.getByText(/^Se siembra en enero/)).toBeVisible();
+  await expect(page.getByText(/^Se siembra (en|de) /)).toBeVisible();
   await revisar(page);
 });
 

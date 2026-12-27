@@ -142,7 +142,7 @@ describe('Resumen', () => {
     await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos, { modo: 'completo' });
     expect(await screen.findByText('Toca regar')).toBeTruthy();
     expect(screen.getByText(/nunca regada/)).toBeTruthy();
-    await fireEvent.press(screen.getAllByText('Regar hoy')[0]);
+    await fireEvent.press(screen.getAllByText('Ya he regado')[0]);
     await waitFor(() => expect(leer().riegos).toHaveLength(2));
     expect(leer().riegos[1]).toMatchObject({ fecha: hoy, metodo: 'Manguera' });
   });

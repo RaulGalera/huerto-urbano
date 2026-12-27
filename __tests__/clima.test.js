@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 import { calcularClima, epocaSiembra, mesesEnZona, obtenerClima, puedeHelar, ZONAS, zonaDe } from '../src/clima';
 import { cultivos, empiezaSiembra, paraSembrar, recordatorioSiembra, ultimosDias } from '../src/cultivos';
 import { useClima } from '../src/useClima';
+import { paraSembrarAhora } from '../src/sugerencias';
 
 const burgos = { latitud: 42.34, longitud: -3.7 };
 const fria = zonaDe({ zona: 'fria' });
@@ -204,4 +205,16 @@ describe('pedir el clima', () => {
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
     expect(guardar).not.toHaveBeenCalled();
   });
+});
+
+test('para sembrar ahora sale una sola vez cada cultivo, antes lo que se acaba', () => {
+  const zona = zonaDe({});
+  const lista = paraSembrarAhora('2026-05-20', zona, [{ cultivo: 'Pepino' }]);
+  const claves = lista.map((x) => x.clave);
+  expect(new Set(claves).size).toBe(claves.length);
+  expect([...claves].sort()).toEqual(paraSembrar(5, zona));
+  const acaban = ultimosDias('2026-05-20', zona).map((x) => x.clave);
+  expect(claves.slice(0, acaban.length).sort()).toEqual([...acaban].sort());
+  expect(lista.find((x) => x.clave === 'tomate').hasta).toBe('2026-05-31');
+  expect(paraSembrarAhora('2026-05-02', zona, [{ cultivo: 'Pepino' }])[0]).toEqual({ clave: 'pepino', hasta: null });
 });

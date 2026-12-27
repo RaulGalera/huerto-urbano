@@ -14,7 +14,7 @@ import {
   MAX_PLANTAS,
   plantasPara,
 } from '../cantidades';
-import { claveCultivoCatalogo, textoMeses } from '../consejos';
+import { claveCultivoCatalogo, cuandoMeses } from '../consejos';
 import { hoy, useDatos } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { nombreFicha } from '../guia';
@@ -118,7 +118,7 @@ function Fila({ cultivo, calculo, onMarcar, onPlantas, onSembrar }) {
           </View>
           {cultivo.epoca.enEpoca ? null : (
             <Text style={est.suave}>
-              {t('Se siembra en')} {textoMeses(cultivo.epoca.meses)}.
+              {t('Se siembra')} {cuandoMeses(cultivo.epoca.meses)}.
             </Text>
           )}
         </View>
