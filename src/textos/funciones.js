@@ -167,6 +167,11 @@ export const funciones = {
   'hay sitio': 'there is room',
   'Sin pegas': 'No drawbacks',
   hubo: 'had',
+  'Apuntar lo que siembres del plano': 'Note what you sow from the plan',
+  casilla: 'square',
+  casillas: 'squares',
+  'caben unas': 'room for about',
+  'Ya está sembrado': 'Already sown',
   '¿Qué has puesto?': 'What did you plant?',
   'Plantel (planta pequeña)': 'Young plant',
   'La semilla tarda más. Si lo dices, la fecha de cosecha sale mejor.':

@@ -7,6 +7,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Añadido
 
 - Al apuntar una siembra de tomate, pimiento, cebolla, coles y otros cultivos de semillero se puede decir si es semilla o plantel, y la fecha de cosecha se ajusta. Si usas un sobre de Mis semillas ya sale puesto.
+- El plano dice qué cultivos faltan por sembrar en esa parcela y cuántas plantas caben, y con un toque se apunta la siembra.
 
 ## [1.17.1] - 2026-12-27
 
