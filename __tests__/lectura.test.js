@@ -115,3 +115,15 @@ test('una lista de usuarios dañada no se pierde del todo', async () => {
   );
   await waitFor(async () => expect(await AsyncStorage.getItem('huerto_usuarios_danado')).toBe('[{"id":'));
 });
+
+test('una cola de cambios dañada se aparta y lo nuevo se sigue mandando', async () => {
+  const cola = 'huerto_pendientes_u1';
+  await AsyncStorage.setItem(cola, '[{"metodo":"PUT","ruta":"/parcelas/p9"');
+  const nube = { api: jest.fn(async () => ({ ...vacio, parcelas: [bancal] })) };
+  await montar(nube);
+  expect(await screen.findByText('parcelas: Bancal')).toBeTruthy();
+  await act(async () => d.guardar('parcelas', { id: 'p2', nombre: 'Mesa' }));
+  expect(nube.api).toHaveBeenCalledWith('PUT', '/parcelas/p2', { id: 'p2', nombre: 'Mesa' });
+  expect(await AsyncStorage.getItem(cola + '_danado')).toContain('/parcelas/p9');
+  await waitFor(async () => expect(await AsyncStorage.getItem(cola)).toBe('[]'));
+});
