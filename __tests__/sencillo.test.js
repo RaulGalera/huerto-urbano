@@ -162,7 +162,7 @@ describe('los dos modos tienen lo mismo', () => {
       expect(screen.getByRole('header', { name: x })).toBeTruthy(),
     );
     ['Plano del huerto', 'Mis semillas'].forEach((x) => expect(screen.getAllByText(x)).toHaveLength(1));
-    expect(screen.getByText('Cambiar a modo sencillo')).toBeTruthy();
+    expect(screen.queryByText(/^Cambiar a modo/)).toBeNull();
     expect(screen.queryByText('Estadísticas y dinero')).toBeNull();
     await fireEvent.press(screen.getByText('Temporadas'));
     expect(onIr).toHaveBeenCalledWith('temporadas');
@@ -176,6 +176,15 @@ test('Más del modo sencillo no separa lo de planificar', async () => {
   ['Planificar', 'Calendario del año', '¿Cuánto siembro?', 'Diario del huerto'].forEach((x) =>
     expect(screen.queryByText(x)).toBeNull(),
   );
+});
+
+test('desde Más del modo sencillo se encuentra dónde cambiar de modo', async () => {
+  const { montar } = require('./ayuda/montar');
+  const onPerfil = jest.fn();
+  await montar(<Mas onIr={jest.fn()} onPerfil={onPerfil} />, {}, { modo: 'sencillo' });
+  await fireEvent.press(await screen.findByText(/^Modo sencillo o completo/));
+  expect(onPerfil).toHaveBeenCalled();
+  expect(screen.queryByText(/^Cambiar a modo/)).toBeNull();
 });
 
 describe('el dia a dia desde el inicio', () => {

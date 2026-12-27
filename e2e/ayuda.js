@@ -53,4 +53,12 @@ async function pestana(page, nombre) {
   await page.getByRole('button', { name: nombre }).click();
 }
 
-module.exports = { preparar, entrar, registrar, pestana, revisar, saltarBienvenida };
+async function modoCompleto(page) {
+  await page.getByRole('tab', { name: 'Más' }).click();
+  await page.getByRole('button', { name: /^Mi cuenta/ }).click();
+  await page.getByRole('button', { name: 'Completo', exact: true }).click();
+  await page.getByRole('button', { name: 'Volver' }).first().click();
+  await expect(page.getByRole('tab', { name: 'Parcelas' })).toBeVisible();
+}
+
+module.exports = { modoCompleto, preparar, entrar, registrar, pestana, revisar, saltarBienvenida };

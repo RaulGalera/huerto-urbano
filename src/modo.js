@@ -27,7 +27,6 @@ export const ICONOS = {
   ods: 'earth',
   compartir: 'people',
   cuenta: 'person-circle',
-  modo: 'options',
   mas: 'ellipsis-horizontal-circle',
 };
 

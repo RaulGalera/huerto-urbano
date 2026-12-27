@@ -66,7 +66,7 @@ function Grupo({ titulo, children }) {
 }
 
 export default function Mas({ onPerfil, onIr }) {
-  const { usuario, cambiarModo, nube } = useCuenta();
+  const { usuario, nube } = useCuenta();
   const { datos, huerto } = useDatos();
   const sencillo = esModoSencillo(usuario);
   const conSemillas = !huerto && (!sencillo || datos.semillas.length > 0);
@@ -196,18 +196,8 @@ export default function Mas({ onPerfil, onIr }) {
         <Opcion
           icono={ICONOS.cuenta + '-outline'}
           titulo={t('Mi cuenta')}
-          texto={t('Tu nombre, el tamaño de la letra, los avisos y la contraseña.')}
+          texto={t('Modo sencillo o completo, tamaño de la letra, idioma y contraseña.')}
           onPress={onPerfil}
-        />
-        <Opcion
-          icono={ICONOS.modo + '-outline'}
-          titulo={t(sencillo ? 'Cambiar a modo completo' : 'Cambiar a modo sencillo')}
-          texto={t(
-            sencillo
-              ? 'Enseña todas las pestañas y los datos a la vez.'
-              : 'Solo lo básico, con letras y botones grandes.',
-          )}
-          onPress={() => cambiarModo(usuario.id, sencillo ? 'completo' : 'sencillo')}
         />
       </Grupo>
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
