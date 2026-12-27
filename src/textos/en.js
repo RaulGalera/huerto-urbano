@@ -233,7 +233,6 @@ export const en = {
   'días o más': 'days or more',
   'nunca regada': 'never watered',
   'días sin riego': 'days without water',
-  'Regar hoy': 'Water today',
   'Kilos totales': 'Total kilos',
   'Calendario del huerto': 'Garden calendar',
   'lista para cosechar': 'ready to harvest',

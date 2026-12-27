@@ -175,7 +175,7 @@ export default function Resumen({ onPerfil, onIr }) {
                 </Text>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={t('Regar hoy') + ' ' + a.parcela.nombre}
+                  accessibilityLabel={t('Ya he regado') + ' ' + a.parcela.nombre}
                   onPress={() => regar([a.parcela])}
                   style={[
                     estilos.fila,
@@ -191,7 +191,7 @@ export default function Resumen({ onPerfil, onIr }) {
                   ]}
                 >
                   <Ionicons name="water" size={18} color={colores.verde} />
-                  <Text style={est.enlacePequeno}>{t('Regar hoy')}</Text>
+                  <Text style={est.enlacePequeno}>{t('Ya he regado')}</Text>
                 </Pressable>
               </View>
             ))}
