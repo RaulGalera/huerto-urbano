@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Mi cuenta solo tiene lo que es de la cuenta: Huerto Urbano y los ODS se abre desde Más, y ya no sale en los dos sitios.
+
 ### Corregido
 
 - En un huerto vacío, Cosechas lleva directamente a crear la parcela. Antes mandaba a apuntar una siembra y allí volvía a pedir otra cosa.
