@@ -7,6 +7,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Corregido
 
 - En un huerto compartido, subir un dato que el servidor antiguo no guardaba, como si es semilla o plantel, ya no puede pisar lo que otra persona ha cambiado mientras tanto.
+- Si cambias algo, se corta la conexión y lo vuelves a dejar como estaba, se queda como lo dejaste. Antes podía volver el primer cambio.
 
 ## [1.18.0] - 2026-12-27
 

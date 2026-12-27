@@ -1,4 +1,4 @@
-import { mezclar } from './modelo';
+import { mezclar, sonIguales } from './modelo';
 
 const REINTENTAR = [401, 408, 429];
 
@@ -14,9 +14,16 @@ function sinClave({ clave: _, ...op }) {
   return op;
 }
 
+function vueltosAtras(antes, { antes: previo, cuerpo }) {
+  const claves = [...new Set([...Object.keys(previo), ...Object.keys(cuerpo)])];
+  const vueltos = claves.filter((c) => !sonIguales(previo[c], cuerpo[c]) && sonIguales(antes[c], cuerpo[c]));
+  return Object.fromEntries(vueltos.map((c) => [c, previo[c]]));
+}
+
 function antesDeLosDos(primera, segunda) {
   if (!primera.antes || !segunda.antes) return primera.antes;
-  return mezclar(segunda.antes, primera.cuerpo, primera.antes);
+  const antes = mezclar(segunda.antes, primera.cuerpo, primera.antes);
+  return { ...antes, ...vueltosAtras(antes, segunda) };
 }
 
 export function crearCola({
