@@ -91,7 +91,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       tipo: 'desplegable',
       obligatorio: true,
       opciones: temporadas.map((x) => ({ valor: x.id, texto: x.nombre })),
-      extra: Boolean(actual),
+      raro: Boolean(actual),
       defecto: actual ? actual.id : undefined,
       visible: (v) => !temporadaSola || Boolean(v.temporadaId),
     },

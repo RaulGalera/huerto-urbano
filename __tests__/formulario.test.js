@@ -161,6 +161,23 @@ test('en el modo completo se ven todos los datos sin plegar', async () => {
   expect(screen.queryByText('Más datos (opcional)')).toBeNull();
 });
 
+test('los datos raros se pliegan tambien en el modo completo, y se abren si ya estan puestos', async () => {
+  const lista = [
+    { clave: 'notas', etiqueta: 'Notas', tipo: 'texto', extra: true },
+    { clave: 'caudal', etiqueta: 'Caudal', tipo: 'numero', raro: true },
+  ];
+  const abrirCon = (inicial) =>
+    render(<Formulario titulo="Prueba" campos={lista} inicial={inicial} onGuardar={() => {}} onCerrar={() => {}} />);
+  await abrirCon({});
+  expect(screen.getByLabelText('Notas')).toBeTruthy();
+  expect(screen.queryByLabelText('Caudal')).toBeNull();
+  await fireEvent.press(screen.getByText('Más datos (opcional)'));
+  expect(screen.getByLabelText('Caudal')).toBeTruthy();
+  await screen.unmount();
+  await abrirCon({ caudal: 15 });
+  expect(screen.getByLabelText('Caudal').props.value).toBe('15');
+});
+
 test('las sugerencias del mes empiezan por lo que mas se planta', () => {
   const claves = (siembras) => sugerirCultivos('', 4, 'es', undefined, siembras).opciones.map((o) => o.clave);
   expect(claves().slice(0, 3)).toEqual(['tomate', 'lechuga', 'pimiento']);

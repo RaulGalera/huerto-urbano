@@ -67,5 +67,6 @@ test('en modo completo tambien se crea sola la que falta', async () => {
 
 test('en modo completo se puede elegir otra temporada si hay una actual', async () => {
   await montar(<Siembras abrirNuevo onIr={jest.fn()} />, { parcelas, temporadas: [siempre, vieja] });
-  expect(await screen.findByLabelText('Temporada: Siempre')).toBeTruthy();
+  await fireEvent.press(await screen.findByText('Más datos (opcional)'));
+  expect(screen.getByLabelText('Temporada: Siempre')).toBeTruthy();
 });

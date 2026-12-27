@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { colores, esSencillo, estilos, tam } from '../estilos';
 import { confirmar } from '../confirmar';
-import { camposVisibles, prepararInicial, revisarCampos, tieneExtras } from '../camposFormulario';
+import { camposVisibles, prepararInicial, revisarCampos, tieneExtras, vaPlegado } from '../camposFormulario';
 import Pagina from './Pagina';
 import Control from './formulario/Control';
 import { Rapidos, Recomendadas, Sugerencias } from './formulario/Opciones';
@@ -31,8 +31,9 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
   const [error, setError] = useState('');
   const [malo, setMalo] = useState(null);
   const [inicio] = useState(() => JSON.stringify(valores));
-  const [corto] = useState(() => esSencillo() && campos.some((c) => c.extra));
-  const [extras, setExtras] = useState(() => tieneExtras(campos, valores));
+  const [sencillo] = useState(esSencillo);
+  const plegado = (c) => vaPlegado(c, valores, sencillo);
+  const [extras, setExtras] = useState(() => tieneExtras(campos.filter(plegado), valores));
   const [preparando, setPreparando] = useState(0);
   const [esperando, setEsperando] = useState(false);
   const refs = useRef({});
@@ -61,7 +62,7 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
   function fallar(clave, texto) {
     setError(texto);
     setMalo(clave);
-    if (corto && !extras && campos.some((c) => c.clave === clave && c.extra)) {
+    if (!extras && campos.some((c) => c.clave === clave && plegado(c))) {
       setExtras(true);
       return;
     }
@@ -158,8 +159,8 @@ export default function Formulario({ titulo, campos, inicial, onGuardar, onCerra
   );
 
   const mostrados = camposVisibles(campos, valores);
-  const basicos = corto ? mostrados.filter((c) => !c.extra) : mostrados;
-  const resto = corto ? mostrados.filter((c) => c.extra) : [];
+  const basicos = mostrados.filter((c) => !plegado(c));
+  const resto = mostrados.filter(plegado);
 
   const pintar = (c) => (
     <View key={c.clave} onLayout={(e) => (alturas.current[c.clave] = e.nativeEvent.layout.y)}>
