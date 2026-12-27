@@ -74,7 +74,7 @@ describe('Temporadas', () => {
     await montar(<Temporadas />);
     expect(await screen.findByText('Siempre')).toBeTruthy();
     expect(screen.getByText('Actual')).toBeTruthy();
-    expect(screen.getByText('2 siembras - 4,5 kg - 10,40 EUR')).toBeTruthy();
+    expect(screen.getByText('2 siembras - 4,5 kg - Beneficio: 10,40 EUR')).toBeTruthy();
     expect(screen.getByText('Vieja')).toBeTruthy();
   });
 

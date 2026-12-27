@@ -1,8 +1,9 @@
-import { claveDeCultivo } from './cultivos';
+import { claveComun } from './cultivos';
 import { precioDe } from './precios';
 import { litrosDe } from './riego';
 import { delGrupo } from './indice';
-import { claveCultivo, enTemporada, finDe, leerNumero, numero } from './util';
+import { t } from './idioma';
+import { enTemporada, finDe, leerNumero, numero } from './util';
 
 export const REPARTO = 'El agua y los gastos de cada parcela se reparten a partes iguales entre sus siembras.';
 
@@ -16,20 +17,28 @@ function diasDe(temporada) {
   );
 }
 
-export function gastosEnTemporada(parcela, temporada) {
+function temporadaDelPago(fecha, temporadas) {
+  const orden = [...temporadas].sort((a, b) => a.inicio.localeCompare(b.inicio));
+  return orden.find((x) => enTemporada(fecha, x)) || orden.find((x) => x.inicio > fecha);
+}
+
+export function gastosEnTemporada(parcela, temporada, temporadas = [temporada]) {
   const importe = num(parcela.gastos);
   if (!importe) return 0;
   const cada = parcela.gastosCada || 'temporada';
   if (cada === 'mes') return (importe * diasDe(temporada) * 12) / 365;
   if (cada === 'anio') return (importe * diasDe(temporada)) / 365;
-  if (cada === 'unico') return enTemporada(parcela.gastosFecha, temporada) ? importe : 0;
+  if (cada === 'unico') {
+    const suya = parcela.gastosFecha && temporadaDelPago(parcela.gastosFecha, temporadas);
+    return suya && suya.id === temporada.id ? importe : 0;
+  }
   return importe;
 }
 
 function agruparPorCultivo(filas) {
   const grupos = {};
   filas.forEach(({ cultivo, ...importes }) => {
-    const clave = claveDeCultivo(cultivo) || claveCultivo(cultivo);
+    const clave = claveComun(cultivo);
     if (!grupos[clave]) grupos[clave] = { clave, nombre: cultivo.trim(), ingresos: 0, costes: 0, impuestos: 0 };
     const g = grupos[clave];
     g.ingresos += importes.ingresos;
@@ -55,6 +64,7 @@ export function calcularBeneficio(datos, config, temporada) {
     porParcela: [],
     porCultivo: [],
     sinSiembras: 0,
+    sinLitros: 0,
     sinPrecio: [],
   };
   if (!temporada) return vacio;
@@ -63,6 +73,9 @@ export function calcularBeneficio(datos, config, temporada) {
   const riegos = datos.riegos.filter((r) => enTemporada(r.fecha, temporada));
   const parcelasUsadas = new Set(siembras.map((s) => s.parcelaId));
   riegos.forEach((r) => parcelasUsadas.add(r.parcelaId));
+  datos.parcelas
+    .filter((p) => p.gastosCada === 'unico' && gastosEnTemporada(p, temporada, datos.temporadas) > 0)
+    .forEach((p) => parcelasUsadas.add(p.id));
   const sinPrecio = new Set();
   const filasCultivo = [];
   let sinSiembras = 0;
@@ -92,7 +105,7 @@ export function calcularBeneficio(datos, config, temporada) {
       });
       const litros = delGrupo(riegos, 'parcelaId', p.id).reduce((a, r) => a + litrosDe(r, datos.parcelas), 0);
       const agua = (litros / 1000) * num(config.precioAgua);
-      const gastos = gastosEnTemporada(p, temporada);
+      const gastos = gastosEnTemporada(p, temporada, datos.temporadas);
       const ingresos = ventas + ahorro;
       const costesVenta = ingresos > 0 ? ((agua + gastos) * ventas) / ingresos : 0;
       const base = ventas - costesVenta;
@@ -143,11 +156,18 @@ export function calcularBeneficio(datos, config, temporada) {
     porParcela,
     porCultivo: agruparPorCultivo(filasCultivo),
     sinSiembras,
+    sinLitros: riegos.filter((r) => !litrosDe(r, datos.parcelas)).length,
     sinPrecio: [...sinPrecio],
   };
 }
 
+export function textoSinLitros(n) {
+  if (!n) return '';
+  return n + ' ' + t(n === 1 ? 'riego sin litros apuntados no cuenta' : 'riegos sin litros apuntados no cuentan') + '.';
+}
+
 export function euros(n) {
   const v = Number(n) || 0;
-  return (v < 0 ? '-' : '') + numero(Math.abs(v), 2) + ' EUR';
+  const cifra = numero(Math.abs(v), 2);
+  return (v < 0 && /[1-9]/.test(cifra) ? '-' : '') + cifra + ' EUR';
 }

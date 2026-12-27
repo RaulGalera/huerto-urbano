@@ -8,8 +8,11 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Lo que se recoge de una vez, como la patata o la lechuga, deja de salir plantado dos semanas después de la última cosecha. Antes su parcela seguía pidiendo agua hasta el final de la temporada.
 - Lo que se apunta para más adelante, por ejemplo al repetir las siembras, no sale como plantado ni en el diario hasta que llega el día.
+- Un pago único hecho entre dos temporadas, o en una parcela sin siembras ni riegos, ya cuenta en el beneficio, y siempre una sola vez.
 - Tomate y tomates salen juntos también en los kilos por cultivo, en los filtros, en las parcelas y en el PDF, igual que en la ganancia.
 - Los kilos se enseñan con los decimales que hacen falta. Antes 1,25 kg salía como 1,3 y una cosecha de 40 gramos como 0 kg.
+- El beneficio y el PDF dicen cuántos riegos no llevan litros apuntados, porque esa agua no se cuenta.
+- La lista de temporadas pone Beneficio delante de la cifra, que en negativo salía con dos guiones seguidos.
 
 ## [1.18.0] - 2026-12-27
 

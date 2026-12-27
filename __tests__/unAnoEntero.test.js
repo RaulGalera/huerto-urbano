@@ -1,9 +1,12 @@
-import { calcularBeneficio } from '../src/calculos';
+import { render, screen } from '@testing-library/react-native';
+import { calcularBeneficio, euros, textoSinLitros } from '../src/calculos';
+import BeneficioTemporada from '../src/componentes/BeneficioTemporada';
 import { cultivosDe } from '../src/cultivos';
 import { diasDelDiario } from '../src/diario';
 import { resumenTemporada } from '../src/estadisticas';
 import { kilosPorCultivo, kilosPorMes } from '../src/graficas';
 import { ponerIdioma } from '../src/idioma';
+import { htmlBalance } from '../src/informe';
 import { configInicial } from '../src/precios';
 import { cifraKilos, verKilos } from '../src/util';
 
@@ -67,6 +70,30 @@ test('Tomate y tomates son el mismo cultivo en los kilos, en la ganancia y en lo
   expect(cultivosDe(datos.siembras).map((x) => x.texto)).toEqual(['Lechuga', 'Tomate']);
 });
 
+test('un pago unico cuenta una sola vez, aunque sea entre temporadas o la parcela este vacia', () => {
+  const gastos = temporadas.map((x) => calcularBeneficio(datos, configInicial, x).gastos);
+  expect(gastos).toEqual([30, 12, 0]);
+  const otono = calcularBeneficio(datos, configInicial, temporadas[1]);
+  expect(otono.sinSiembras).toBe(12);
+  expect(otono.beneficio).toBe(-12);
+});
+
+test('un pago unico posterior a todas las temporadas espera a la siguiente', () => {
+  const tarde = { ...datos, parcelas: [{ ...datos.parcelas[0], gastosFecha: '2028-10-01' }] };
+  expect(temporadas.map((x) => calcularBeneficio(tarde, configInicial, x).gastos)).toEqual([0, 0, 0]);
+});
+
+test('el dinero dice cuantos riegos no llevan litros, tambien en el PDF y en ingles', async () => {
+  const [primavera] = temporadas;
+  expect(calcularBeneficio(datos, configInicial, primavera).sinLitros).toBe(1);
+  await render(<BeneficioTemporada datos={datos} config={configInicial} temporada={primavera} />);
+  expect(screen.getByText('1 riego sin litros apuntados no cuenta.')).toBeTruthy();
+  expect(htmlBalance(datos, configInicial, primavera, 'Eva', '2027-09-01')).toContain('1 riego sin litros');
+  expect(textoSinLitros(0)).toBe('');
+  ponerIdioma('en');
+  expect(textoSinLitros(3)).toBe('3 waterings have no litres noted and do not count.');
+});
+
 test('las cosechas pequeñas no se redondean a cero', () => {
   expect(verKilos(0.04)).toBe('0,04 kg');
   expect(verKilos(0.005)).toBe('0,005 kg');
@@ -75,6 +102,11 @@ test('las cosechas pequeñas no se redondean a cero', () => {
   expect(cifraKilos('')).toBe('0');
   ponerIdioma('en');
   expect(verKilos(1.25)).toBe('1.25 kg');
+});
+
+test('una cantidad que se redondea a cero no sale con signo menos', () => {
+  expect(euros(-0.001)).toBe('0,00 EUR');
+  expect(euros(-0.01)).toBe('-0,01 EUR');
 });
 
 test('el diario no cuenta como hecho lo apuntado para mas adelante', () => {

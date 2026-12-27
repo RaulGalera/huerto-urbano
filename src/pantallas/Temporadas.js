@@ -1,7 +1,7 @@
 import ListaEditable from '../componentes/ListaEditable';
 import { hoy, useDatos } from '../datos';
 import { colores } from '../estilos';
-import { enTemporada, numero, ordenarPorFecha, verFecha } from '../util';
+import { enTemporada, ordenarPorFecha, verFecha, verKilos } from '../util';
 import { useCuenta } from '../cuenta';
 import { calcularBeneficio, euros } from '../calculos';
 import { proponerTemporada } from '../temporadas';
@@ -22,8 +22,10 @@ export default function Temporadas({ abrirNuevo, inicial, onIr }) {
       ' ' +
       t(ids.length === 1 ? 'siembra' : 'siembras') +
       ' - ' +
-      numero(kilos) +
-      ' kg - ' +
+      verKilos(kilos) +
+      ' - ' +
+      t('Beneficio') +
+      ': ' +
       euros(calcularBeneficio(datos, config, tem).beneficio)
     );
   }
