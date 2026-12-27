@@ -407,6 +407,7 @@ src/
                             Temporadas, Plagas, Diagnostico, Plano, Calendario, Cantidades,
                             Semillas, Diario, Etiquetas, Guia, Sensores, Compartir, Login,
                             Condiciones, Perfil, Admin, Legal, Ods
+    calendario/             Las partes del calendario del año
     perfil/                 Las tarjetas de Mi cuenta
 
 __tests__/                Tests de Jest
