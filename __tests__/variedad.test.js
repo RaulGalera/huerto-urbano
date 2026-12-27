@@ -149,7 +149,9 @@ test('completar rellena lo que falta y olvida lo borrado o ya guardado', () => {
   });
   expect(r.datos.siembras.map((s) => s.variedad)).toEqual(['Raf', 'Pera']);
   expect(r.quedan).toEqual({ 'siembras/s1': { variedad: 'Raf' } });
-  expect(r.pendientes).toEqual([{ metodo: 'PUT', ruta: '/siembras/s1', cuerpo: { ...siembra, variedad: 'Raf' } }]);
+  expect(r.pendientes).toEqual([
+    { metodo: 'PUT', ruta: '/siembras/s1', cuerpo: { ...siembra, variedad: 'Raf' }, antes: siembra },
+  ]);
   expect(juntarGuardados({ a: { x: 1 }, b: { x: 2 } }, { a: null })).toEqual({ b: { x: 2 } });
 });
 
