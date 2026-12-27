@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.17.1] - 2026-12-27
+
 ### Corregido
 
 - Si cambias de nombre, lo ven también las personas con las que compartes huerto. Antes seguían viendo el antiguo.
