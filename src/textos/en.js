@@ -400,7 +400,7 @@ export const en = {
   'precio en origen': 'farm gate price',
   'no sale en las fuentes oficiales': 'not in the official sources',
   'tomate verde': 'green tomato',
-  'por unidad': 'per unit',
+  '0,88 la unidad, contando 400 g': '0.88 each, assuming 400 g',
   'pimiento verde': 'green pepper',
   'piel de sapo': 'piel de sapo melon',
   'Casi todos los cultivos de siempre llevan precio oficial: el mayorista de Mercamadrid o el de origen del Ministerio de Agricultura. Debajo de cada uno sale su fuente y su fecha. Los marcados como aproximado o estimado no son oficiales: cámbialos si sabes el tuyo.':
