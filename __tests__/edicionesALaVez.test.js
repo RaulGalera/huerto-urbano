@@ -4,6 +4,9 @@ import { DatosProvider, useDatos } from '../src/datos';
 import { CuentaContext } from '../src/contextoCuenta';
 import { conPendientes, mezclar, vacio } from '../src/modelo';
 import { crearCola } from '../src/cola';
+import { crearEnvios } from '../src/envios';
+import { huellaDe } from '../src/huella';
+import { huellaDe as huellaApi } from '../backend/src/huella';
 import { ErrorNube } from '../src/nube';
 import { crearApiReal } from './ayuda/apiReal';
 
@@ -144,6 +147,55 @@ test('dos personas cambian la misma siembra sin red y no se pisan', async () => 
   expect((await api.pedir('ana', 'GET', '/yo/datos')).siembras).toEqual([junta]);
   expect(d.ana.datos.siembras).toEqual([junta]);
   expect(d.luis.datos.siembras).toEqual([junta]);
+});
+
+describe('las dos personas envian en el mismo instante', () => {
+  const siembra = { id: 's1', cultivo: 'Ajo', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-11-01', cantidad: 5 };
+
+  async function anaCambiaLaCantidad(alLeer) {
+    const api = crearApiReal();
+    await api.pedir('ana', 'POST', '/temporadas', { id: 't1', nombre: 'Otoño', inicio: '2026-09-01' });
+    await api.pedir('ana', 'POST', '/parcelas', { id: 'p1', nombre: 'Bancal' });
+    await api.pedir('ana', 'POST', '/siembras', siembra);
+    const rutas = [];
+    const nube = {
+      async api(metodo, ruta, cuerpo) {
+        rutas.push(metodo + ' ' + ruta.split('?')[0]);
+        const r = await api.pedir('ana', metodo, ruta, cuerpo);
+        if (metodo === 'GET') await alLeer(api, rutas.length);
+        return r;
+      },
+    };
+    const almacen = { leerSinSubir: async () => ({}), guardarSinSubir: async () => {} };
+    const { mandar } = crearEnvios({ nube, huerto: null, almacen, alMandar: async () => {} });
+    await mandar({ metodo: 'PUT', ruta: '/siembras/s1', antes: siembra, cuerpo: { ...siembra, cantidad: 9 } });
+    return { rutas, siembras: await api.pedir('ana', 'GET', '/siembras') };
+  }
+
+  test('vuelve a leer y junta los dos cambios', async () => {
+    const { rutas, siembras } = await anaCambiaLaCantidad(async (api, n) => {
+      if (n === 1) await api.pedir('ana', 'PUT', '/siembras/s1', { ...siembra, notas: 'con cañas 🌱' });
+    });
+    expect(siembras).toEqual([{ ...siembra, cantidad: 9, notas: 'con cañas 🌱' }]);
+    expect(rutas).toEqual(['GET /siembras', 'PUT /siembras/s1', 'GET /siembras', 'PUT /siembras/s1']);
+  });
+
+  test('si no para de cambiar acaba guardandolo igualmente', async () => {
+    const { rutas, siembras } = await anaCambiaLaCantidad((api, n) =>
+      api.pedir('ana', 'PUT', '/siembras/s1', { ...siembra, notas: 'cambio ' + n }),
+    );
+    expect(siembras[0].cantidad).toBe(9);
+    expect(rutas).toHaveLength(8);
+  });
+});
+
+test('la app y la API sacan la misma huella', () => {
+  const plano = { filas: 2, columnas: 2, celdas: { '1-0': 'Ajo', '0-1': 'Habas' } };
+  const raro = { id: 'p1', nombre: 'Peñón 🌱 \ud800', metros: 2.5, fotos: ['b', 'a'], plano, auto: false };
+  const otroOrden = Object.fromEntries(Object.entries(raro).reverse());
+  expect(huellaDe(raro)).toBe(huellaApi(raro));
+  expect(huellaDe(otroOrden)).toBe(huellaApi(raro));
+  expect(huellaDe({ ...raro, metros: 3 })).not.toBe(huellaApi(raro));
 });
 
 test('editar no borra los campos que un servidor antiguo todavia no guarda', async () => {

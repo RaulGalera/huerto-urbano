@@ -325,6 +325,7 @@ src/
     datos.js                DatosProvider: guarda, borra y sincroniza los datos del huerto
     almacenHuerto.js        Leer y escribir en el dispositivo todo lo de un huerto, con sus claves
     envios.js               Mandar un cambio a la API juntándolo con lo que hayan cambiado otros
+    huella.js               Resumen de lo leído, para saber si alguien lo ha cambiado antes de guardar
     useFotosHuerto.js       Hook con las fotos del huerto: subir, leer, copiar y quitar
     modelo.js               Las listas del huerto y las funciones puras para juntar y borrar en cascada
     copiaLocal.js, lectura.js
