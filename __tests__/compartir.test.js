@@ -317,3 +317,49 @@ test('si lo guardado del huerto abierto esta roto se entra en el tuyo', async ()
   await render(<Abierto usuarioId="u1" />);
   expect(await screen.findByText('En el mio')).toBeTruthy();
 });
+
+async function abrirCompartir(nube, onCerrar = () => {}) {
+  await AsyncStorage.setItem(CLAVE_ABIERTO + 'u1', JSON.stringify(ANA));
+  await render(
+    <CuentaContext.Provider value={{ nube, usuario: { id: 'u1', usuario: 'luis' } }}>
+      <HuertoActivo usuarioId="u1">
+        {(huerto) => (
+          <>
+            <Text>{huerto ? 'En el de ' + huerto.nombre : 'En el mio'}</Text>
+            <Compartir onCerrar={onCerrar} />
+          </>
+        )}
+      </HuertoActivo>
+    </CuentaContext.Provider>,
+  );
+}
+
+test('si quien comparte el huerto cambia de nombre se ve el nuevo', async () => {
+  const nube = crearNube(servidor);
+  nube.compartir.huertos = [{ id: 'ana', nombre: 'Ana María', desde: '2026-12-01T10:00:00.000Z' }];
+  await abrirCompartir(nube);
+  expect(await screen.findByText('En el de Ana María')).toBeTruthy();
+  await waitFor(async () =>
+    expect(JSON.parse(await AsyncStorage.getItem(CLAVE_ABIERTO + 'u1')).nombre).toBe('Ana María'),
+  );
+});
+
+test('salir de un huerto compartido vuelve al tuyo y borra la copia del móvil', async () => {
+  const nube = crearNube(servidor);
+  nube.compartir.huertos = [{ ...ANA, desde: '2026-12-01T10:00:00.000Z' }];
+  const api = nube.api;
+  nube.api = async (metodo, ruta, cuerpo) => {
+    if (metodo === 'DELETE' && ruta === '/compartir/huertos/ana') nube.compartir.huertos = [];
+    return api(metodo, ruta, cuerpo);
+  };
+  await AsyncStorage.setItem('huerto_datos_u1_h_ana', '{}');
+  jest.spyOn(Alert, 'alert').mockImplementation((titulo, mensaje, botones) => botones[1].onPress());
+  await abrirCompartir(nube);
+  await screen.findByText('Lo estás viendo ahora');
+  await act(async () => {
+    await fireEvent.press(screen.getByText('Salir'));
+  });
+  expect(await screen.findByText('En el mio')).toBeTruthy();
+  expect(screen.getByText('No estás en el huerto de nadie.')).toBeTruthy();
+  expect(await AsyncStorage.getItem('huerto_datos_u1_h_ana')).toBeNull();
+});
