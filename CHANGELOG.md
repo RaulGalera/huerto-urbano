@@ -13,6 +13,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Si dos personas o dos dispositivos cambian la misma siembra, cosecha o parcela sin conexión, se juntan los cambios de los dos, también las fotos. Antes se quedaba solo lo último que llegaba.
 - Al pasar un huerto del dispositivo a una cuenta, si la nube no acepta un dato se suben los demás y se avisa del que falla. Antes no se subía nada y no se decía.
+- Si se daña la lista de cambios por subir se guarda una copia aparte, y al volver a intentar un cambio rechazado ya no puede perderse si la app se cierra justo entonces.
 
 ## [1.17.1] - 2026-12-27
 
