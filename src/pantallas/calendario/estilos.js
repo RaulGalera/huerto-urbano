@@ -1,0 +1,50 @@
+import { StyleSheet } from 'react-native';
+import { colores, tam } from '../../estilos';
+
+export function crearEstilos() {
+  return StyleSheet.create({
+    lleno: { flex: 1 },
+    cabecera: { flexDirection: 'row' },
+    mes: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    mesBoton: { minHeight: 44, borderRadius: 10, marginHorizontal: 1, backgroundColor: colores.verdeClaro },
+    mesActivo: { backgroundColor: colores.verde },
+    letra: { fontSize: tam(13), fontWeight: '700', color: colores.gris },
+    letraActiva: { color: colores.blanco },
+    leyenda: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 10 },
+    leyendaTexto: { fontSize: tam(13), color: colores.texto },
+    muestra: { width: 14, height: 14, borderRadius: 4 },
+    mesFila: { borderTopWidth: 1, borderColor: colores.borde, marginTop: 12, paddingTop: 12, gap: 6 },
+    mesTitulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    mesNombre: { fontSize: tam(15), fontWeight: '700', color: colores.texto, textTransform: 'capitalize' },
+    idea: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+    nombre: { fontSize: tam(14), fontWeight: '600', color: colores.texto },
+    texto: { fontSize: tam(14), color: colores.texto, lineHeight: tam(20) },
+    textoSuave: { fontSize: tam(13), color: colores.gris, lineHeight: tam(19) },
+    filaBarra: { borderTopWidth: 1, borderColor: colores.borde, marginTop: 10, paddingTop: 10 },
+    filaBoton: { gap: 8 },
+    detalle: { gap: 8, marginTop: 10 },
+    pista: {
+      height: 14,
+      borderRadius: 7,
+      backgroundColor: colores.grisClaro,
+      marginTop: 8,
+      marginBottom: 4,
+    },
+    barra: { position: 'absolute', top: 0, height: 14, borderRadius: 7, minWidth: 6, backgroundColor: colores.verde },
+    punto: {
+      position: 'absolute',
+      top: 0,
+      width: 14,
+      height: 14,
+      marginLeft: -7,
+      borderRadius: 7,
+      borderWidth: 2,
+      borderColor: colores.superficie,
+      backgroundColor: colores.terracota,
+    },
+    hoy: { position: 'absolute', top: -6, width: 2, height: 26, marginLeft: -1, backgroundColor: colores.texto },
+    casillas: { flexDirection: 'row' },
+    casilla: { flex: 1, paddingHorizontal: 1, gap: 2 },
+    mitad: { height: 8, borderRadius: 3, backgroundColor: colores.grisClaro },
+  });
+}

@@ -1,7 +1,7 @@
 export const funciones = {
-  'Calendario del año': 'Year calendar',
-  'Qué meses tendrás cosecha y cuándo se siembra cada cultivo.':
-    'Which months you will have a harvest and when each crop is sown.',
+  'Calendario y cantidades': 'Calendar and amounts',
+  'Qué meses tendrás cosecha, cuándo se siembra cada cultivo y cuántas plantas poner.':
+    'Which months you will have a harvest, when each crop is sown and how many plants to grow.',
   'Ver solo': 'Show only',
   '¿Qué meses tendrás cosecha?': 'Which months will you have a harvest?',
   'Según lo que tienes sembrado. En los meses vacíos te decimos qué puedes sembrar a tiempo.':
@@ -45,8 +45,6 @@ export const funciones = {
   'Este mes no toca sembrar ninguno.': 'None of them are sown this month.',
   'Son cantidades orientativas para comer en fresco una temporada. Depende de la tierra, el sol y la variedad.':
     'These are rough amounts for eating fresh over one season. It depends on the soil, the sun and the variety.',
-  'Cuántas plantas poner según los que sois en casa, y si te caben.':
-    'How many plants to grow for your household, and whether they fit.',
   'libres, de': 'free, out of',
   'Fecha ajustada a tu huerto: aquí tarda unos': 'Date adjusted to your garden: here it takes about',
   'En la nevera aguanta unos': 'In the fridge it keeps for about',

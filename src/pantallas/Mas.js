@@ -11,7 +11,6 @@ import { direccionWeb } from '../enlaces';
 import Guia from './Guia';
 import Plano from './Plano';
 import Calendario from './Calendario';
-import Cantidades from './Cantidades';
 import Diario from './Diario';
 import Etiquetas from './Etiquetas';
 import Ods from './Ods';
@@ -73,7 +72,6 @@ export default function Mas({ onPerfil, onIr }) {
   const [guia, setGuia] = useState(false);
   const [plano, setPlano] = useState(false);
   const [calendario, setCalendario] = useState(false);
-  const [cantidades, setCantidades] = useState(false);
   const [diario, setDiario] = useState(false);
   const [etiquetas, setEtiquetas] = useState(false);
   const [ods, setOds] = useState(false);
@@ -109,15 +107,9 @@ export default function Mas({ onPerfil, onIr }) {
           {opcionPlano}
           <Opcion
             icono={ICONOS.calendario + '-outline'}
-            titulo={t('Calendario del año')}
-            texto={t('Qué meses tendrás cosecha y cuándo se siembra cada cultivo.')}
+            titulo={t('Calendario y cantidades')}
+            texto={t('Qué meses tendrás cosecha, cuándo se siembra cada cultivo y cuántas plantas poner.')}
             onPress={() => setCalendario(true)}
-          />
-          <Opcion
-            icono={ICONOS.cantidades + '-outline'}
-            titulo={t('¿Cuánto siembro?')}
-            texto={t('Cuántas plantas poner según los que sois en casa, y si te caben.')}
-            onPress={() => setCantidades(true)}
           />
           {opcionSemillas}
         </Grupo>
@@ -205,7 +197,6 @@ export default function Mas({ onPerfil, onIr }) {
         <Plano onCerrar={() => setPlano(false)} onCrearParcela={() => onIr('parcelas', true)} onIr={onIr} />
       ) : null}
       {calendario ? <Calendario onCerrar={() => setCalendario(false)} onIr={onIr} /> : null}
-      {cantidades ? <Cantidades onCerrar={() => setCantidades(false)} onIr={onIr} /> : null}
       {diario ? <Diario onCerrar={() => setDiario(false)} /> : null}
       {etiquetas ? <Etiquetas onCerrar={() => setEtiquetas(false)} onIr={onIr} /> : null}
       {ods ? <Ods onCerrar={() => setOds(false)} /> : null}

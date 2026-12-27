@@ -20,7 +20,6 @@ export const ICONOS = {
   estadisticas: 'stats-chart',
   plano: 'apps',
   calendario: 'calendar-number',
-  cantidades: 'calculator',
   diario: 'journal',
   etiquetas: 'qr-code',
   guia: 'book',

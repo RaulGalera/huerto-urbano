@@ -161,7 +161,9 @@ describe('los dos modos tienen lo mismo', () => {
     ['Planificar', 'Mi huerto', 'Aprender', 'Ajustes'].forEach((x) =>
       expect(screen.getByRole('header', { name: x })).toBeTruthy(),
     );
-    ['Plano del huerto', 'Mis semillas'].forEach((x) => expect(screen.getAllByText(x)).toHaveLength(1));
+    ['Plano del huerto', 'Calendario y cantidades', 'Mis semillas'].forEach((x) =>
+      expect(screen.getAllByText(x)).toHaveLength(1),
+    );
     expect(screen.queryByText(/^Cambiar a modo/)).toBeNull();
     expect(screen.queryByText('Estadísticas y dinero')).toBeNull();
     await fireEvent.press(screen.getByText('Temporadas'));
@@ -173,7 +175,7 @@ test('Más del modo sencillo no separa lo de planificar', async () => {
   const { montar } = require('./ayuda/montar');
   await montar(<Mas onIr={jest.fn()} onPerfil={() => {}} />, {}, { modo: 'sencillo' });
   expect(await screen.findByText('Plano del huerto')).toBeTruthy();
-  ['Planificar', 'Calendario del año', '¿Cuánto siembro?', 'Diario del huerto'].forEach((x) =>
+  ['Planificar', 'Calendario y cantidades', 'Diario del huerto'].forEach((x) =>
     expect(screen.queryByText(x)).toBeNull(),
   );
 });

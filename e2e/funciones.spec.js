@@ -13,7 +13,7 @@ async function conEjemplo(page) {
 
 test('el calendario del año cumple WCAG AA y lleva a sembrar', async ({ page }) => {
   await conEjemplo(page);
-  await pestana(page, 'Calendario del año');
+  await pestana(page, 'Calendario y cantidades');
   await expect(page.getByText('¿Qué meses tendrás cosecha?')).toBeVisible();
   await revisar(page);
   await page.getByRole('button', { name: 'Todos los cultivos' }).click();
@@ -27,7 +27,8 @@ test('el calendario del año cumple WCAG AA y lleva a sembrar', async ({ page })
 
 test('cuánto siembro cumple WCAG AA y lleva la cantidad al formulario', async ({ page }) => {
   await conEjemplo(page);
-  await pestana(page, '¿Cuánto siembro?');
+  await pestana(page, 'Calendario y cantidades');
+  await page.getByRole('button', { name: '¿Cuánto siembro?' }).click();
   await expect(page.getByText(/m2 - unos .* kg$/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Añadir uno: Personas' }).click();
   await revisar(page);

@@ -5,7 +5,6 @@ import { CuentaContext } from '../src/contextoCuenta';
 import { DatosProvider, useDatos } from '../src/datos';
 import { crearDatosEjemplo } from '../src/ejemplo';
 import Calendario from '../src/pantallas/Calendario';
-import Cantidades from '../src/pantallas/Cantidades';
 import Diario from '../src/pantallas/Diario';
 import Etiquetas from '../src/pantallas/Etiquetas';
 import FichaParcela from '../src/pantallas/FichaParcela';
@@ -64,7 +63,8 @@ test('el diario y cuánto siembro usan los datos del huerto abierto', async () =
   await enHuertoAjeno(<Diario onCerrar={jest.fn()} />);
   expect(await screen.findByText(/^Primera cosecha de Tomate Cherry/)).toBeTruthy();
   await screen.unmount();
-  await enHuertoAjeno(<Cantidades onCerrar={jest.fn()} onIr={onIr} />);
+  await enHuertoAjeno(<Calendario onCerrar={jest.fn()} onIr={onIr} />);
+  await fireEvent.press(await screen.findByText('¿Cuánto siembro?'));
   expect(await screen.findByText(/de 17 m2/)).toBeTruthy();
 });
 

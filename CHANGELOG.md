@@ -13,6 +13,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Los formularios del modo completo son más cortos: el caudal, los goteros, los gastos, los impuestos y los sensores de una parcela, y la temporada de una siembra, quedan en Más datos. Si ya están puestos, salen abiertos.
 - En el modo sencillo, al apuntar una plaga ya no se pregunta si el tratamiento funcionó. Se pregunta después, al abrirla.
 - El modo sencillo o completo se elige en un solo sitio, Mi cuenta, que ahora lo enseña arriba y explica qué trae cada uno. Antes estaba también en Más.
+- El calendario del año y ¿Cuánto siembro? están juntos en una pantalla, Calendario y cantidades, en Más (modo completo). Lo que marcas en ¿Cuánto siembro? no se pierde al mirar el calendario.
 
 ### Corregido
 
