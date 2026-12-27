@@ -82,6 +82,28 @@ test('al juntar dos cambios no se cuenta como mio lo que llego de otra persona',
   });
 });
 
+test('volver a poner lo de antes tambien se sube si el primer cambio ya habia llegado', async () => {
+  let nube = { id: 's1', origen: 'plantel', cantidad: 1 };
+  const cola = crearCola({
+    nube: {},
+    mandar: async (op) => {
+      nube = mezclar(nube, op.antes, op.cuerpo);
+      throw new Error('se corta al contestar');
+    },
+    leer: async () => [],
+    guardar: async () => {},
+  });
+  const put = { metodo: 'PUT', ruta: '/siembras/s1' };
+  const plantel = { ...nube };
+  const semilla = { ...nube, origen: 'semilla' };
+  await cola.enviar({ ...put, antes: plantel, cuerpo: semilla });
+  expect(nube).toEqual(semilla);
+  await cola.enviar({ ...put, antes: semilla, cuerpo: plantel });
+  expect(nube).toEqual(plantel);
+  await cola.enviar({ ...put, antes: plantel, cuerpo: { ...plantel, cantidad: 2 } });
+  expect(nube).toEqual({ ...plantel, cantidad: 2 });
+});
+
 test('dos personas cambian la misma siembra sin red y no se pisan', async () => {
   const api = crearApiReal();
   const siembra = { id: 's1', cultivo: 'Ajo', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-11-01', cantidad: 5 };
