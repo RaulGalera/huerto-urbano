@@ -84,10 +84,10 @@ function porFecha(datos, parcelaId) {
 
 const ORDEN = { siembra: 0, cosecha: 1, plaga: 2, riego: 3 };
 
-export function diasDelDiario(datos, { parcelaId = null, conRiegos = true } = {}) {
+export function diasDelDiario(datos, { parcelaId = null, conRiegos = true, hasta = null } = {}) {
   const dias = new Map();
   porFecha(datos, parcelaId)
-    .filter((x) => conRiegos || x.tipo !== 'riego')
+    .filter((x) => (conRiegos || x.tipo !== 'riego') && (!hasta || x.fecha <= hasta))
     .forEach((x) => dias.set(x.fecha, [...(dias.get(x.fecha) || []), x]));
   return [...dias]
     .sort(([a], [b]) => b.localeCompare(a))

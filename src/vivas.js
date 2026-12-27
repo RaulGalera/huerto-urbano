@@ -46,14 +46,20 @@ export function sigueEnTierra(siembra, cosechas, hoy, tiempos) {
   return sumarDias(estado.fecha, DIAS_SIN_COSECHAR) >= hoy;
 }
 
+function recogidaDeUnaVez(siembra, cosechas) {
+  const conocida = claveDeCultivo(siembra.cultivo);
+  return Boolean(conocida) && !DAN_VARIAS_VECES.has(conocida) && ultimaCosecha(cosechas, siembra.id) !== '';
+}
+
 export function siembrasVivas(datos, hoy) {
   const temporadas = new Map((datos.temporadas || []).map((x) => [x.id, x]));
   const cosechas = datos.cosechas || [];
   let tiempos;
   return (datos.siembras || []).filter((s) => {
     const suya = temporadas.get(s.temporadaId);
-    if (suya && enTemporada(hoy, suya)) return true;
-    if (!s.fecha || s.fecha > hoy) return false;
+    if (s.fecha > hoy) return false;
+    if (suya && enTemporada(hoy, suya) && !recogidaDeUnaVez(s, cosechas)) return true;
+    if (!s.fecha) return false;
     if (!tiempos) tiempos = tiemposPropios({ ...datos, cosechas });
     return sigueEnTierra(s, cosechas, hoy, tiempos);
   });

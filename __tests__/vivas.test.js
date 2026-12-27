@@ -26,9 +26,30 @@ test('si se ha cosechado hace poco sigue viva y a las dos semanas deja de contar
   expect(siembrasVivas(datos, '2026-09-12')).toEqual([]);
 });
 
-test('las de la temporada actual cuentan siempre', () => {
-  const datos = con([siembra('r', 'Rábano', '2026-03-10')], [cosecha('r', '2026-04-10')]);
+test('las de la temporada actual cuentan mientras no se hayan recogido', () => {
+  const datos = con([siembra('r', 'Rábano', '2026-03-10')]);
   expect(ids(siembrasVivas(datos, '2026-08-31'))).toEqual(['r']);
+});
+
+test('lo que se recoge de una vez deja de contar dos semanas despues, y no pide agua', () => {
+  const datos = con([siembra('r', 'Rábano', '2026-03-10')], [cosecha('r', '2026-04-10')]);
+  expect(ids(siembrasVivas(datos, '2026-04-24'))).toEqual(['r']);
+  expect(siembrasVivas(datos, '2026-04-25')).toEqual([]);
+  expect(sinRegar(datos, '2026-07-01')).toEqual([]);
+});
+
+test('lo que da varias veces y lo que no esta en la guia cuentan toda la temporada', () => {
+  const datos = con(
+    [siembra('t', 'tomates', '2026-04-10'), siembra('x', 'Planta rara', '2026-04-10')],
+    [cosecha('t', '2026-07-01'), cosecha('x', '2026-06-01')],
+  );
+  expect(ids(siembrasVivas(datos, '2026-08-31'))).toEqual(['t', 'x']);
+});
+
+test('lo apuntado para mas adelante todavia no esta plantado', () => {
+  const datos = con([siembra('t', 'Tomate', '2026-05-01')]);
+  expect(siembrasVivas(datos, '2026-04-30')).toEqual([]);
+  expect(ids(siembrasVivas(datos, '2026-05-01'))).toEqual(['t']);
 });
 
 test('un cultivo que no esta en la guia cuenta cuatro meses', () => {

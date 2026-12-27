@@ -4,6 +4,11 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Lo que se recoge de una vez, como la patata o la lechuga, deja de salir plantado dos semanas después de la última cosecha. Antes su parcela seguía pidiendo agua hasta el final de la temporada.
+- Lo que se apunta para más adelante, por ejemplo al repetir las siembras, no sale como plantado ni en el diario hasta que llega el día.
+
 ## [1.18.0] - 2026-12-27
 
 ### Añadido
@@ -44,7 +49,6 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Una siembra antigua que nunca se cosechó ya no llena todos los meses del calendario, y los cultivos que dan varias veces, como el tomate, cuentan más de un mes.
 - Los avisos de plantas que se llevan bien o mal ya no cuentan las que ya se recogieron, y sí las que siguen de la temporada anterior.
 - El sitio libre de las parcelas usa la misma regla que el resto de la app para saber qué sigue plantado.
-- En la ganancia por cultivo, Tomate y tomates salen juntos.
 
 ## [1.17.0] - 2026-12-23
 

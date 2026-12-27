@@ -65,7 +65,7 @@ function Dias({ datos }) {
   const [parcela, setParcela] = useState('todas');
   const [conRiegos, setConRiegos] = useState(false);
   const [paginas, setPaginas] = useState(1);
-  const dias = diasDelDiario(datos, { parcelaId: parcela === 'todas' ? null : parcela, conRiegos });
+  const dias = diasDelDiario(datos, { parcelaId: parcela === 'todas' ? null : parcela, conRiegos, hasta: hoy() });
   const visibles = dias.slice(0, paginas * DIAS_POR_PAGINA);
   const antes = recuerdos(datos, hoy());
 
