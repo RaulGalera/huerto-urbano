@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import { calcularBeneficio, euros, textoSinLitros } from '../src/calculos';
 import BeneficioTemporada from '../src/componentes/BeneficioTemporada';
+import FrenteAnterior, { temporadaAnterior } from '../src/componentes/FrenteAnterior';
 import { cultivosDe } from '../src/cultivos';
 import { diasDelDiario } from '../src/diario';
 import { resumenTemporada } from '../src/estadisticas';
@@ -113,4 +114,24 @@ test('el diario no cuenta como hecho lo apuntado para mas adelante', () => {
   const fechas = (hasta) => diasDelDiario(datos, { hasta }).map((d) => d.fecha);
   expect(fechas('2028-03-05')).not.toContain('2028-05-01');
   expect(fechas('2028-05-01')).toContain('2028-05-01');
+});
+
+test('cada temporada se compara con la misma epoca del año anterior', () => {
+  expect(temporadaAnterior(temporadas, 'p28').id).toBe('p27');
+  expect(temporadaAnterior(temporadas, 'o27').id).toBe('p27');
+  expect(temporadaAnterior(temporadas, 'p27')).toBeNull();
+  expect(temporadaAnterior(temporadas, 'no existe')).toBeNull();
+});
+
+test('mientras la temporada sigue en marcha no se juzga si va mejor o peor', async () => {
+  jest.useFakeTimers({ now: new Date('2028-03-05T10:00:00'), doNotFake: ['setTimeout', 'setImmediate'] });
+  const cosa = <FrenteAnterior datos={datos} config={configInicial} temporada={temporadas[2]} />;
+  const { rerender } = await render(cosa);
+  expect(screen.getByText('Frente a Primavera 2027')).toBeTruthy();
+  expect(screen.getByText('Esta temporada sigue en marcha: las cifras irán cambiando.')).toBeTruthy();
+  expect(screen.queryByLabelText(/peor|mejor/)).toBeNull();
+  jest.setSystemTime(new Date('2028-10-01T10:00:00'));
+  await rerender(<FrenteAnterior datos={datos} config={configInicial} temporada={temporadas[2]} />);
+  expect(screen.queryByText(/sigue en marcha/)).toBeNull();
+  expect(screen.getAllByLabelText(/peor/).length).toBeGreaterThan(0);
 });

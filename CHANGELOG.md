@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El resumen compara cada temporada con la misma época del año anterior, la primavera con la primavera, y si no la hay, con la temporada de antes. Mientras la temporada sigue en marcha lo dice y no la marca como peor.
+
 ### Corregido
 
 - Lo que se recoge de una vez, como la patata o la lechuga, deja de salir plantado dos semanas después de la última cosecha. Antes su parcela seguía pidiendo agua hasta el final de la temporada.

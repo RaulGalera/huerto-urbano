@@ -193,4 +193,5 @@ export const funciones = {
   'Se descuentan las que siembres, si pones cuántas.': 'The ones you sow are deducted, if you enter how many.',
   'riego sin litros apuntados no cuenta': 'watering has no litres noted and does not count',
   'riegos sin litros apuntados no cuentan': 'waterings have no litres noted and do not count',
+  'Esta temporada sigue en marcha: las cifras irán cambiando.': 'This season is still going: the figures will change.',
 };
