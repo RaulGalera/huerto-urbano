@@ -167,6 +167,10 @@ export const funciones = {
   'hay sitio': 'there is room',
   'Sin pegas': 'No drawbacks',
   hubo: 'had',
+  '¿Qué has puesto?': 'What did you plant?',
+  'Plantel (planta pequeña)': 'Young plant',
+  'La semilla tarda más. Si lo dices, la fecha de cosecha sale mejor.':
+    'Seeds take longer. Tell us and the harvest date will be more accurate.',
   'si pones plantel, o': 'from young plants, or',
   'desde la semilla': 'from seed',
   'si se siembra en otoño o invierno': 'if sown in autumn or winter',

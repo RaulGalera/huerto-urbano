@@ -78,6 +78,7 @@ Gestión del huerto
 - Sensores IoT opcionales con Tuya Cloud: humedad y temperatura de cada parcela, aviso de tierra seca, abrir la válvula desde la app y riego automático cuando la humedad baja del mínimo. Tiene modo demostración para probarlo sin hardware.
 - Siembras con cultivo, variedad, parcela, temporada, fecha y cantidad. Fecha de cosecha estimada según el cultivo, y con lo que tardó de verdad en tu huerto cuando ya hay dos cosechas o más (la mediana de los días hasta la primera cosecha, `src/tiemposPropios.js`).
 - Al sembrar avisa de la rotación de cultivos (si en esa parcela hubo la misma familia la temporada anterior) y de las plantas amigas y enemigas que ya hay en la parcela.
+- Semilla o plantel: en tomate, pimiento, berenjena, cebolla, coles y otros cultivos de semillero se puede decir qué se ha puesto, y la fecha de cosecha cuenta ese tiempo. Lo que tarda en tu huerto se aprende por separado.
 - Dónde sembrar: al elegir el cultivo, en el modo completo se recomiendan hasta tres parcelas con el motivo (rotación, compañías y sitio libre) y se elige con un toque. Son reglas fijas (`src/dondeSembrar.js`), sin IA.
 - Riegos con método (manguera, regadera o goteo). No hace falta saber los litros: se ponen los minutos de manguera o goteo o el número de regaderas y la app los calcula con los datos de la parcela. Si llueve 5 mm o más cuenta como riego en las parcelas al aire libre.
 - Cosechas con kilos por siembra, para consumo propio o para venta (con su precio de venta).
@@ -464,7 +465,7 @@ Parcela     id, nombre, metros, ubicacion, aireLibre (si | no), caudal, regadera
             goteoAuto (si | no), goteoMinutos, goteoDesde, gastos, gastosCada (temporada | mes | anio | unico), gastosFecha, impuestos,
             sensor, valvula, humedadMin, riegoMinutos, riegoAuto (si | no), plano (filas, columnas, celdas), fotos (ids, hasta 6), notas
 Foto        id, datos (JPEG en base64), fecha. En la nube van aparte de los datos del huerto para que cargar la app siga siendo rápido
-Siembra     id, cultivo, variedad, parcelaId, temporadaId, fecha, cantidad, fotos (ids, hasta 6), notas
+Siembra     id, cultivo, variedad, parcelaId, temporadaId, fecha, origen (semilla o plantel), cantidad, fotos (ids, hasta 6), notas
 Riego       id, parcelaId, fecha, metodo, minutos, regaderas, litros, auto (si | no)
 Cosecha     id, siembraId, fecha, kilos, destino (consumo | venta), precioVenta, fotos (ids, hasta 6), notas
 Plaga       id, parcelaId, siembraId, fecha, clase (plaga | enfermedad), problema, tratamiento, resultado (pendiente | bien | regular | mal), notas
