@@ -1,3 +1,4 @@
+import { diasPrevistos } from '../src/diasCosecha';
 import {
   aniosConDatos,
   barrasDelAnio,
@@ -17,13 +18,13 @@ describe('calendario de todos los cultivos', () => {
   test('la cosecha sale de sumar los días a los meses de siembra', () => {
     const tomate = filaCultivo('tomate', zona, 2027);
     expect(tomate.siembra).toEqual([2, 3, 4, 5]);
-    expect(tomate.cosecha).toEqual([4, 5, 6, 7, 8]);
+    expect(tomate.cosecha).toEqual([6, 7, 8, 9, 10]);
     expect(tomate.anios).toBe(0);
   });
 
   test('la cosecha pasa al año siguiente si hace falta', () => {
-    expect(filaCultivo('ajo', zona, 2027).cosecha).toEqual([3, 4, 5, 6, 7]);
-    expect(filaCultivo('haba', zona, 2027).cosecha).toEqual([1, 2, 3, 4]);
+    expect(filaCultivo('ajo', zona, 2027).cosecha).toEqual([4, 5, 6, 7, 8]);
+    expect(filaCultivo('haba', zona, 2027).cosecha).toEqual([2, 3, 4, 5]);
   });
 
   test('el espárrago avisa de que tarda dos años', () => {
@@ -36,7 +37,7 @@ describe('calendario de todos los cultivos', () => {
     expect(filasCultivos(zona, 2027)).toHaveLength(Object.keys(cultivos).length);
     const enero = filasCultivos(zona, 2027, 1).map((f) => f.clave);
     expect(enero).toContain('cebolla');
-    expect(enero).toContain('haba');
+    expect(enero).toContain('ajo');
     expect(enero).not.toContain('tomate');
   });
 
@@ -104,9 +105,27 @@ describe('meses sin cosecha', () => {
   test('un mes con cosecha dice cuál y no da ideas', () => {
     const datos = { ...base, siembras: [{ id: 's1', cultivo: 'Tomate', fecha: '2027-04-10' }] };
     const meses = mesesDeCosecha(datos, '2027-05-05');
-    expect(meses.map((m) => m.cultivos.length > 0)).toEqual([true, true, false, false, false, false]);
+    expect(meses.map((m) => m.cultivos.length > 0)).toEqual([true, true, true, true, false, false]);
     expect(meses[0].cultivos).toEqual(['Tomate']);
     expect(meses[0].ideas).toEqual([]);
+  });
+
+  test('una siembra vieja que nadie cosechó no cuenta para siempre', () => {
+    const datos = { ...base, siembras: [{ id: 's1', cultivo: 'Tomate', fecha: '2025-04-10' }] };
+    expect(mesesDeCosecha(datos, '2027-05-05').every((m) => !m.cultivos.length)).toBe(true);
+  });
+
+  test('una lechuga se cosecha una vez y un tomate sigue dando', () => {
+    const meses = (cultivo) => {
+      const datos = {
+        ...base,
+        siembras: [{ id: 's1', cultivo, fecha: '2027-03-01' }],
+        cosechas: [{ id: 'c1', siembraId: 's1', fecha: '2027-06-10' }],
+      };
+      return mesesDeCosecha(datos, '2027-06-12').filter((m) => m.cultivos.length).length;
+    };
+    expect(meses('Lechuga')).toBe(1);
+    expect(meses('Tomate')).toBe(2);
   });
 
   test('las ideas se siembran en época y llegan ese mes', () => {
@@ -114,7 +133,10 @@ describe('meses sin cosecha', () => {
     mesesDeCosecha(base, fecha).forEach((mes) => {
       expect(mes.ideas.length).toBeLessThanOrEqual(3);
       mes.ideas.forEach((idea) => {
-        const llega = sumarDias(idea.sembrar, cultivos[idea.clave].dias);
+        const llega = sumarDias(
+          idea.sembrar,
+          diasPrevistos(cultivos[idea.clave], { fecha: idea.sembrar, origen: 'semilla' }),
+        );
         expect(idea.sembrar >= fecha).toBe(true);
         expect(llega >= mes.desde && llega <= mes.hasta).toBe(true);
         expect(epocaSiembra(cultivos[idea.clave], idea.sembrar, zona).enEpoca).toBe(true);

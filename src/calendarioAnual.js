@@ -1,11 +1,14 @@
 import { cultivos, fechaCosecha, infoCultivo, sumarDias, tiemposPropios } from './cultivos';
 import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
 import { claveCultivoCatalogo } from './consejos';
+import { diasPrevistos } from './diasCosecha';
 import { FICHAS } from './guia';
 import { sirve } from './semillas';
 import { diasDelMes, nombreSiembra } from './util';
+import { daVariasVeces, DIAS_SIN_COSECHAR } from './vivas';
 
 export const DIAS_DE_COSECHA = 30;
+export const DIAS_DANDO = 75;
 export const MESES_VISTA = 6;
 const IDEAS_POR_MES = 3;
 const PASO = 7;
@@ -33,13 +36,17 @@ function mesesEntre(desde, hasta) {
   return [...meses];
 }
 
+function llegada(info, fecha) {
+  return sumarDias(fecha, diasPrevistos(info, { fecha, origen: 'semilla' }));
+}
+
 export function filaCultivo(clave, zona, anio) {
   const info = cultivos[clave];
   const siembra = mesesEnZona(info, zona);
   const cosecha = new Set();
   siembra.forEach((m) => {
-    const desde = sumarDias(anio + '-' + dos(m) + '-01', info.dias);
-    const hasta = sumarDias(ultimoDia(anio, m), info.dias);
+    const desde = llegada(info, anio + '-' + dos(m) + '-01');
+    const hasta = llegada(info, ultimoDia(anio, m));
     mesesEntre(desde, hasta).forEach((x) => cosecha.add(x));
   });
   return { clave, siembra, cosecha: [...cosecha].sort((a, b) => a - b), anios: Math.floor(info.dias / 365) };
@@ -108,18 +115,20 @@ export function proximosMeses(fecha, cuantos = MESES_VISTA) {
 
 function ventanaCosecha(datos, siembra, fecha, tiempos) {
   const cosechas = cosechasDe(datos, siembra);
-  if (cosechas.length) return { desde: cosechas[0], hasta: sumarDias(cosechas[0], DIAS_DE_COSECHA) };
+  const dura = daVariasVeces(siembra.cultivo) ? DIAS_DANDO : DIAS_DE_COSECHA;
+  if (cosechas.length) return { desde: cosechas[0], hasta: sumarDias(cosechas[0], dura) };
   const prevista = fechaCosecha(siembra, tiempos);
-  if (!prevista) return null;
+  if (!prevista || sumarDias(prevista, DIAS_SIN_COSECHAR) < fecha) return null;
   const desde = prevista < fecha ? fecha : prevista;
-  return { desde, hasta: sumarDias(desde, DIAS_DE_COSECHA) };
+  return { desde, hasta: sumarDias(prevista, dura) < desde ? desde : sumarDias(prevista, dura) };
 }
 
 function cuandoSembrar(info, mes, fecha, zona) {
-  const primero = sumarDias(mes.desde, -info.dias);
+  const primero = sumarDias(mes.desde, -Math.max(info.dias, info.diasFrio || 0) - (info.semillero || 0));
   let dia = primero < fecha ? fecha : primero;
-  while (sumarDias(dia, info.dias) <= mes.hasta) {
-    if (epocaSiembra(info, dia, zona).enEpoca) return dia;
+  while (dia <= mes.hasta) {
+    const llega = llegada(info, dia);
+    if (llega >= mes.desde && llega <= mes.hasta && epocaSiembra(info, dia, zona).enEpoca) return dia;
     dia = sumarDias(dia, PASO);
   }
   return null;
