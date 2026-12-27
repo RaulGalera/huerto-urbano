@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 export function crearAlmacenMemoria() {
   const filas = new Map();
   const clave = (pk, sk) => pk + '|' + sk;
@@ -19,6 +21,12 @@ export function crearAlmacenMemoria() {
     async escribirSiSigue(pk, sk, datos) {
       const f = filas.get(clave(pk, sk));
       if (!f || f.datos.creado !== datos.creado) return false;
+      filas.set(clave(pk, sk), { pk, sk, datos: structuredClone(datos) });
+      return true;
+    },
+    async escribirSiIgual(pk, sk, datos, antes) {
+      const f = filas.get(clave(pk, sk));
+      if (!f || !isDeepStrictEqual(f.datos, antes)) return false;
       filas.set(clave(pk, sk), { pk, sk, datos: structuredClone(datos) });
       return true;
     },

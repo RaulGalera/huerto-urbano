@@ -1,4 +1,5 @@
 import { Fallo } from './fallo.js';
+import { huellaDe } from './huella.js';
 import { esId, validarElemento } from './validar.js';
 import { respuesta } from './respuesta.js';
 import { pkFotos } from './identidad.js';
@@ -85,6 +86,11 @@ async function queBorrar(almacen, pk, tipo, id) {
   return { sks: [sk], fotos: (elemento && elemento.fotos) || [] };
 }
 
+async function guardarSiSigue(almacen, pk, sk, elemento, antes, huella) {
+  const sigue = antes && huellaDe(antes) === huella && (await almacen.escribirSiIgual(pk, sk, elemento, antes));
+  if (!sigue) throw new Fallo(412, 'Ha cambiado desde que lo leíste');
+}
+
 function conFotosDelDueno(elemento, antes) {
   const resto = { ...elemento };
   delete resto.fotos;
@@ -120,10 +126,12 @@ export async function atenderTipo(metodo, a, b, pk, cuerpo, deps, invitado = fal
       throw new Fallo(400, 'El id del cuerpo no coincide con el de la ruta');
     const pedido = { id: b, ...validarElemento(a, datos) };
     await comprobarPadres(almacen, pk, a, pedido);
-    const antes = await almacen.leer(pk, a + '#' + b);
-    if (!antes) await comprobarHueco(almacen, pk);
+    const sk = a + '#' + b;
+    const antes = await almacen.leer(pk, sk);
+    if (!antes && !deps.huella) await comprobarHueco(almacen, pk);
     const elemento = invitado ? conFotosDelDueno(pedido, antes) : pedido;
-    await almacen.escribir(pk, a + '#' + b, elemento);
+    if (deps.huella) await guardarSiSigue(almacen, pk, sk, elemento, antes, deps.huella);
+    else await almacen.escribir(pk, sk, elemento);
     return respuesta(200, elemento);
   }
   if (b && metodo === 'DELETE') {
