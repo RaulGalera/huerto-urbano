@@ -67,6 +67,17 @@ export async function limpiarCompartir(almacen, pk, filas) {
   }
 }
 
+export async function avisarNombre(almacen, yo, perfil) {
+  const nombre = nombreDe(perfil, yo.sub);
+  for (const f of await almacen.leerTodo(yo.pk)) {
+    const [tipo, otro] = f.sk.split('#');
+    if (tipo !== 'MIEMBRO' && tipo !== 'HUERTO') continue;
+    const sk = (tipo === 'MIEMBRO' ? 'HUERTO#' : 'MIEMBRO#') + yo.sub;
+    const fila = await almacen.leer(pkDe(otro), sk);
+    if (fila && fila.nombre !== nombre) await almacen.escribir(pkDe(otro), sk, { ...fila, nombre });
+  }
+}
+
 function segundos(iso) {
   return Math.floor(Date.parse(iso) / 1000);
 }

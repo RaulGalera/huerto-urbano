@@ -192,3 +192,22 @@ test('si una baja se queda a medias, con un codigo nuevo se vuelve a entrar', as
   assert.equal((await pedir('POST', '/compartir/unirse', { codigo: 'ABCD2345' }, luis)).estado, 201);
   assert.equal((await pedir('GET', '/yo/datos?huerto=ana', undefined, luis)).estado, 200);
 });
+
+test('al cambiar de nombre lo ven quienes comparten huerto contigo', async () => {
+  const { pedir } = await preparar();
+  await pedir('POST', '/compartir/unirse', { codigo: 'ABCD2345' }, luis);
+  await pedir('PATCH', '/yo', { nombre: 'Ana María' }, ana);
+  await pedir('PATCH', '/yo', { nombre: 'Luis G.' }, luis);
+  const deLuis = (await pedir('GET', '/compartir', undefined, luis)).datos;
+  const deAna = (await pedir('GET', '/compartir', undefined, ana)).datos;
+  assert.deepEqual(deLuis.huertos, [{ id: 'ana', nombre: 'Ana María', desde: '2026-12-01T10:00:00.000Z' }]);
+  assert.deepEqual(deAna.miembros, [{ id: 'luis', nombre: 'Luis G.', desde: '2026-12-01T10:00:00.000Z' }]);
+});
+
+test('cambiar de nombre no devuelve el acceso a quien ya no esta', async () => {
+  const { pedir, almacen } = await preparar();
+  await pedir('POST', '/compartir/unirse', { codigo: 'ABCD2345' }, luis);
+  await almacen.borrar('U#ana', 'MIEMBRO#luis');
+  await pedir('PATCH', '/yo', { nombre: 'Luis G.' }, luis);
+  assert.equal((await pedir('GET', '/yo/datos?huerto=ana', undefined, luis)).estado, 403);
+});
