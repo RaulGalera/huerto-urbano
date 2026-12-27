@@ -8,6 +8,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - Mi cuenta solo tiene lo que es de la cuenta: Huerto Urbano y los ODS se abre desde Más, y ya no sale en los dos sitios.
 - En la web, Mi cuenta ya no enseña la tarjeta de avisos de riego, que solo decía que allí no funcionan.
+- Cerrar sesión ya no sale en rojo, porque no borra nada. El rojo queda para lo que borra.
+- El aviso de que estás probando sin cuenta ocupa una línea menos en el móvil, y así se ve antes el huerto.
 
 ### Corregido
 

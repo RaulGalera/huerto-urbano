@@ -96,8 +96,10 @@ export default function Perfil({ onCerrar, incrustado }) {
       {esAdmin ? <Admin /> : null}
 
       <Pressable accessibilityRole="button" style={e.salir} onPress={salirDeLaCuenta}>
-        <Ionicons name="log-out-outline" size={20} color={colores.blanco} />
-        <Text style={estilos.botonTexto}>{t(usuario.invitado ? 'Volver a la entrada' : 'Cerrar sesión')}</Text>
+        <Ionicons name="log-out-outline" size={20} color={colores.verde} />
+        <Text style={estilos.botonSecundarioTexto}>
+          {t(usuario.invitado ? 'Volver a la entrada' : 'Cerrar sesión')}
+        </Text>
       </Pressable>
     </>
   );
@@ -131,6 +133,6 @@ function crearEstilos() {
     },
     columnas: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
     columna: { flex: 1, minWidth: 0 },
-    salir: { ...estilos.boton, ...estilos.fila, gap: 8, backgroundColor: colores.rojo, marginTop: 10 },
+    salir: { ...estilos.botonSecundario, ...estilos.fila, gap: 8, marginTop: 10 },
   });
 }
