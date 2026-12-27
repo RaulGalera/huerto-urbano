@@ -18,6 +18,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Al regar por goteo sin goteros puestos, la app dice dónde se ponen: en Más datos de la parcela.
 - En inglés, el botón de vaciar una casilla del plano ya no parece decir que la casilla está vacía.
 - En pantallas estrechas, la fecha del inicio ya no toca la foto de la cuenta.
+- El calendario del inicio ya no dice que no hay ninguna siembra pendiente de cosechar cuando sí la hay para los próximos días: dice que hoy no hay nada listo.
 
 ## [1.18.0] - 2026-12-27
 

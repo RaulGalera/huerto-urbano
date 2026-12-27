@@ -48,7 +48,7 @@ export default function CalendarioHuerto({ datos, siembras }) {
           </View>
         ))
       ) : (
-        <Text style={estilos.tarjetaTexto}>{t('Ninguna siembra pendiente de cosechar.')}</Text>
+        <Text style={estilos.tarjetaTexto}>{t('Hoy no hay nada listo para cosechar.')}</Text>
       )}
       {proximas.map((x) => (
         <View key={x.s.id} style={[estilos.fila, { gap: 6, marginTop: 8 }]}>

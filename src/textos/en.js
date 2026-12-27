@@ -236,7 +236,7 @@ export const en = {
   'Kilos totales': 'Total kilos',
   'Calendario del huerto': 'Garden calendar',
   'lista para cosechar': 'ready to harvest',
-  'Ninguna siembra pendiente de cosechar.': 'No sowings waiting to be harvested.',
+  'Hoy no hay nada listo para cosechar.': 'Nothing is ready to harvest today.',
   en: 'in',
   día: 'day',
   días: 'days',
