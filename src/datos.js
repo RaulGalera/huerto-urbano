@@ -194,7 +194,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       mandar,
       paraGuardar: sinLaFoto,
       alCambiar: anotar,
-      leer: async () => JSON.parse((await AsyncStorage.getItem(clave)) || '[]'),
+      leer: () => leerJson(clave, []),
       guardar: (lista) => escribir(clave, lista),
       rechazar: async (op, e) => {
         if (huerto && e.estado === 403) sincronizar();
@@ -294,8 +294,8 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
 
   async function reintentarRechazos() {
     const lista = await leerRechazos();
+    cola.current.enviarVarios(lista.map(({ motivo: _, ...op }) => op));
     await guardarRechazos([]);
-    lista.forEach(({ motivo: _, ...op }) => cola.current.enviar(op));
   }
 
   async function descartarRechazos() {
