@@ -8,6 +8,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 - En un huerto vacío, Cosechas lleva directamente a crear la parcela. Antes mandaba a apuntar una siembra y allí volvía a pedir otra cosa.
 - Los meses de siembra y de cosecha se leen como un tramo, por ejemplo de febrero a septiembre, en lugar de la lista entera de meses.
+- Al repetir siembras de otra temporada salen primero las que ya se pueden sembrar, y al final las que están fuera de época o ya tienes.
 
 ## [1.17.0] - 2026-12-23
 
