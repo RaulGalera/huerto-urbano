@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '../componentes/Icono';
-import Buscador from '../componentes/Buscador';
-import Casilla from '../componentes/Casilla';
-import Chips from '../componentes/Chips';
-import IconoCultivo from '../componentes/IconoCultivo';
-import Pagina from '../componentes/Pagina';
+import { Ionicons } from '../../componentes/Icono';
+import Buscador from '../../componentes/Buscador';
+import Casilla from '../../componentes/Casilla';
+import Chips from '../../componentes/Chips';
+import IconoCultivo from '../../componentes/IconoCultivo';
 import {
   calcularPlan,
   cultivosParaCalcular,
@@ -13,13 +12,13 @@ import {
   MAX_PERSONAS,
   MAX_PLANTAS,
   plantasPara,
-} from '../cantidades';
-import { claveCultivoCatalogo, cuandoMeses } from '../consejos';
-import { hoy, useDatos } from '../datos';
-import { colores, estilos, tam } from '../estilos';
-import { nombreFicha } from '../guia';
-import { idioma, t } from '../idioma';
-import { filtrar, numero } from '../util';
+} from '../../cantidades';
+import { claveCultivoCatalogo, cuandoMeses } from '../../consejos';
+import { hoy } from '../../datos';
+import { colores, estilos, tam } from '../../estilos';
+import { nombreFicha } from '../../guia';
+import { idioma, t } from '../../idioma';
+import { filtrar, numero } from '../../util';
 
 function Contador({ valor, etiqueta, minimo, maximo, onCambiar }) {
   const est = crearEstilos();
@@ -127,12 +126,8 @@ function Fila({ cultivo, calculo, onMarcar, onPlantas, onSembrar }) {
   );
 }
 
-export default function Cantidades({ onCerrar, onIr }) {
-  const est = crearEstilos();
-  const { datos } = useDatos();
+export function useCantidades(datos) {
   const [personas, setPersonas] = useState(2);
-  const [vista, setVista] = useState('todos');
-  const [busqueda, setBusqueda] = useState('');
   const [cambios, setCambios] = useState({});
   const [tuyos] = useState(() => {
     const sembrados = new Set(datos.siembras.map((s) => claveCultivoCatalogo(s.cultivo)));
@@ -141,15 +136,6 @@ export default function Cantidades({ onCerrar, onIr }) {
       .filter((clave) => sembrados.has(clave));
   });
   const [elegidos, setElegidos] = useState(tuyos);
-  const plan = calcularPlan(elegidos, personas, cambios);
-  const lengua = idioma();
-  const lista = filtrar(cultivosParaCalcular(datos, hoy(), vista === 'ahora'), busqueda, (c) =>
-    nombreFicha(c.clave, lengua),
-  ).sort(
-    (a, b) =>
-      Number(tuyos.includes(b.clave)) - Number(tuyos.includes(a.clave)) ||
-      nombreFicha(a.clave, lengua).localeCompare(nombreFicha(b.clave, lengua)),
-  );
 
   function cambiarPersonas(n) {
     setPersonas(n);
@@ -161,13 +147,30 @@ export default function Cantidades({ onCerrar, onIr }) {
     setCambios({ ...cambios, [clave]: plantasPara(clave, personas) });
   }
 
-  function sembrar(clave, plantas) {
-    onCerrar();
-    onIr('siembras', true, { valores: { cultivo: nombreFicha(clave, lengua), cantidad: plantas } });
+  function ponerPlantas(clave, n) {
+    setCambios({ ...cambios, [clave]: n });
   }
 
+  return { personas, cambios, tuyos, elegidos, cambiarPersonas, marcar, ponerPlantas };
+}
+
+export default function Cantidades({ datos, cuentas, onSembrar }) {
+  const est = crearEstilos();
+  const { personas, cambios, tuyos, elegidos, cambiarPersonas, marcar, ponerPlantas } = cuentas;
+  const [vista, setVista] = useState('todos');
+  const [busqueda, setBusqueda] = useState('');
+  const plan = calcularPlan(elegidos, personas, cambios);
+  const lengua = idioma();
+  const lista = filtrar(cultivosParaCalcular(datos, hoy(), vista === 'ahora'), busqueda, (c) =>
+    nombreFicha(c.clave, lengua),
+  ).sort(
+    (a, b) =>
+      Number(tuyos.includes(b.clave)) - Number(tuyos.includes(a.clave)) ||
+      nombreFicha(a.clave, lengua).localeCompare(nombreFicha(b.clave, lengua)),
+  );
+
   return (
-    <Pagina titulo={t('¿Cuánto siembro?')} onCerrar={onCerrar}>
+    <>
       <View style={estilos.tarjeta}>
         <View style={[estilos.fila, { justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }]}>
           <Text style={estilos.tarjetaTitulo}>{t('¿Cuántos sois en casa?')}</Text>
@@ -199,8 +202,8 @@ export default function Cantidades({ onCerrar, onIr }) {
               cultivo={c}
               calculo={calculo}
               onMarcar={(si) => marcar(c.clave, si)}
-              onPlantas={(n) => setCambios({ ...cambios, [c.clave]: n })}
-              onSembrar={() => sembrar(c.clave, calculo.plantas)}
+              onPlantas={(n) => ponerPlantas(c.clave, n)}
+              onSembrar={() => onSembrar({ cultivo: nombreFicha(c.clave, lengua), cantidad: calculo.plantas })}
             />
           );
         })}
@@ -215,7 +218,7 @@ export default function Cantidades({ onCerrar, onIr }) {
           'Son cantidades orientativas para comer en fresco una temporada. Depende de la tierra, el sol y la variedad.',
         )}
       </Text>
-    </Pagina>
+    </>
   );
 }
 

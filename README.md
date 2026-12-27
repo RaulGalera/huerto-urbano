@@ -86,8 +86,8 @@ Gestión del huerto
 - Plagas y tratamientos por parcela o planta: qué se ha visto, qué se le ha echado y si funcionó, con filtro por resultado.
 - ¿Qué le pasa a mi planta?: se marcan los síntomas y salen los problemas que encajan de una lista de 18, con cómo comprobarlo, qué hacer y cómo evitarlo. Son reglas fijas (`src/problemas.js`), sin IA. Si ya lo has tenido, dice qué tratamiento te funcionó y cuál no.
 - Plagas que se quedan en la tierra: si en una parcela hubo nematodos, escarabajo de la patata o, para cebollas y ajos, mildiu en los últimos tres años, avisa al sembrar y no la recomienda. Los tres años son una estimación.
-- Calendario del año: tus siembras en una línea del tiempo, los próximos meses sin cosecha con lo que se puede sembrar a tiempo para llenarlos, y los meses de siembra y cosecha de cada cultivo según el clima.
-- ¿Cuánto siembro?: plantas, metros y kilos orientativos de 31 cultivos según las personas de casa, comparados con el sitio libre de las parcelas.
+- Calendario y cantidades, en una sola pantalla. El calendario enseña tus siembras en una línea del tiempo, los próximos meses sin cosecha con lo que se puede sembrar a tiempo para llenarlos, y los meses de siembra y cosecha de cada cultivo según el clima.
+- ¿Cuánto siembro?, en esa misma pantalla: plantas, metros y kilos orientativos de 31 cultivos según las personas de casa, comparados con el sitio libre de las parcelas.
 - Comparación de variedades: kilos por planta, días hasta la primera cosecha y problemas de cada variedad de un mismo cultivo, con todas las temporadas (`src/compararVariedades.js`).
 - Plano del huerto: cada parcela es una cuadrícula en la que se colocan los cultivos, con aviso de los que se llevan mal si quedan juntos.
 - Del plano a las siembras: en el modo completo, desde el plano se despliegan sus cultivos con las plantas que caben, y se apuntan como siembra con un toque si es la época y no están ya sembrados.
@@ -150,7 +150,7 @@ Modo admin
 | <img src="docs/capturas/mas.png" width="220" alt="Pantalla Más del modo sencillo" /> | <img src="docs/capturas/ods.png" width="220" alt="Pantalla de los ODS" /> | <img src="docs/capturas/siembras.png" width="220" alt="Siembras con su planta y su barra hasta la cosecha" /> |
 | **Plano del huerto** | **Entrada** | **Riegos por día** |
 | <img src="docs/capturas/plano.png" width="220" alt="Plano del huerto con los cultivos dibujados sobre la tierra" /> | <img src="docs/capturas/entrada.png" width="220" alt="Pantalla de entrada con el paisaje del huerto" /> | <img src="docs/capturas/riegos.png" width="220" alt="Riegos agrupados por día" /> |
-| **Calendario del año** | **¿Cuánto siembro?** | **Diario del huerto** |
+| **Calendario y cantidades** | **¿Cuánto siembro?** | **Diario del huerto** |
 | <img src="docs/capturas/calendario.png" width="220" alt="Meses con y sin cosecha y qué sembrar para llenarlos" /> | <img src="docs/capturas/cantidades.png" width="220" alt="Plantas, metros y kilos según los que sois en casa" /> | <img src="docs/capturas/diario.png" width="220" alt="Lo que ha pasado en el huerto, día a día" /> |
 | **Etiquetas QR** | **¿Qué le pasa a mi planta?** | **Comparar variedades** |
 | <img src="docs/capturas/etiquetas.png" width="220" alt="Etiquetas con código QR para cada parcela" /> | <img src="docs/capturas/diagnostico.png" width="220" alt="Qué puede tener la planta, cómo comprobarlo y qué hacer" /> | <img src="docs/capturas/variedades.png" width="220" alt="Kilos por planta de dos variedades de tomate" /> |
@@ -404,10 +404,10 @@ src/
     plano/                  Cuadrícula, contador, selector de cultivos y pasarlos a siembras
   pantallas/                Una por archivo: Inicio (modo sencillo), Resumen (inicio completo),
                             Mas, Parcelas, FichaParcela, Siembras, Repetir, Riegos, Cosechas,
-                            Temporadas, Plagas, Diagnostico, Plano, Calendario, Cantidades,
+                            Temporadas, Plagas, Diagnostico, Plano, Calendario,
                             Semillas, Diario, Etiquetas, Guia, Sensores, Compartir, Login,
                             Condiciones, Perfil, Admin, Legal, Ods
-    calendario/             Las partes del calendario del año
+    calendario/             Las tres partes de Calendario y cantidades
     perfil/                 Las tarjetas de Mi cuenta
 
 __tests__/                Tests de Jest

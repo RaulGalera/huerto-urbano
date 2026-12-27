@@ -74,7 +74,7 @@ async function movil(navegador) {
   await entrar();
   await arriba('Precios de mercado (EUR/kg)');
   await foto('precios');
-  await arriba('Modo de la app');
+  await arriba('Apariencia');
   await foto('texto');
   await boton('Oscuro').click();
   await volver();
@@ -107,8 +107,7 @@ async function movil(navegador) {
   await volver();
   await deMas(/^Calendario/);
   await foto('calendario');
-  await volver();
-  await deMas(/^¿Cuánto siembro/);
+  await boton('¿Cuánto siembro?').click();
   await foto('cantidades');
   await volver();
   await deMas(/^Diario/);

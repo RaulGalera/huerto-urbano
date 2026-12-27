@@ -66,10 +66,10 @@ test('desde el calendario se va a sembrar con el cultivo puesto', async () => {
 
 test('en Más solo sale en el modo completo', async () => {
   await montar(<Mas onIr={jest.fn()} />, datos, { modo: 'completo' });
-  await fireEvent.press(await screen.findByLabelText('Calendario del año'));
-  expect(screen.getByRole('header', { name: 'Calendario del año' })).toBeTruthy();
+  await fireEvent.press(await screen.findByLabelText('Calendario y cantidades'));
+  expect(screen.getByRole('header', { name: 'Calendario y cantidades' })).toBeTruthy();
   await screen.unmount();
   await montar(<Mas onIr={jest.fn()} />, datos, { modo: 'sencillo' });
   await screen.findByLabelText('Guía de cultivos');
-  expect(screen.queryByLabelText('Calendario del año')).toBeNull();
+  expect(screen.queryByLabelText('Calendario y cantidades')).toBeNull();
 });
