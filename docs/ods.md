@@ -1,6 +1,6 @@
 # Huerto Urbano y los Objetivos de Desarrollo Sostenible
 
-Los Objetivos de Desarrollo Sostenible (ODS) son los 17 objetivos de la Agenda 2030 de la ONU. Esta página explica cuáles cumple Huerto Urbano, con qué meta concreta y qué parte de la app lo hace. Lo mismo se ve dentro de la app en Más > Huerto Urbano y los ODS (o en Mi cuenta en el modo completo), junto con lo que aporta el huerto de cada usuario.
+Los Objetivos de Desarrollo Sostenible (ODS) son los 17 objetivos de la Agenda 2030 de la ONU. Esta página explica cuáles cumple Huerto Urbano, con qué meta concreta y qué parte de la app lo hace. Lo mismo se ve dentro de la app en Más > Huerto Urbano y los ODS, junto con lo que aporta el huerto de cada usuario.
 
 ## Resumen
 

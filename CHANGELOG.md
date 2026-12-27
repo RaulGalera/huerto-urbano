@@ -9,6 +9,13 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Al apuntar una siembra de tomate, pimiento, cebolla, coles y otros cultivos de semillero se puede decir si es semilla o plantel, y la fecha de cosecha se ajusta. Si usas un sobre de Mis semillas ya sale puesto.
 - El plano dice qué cultivos faltan por sembrar en esa parcela y cuántas plantas caben, y con un toque se apunta la siembra.
 
+### Cambiado
+
+- Mi cuenta solo tiene lo que es de la cuenta: Huerto Urbano y los ODS se abre desde Más, y ya no sale en los dos sitios.
+- En la web, Mi cuenta ya no enseña la tarjeta de avisos de riego, que solo decía que allí no funcionan.
+- Cerrar sesión ya no sale en rojo, porque no borra nada. El rojo queda para lo que borra.
+- El aviso de que estás probando sin cuenta ocupa una línea menos en el móvil, y así se ve antes el huerto.
+
 ### Corregido
 
 - Si dos personas o dos dispositivos cambian la misma siembra, cosecha o parcela sin conexión, se juntan los cambios de los dos, también las fotos. Antes se quedaba solo lo último que llegaba.

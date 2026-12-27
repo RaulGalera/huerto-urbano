@@ -5,7 +5,6 @@ import { colores, estilos } from '../../estilos';
 import { useCuenta } from '../../cuenta';
 import { t } from '../../idioma';
 import Legal from '../Legal';
-import Ods from '../Ods';
 import { crearEstilos } from './estilos';
 
 export default function TarjetaPrivacidad({ onBorrada }) {
@@ -13,7 +12,6 @@ export default function TarjetaPrivacidad({ onBorrada }) {
   const [clave, setClave] = useState('');
   const [aviso, setAviso] = useState('');
   const [verLegal, setVerLegal] = useState(false);
-  const [verOds, setVerOds] = useState(false);
   const conGoogle = usuario.proveedor === 'google';
   const e = crearEstilos();
 
@@ -43,10 +41,6 @@ export default function TarjetaPrivacidad({ onBorrada }) {
       <Pressable style={e.botonConIcono} onPress={() => setVerLegal(true)} accessibilityRole="button">
         <Ionicons name="shield-checkmark-outline" size={18} color={colores.verde} />
         <Text style={estilos.botonSecundarioTexto}>{t('Privacidad y aviso legal')}</Text>
-      </Pressable>
-      <Pressable style={e.botonConIcono} onPress={() => setVerOds(true)} accessibilityRole="button">
-        <Ionicons name="earth-outline" size={18} color={colores.verde} />
-        <Text style={estilos.botonSecundarioTexto}>{t('Huerto Urbano y los ODS')}</Text>
       </Pressable>
       {usuario.invitado ? null : (
         <>
@@ -81,7 +75,6 @@ export default function TarjetaPrivacidad({ onBorrada }) {
         </>
       )}
       {verLegal ? <Legal onCerrar={() => setVerLegal(false)} /> : null}
-      {verOds ? <Ods onCerrar={() => setVerOds(false)} /> : null}
     </View>
   );
 }
