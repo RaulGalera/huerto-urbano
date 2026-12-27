@@ -61,7 +61,7 @@ test('desde el calendario se va a sembrar con el cultivo puesto', async () => {
   await fireEvent.press(screen.getByLabelText(nombre));
   await fireEvent.press(screen.getByLabelText('Sembrar ' + nombre));
   expect(onCerrar).toHaveBeenCalled();
-  expect(onIr).toHaveBeenCalledWith('siembras', true, { valores: { cultivo: nombre } });
+  expect(onIr).toHaveBeenCalledWith('siembras', true, { valores: { cultivo: nombre, origen: 'semilla' } });
 });
 
 test('en Más solo sale en el modo completo', async () => {

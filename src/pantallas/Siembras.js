@@ -14,6 +14,7 @@ import { temporadaPara } from '../temporadas';
 import {
   claveCultivo,
   cultivosDe,
+  leerFecha,
   nombrePor,
   nombreSiembra,
   numero,
@@ -21,7 +22,7 @@ import {
   temporadaActual,
   verFecha,
 } from '../util';
-import { estadoSiembra, tiempoPropio, tiemposPropios } from '../cultivos';
+import { estadoSiembra, fechaCosecha, infoCultivo, tiempoPropio, tiemposPropios } from '../cultivos';
 import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
 import { dondeSembrar, textoMotivos } from '../dondeSembrar';
@@ -46,6 +47,16 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
 
   const semillas = !puedeCambiar || puedeCambiar('semillas') ? datos.semillas : [];
 
+  function delSobre(semillaId) {
+    return { semillaId, origen: semillaId ? 'semilla' : '' };
+  }
+
+  function pistaOrigen(v) {
+    const fecha = leerFecha(v.fecha);
+    if (!v.origen || !fecha) return t('La semilla tarda más. Si lo dices, la fecha de cosecha sale mejor.');
+    return t('Cosecha estimada:') + ' ' + verFecha(fechaCosecha({ ...v, fecha }, tiempos));
+  }
+
   const campos = [
     {
       clave: 'cultivo',
@@ -53,7 +64,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       tipo: 'texto',
       obligatorio: true,
       ejemplo: t('Ej: Tomate'),
-      arrastra: (cultivo, v) => ({ semillaId: sobreUnico(semillas, { ...v, cultivo }, hoy()) }),
+      arrastra: (cultivo, v) => delSobre(sobreUnico(semillas, { ...v, cultivo }, hoy())),
       sugerencias: (texto) =>
         sugerirCultivos(texto, Number(hoy().slice(5, 7)), idioma(), zonaDe(datos.ajustes), datos.siembras),
     },
@@ -63,7 +74,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       etiqueta: t('Variedad'),
       tipo: 'texto',
       ejemplo: t('Ej: Raf. Si no la sabes, déjalo vacío'),
-      arrastra: (variedad, v) => ({ semillaId: sobreUnico(semillas, { ...v, variedad }, hoy()) }),
+      arrastra: (variedad, v) => delSobre(sobreUnico(semillas, { ...v, variedad }, hoy())),
       sugerencias: (_, valores) => sugerirVariedades(datos.siembras, valores.cultivo, datos.semillas),
     },
     {
@@ -85,12 +96,25 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       visible: (v) => !temporadaSola || Boolean(v.temporadaId),
     },
     { clave: 'fecha', etiqueta: t('Fecha de siembra'), tipo: 'fecha', obligatorio: true, ayudaAqui: true },
+    {
+      clave: 'origen',
+      extra: true,
+      etiqueta: t('¿Qué has puesto?'),
+      tipo: 'chips',
+      opciones: [
+        { valor: 'semilla', texto: t('Semilla') },
+        { valor: 'plantel', texto: t('Plantel (planta pequeña)') },
+      ],
+      visible: (v) => Boolean((infoCultivo(v.cultivo || '') || {}).semillero),
+      pista: pistaOrigen,
+    },
     { clave: 'cantidad', etiqueta: t('Plantas o semillas'), tipo: 'numero', extra: true },
     {
       clave: 'semillaId',
       extra: true,
       etiqueta: t('¿De qué semillas tuyas?'),
       tipo: 'desplegable',
+      arrastra: (id) => (id ? { origen: 'semilla' } : {}),
       visible: (v) => !v.id && sobresPara(semillas, v, hoy()).length > 0,
       opciones: (v) => [
         { valor: '', texto: t('De ninguna') },
@@ -182,7 +206,8 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
   function conSobre(partida) {
     if (!partida || !partida.valores) return partida;
     const semillaId = partida.semillaId || sobreUnico(semillas, partida.valores, hoy());
-    return { ...partida, valores: { ...partida.valores, semillaId } };
+    const origen = partida.valores.origen || (semillaId ? 'semilla' : '');
+    return { ...partida, valores: { ...partida.valores, semillaId, origen } };
   }
 
   function conTemporada({ semillaId, ...v }) {

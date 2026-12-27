@@ -284,7 +284,7 @@ export default function Calendario({ onCerrar, onIr }) {
 
   function sembrar(cultivo) {
     onCerrar();
-    onIr('siembras', true, { valores: { cultivo } });
+    onIr('siembras', true, { valores: { cultivo, origen: 'semilla' } });
   }
 
   return (

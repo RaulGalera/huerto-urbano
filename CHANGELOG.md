@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Añadido
+
+- Al apuntar una siembra de tomate, pimiento, cebolla, coles y otros cultivos de semillero se puede decir si es semilla o plantel, y la fecha de cosecha se ajusta. Si usas un sobre de Mis semillas ya sale puesto.
+
 ### Corregido
 
 - El calendario del año cuenta el tiempo de semillero: un tomate sembrado en febrero sale para junio y no para abril. La guía dice los días desde el plantel y desde la semilla.
