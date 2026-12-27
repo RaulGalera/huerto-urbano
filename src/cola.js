@@ -107,6 +107,13 @@ export function crearCola({
     return ok;
   }
 
+  async function enviarVarios(nuevas) {
+    nuevas.forEach(apuntar);
+    alCambiar(ops.length);
+    lista.then(aDisco);
+    await vaciar();
+  }
+
   function apuntar(op) {
     const ultima = ops[ops.length - 1];
     if (ultima && ultima !== enVuelo && op.metodo === 'PUT' && ultima.metodo === 'PUT' && ultima.ruta === op.ruta) {
@@ -120,12 +127,8 @@ export function crearCola({
   }
 
   return {
-    async enviar(op) {
-      apuntar(op);
-      alCambiar(ops.length);
-      lista.then(aDisco);
-      await vaciar();
-    },
+    enviar: (op) => enviarVarios([op]),
+    enviarVarios,
     vaciar,
     pendientes: () => ops.map(sinClave),
     grabar() {

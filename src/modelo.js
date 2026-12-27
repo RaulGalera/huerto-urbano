@@ -113,6 +113,13 @@ export function conCambios(ajustes, cambios) {
   return Object.fromEntries(Object.entries({ ...ajustes, ...cambios }).filter(([, v]) => v !== null));
 }
 
+export function deUnoEnUno(datos) {
+  const elementos = LISTAS.flatMap((tipo) =>
+    datos[tipo].map((x) => ({ metodo: 'PUT', ruta: '/' + tipo + '/' + x.id, cuerpo: x })),
+  );
+  return [...elementos, { metodo: 'PUT', ruta: '/ajustes', cuerpo: datos.ajustes, cambios: datos.ajustes }];
+}
+
 export function conPendientes(datos, ops) {
   return ops.reduce((d, op) => {
     const { tipo, id } = rutaDe(op);
