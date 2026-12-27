@@ -192,7 +192,7 @@ test('los ajustes y la importacion tienen limite', () => {
 
 test('cada usuario tiene un maximo de registros', async () => {
   const { pedir, almacen } = crearEntorno();
-  const { MAX_FILAS_USUARIO } = await import('../src/api.js');
+  const { MAX_FILAS_USUARIO } = await import('../src/elementos.js');
   await almacen.escribirVarios(
     'U#ana',
     Array.from({ length: MAX_FILAS_USUARIO }, (_, i) => ({ sk: 'temporadas#t' + i, datos: { id: 't' + i } })),
@@ -210,7 +210,7 @@ test('cada usuario tiene un maximo de registros', async () => {
 
 test('el maximo de registros tambien vale al guardar con PUT', async () => {
   const { pedir, almacen } = crearEntorno();
-  const { MAX_FILAS_USUARIO } = await import('../src/api.js');
+  const { MAX_FILAS_USUARIO } = await import('../src/elementos.js');
   await almacen.escribirVarios(
     'U#ana',
     Array.from({ length: MAX_FILAS_USUARIO }, (_, i) => ({ sk: 'temporadas#t' + i, datos: { id: 't' + i } })),
