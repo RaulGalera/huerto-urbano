@@ -68,6 +68,12 @@ test('si el movil falla al activar los avisos se dice', async () => {
   expect(await screen.findByText('No se pudieron activar los avisos. no disponible')).toBeTruthy();
 });
 
+test('los ODS se abren desde Más y no se repiten en la cuenta', async () => {
+  await conCuenta({ usuario: { id: 'u1' } }, <TarjetaPrivacidad onBorrada={() => {}} />);
+  expect(screen.getByText('Privacidad y aviso legal')).toBeTruthy();
+  expect(screen.queryByText('Huerto Urbano y los ODS')).toBeNull();
+});
+
 test('borrar la cuenta no hace nada si se cancela', async () => {
   responder = 'cancel';
   const cuenta = { usuario: { id: 'u1' }, borrarMiCuenta: jest.fn() };

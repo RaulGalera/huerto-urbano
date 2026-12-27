@@ -11,12 +11,10 @@ export default function TarjetaOpciones({ titulo, texto, opciones, valor, onCamb
         {titulo}
       </Text>
       {texto ? <Text style={estilos.tarjetaTexto}>{texto}</Text> : null}
-      {opciones ? (
-        <View style={e.opciones}>
-          <Chips opciones={opciones} valor={valor} onCambiar={onCambiar} abajo={0} />
-          {children}
-        </View>
-      ) : null}
+      <View style={e.opciones}>
+        <Chips opciones={opciones} valor={valor} onCambiar={onCambiar} abajo={0} />
+        {children}
+      </View>
     </View>
   );
 }

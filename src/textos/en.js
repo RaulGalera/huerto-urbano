@@ -218,7 +218,6 @@ export const en = {
   'El día 1 de cada mes también te avisamos de los cultivos que empiezan a sembrarse.':
     'On the 1st of each month we also tell you which crops start their sowing season.',
   'Todas tus parcelas están regadas.': 'All your plots are watered.',
-  'Los avisos solo funcionan en el móvil.': 'Reminders only work on the phone.',
   'Te avisamos a las': 'We remind you at',
   'si una parcela lleva': 'if a plot has gone',
   'días o más sin regar.': 'days or more without water.',

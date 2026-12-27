@@ -205,6 +205,7 @@ test('se prueba sin cuenta y al registrarse no se pierde nada', async ({ page })
   await revisar(page);
   await page.getByLabel('Mi cuenta').click();
   await expect(page.getByRole('button', { name: 'Borrar lo que he apuntado' })).toBeVisible();
+  await expect(page.getByText('Avisos de riego')).toHaveCount(0);
   await revisar(page);
   await page.getByRole('button', { name: 'Volver' }).first().click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();

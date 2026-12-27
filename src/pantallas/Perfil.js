@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos } from '../estilos';
@@ -86,7 +86,7 @@ export default function Perfil({ onCerrar, incrustado }) {
           />
         </View>
         <View style={dosColumnas ? e.columna : null}>
-          <TarjetaAvisos />
+          {Platform.OS === 'web' ? null : <TarjetaAvisos />}
           {conGoogle || usuario.invitado ? null : <TarjetaContrasena />}
           <TarjetaUbicacion />
           <TarjetaPrivacidad onBorrada={quitarAvisos} />
@@ -96,8 +96,10 @@ export default function Perfil({ onCerrar, incrustado }) {
       {esAdmin ? <Admin /> : null}
 
       <Pressable accessibilityRole="button" style={e.salir} onPress={salirDeLaCuenta}>
-        <Ionicons name="log-out-outline" size={20} color={colores.blanco} />
-        <Text style={estilos.botonTexto}>{t(usuario.invitado ? 'Volver a la entrada' : 'Cerrar sesión')}</Text>
+        <Ionicons name="log-out-outline" size={20} color={colores.verde} />
+        <Text style={estilos.botonSecundarioTexto}>
+          {t(usuario.invitado ? 'Volver a la entrada' : 'Cerrar sesión')}
+        </Text>
       </Pressable>
     </>
   );
@@ -131,6 +133,6 @@ function crearEstilos() {
     },
     columnas: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
     columna: { flex: 1, minWidth: 0 },
-    salir: { ...estilos.boton, ...estilos.fila, gap: 8, backgroundColor: colores.rojo, marginTop: 10 },
+    salir: { ...estilos.botonSecundario, ...estilos.fila, gap: 8, marginTop: 10 },
   });
 }

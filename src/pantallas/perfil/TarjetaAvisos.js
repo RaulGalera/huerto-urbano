@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { estilos } from '../../estilos';
 import { useCuenta } from '../../cuenta';
 import { useDatos } from '../../datos';
@@ -17,7 +17,6 @@ export default function TarjetaAvisos() {
   const { datos } = useDatos();
   const [aviso, setAviso] = useState('');
   const e = crearEstilos();
-  const web = Platform.OS === 'web';
 
   async function cambiar(valor) {
     setAviso('');
@@ -46,24 +45,18 @@ export default function TarjetaAvisos() {
     <TarjetaOpciones
       titulo={t('Avisos de riego')}
       texto={
-        web
-          ? t('Los avisos solo funcionan en el móvil.')
-          : t('Te avisamos a las') +
-            ' ' +
-            HORA_AVISO +
-            ':00 ' +
-            t('si una parcela lleva más días sin regar de lo que piden sus cultivos en esta época del año.') +
-            ' ' +
-            t('El día 1 de cada mes también te avisamos de los cultivos que empiezan a sembrarse.')
+        t('Te avisamos a las') +
+        ' ' +
+        HORA_AVISO +
+        ':00 ' +
+        t('si una parcela lleva más días sin regar de lo que piden sus cultivos en esta época del año.') +
+        ' ' +
+        t('El día 1 de cada mes también te avisamos de los cultivos que empiezan a sembrarse.')
       }
-      opciones={
-        web
-          ? null
-          : [
-              { id: 'no', texto: t('Desactivados') },
-              { id: 'si', texto: t('Activados') },
-            ]
-      }
+      opciones={[
+        { id: 'no', texto: t('Desactivados') },
+        { id: 'si', texto: t('Activados') },
+      ]}
       valor={usuario.avisos ? 'si' : 'no'}
       onCambiar={cambiar}
     >
