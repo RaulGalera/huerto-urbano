@@ -1,3 +1,5 @@
+import { mezclar } from './modelo';
+
 const REINTENTAR = [401, 408, 429];
 
 function nuevaClave() {
@@ -10,6 +12,11 @@ export function esPasajero(e) {
 
 function sinClave({ clave: _, ...op }) {
   return op;
+}
+
+function antesDeLosDos(primera, segunda) {
+  if (!primera.antes || !segunda.antes) return primera.antes;
+  return mezclar(segunda.antes, primera.cuerpo, primera.antes);
 }
 
 export function crearCola({
@@ -104,7 +111,7 @@ export function crearCola({
     const ultima = ops[ops.length - 1];
     if (ultima && ultima !== enVuelo && op.metodo === 'PUT' && ultima.metodo === 'PUT' && ultima.ruta === op.ruta) {
       const cambios = ultima.cambios && op.cambios ? { cambios: { ...ultima.cambios, ...op.cambios } } : {};
-      ops = [...ops.slice(0, -1), { ...ultima, ...op, ...cambios }];
+      ops = [...ops.slice(0, -1), { ...ultima, ...op, ...cambios, antes: antesDeLosDos(ultima, op) }];
       return;
     }
     const nueva = { ...op, clave: nuevaClave() };
