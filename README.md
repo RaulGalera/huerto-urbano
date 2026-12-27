@@ -323,6 +323,9 @@ src/
 
   Datos y sincronización
     datos.js                DatosProvider: guarda, borra y sincroniza los datos del huerto
+    almacenHuerto.js        Leer y escribir en el dispositivo todo lo de un huerto, con sus claves
+    envios.js               Mandar un cambio a la API juntándolo con lo que hayan cambiado otros
+    useFotosHuerto.js       Hook con las fotos del huerto: subir, leer, copiar y quitar
     modelo.js               Las listas del huerto y las funciones puras para juntar y borrar en cascada
     copiaLocal.js, lectura.js
                             Leer la copia del dispositivo, también si está dañada
@@ -426,8 +429,11 @@ Qué pasa al guardar un riego, por ejemplo:
 
 1. La pantalla llama a `guardar('riegos', riego)` y la lista cambia al momento, sin esperar a la red.
 2. Se guarda la copia en el dispositivo.
-3. En modo nube, el cambio entra en la cola y se manda a la API. Sin conexión, espera ahí.
+3. En modo nube, el cambio entra en la cola (`src/cola.js`) y se manda a la API (`src/envios.js`). Sin conexión, espera ahí.
 4. Si la API lo rechaza (un dato no válido, por ejemplo), se aparta y la app lo avisa para reintentarlo o descartarlo. No se pierde ni frena a los demás.
+5. Si era un cambio en algo que ya existía, antes de mandarlo se lee cómo está en la nube y solo se cambian los campos tocados (`mezclar`, en `src/modelo.js`). Así dos personas pueden cambiar la misma siembra sin pisarse.
+
+Al abrir la app pasa al revés: primero se enseña la copia del dispositivo, después se manda lo que haya en la cola y al final se baja el huerto de la nube, con lo pendiente puesto encima.
 
 ```mermaid
 flowchart LR
