@@ -4,7 +4,12 @@ API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway 
 
 ## Cómo está hecha
 
-- `src/api.js`: recibe la petición, mira quién es el usuario por el token de Cognito y hace lo que toque.
+- `src/api.js`: recibe la petición, mira quién es el usuario y la manda a la función que toca según la ruta.
+- `src/identidad.js`: quién hace la petición según el token de Cognito, su perfil y si es administrador.
+- `src/elementos.js`: crear, cambiar y borrar temporadas, parcelas, siembras, riegos, cosechas, plagas y semillas, con lo que se borra en cascada.
+- `src/usuarios.js`: el perfil propio, dar de baja una cuenta, y la lista de usuarios y las estadísticas del administrador.
+- `src/rutas-huerto.js`, `src/rutas-fotos.js` y `src/rutas-iot.js`: rutas del huerto compartido, de las fotos y de los sensores.
+- `src/respuesta.js`: respuestas HTTP con sus cabeceras de seguridad. `src/borrar-cuenta.js` hace la de la página para borrar la cuenta.
 - `src/validar.js`: comprueba los datos que llegan (campos permitidos, fechas, números, ids).
 - `src/almacen-dynamo.js`: lee y escribe en DynamoDB. `src/almacen-memoria.js` hace lo mismo en memoria para las pruebas.
 - `src/handler.js`: punto de entrada de la Lambda.
