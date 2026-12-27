@@ -10,6 +10,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - En un huerto vacío, el inicio completo guía los primeros pasos igual que el sencillo, sin contadores ni gráficas a cero.
 - Estadísticas y dinero empieza por el resumen de la temporada, y el tiempo queda al final.
 - El beneficio de la temporada enseña el resultado, y el reparto por parcela y por cultivo se abre con un toque. El PDF sigue llevándolo todo.
+- Los formularios del modo completo son más cortos: el caudal, los goteros, los gastos, los impuestos y los sensores de una parcela, y la temporada de una siembra, quedan en Más datos. Si ya están puestos, salen abiertos.
+- En el modo sencillo, al apuntar una plaga ya no se pregunta si el tratamiento funcionó. Se pregunta después, al abrirla.
 
 ## [1.18.0] - 2026-12-27
 

@@ -17,8 +17,14 @@ function estaVacio(v) {
   return v === undefined || v === null || String(v).trim() === '';
 }
 
+export function vaPlegado(campo, valores, sencillo) {
+  if (campo.raro) return true;
+  if (!sencillo) return false;
+  return typeof campo.extra === 'function' ? campo.extra(valores) : Boolean(campo.extra);
+}
+
 export function tieneExtras(campos, valores) {
-  return campos.some((c) => c.extra && !estaVacio(valores[c.clave]) && valores[c.clave] !== c.defecto);
+  return campos.some((c) => !estaVacio(valores[c.clave]) && valores[c.clave] !== c.defecto);
 }
 
 export function camposVisibles(campos, valores) {

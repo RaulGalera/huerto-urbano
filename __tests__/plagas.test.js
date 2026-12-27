@@ -6,6 +6,7 @@ import Plagas, { datoResultado } from '../src/pantallas/Plagas';
 import Parcelas from '../src/pantallas/Parcelas';
 import Mas from '../src/pantallas/Mas';
 import { ponerIdioma } from '../src/idioma';
+import { ponerTema } from '../src/estilos';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -115,4 +116,17 @@ test('datoResultado traduce y no falla con valores raros', () => {
   expect(datoResultado('mal').texto).toBe('It did not work');
   ponerIdioma('es');
   expect(datoResultado('otro')).toBeNull();
+});
+
+test('en modo sencillo si funciono se pregunta al editar, no al apuntarla', async () => {
+  ponerTema('claro', 'normal', true);
+  await montarCon(<Plagas abrirNuevo />, base);
+  expect(await screen.findByLabelText('¿Qué has visto?')).toBeTruthy();
+  expect(screen.queryByText('¿Funcionó?')).toBeNull();
+  expect(screen.queryByLabelText('Notas')).toBeNull();
+  await screen.unmount();
+  await montarCon(<Plagas />, base);
+  await fireEvent.press(await screen.findByText('Oídio'));
+  expect(screen.getByText('¿Funcionó?')).toBeTruthy();
+  ponerTema('claro', 'normal', false);
 });

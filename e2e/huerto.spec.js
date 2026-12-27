@@ -131,9 +131,11 @@ test('se apunta una plaga con su tratamiento desde Mas', async ({ page }) => {
   await page.getByRole('button', { name: 'Apuntar plaga' }).click();
   await page.getByLabel('¿Qué has visto?').fill('Pulgón');
   await page.getByLabel('Tratamiento aplicado').fill('Jabón potásico');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByText('Tratamiento: Jabón potásico').click();
   await page.getByText('Funcionó', { exact: true }).click();
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Tratamiento: Jabón potásico')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Funcionó/ })).toBeVisible();
 });
 
 test('un riego borrado se puede recuperar', async ({ page }) => {

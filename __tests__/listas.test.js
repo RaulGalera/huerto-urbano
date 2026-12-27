@@ -320,6 +320,7 @@ describe('Parcelas', () => {
   test('crea una parcela con goteo automatico', async () => {
     await montar(<Parcelas abrirNuevo />);
     await fireEvent.changeText(await screen.findByLabelText('Nombre'), 'Maceta');
+    await fireEvent.press(screen.getByText('Más datos (opcional)'));
     expect(screen.queryByLabelText('Minutos de goteo al día')).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Número de goteros'), '3');
     await fireEvent.press(screen.getByText('Sí, se apunta solo cada día'));
@@ -345,6 +346,8 @@ describe('Parcelas', () => {
   test('los gastos de pago unico piden la fecha', async () => {
     await montar(<Parcelas abrirNuevo />);
     await fireEvent.changeText(await screen.findByLabelText('Nombre'), 'Huerto');
+    expect(screen.queryByLabelText('Gastos de la parcela (EUR)')).toBeNull();
+    await fireEvent.press(screen.getByText('Más datos (opcional)'));
     expect(screen.queryByText('¿Cada cuánto se pagan?')).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Gastos de la parcela (EUR)'), '50');
     await fireEvent.press(screen.getByText('Pago único'));

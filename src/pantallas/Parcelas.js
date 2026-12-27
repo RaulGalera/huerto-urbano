@@ -61,28 +61,28 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'caudal',
-      extra: true,
+      raro: true,
       etiqueta: t('Caudal de la manguera (litros por minuto)'),
       tipo: 'numero',
       ejemplo: t('Si no lo sabes, usamos') + ' ' + CAUDAL_MANGUERA,
     },
     {
       clave: 'regadera',
-      extra: true,
+      raro: true,
       etiqueta: t('Litros de la regadera'),
       tipo: 'numero',
       ejemplo: t('Si no lo sabes, usamos') + ' ' + LITROS_REGADERA,
     },
     {
       clave: 'goteros',
-      extra: true,
+      raro: true,
       etiqueta: t('Número de goteros'),
       tipo: 'numero',
       ejemplo: t('Déjalo vacío si no tiene goteo'),
     },
     {
       clave: 'litrosGotero',
-      extra: true,
+      raro: true,
       etiqueta: t('Litros por hora de cada gotero'),
       tipo: 'numero',
       ejemplo: t('Si no lo sabes, usamos') + ' ' + LITROS_GOTERO,
@@ -90,7 +90,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'goteoAuto',
-      extra: true,
+      raro: true,
       etiqueta: t('Goteo automático (con programador)'),
       tipo: 'chips',
       defecto: 'no',
@@ -102,7 +102,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'goteoMinutos',
-      extra: true,
+      raro: true,
       etiqueta: t('Minutos de goteo al día'),
       tipo: 'numero',
       obligatorio: true,
@@ -110,14 +110,14 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'gastos',
-      extra: true,
+      raro: true,
       etiqueta: t('Gastos de la parcela (EUR)'),
       tipo: 'numero',
       ejemplo: t('Alquiler, IBI, abono, semillas...'),
     },
     {
       clave: 'gastosCada',
-      extra: true,
+      raro: true,
       etiqueta: t('¿Cada cuánto se pagan?'),
       tipo: 'chips',
       defecto: 'temporada',
@@ -131,7 +131,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'gastosFecha',
-      extra: true,
+      raro: true,
       etiqueta: t('Fecha del pago'),
       tipo: 'fecha',
       obligatorio: true,
@@ -139,7 +139,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
     },
     {
       clave: 'impuestos',
-      extra: true,
+      raro: true,
       etiqueta: t('Impuestos sobre las ventas (%)'),
       tipo: 'numero',
       ejemplo: t('Vacío: el general de la app. 0 si no paga'),
@@ -148,21 +148,21 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
       ? [
           {
             clave: 'sensor',
-            extra: true,
+            raro: true,
             etiqueta: t('ID del sensor de humedad (Tuya)'),
             tipo: 'texto',
             ejemplo: t('Opcional. En el modo demostración, cualquier nombre'),
           },
           {
             clave: 'valvula',
-            extra: true,
+            raro: true,
             etiqueta: t('ID de la válvula de riego (Tuya)'),
             tipo: 'texto',
             ejemplo: t('Opcional'),
           },
           {
             clave: 'humedadMin',
-            extra: true,
+            raro: true,
             etiqueta: t('Humedad mínima de la tierra (%)'),
             tipo: 'numero',
             ejemplo: t('Si no lo sabes, usamos') + ' ' + HUMEDAD_MINIMA,
@@ -170,7 +170,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
           },
           {
             clave: 'riegoMinutos',
-            extra: true,
+            raro: true,
             etiqueta: t('Minutos que se abre la válvula'),
             tipo: 'numero',
             ejemplo: t('Si no lo sabes, usamos') + ' 10',
@@ -178,7 +178,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
           },
           {
             clave: 'riegoAuto',
-            extra: true,
+            raro: true,
             etiqueta: t('Regar solo cuando la tierra esté seca'),
             tipo: 'chips',
             defecto: 'no',
