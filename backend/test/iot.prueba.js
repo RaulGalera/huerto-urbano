@@ -330,3 +330,52 @@ test('la tarea deja de leer sensores de un usuario cuando se le acaba su tiempo'
   assert.equal(lecturas, 2);
   assert.equal(Object.keys(await almacen.leer('U#ana', 'LECTURAS')).length, 2);
 });
+
+function alPedir(entorno, t, ruta, hacer) {
+  let hecho = false;
+  entorno.deps.pedir = async (url, opciones) => {
+    const r = await t.pedir(url, opciones);
+    if (!hecho && new URL(url).pathname === ruta) {
+      hecho = true;
+      await hacer();
+    }
+    return r;
+  };
+}
+
+test('si te desconectas mientras se leen los sensores, la conexion no vuelve a aparecer', async () => {
+  const entorno = await conValvulaSinReloj();
+  const { almacen, t, deps, pedir } = entorno;
+  alPedir(entorno, t, '/v1.0/devices/sen1/status', () => pedir('DELETE', '/iot'));
+  await crearHandler({ ...deps, registrar: () => {} })();
+  assert.equal(await almacen.leer('U#ana', 'IOT'), null);
+  assert.equal(await almacen.leer('U#ana', 'LECTURAS'), null);
+});
+
+test('si borras la cuenta mientras se leen los sensores no queda nada tuyo', async () => {
+  const entorno = await conValvulaSinReloj();
+  const { almacen, t, deps, pedir } = entorno;
+  alPedir(entorno, t, '/v1.0/devices/sen1/status', () => pedir('DELETE', '/yo'));
+  await crearHandler({ ...deps, registrar: () => {} })();
+  assert.deepEqual(await almacen.leerTodo('U#ana'), []);
+});
+
+test('si cambias de conexion mientras se leen los sensores se queda la nueva', async () => {
+  const entorno = await conValvulaSinReloj();
+  const { almacen, t, deps, pedir, r } = entorno;
+  alPedir(entorno, t, '/v1.0/devices/sen1/status', () => {
+    r.avanzar(1);
+    return pedir('PUT', '/iot', { modo: 'demo' });
+  });
+  await crearHandler({ ...deps, registrar: () => {} })();
+  assert.equal((await almacen.leer('U#ana', 'IOT')).modo, 'demo');
+});
+
+test('si te desconectas justo al abrir la valvula, se cierra y no se apunta el riego', async () => {
+  const entorno = await conValvulaSinReloj();
+  const { almacen, t, pedir } = entorno;
+  alPedir(entorno, t, '/v1.0/devices/val1/commands', () => almacen.borrar('U#ana', 'IOT'));
+  assert.equal((await pedir('POST', '/iot/regar/p1', { minutos: 60 })).estado, 409);
+  assert.equal(t.valvula.abierta, false);
+  assert.deepEqual((await pedir('GET', '/riegos')).datos, []);
+});

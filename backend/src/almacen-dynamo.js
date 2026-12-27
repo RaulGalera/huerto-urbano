@@ -63,6 +63,21 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
       const item = expira === undefined ? { pk, sk, datos } : { pk, sk, datos, expira };
       await enviar('Put', { TableName: tabla, Item: item });
     },
+    async escribirSiSigue(pk, sk, datos) {
+      try {
+        await enviar('Put', {
+          TableName: tabla,
+          Item: { pk, sk, datos },
+          ConditionExpression: '#datos.#creado = :creado',
+          ExpressionAttributeNames: { '#datos': 'datos', '#creado': 'creado' },
+          ExpressionAttributeValues: { ':creado': datos.creado },
+        });
+        return true;
+      } catch (e) {
+        if (e.name === 'ConditionalCheckFailedException') return false;
+        throw e;
+      }
+    },
     async borrar(pk, sk) {
       await enviar('Delete', { TableName: tabla, Key: { pk, sk } });
     },

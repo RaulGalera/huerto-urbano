@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Si desconectas los sensores o borras la cuenta justo mientras el servidor los está leyendo, la conexión ya no vuelve a aparecer.
+
 ## [1.17.0] - 2026-12-23
 
 ### Añadido

@@ -16,6 +16,12 @@ export function crearAlmacenMemoria() {
     async escribir(pk, sk, datos) {
       filas.set(clave(pk, sk), { pk, sk, datos: structuredClone(datos) });
     },
+    async escribirSiSigue(pk, sk, datos) {
+      const f = filas.get(clave(pk, sk));
+      if (!f || f.datos.creado !== datos.creado) return false;
+      filas.set(clave(pk, sk), { pk, sk, datos: structuredClone(datos) });
+      return true;
+    },
     async borrar(pk, sk) {
       filas.delete(clave(pk, sk));
     },
