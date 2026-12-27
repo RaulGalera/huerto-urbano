@@ -74,7 +74,7 @@ describe('Temporadas', () => {
     await montar(<Temporadas />);
     expect(await screen.findByText('Siempre')).toBeTruthy();
     expect(screen.getByText('Actual')).toBeTruthy();
-    expect(screen.getByText('2 siembras - 4,5 kg - 10,40 EUR')).toBeTruthy();
+    expect(screen.getByText('2 siembras - 4,5 kg - Beneficio: 10,40 EUR')).toBeTruthy();
     expect(screen.getByText('Vieja')).toBeTruthy();
   });
 
@@ -272,7 +272,7 @@ describe('Cosechas', () => {
     await fireEvent.press(screen.getByText('Venta'));
     await fireEvent.changeText(screen.getByLabelText('Precio de venta (EUR/kg)'), '3');
     await fireEvent.press(screen.getByText('Guardar'));
-    expect(await screen.findByText('Lechuga - 1,3 kg')).toBeTruthy();
+    expect(await screen.findByText('Lechuga - 1,25 kg')).toBeTruthy();
     const nueva = leer().cosechas.find((c) => c.siembraId === 's2');
     expect(nueva).toMatchObject({ kilos: 1.25, destino: 'venta', precioVenta: 3 });
   });

@@ -2,6 +2,7 @@ import { delGrupo } from './indice';
 import { buscarEnCatalogo, claveEnCatalogo } from './precios';
 import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
 import { diasPrevistos } from './diasCosecha';
+import { claveCultivo, mayuscula } from './util';
 import { calcularTiempos, tiempoDe } from './tiemposPropios';
 
 export const cultivos = {
@@ -113,6 +114,19 @@ function diferenciaDias(desde, hasta) {
 
 export function claveDeCultivo(nombre) {
   return claveEnCatalogo(cultivos, nombre || '');
+}
+
+export function claveComun(nombre) {
+  return claveDeCultivo(nombre) || claveCultivo(nombre);
+}
+
+export function cultivosDe(siembras) {
+  const vistos = new Map();
+  siembras.forEach((s) => {
+    const clave = claveComun(s.cultivo);
+    if (clave && !vistos.has(clave)) vistos.set(clave, mayuscula(s.cultivo.trim()));
+  });
+  return [...vistos].map(([id, texto]) => ({ id, texto })).sort((a, b) => a.texto.localeCompare(b.texto));
 }
 
 export function tiemposPropios(datos) {

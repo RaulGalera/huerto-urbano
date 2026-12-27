@@ -12,8 +12,6 @@ import { hoy, nuevoId, useDatos } from '../datos';
 import { delGrupo } from '../indice';
 import { temporadaPara } from '../temporadas';
 import {
-  claveCultivo,
-  cultivosDe,
   leerFecha,
   nombrePor,
   nombreSiembra,
@@ -21,8 +19,17 @@ import {
   ordenarPorFecha,
   temporadaActual,
   verFecha,
+  verKilos,
 } from '../util';
-import { estadoSiembra, fechaCosecha, infoCultivo, tiempoPropio, tiemposPropios } from '../cultivos';
+import {
+  claveComun,
+  cultivosDe,
+  estadoSiembra,
+  fechaCosecha,
+  infoCultivo,
+  tiempoPropio,
+  tiemposPropios,
+} from '../cultivos';
 import { zonaDe } from '../clima';
 import { consejosSiembra } from '../consejos';
 import { dondeSembrar, textoMotivos } from '../dondeSembrar';
@@ -160,7 +167,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
       clave: 'verdura',
       titulo: t('Verdura'),
       opciones: cultivosDe(datos.siembras),
-      aplica: (s, id) => claveCultivo(s.cultivo) === id,
+      aplica: (s, id) => claveComun(s.cultivo) === id,
     },
   ];
 
@@ -200,7 +207,7 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
     const lista = delGrupo(datos.cosechas, 'siembraId', id);
     if (!lista.length) return '';
     const kilos = lista.reduce((a, c) => a + (Number(c.kilos) || 0), 0);
-    return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + numero(kilos) + ' kg';
+    return lista.length + ' ' + t(lista.length === 1 ? 'cosecha' : 'cosechas') + ' - ' + verKilos(kilos);
   }
 
   function conSobre(partida) {

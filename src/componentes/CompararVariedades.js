@@ -5,14 +5,14 @@ import { hoy } from '../datos';
 import { colores, estilos, tam } from '../estilos';
 import { iconoCultivo } from '../iconosCultivo';
 import { t } from '../idioma';
-import { numero } from '../util';
+import { numero, verKilos } from '../util';
 import Chips from './Chips';
 import IconoCultivo from './IconoCultivo';
 
 function detalle(v) {
   const partes = [
     v.veces + ' ' + t(v.veces === 1 ? 'siembra' : 'siembras'),
-    numero(v.kilos) + ' kg',
+    verKilos(v.kilos),
     v.dias === null ? '' : v.dias + ' ' + t('días hasta la primera cosecha'),
     v.plagas ? v.plagas + ' ' + t(v.plagas === 1 ? 'problema' : 'problemas') : '',
   ];

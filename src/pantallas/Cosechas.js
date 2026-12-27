@@ -4,11 +4,10 @@ import MiniFotos from '../componentes/MiniFotos';
 import { prepararFotos } from '../fotos';
 import { conservarDe, textoAguante, textoGastar } from '../conservar';
 import { useFestejo } from '../componentes/Festejo';
+import { claveComun, cultivosDe } from '../cultivos';
 import { hoy, useDatos } from '../datos';
 import { delGrupo, porId } from '../indice';
 import {
-  claveCultivo,
-  cultivosDe,
   enTemporada,
   nombrePor,
   nombreSiembra,
@@ -18,6 +17,8 @@ import {
   temporadaActual,
   opcionesSiembra,
   verFecha,
+  verKilos,
+  cifraKilos,
 } from '../util';
 import { porCosechar } from '../vivas';
 import { tituloMes } from '../grupos';
@@ -109,7 +110,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
       clave: 'verdura',
       titulo: t('Verdura'),
       opciones: cultivosDe(cosechadas),
-      aplica: (c, id) => siembra(c) && claveCultivo(siembra(c).cultivo) === id,
+      aplica: (c, id) => siembra(c) && claveComun(siembra(c).cultivo) === id,
     },
     {
       clave: 'parcela',
@@ -132,7 +133,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
       ' ' +
       t(lista.length === 1 ? 'cosecha' : 'cosechas') +
       ' - ' +
-      numero(kilos) +
+      cifraKilos(kilos) +
       ' ' +
       t('kg en total')
     );
@@ -182,9 +183,7 @@ export default function Cosechas({ abrirNuevo, inicial, onIr }) {
           : null;
       }}
       items={ordenarPorFecha(datos.cosechas)}
-      renderTitulo={(c) =>
-        (siembra(c) ? nombreSiembra(siembra(c)) : t('Siembra borrada')) + ' - ' + numero(c.kilos) + ' kg'
-      }
+      renderTitulo={(c) => (siembra(c) ? nombreSiembra(siembra(c)) : t('Siembra borrada')) + ' - ' + verKilos(c.kilos)}
       renderTexto={(c) => [
         (siembra(c) ? nombrePor(datos.parcelas, siembra(c).parcelaId) + ' - ' : '') + verFecha(c.fecha),
         siembra(c) ? textoGastar(c, siembra(c).cultivo, hoy()) : '',

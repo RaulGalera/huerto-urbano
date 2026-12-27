@@ -14,6 +14,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - En el modo sencillo, al apuntar una plaga ya no se pregunta si el tratamiento funcionó. Se pregunta después, al abrirla.
 - El modo sencillo o completo se elige en un solo sitio, Mi cuenta, que ahora lo enseña arriba y explica qué trae cada uno. Antes estaba también en Más.
 - El calendario del año y ¿Cuánto siembro? están juntos en una pantalla, Calendario y cantidades, en Más (modo completo). Lo que marcas en ¿Cuánto siembro? no se pierde al mirar el calendario.
+- El resumen compara cada temporada con la misma época del año anterior, la primavera con la primavera, y si no la hay, con la temporada de antes. Mientras la temporada sigue en marcha lo dice y no la marca como peor.
 
 ### Corregido
 
@@ -24,6 +25,13 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - En un huerto compartido, subir un dato que el servidor antiguo no guardaba, como si es semilla o plantel, ya no puede pisar lo que otra persona ha cambiado mientras tanto.
 - Si cambias algo, se corta la conexión y lo vuelves a dejar como estaba, se queda como lo dejaste. Antes podía volver el primer cambio.
 - Si dos personas guardan la misma siembra, cosecha o parcela en el mismo instante, también se juntan los dos cambios. Hace falta redesplegar el servidor; con el anterior la app sigue funcionando igual que antes.
+- Lo que se recoge de una vez, como la patata o la lechuga, deja de salir plantado dos semanas después de la última cosecha. Antes su parcela seguía pidiendo agua hasta el final de la temporada.
+- Lo que se apunta para más adelante, por ejemplo al repetir las siembras, no sale como plantado ni en el diario hasta que llega el día.
+- Un pago único hecho entre dos temporadas, o en una parcela sin siembras ni riegos, ya cuenta en el beneficio, y siempre una sola vez.
+- Tomate y tomates salen juntos también en los kilos por cultivo, en los filtros, en las parcelas y en el PDF, igual que en la ganancia.
+- Los kilos se enseñan con los decimales que hacen falta. Antes 1,25 kg salía como 1,3 y una cosecha de 40 gramos como 0 kg.
+- El beneficio y el PDF dicen cuántos riegos no llevan litros apuntados, porque esa agua no se cuenta.
+- La lista de temporadas pone Beneficio delante de la cifra, que en negativo salía con dos guiones seguidos.
 
 ## [1.18.0] - 2026-12-27
 
