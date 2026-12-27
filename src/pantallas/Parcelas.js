@@ -8,6 +8,7 @@ import { estadoHumedad, HUMEDAD_MINIMA, minimoDe, textoLectura, useIot } from '.
 import { hoy, useDatos } from '../datos';
 import { colores, estilos, nivel, tam } from '../estilos';
 import { leerNumero, numero } from '../util';
+import { cultivosDe } from '../cultivos';
 import { siembrasVivas } from '../vivas';
 import { ultimaAgua } from '../avisos';
 import { CAUDAL_MANGUERA, diasParaRegar, LITROS_GOTERO, LITROS_REGADERA, tieneGoteoAuto } from '../riego';
@@ -42,8 +43,8 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
   const [verPlano, setVerPlano] = useState(false);
 
   function cultivos(id) {
-    const lista = vivas.filter((s) => s.parcelaId === id).map((s) => s.cultivo);
-    return lista.length ? t('Cultivos:') + ' ' + [...new Set(lista)].join(', ') : '';
+    const lista = cultivosDe(vivas.filter((s) => s.parcelaId === id)).map((x) => x.texto);
+    return lista.length ? t('Cultivos:') + ' ' + lista.join(', ') : '';
   }
   const campos = [
     { clave: 'nombre', etiqueta: t('Nombre'), tipo: 'texto', obligatorio: true, ejemplo: t('Ej: Bancal 1') },

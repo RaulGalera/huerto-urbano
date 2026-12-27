@@ -1,5 +1,5 @@
 import { epocaSiembra } from './clima';
-import { claveDeCultivo, infoCultivo, sumarDias } from './cultivos';
+import { claveComun, infoCultivo, sumarDias } from './cultivos';
 import { nivel } from './estilos';
 import { claveCultivo, nombreSiembra, verFecha } from './util';
 import { t } from './idioma';
@@ -55,13 +55,13 @@ export function ordenarSemillas(semillas, fecha, zona) {
 }
 
 export function sobresPara(semillas, { cultivo, variedad }, fecha) {
-  const clave = claveDeCultivo(cultivo || '') || claveCultivo(cultivo);
+  const clave = claveComun(cultivo);
   if (!clave) return [];
   return semillas.filter(
     (s) =>
       Number(s.cantidad) > 0 &&
       sirve(s, fecha) &&
-      (claveDeCultivo(s.cultivo) || claveCultivo(s.cultivo)) === clave &&
+      claveComun(s.cultivo) === clave &&
       (!claveCultivo(variedad) || claveCultivo(s.variedad) === claveCultivo(variedad)),
   );
 }

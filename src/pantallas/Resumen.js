@@ -4,7 +4,7 @@ import { Ionicons } from '../componentes/Icono';
 import { colores, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { delGrupo } from '../indice';
-import { numero, ordenarPorFecha, temporadaActual } from '../util';
+import { cifraKilos, ordenarPorFecha, temporadaActual } from '../util';
 import { siembrasVivas } from '../vivas';
 import { sinRegar } from '../avisos';
 import { useCuenta } from '../cuenta';
@@ -70,7 +70,12 @@ export default function Resumen({ onPerfil, onIr }) {
       <View style={est.botones}>
         <Dato valor={datos.parcelas.length} texto={t('Parcelas')} icono={ICONOS.parcelas} color={colores.lila} />
         <Dato valor={siembras.length} texto={t('Siembras')} icono={ICONOS.siembras} color={colores.verde} />
-        <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} icono={ICONOS.cosechas} color={colores.terracota} />
+        <Dato
+          valor={cifraKilos(totalKilos)}
+          texto={t('Kilos totales')}
+          icono={ICONOS.cosechas}
+          color={colores.terracota}
+        />
       </View>
 
       <CalendarioHuerto datos={datos} siembras={temporada === deAhora ? siembrasVivas(datos, hoy()) : siembras} />

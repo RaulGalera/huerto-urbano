@@ -26,7 +26,7 @@ test('busca precios sin importar mayusculas, acentos ni plurales', () => {
 });
 
 test('cultivosDe junta nombres repetidos y los ordena', () => {
-  const { cultivosDe } = require('../src/util');
+  const { cultivosDe } = require('../src/cultivos');
   const lista = cultivosDe([{ cultivo: 'tomate' }, { cultivo: ' Tomate ' }, { cultivo: 'Lechuga' }, { cultivo: '' }]);
   expect(lista).toEqual([
     { id: 'lechuga', texto: 'Lechuga' },

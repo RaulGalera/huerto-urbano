@@ -10,7 +10,8 @@ import { idioma, t } from '../idioma';
 import { antecedentes, textoAntecedentes } from '../memoriaPlagas';
 import { siembrasVivas } from '../vivas';
 import { buscarProblemas, sintomasDe, ZONAS } from '../problemas';
-import { cultivosDe, nombrePor, nombreSiembra, ordenarPorFecha } from '../util';
+import { cultivosDe } from '../cultivos';
+import { nombrePor, nombreSiembra, ordenarPorFecha } from '../util';
 
 const OTRA = 'otra';
 const MAX_SUELTAS = 12;

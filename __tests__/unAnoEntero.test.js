@@ -1,5 +1,11 @@
+import { calcularBeneficio } from '../src/calculos';
+import { cultivosDe } from '../src/cultivos';
 import { diasDelDiario } from '../src/diario';
+import { resumenTemporada } from '../src/estadisticas';
+import { kilosPorCultivo, kilosPorMes } from '../src/graficas';
 import { ponerIdioma } from '../src/idioma';
+import { configInicial } from '../src/precios';
+import { cifraKilos, verKilos } from '../src/util';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -36,10 +42,39 @@ const datos = {
   semillas: [],
   ajustes: {},
 };
+const suma = (lista, campo) => lista.reduce((a, x) => a + x[campo], 0);
 
 afterEach(() => {
   ponerIdioma('es');
   jest.useRealTimers();
+});
+
+test('los kilos son los mismos en la grafica por cultivo, por mes y en el resumen', () => {
+  const [primavera] = temporadas;
+  const { kilos } = resumenTemporada(datos, configInicial, primavera);
+  expect(kilos).toBeCloseTo(5.75);
+  expect(suma(kilosPorCultivo(datos, primavera), 'valor')).toBeCloseTo(kilos);
+  expect(suma(kilosPorMes(datos, primavera), 'valor')).toBeCloseTo(kilos);
+});
+
+test('Tomate y tomates son el mismo cultivo en los kilos, en la ganancia y en los filtros', () => {
+  const [primavera] = temporadas;
+  const nombres = (lista) => lista.map((x) => x.nombre).sort();
+  expect(kilosPorCultivo(datos, primavera)[0]).toEqual({ nombre: 'Tomate', valor: 4.25 });
+  expect(nombres(calcularBeneficio(datos, configInicial, primavera).porCultivo)).toEqual(
+    nombres(kilosPorCultivo(datos, primavera)),
+  );
+  expect(cultivosDe(datos.siembras).map((x) => x.texto)).toEqual(['Lechuga', 'Tomate']);
+});
+
+test('las cosechas pequeñas no se redondean a cero', () => {
+  expect(verKilos(0.04)).toBe('0,04 kg');
+  expect(verKilos(0.005)).toBe('0,005 kg');
+  expect(verKilos(1.25)).toBe('1,25 kg');
+  expect(verKilos(0.1 + 0.2)).toBe('0,3 kg');
+  expect(cifraKilos('')).toBe('0');
+  ponerIdioma('en');
+  expect(verKilos(1.25)).toBe('1.25 kg');
 });
 
 test('el diario no cuenta como hecho lo apuntado para mas adelante', () => {

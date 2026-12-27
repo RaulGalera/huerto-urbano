@@ -1,4 +1,5 @@
 import { calcularBeneficio } from './calculos';
+import { claveComun } from './cultivos';
 import { litrosDe } from './riego';
 import { delGrupo, porId } from './indice';
 import { enTemporada as dentro, leerNumero } from './util';
@@ -17,7 +18,7 @@ export function kilosPorCultivo(datos, temporada) {
   datos.cosechas.forEach((c) => {
     const s = porId(datos.siembras, c.siembraId);
     if (!s || (temporada && s.temporadaId !== temporada.id)) return;
-    const k = s.cultivo.trim().toLowerCase();
+    const k = claveComun(s.cultivo);
     if (!suma[k]) suma[k] = { nombre: s.cultivo.trim(), valor: 0 };
     suma[k].valor += Number(c.kilos) || 0;
   });
