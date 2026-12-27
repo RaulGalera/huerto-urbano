@@ -211,7 +211,9 @@ export default function Mas({ onPerfil, onIr }) {
         />
       </Grupo>
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
-      {plano ? <Plano onCerrar={() => setPlano(false)} onCrearParcela={() => onIr('parcelas', true)} /> : null}
+      {plano ? (
+        <Plano onCerrar={() => setPlano(false)} onCrearParcela={() => onIr('parcelas', true)} onIr={onIr} />
+      ) : null}
       {calendario ? <Calendario onCerrar={() => setCalendario(false)} onIr={onIr} /> : null}
       {cantidades ? <Cantidades onCerrar={() => setCantidades(false)} onIr={onIr} /> : null}
       {diario ? <Diario onCerrar={() => setDiario(false)} /> : null}

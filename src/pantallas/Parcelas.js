@@ -319,7 +319,7 @@ export default function Parcelas({ abrirNuevo, inicial, onIr }) {
         avisoBorrar={t('Se borrarán también sus siembras, riegos y cosechas. ¿Continuar?')}
       />
       {verSensores ? <Sensores iot={iot} onCerrar={() => setVerSensores(false)} /> : null}
-      {verPlano ? <Plano onCerrar={() => setVerPlano(false)} /> : null}
+      {verPlano ? <Plano onCerrar={() => setVerPlano(false)} onIr={onIr} /> : null}
     </>
   );
 }

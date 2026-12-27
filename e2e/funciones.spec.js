@@ -135,3 +135,33 @@ test('el diagnóstico recuerda lo que ya funcionó y cumple WCAG AA', async ({ p
   await expect(page.getByText('Ya lo has apuntado 1 vez. Te funcionó: Jabón potásico.')).toBeVisible();
   await revisar(page);
 });
+
+test('la semilla y el plantel dan fechas distintas y el plano lleva a sembrar, con WCAG AA', async ({ page }) => {
+  await conEjemplo(page);
+  await pestana(page, 'Siembras');
+  await page.getByRole('button', { name: 'Nueva siembra' }).click();
+  await page.getByLabel('Cultivo').fill('Cebolla');
+  await page.getByRole('button', { name: 'Plantel (planta pequeña)' }).click();
+  const pista = page.getByText(/^Cosecha estimada: \d/).last();
+  const plantel = await pista.textContent();
+  await page.getByRole('button', { name: 'Semilla', exact: true }).click();
+  await expect(pista).not.toHaveText(plantel);
+  await revisar(page);
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+});
+
+test('del plano al huerto cumple WCAG AA', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-04-10T10:00:00'));
+  await conEjemplo(page);
+  await pestana(page, 'Plano del huerto');
+  await page.getByRole('button', { name: 'Rellenar las casillas vacías' }).click();
+  await page.getByRole('button', { name: 'Ponerlos' }).click();
+  await page.getByRole('button', { name: 'Apuntar lo que siembres del plano' }).click();
+  await revisar(page);
+  await page
+    .getByRole('button', { name: /^Sembrar / })
+    .first()
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Nueva siembra' })).toBeVisible();
+  await expect(page.getByLabel('Plantas o semillas')).not.toHaveValue('');
+});

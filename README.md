@@ -90,6 +90,7 @@ Gestión del huerto
 - ¿Cuánto siembro?: plantas, metros y kilos orientativos de 31 cultivos según las personas de casa, comparados con el sitio libre de las parcelas.
 - Comparación de variedades: kilos por planta, días hasta la primera cosecha y problemas de cada variedad de un mismo cultivo, con todas las temporadas (`src/compararVariedades.js`).
 - Plano del huerto: cada parcela es una cuadrícula en la que se colocan los cultivos, con aviso de los que se llevan mal si quedan juntos.
+- Del plano a las siembras: en el modo completo, desde el plano se despliegan sus cultivos con las plantas que caben, y se apuntan como siembra con un toque si es la época y no están ya sembrados.
 - Rellenar el plano con reglas fijas: época, rotación, buenas y malas compañías y las semillas que tienes. No usa IA.
 - Mis semillas: qué sobres hay en casa, cuántas quedan, cuáles se pueden sembrar ya y cuáles caducan pronto. Al sembrar, desde cualquier sitio, se elige el sobre y se descuentan.
 - Repetir siembras: se copian las de otra temporada, cambiando de parcela para respetar la rotación.
@@ -346,6 +347,7 @@ src/
                             Previsión de Open-Meteo, lluvia de los últimos días, consejo de riego y GPS
     plano.js, nombresPlano.js
                             Cuadrícula de la parcela, vecinas y nombres de sus cultivos
+    planoASiembras.js       Qué cultivos del plano faltan por sembrar y cuántas plantas caben
     rellenar.js             Reglas para rellenar el plano de una parcela
     repetir.js              Copiar las siembras de otra temporada rotando de parcela
     semillas.js             Estado de las semillas guardadas y descuento al sembrar
@@ -396,7 +398,7 @@ src/
   componentes/              Piezas que se repiten. Las listas usan ListaEditable y los
                             formularios, Formulario
     formulario/             Cada tipo de campo: desplegable, opciones y texto
-    plano/                  Cuadrícula, contador y selector de cultivos
+    plano/                  Cuadrícula, contador, selector de cultivos y pasarlos a siembras
   pantallas/                Una por archivo: Inicio (modo sencillo), Resumen (inicio completo),
                             Mas, Parcelas, FichaParcela, Siembras, Repetir, Riegos, Cosechas,
                             Temporadas, Plagas, Diagnostico, Plano, Calendario, Cantidades,
