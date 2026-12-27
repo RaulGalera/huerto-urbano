@@ -31,7 +31,7 @@ export function crearEnvios({ nube, huerto, almacen, fotoGuardada, alMandar }) {
     const actual = Array.isArray(lista) && lista.find((x) => x.id === id);
     if (!actual) return op;
     const soloAqui = (await almacen.leerSinSubir())[tipo + '/' + id];
-    return { ...op, cuerpo: conLoEditado({ ...soloAqui, ...actual }, op) };
+    return { ...op, actual, cuerpo: conLoEditado({ ...soloAqui, ...actual }, op) };
   }
 
   async function crearSiFalta(op) {

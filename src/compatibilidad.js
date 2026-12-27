@@ -1,3 +1,5 @@
+import { sonIguales } from './modelo';
+
 const CAMPOS_NUEVOS = { siembras: ['variedad', 'fotos', 'origen'], cosechas: ['fotos'] };
 const LISTAS_NUEVAS = ['semillas'];
 
@@ -81,6 +83,7 @@ export async function mandarCompatible(nube, op) {
       if (!menos) throw e;
       quitados.push(campo);
       cuerpo = menos;
+      if (op.actual && sonIguales(cuerpo, op.actual)) break;
     }
   }
   const r = guardadosDeListas(op, faltan);
@@ -117,7 +120,7 @@ export function completar(remotos, guardados) {
     const entero = { ...item, ...faltan };
     datos[tipo] = datos[tipo].map((x) => (x.id === id ? entero : x));
     quedan[clave] = faltan;
-    pendientes.push({ metodo: 'PUT', ruta: '/' + clave, cuerpo: entero });
+    pendientes.push({ metodo: 'PUT', ruta: '/' + clave, cuerpo: entero, antes: item });
   });
   return { datos, quedan, pendientes };
 }

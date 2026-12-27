@@ -158,3 +158,51 @@ test('editar no borra los campos que un servidor antiguo todavia no guarda', asy
     'siembras/s1': { variedad: 'Raf' },
   });
 });
+
+describe('un campo que el servidor todavia no conoce', () => {
+  const s1 = { id: 's1', cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-04-01' };
+
+  async function abrir(conoceVariedad, alLeer) {
+    const servidor = { ...vacio, siembras: [s1] };
+    const escritos = [];
+    const nube = {
+      async api(metodo, ruta, cuerpo) {
+        if (ruta === '/yo/datos') return JSON.parse(JSON.stringify(servidor));
+        if (metodo === 'GET') return alLeer(servidor);
+        if ('variedad' in cuerpo && !conoceVariedad) throw new ErrorNube('Campo no permitido: variedad', 400);
+        servidor.siembras = [cuerpo];
+        escritos.push(cuerpo);
+        return cuerpo;
+      },
+    };
+    await AsyncStorage.setItem('huerto_sin_subir_ana', JSON.stringify({ 'siembras/s1': { variedad: 'Raf' } }));
+    let d;
+    const Espia = () => {
+      d = useDatos();
+      return null;
+    };
+    await render(
+      <CuentaContext.Provider value={{ nube, usuario: { usuario: 'ana' } }}>
+        <DatosProvider usuarioId="ana">
+          <Espia />
+        </DatosProvider>
+      </CuentaContext.Provider>,
+    );
+    await waitFor(() => expect(d.cargado).toBe(true));
+    return { servidor, escritos, datos: () => d.datos };
+  }
+
+  test('al completarlo no pisa lo que otra persona ha cambiado mientras', async () => {
+    const { servidor } = await abrir(true, (s) => {
+      s.siembras = [{ ...s1, notas: 'de luis' }];
+      return s.siembras;
+    });
+    expect(servidor.siembras).toEqual([{ ...s1, notas: 'de luis', variedad: 'Raf' }]);
+  });
+
+  test('si sigue sin conocerlo no vuelve a escribir la siembra', async () => {
+    const { escritos, datos } = await abrir(false, (s) => s.siembras);
+    expect(escritos).toEqual([]);
+    expect(datos().siembras).toEqual([{ ...s1, variedad: 'Raf' }]);
+  });
+});
