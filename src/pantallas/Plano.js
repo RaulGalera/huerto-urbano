@@ -3,7 +3,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '../componentes/Icono';
 import { conTeclado, marcado } from '../web';
 import Pagina from '../componentes/Pagina';
-import { colores, estiloChip, estilos, tam } from '../estilos';
+import { colores, esSencillo, estiloChip, estilos, tam } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { siguienteRotacion, textoRotacion } from '../consejos';
 import { mayuscula, temporadaActual } from '../util';
@@ -12,6 +12,7 @@ import Dibujo from '../componentes/Dibujo';
 import RellenarBancal from '../componentes/RellenarBancal';
 import Contador from '../componentes/plano/Contador';
 import Cuadricula from '../componentes/plano/Cuadricula';
+import PasarASiembras from '../componentes/plano/PasarASiembras';
 import SelectorCultivo from '../componentes/plano/SelectorCultivo';
 import { crearNombres, unirNombres } from '../nombresPlano';
 import { cambiarTamano, leerPlano, parejas, ponerCultivo, relacionesDe } from '../plano';
@@ -20,7 +21,7 @@ function avisar(texto) {
   if (texto && AccessibilityInfo.announceForAccessibility) AccessibilityInfo.announceForAccessibility(texto);
 }
 
-export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
+export default function Plano({ onCerrar, parcelaId, onCrearParcela, onIr }) {
   const est = crearEstilos();
   const { datos, guardar, puedeCambiar } = useDatos();
   const editable = !puedeCambiar || puedeCambiar('parcelas');
@@ -34,6 +35,13 @@ export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
   const temporada = temporadaActual(datos.temporadas, hoy());
   const rotacion =
     parcela && temporada ? siguienteRotacion(datos, parcela.id, temporada.id, Number(hoy().slice(5, 7))) : null;
+
+  const puedeSembrar = Boolean(onIr) && !esSencillo() && (!puedeCambiar || puedeCambiar('siembras'));
+
+  function sembrar(valores) {
+    onCerrar();
+    onIr('siembras', true, { valores });
+  }
 
   function guardarPlano(nuevo) {
     if (!editable) return;
@@ -182,6 +190,16 @@ export default function Plano({ onCerrar, parcelaId, onCrearParcela }) {
             ) : null}
           </View>
 
+          {puedeSembrar ? (
+            <PasarASiembras
+              key={'sembrar' + parcela.id}
+              datos={datos}
+              parcela={parcela}
+              plano={plano}
+              nombre={nombre}
+              onSembrar={sembrar}
+            />
+          ) : null}
           <SelectorCultivo
             datos={datos}
             parcela={parcela}
