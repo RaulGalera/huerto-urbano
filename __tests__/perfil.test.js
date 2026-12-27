@@ -96,6 +96,13 @@ test('guarda el modo, la apariencia y el tamano del texto', async () => {
   );
 });
 
+test('el modo es lo primero que se puede cambiar y explica los dos', async () => {
+  await montar(<Perfil onCerrar={() => {}} />, vacio, ana);
+  expect(await screen.findByText(/^Sencillo: .* Completo: /)).toBeTruthy();
+  const titulos = screen.getAllByText(/^(Modo|Idioma) de la app$/).map((x) => x.props.children);
+  expect(titulos).toEqual(['Modo de la app', 'Idioma de la app']);
+});
+
 test('busca la ciudad del huerto y la guarda', async () => {
   global.fetch = jest.fn(async () => ({
     ok: true,

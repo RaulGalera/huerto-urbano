@@ -48,20 +48,22 @@ export default function Perfil({ onCerrar, incrustado }) {
             </>
           )}
           <TarjetaOpciones
-            titulo={t('Idioma de la app')}
-            opciones={IDIOMAS}
-            valor={usuario.idioma || 'es'}
-            onCambiar={(i) => cambiarIdioma(usuario.id, i)}
-          />
-          <TarjetaOpciones
             titulo={t('Modo de la app')}
-            texto={t('El modo sencillo enseña solo lo básico, con letras y botones grandes.')}
+            texto={t(
+              'Sencillo: solo lo básico, con letras y botones grandes. Completo: todas las pestañas y los datos a la vez.',
+            )}
             opciones={[
               { id: 'sencillo', texto: t('Sencillo') },
               { id: 'completo', texto: t('Completo') },
             ]}
             valor={esModoSencillo(usuario) ? 'sencillo' : 'completo'}
             onCambiar={(v) => cambiarModo(usuario.id, v)}
+          />
+          <TarjetaOpciones
+            titulo={t('Idioma de la app')}
+            opciones={IDIOMAS}
+            valor={usuario.idioma || 'es'}
+            onCambiar={(i) => cambiarIdioma(usuario.id, i)}
           />
           <TarjetaOpciones
             titulo={t('Apariencia')}

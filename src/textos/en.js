@@ -770,17 +770,16 @@ export const en = {
   Más: 'More',
   'Volver a Más': 'Back to More',
   'Modo de la app': 'App mode',
-  'El modo sencillo enseña solo lo básico, con letras y botones grandes.':
-    'Simple mode shows only the basics, with big letters and buttons.',
+  'Sencillo: solo lo básico, con letras y botones grandes. Completo: todas las pestañas y los datos a la vez.':
+    'Simple: just the basics, with big text and buttons. Full: every tab and all the data at once.',
   Sencillo: 'Simple',
   Completo: 'Full',
   'Tus bancales y macetas, y los sensores si tienes.': 'Your beds and pots, and your sensors if you have any.',
   'Primavera, verano... y lo que sacaste en cada una.': 'Spring, summer... and what you got in each one.',
   'Estadísticas y dinero': 'Stats and money',
   'El tiempo, las gráficas y el beneficio de la temporada.': 'The weather, charts and the season profit.',
-  'Tu nombre, el tamaño de la letra, los avisos y la contraseña.': 'Your name, text size, alerts and password.',
-  'Cambiar a modo completo': 'Switch to full mode',
-  'Enseña todas las pestañas y los datos a la vez.': 'Shows every tab and all the data at once.',
+  'Modo sencillo o completo, tamaño de la letra, idioma y contraseña.':
+    'Simple or full mode, text size, language and password.',
   Creciendo: 'Growing',
   'Ver todas mis plantas': 'See all my plants',
   '¡Apuntado! Has regado': 'Saved! You watered',
@@ -820,8 +819,6 @@ export const en = {
   'Antes de empezar': 'Before you start',
   'Para usar la app necesitamos que confirmes esto:': 'To use the app we need you to confirm this:',
   'Aceptar y entrar': 'Accept and continue',
-  'Cambiar a modo sencillo': 'Switch to simple mode',
-  'Solo lo básico, con letras y botones grandes.': 'Just the basics, with big text and buttons.',
   'Huerto Urbano y los ODS': 'Huerto Urbano and the SDGs',
   'Cómo ayuda tu huerto a los Objetivos de Desarrollo Sostenible.':
     'How your garden helps the Sustainable Development Goals.',

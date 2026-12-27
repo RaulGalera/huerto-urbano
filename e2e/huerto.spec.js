@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { preparar, entrar, registrar, pestana, revisar, saltarBienvenida } = require('./ayuda');
+const { modoCompleto, preparar, entrar, registrar, pestana, revisar, saltarBienvenida } = require('./ayuda');
 
 test.beforeEach(async ({ page }) => {
   await preparar(page);
@@ -75,8 +75,7 @@ test('el inicio sencillo guia al usuario nuevo y apunta un riego', async ({ page
 
 test('se puede pasar al modo completo', async ({ page }) => {
   await entrar(page, 'admin', 'admin123');
-  await pestana(page, 'Cambiar a modo completo');
-  await expect(page.getByRole('tab', { name: 'Parcelas' })).toBeVisible();
+  await modoCompleto(page);
   await expect(page.getByRole('tab', { name: 'Más' })).toBeVisible();
 });
 
@@ -230,8 +229,7 @@ test('se apuntan semillas y al sembrarlas se descuentan', async ({ page }) => {
   await entrar(page, 'admin', 'admin123');
   await page.getByRole('tab', { name: 'Más' }).click();
   await expect(page.getByRole('button', { name: /Mis semillas/ })).toHaveCount(0);
-  await page.getByRole('button', { name: /Cambiar a modo completo/ }).click();
-  await expect(page.getByRole('tab', { name: 'Parcelas' })).toBeVisible();
+  await modoCompleto(page);
   await page.getByRole('tab', { name: 'Inicio' }).click();
   await page.getByLabel('Mi cuenta').click();
   page.once('dialog', (d) => d.accept());

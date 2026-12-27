@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { preparar, entrar, pestana, revisar } = require('./ayuda');
+const { modoCompleto, preparar, entrar, pestana, revisar } = require('./ayuda');
 
 async function conEjemplo(page) {
   await preparar(page);
@@ -8,8 +8,7 @@ async function conEjemplo(page) {
   page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
   await page.getByRole('button', { name: 'Volver' }).first().click();
-  await page.getByRole('tab', { name: 'Más' }).click();
-  await page.getByRole('button', { name: /Cambiar a modo completo/ }).click();
+  await modoCompleto(page);
 }
 
 test('el calendario del año cumple WCAG AA y lleva a sembrar', async ({ page }) => {
