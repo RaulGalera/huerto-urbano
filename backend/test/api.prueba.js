@@ -453,6 +453,17 @@ test('la siembra guarda la variedad y no deja meter codigo', async () => {
   assert.equal((await pedir('PUT', '/siembras/s1', { ...base, variedad: 'a'.repeat(101) })).estado, 400);
 });
 
+test('la siembra dice si es de semilla o de plantel', async () => {
+  const { pedir } = crearEntorno();
+  await pedir('PUT', '/temporadas/t1', { nombre: 'Primavera', inicio: '2026-03-01' });
+  await pedir('PUT', '/parcelas/p1', { nombre: 'Bancal' });
+  const base = { cultivo: 'Tomate', parcelaId: 'p1', temporadaId: 't1', fecha: '2026-04-20' };
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...base, origen: 'semilla' })).datos.origen, 'semilla');
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...base, origen: 'plantel' })).datos.origen, 'plantel');
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...base, origen: '' })).datos.origen, undefined);
+  assert.equal((await pedir('PUT', '/siembras/s1', { ...base, origen: 'otro' })).estado, 400);
+});
+
 test('las semillas se guardan, se validan, se importan y se borran', async () => {
   const { pedir } = crearEntorno();
   const semilla = { cultivo: 'Tomate', variedad: 'Raf', cantidad: 30, caducidad: '2028-01-01' };
