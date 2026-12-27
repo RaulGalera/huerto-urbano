@@ -144,7 +144,9 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       throw e;
     });
     const actual = Array.isArray(lista) && lista.find((x) => x.id === id);
-    return actual ? { ...op, cuerpo: conLoEditado(actual, op) } : op;
+    if (!actual) return op;
+    const soloAqui = (await leerSinSubir())[tipo + '/' + id];
+    return { ...op, cuerpo: conLoEditado({ ...soloAqui, ...actual }, op) };
   }
 
   async function crearSiFalta(op) {
