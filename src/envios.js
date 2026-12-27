@@ -1,7 +1,15 @@
 import { conHuerto } from './compartir';
 import { juntarGuardados, mandarCompatible } from './compatibilidad';
 import { leerFotoLocal } from './fotos';
+import { huellaDe } from './huella';
 import { conCambios, conLoEditado, rutaDe } from './modelo';
+
+const HA_CAMBIADO = 412;
+const VECES = 4;
+
+function conHuella(ruta, elemento) {
+  return ruta + (ruta.includes('?') ? '&' : '?') + 'huella=' + huellaDe(elemento);
+}
 
 export function crearEnvios({ nube, huerto, almacen, fotoGuardada, alMandar }) {
   async function sinLaFoto({ cuerpo, ...op }) {
@@ -42,14 +50,26 @@ export function crearEnvios({ nube, huerto, almacen, fotoGuardada, alMandar }) {
     }
   }
 
+  async function mandarLoUltimo(pendiente, veces = VECES) {
+    const op = await conLaFoto(await conLoEditadoPorOtros(await conLosAjustesDeOtros(pendiente)));
+    if (!op) return null;
+    const ruta = op.actual && veces > 1 ? conHuella(op.ruta, op.actual) : op.ruta;
+    try {
+      return { op, nuevos: await mandarCompatible(nube, { ...op, ruta }) };
+    } catch (e) {
+      if (e.estado !== HA_CAMBIADO || veces === 1) throw e;
+      return mandarLoUltimo(pendiente, veces - 1);
+    }
+  }
+
   async function mandar(pendiente) {
     if (pendiente.siFalta) {
       await crearSiFalta(pendiente);
       return;
     }
-    const op = await conLaFoto(await conLoEditadoPorOtros(await conLosAjustesDeOtros(pendiente)));
-    if (!op) return;
-    const nuevos = await mandarCompatible(nube, op);
+    const mandado = await mandarLoUltimo(pendiente);
+    if (!mandado) return;
+    const { op, nuevos } = mandado;
     if (Object.keys(nuevos).length) {
       await almacen.guardarSinSubir(juntarGuardados(await almacen.leerSinSubir(), nuevos));
     }

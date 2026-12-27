@@ -71,7 +71,9 @@ async function atenderMiHuerto(metodo, [a, b, c], yo, cuerpo, almacen) {
   return null;
 }
 
-async function atender(evento, deps) {
+async function atender(evento, dependencias) {
+  const { huerto, huella } = evento.queryStringParameters || {};
+  const deps = { ...dependencias, huella };
   const { almacen, ahora, cognito } = deps;
   const metodo = evento.requestContext.http.method;
   if (metodo === 'OPTIONS') return respuesta(204);
@@ -83,7 +85,7 @@ async function atender(evento, deps) {
   const [a, b, c, d] = partes;
   const cuerpo = () => leerCuerpo(evento);
 
-  const pkDueno = await duenoDe(almacen, yo, (evento.queryStringParameters || {}).huerto);
+  const pkDueno = await duenoDe(almacen, yo, huerto);
   if (pkDueno) return atenderHuerto(metodo, partes, pkDueno, cuerpo, deps);
 
   if (a === 'compartir' && !d) {

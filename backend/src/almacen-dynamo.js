@@ -22,6 +22,22 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
     await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, lotes.length) }, trabajar));
   }
 
+  async function ponerSi(item, condicion, nombres, valores) {
+    try {
+      await enviar('Put', {
+        TableName: tabla,
+        Item: item,
+        ConditionExpression: condicion,
+        ExpressionAttributeNames: nombres,
+        ExpressionAttributeValues: valores,
+      });
+      return true;
+    } catch (e) {
+      if (e.name === 'ConditionalCheckFailedException') return false;
+      throw e;
+    }
+  }
+
   return {
     async leer(pk, sk) {
       const r = await enviar('Get', { TableName: tabla, Key: { pk, sk }, ConsistentRead: true });
@@ -64,19 +80,11 @@ export function crearAlmacenDynamo({ enviar, tabla, esperar = (ms) => new Promis
       await enviar('Put', { TableName: tabla, Item: item });
     },
     async escribirSiSigue(pk, sk, datos) {
-      try {
-        await enviar('Put', {
-          TableName: tabla,
-          Item: { pk, sk, datos },
-          ConditionExpression: '#datos.#creado = :creado',
-          ExpressionAttributeNames: { '#datos': 'datos', '#creado': 'creado' },
-          ExpressionAttributeValues: { ':creado': datos.creado },
-        });
-        return true;
-      } catch (e) {
-        if (e.name === 'ConditionalCheckFailedException') return false;
-        throw e;
-      }
+      const nombres = { '#datos': 'datos', '#creado': 'creado' };
+      return ponerSi({ pk, sk, datos }, '#datos.#creado = :creado', nombres, { ':creado': datos.creado });
+    },
+    async escribirSiIgual(pk, sk, datos, antes) {
+      return ponerSi({ pk, sk, datos }, '#datos = :antes', { '#datos': 'datos' }, { ':antes': antes });
     },
     async borrar(pk, sk) {
       await enviar('Delete', { TableName: tabla, Key: { pk, sk } });

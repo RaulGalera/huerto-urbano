@@ -7,6 +7,7 @@ API REST de la app para guardar los datos en la nube. Va en AWS con API Gateway 
 - `src/api.js`: recibe la petición, mira quién es el usuario y la manda a la función que toca según la ruta.
 - `src/identidad.js`: quién hace la petición según el token de Cognito, su perfil y si es administrador.
 - `src/elementos.js`: crear, cambiar y borrar temporadas, parcelas, siembras, riegos, cosechas, plagas y semillas, con lo que se borra en cascada.
+- `src/huella.js`: resumen de un elemento, igual que el de la app, para no guardar encima de un cambio que no se ha visto.
 - `src/usuarios.js`: el perfil propio, dar de baja una cuenta, y la lista de usuarios y las estadísticas del administrador.
 - `src/rutas-huerto.js`, `src/rutas-fotos.js` y `src/rutas-iot.js`: rutas del huerto compartido, de las fotos y de los sensores.
 - `src/respuesta.js`: respuestas HTTP con sus cabeceras de seguridad. `src/borrar-cuenta.js` hace la de la página para borrar la cuenta.
@@ -36,7 +37,7 @@ Todas necesitan la cabecera `Authorization` con el token de Cognito, menos `GET 
 | DELETE | /yo | Borrar mi cuenta y todos mis datos |
 | GET | /yo/datos | Todos mis datos en JSON (para cargar la app) |
 | GET, POST | /temporadas, /parcelas, /siembras, /riegos, /cosechas, /plagas, /semillas | Listar y crear |
-| PUT, DELETE | /<lista>/<id> | Editar y borrar (al borrar se borra lo que cuelga, igual que en la app) |
+| PUT, DELETE | /<lista>/<id> | Editar y borrar (al borrar se borra lo que cuelga, igual que en la app). Con `?huella=` en el PUT, solo guarda si nadie lo ha cambiado desde que se leyó; si no, responde 412 |
 | GET, PUT, DELETE | /fotos/<id> | Leer, subir o borrar una foto (JPEG, PNG o WebP en base64, 350 KB como mucho). Van en la partición `F#<usuario>` de la tabla |
 | PUT | /ajustes | Guardar los ajustes (ciudad, lluvias) |
 | POST | /importar | Subir los datos que había en el móvil. Sustituye lo que haya en la nube |
