@@ -33,7 +33,7 @@ export default function CalendarioHuerto({ datos, siembras }) {
     .join(', ');
 
   return (
-    <View style={[estilos.tarjeta, { marginTop: 16 }]}>
+    <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { gap: 8, marginBottom: 4 }]}>
         <Ionicons name="calendar-outline" size={20} color={colores.verde} />
         <Text style={est.subtitulo}>{t('Calendario del huerto')}</Text>

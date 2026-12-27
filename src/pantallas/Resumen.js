@@ -23,6 +23,7 @@ import Guia from './Guia';
 import { marcado } from '../web';
 import { useRegar } from '../useRegar';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
+import SiguientePaso from '../componentes/SiguientePaso';
 
 function Dato({ valor, texto, icono, color }) {
   const est = crearEstilos();
@@ -59,36 +60,83 @@ export default function Resumen({ onPerfil, onIr }) {
   const avisos = sinRegar(datos, hoy());
   const { escritorio } = useEscritorio();
 
-  const columnaIzquierda = (
-    <>
-      <Tiempo
-        ciudad={datos.ajustes && datos.ajustes.ciudad}
-        onUbicacion={guardarUbicacion}
-        onLluvias={guardarLluvias}
-      />
-
-      <View style={est.botones}>
-        <Dato valor={datos.parcelas.length} texto={t('Parcelas')} icono={ICONOS.parcelas} color={colores.lila} />
-        <Dato valor={siembras.length} texto={t('Siembras')} icono={ICONOS.siembras} color={colores.verde} />
-        <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} icono={ICONOS.cosechas} color={colores.terracota} />
+  const ahora = (
+    <View style={escritorio ? est.columnas : null}>
+      <View style={escritorio ? est.lleno : null}>
+        <Tiempo
+          ciudad={datos.ajustes && datos.ajustes.ciudad}
+          onUbicacion={guardarUbicacion}
+          onLluvias={guardarLluvias}
+        />
       </View>
-
-      <CalendarioHuerto datos={datos} siembras={temporada === deAhora ? siembrasVivas(datos, hoy()) : siembras} />
-    </>
+      <View style={escritorio ? est.lleno : null}>
+        <CalendarioHuerto datos={datos} siembras={siembrasVivas(datos, hoy())} />
+      </View>
+    </View>
   );
 
-  const columnaDerecha = (
-    <>
-      <Graficas datos={datos} config={config} temporada={temporada} />
-
-      {temporada ? <BeneficioTemporada datos={datos} config={config} temporada={temporada} /> : null}
-    </>
-  );
+  const eleccion =
+    temporadas.length === 0 ? (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => onIr('temporadas', true)}
+        style={[estilos.tarjeta, estilos.fila, est.sinTemporada]}
+      >
+        <Ionicons name="calendar-outline" size={24} color={colores.verde} />
+        <Text style={[estilos.tarjetaTexto, { flex: 1, marginTop: 0, fontSize: tam(14), color: colores.texto }]}>
+          {t('Crea una temporada para ver el resumen.')}
+        </Text>
+        <Ionicons name="chevron-forward" size={20} color={colores.verde} />
+      </Pressable>
+    ) : temporadas.length === 1 ? (
+      <Text style={[estilos.tarjetaTexto, { marginTop: 0 }]}>{temporada.nombre}</Text>
+    ) : (
+      <FilaChips contentContainerStyle={{ gap: 8 }}>
+        {temporadas.map((x) => {
+          const e = estiloChip(x.id === elegida);
+          return (
+            <Pressable
+              accessibilityRole="button"
+              {...marcado(x.id === elegida)}
+              key={x.id}
+              style={e.caja}
+              onPress={() => setElegida(x.id)}
+            >
+              <Text style={e.texto}>{x.nombre}</Text>
+            </Pressable>
+          );
+        })}
+      </FilaChips>
+    );
 
   const comparaciones = (
     <>
       <FrenteAnterior datos={datos} config={config} temporada={temporada} />
       <CompararVariedades datos={datos} />
+    </>
+  );
+
+  const deTemporada = (
+    <>
+      <Text style={[estilos.subtitulo, est.subtitulo]} accessibilityRole="header" aria-level={2}>
+        {t('Resumen de la temporada')}
+      </Text>
+      {eleccion}
+      <View style={est.botones}>
+        <Dato valor={datos.parcelas.length} texto={t('Parcelas')} icono={ICONOS.parcelas} color={colores.lila} />
+        <Dato valor={siembras.length} texto={t('Siembras')} icono={ICONOS.siembras} color={colores.verde} />
+        <Dato valor={numero(totalKilos)} texto={t('Kilos totales')} icono={ICONOS.cosechas} color={colores.terracota} />
+      </View>
+      <View style={escritorio ? est.columnas : null}>
+        <View style={escritorio ? est.lleno : null}>
+          <Graficas datos={datos} config={config} temporada={temporada} />
+          {escritorio ? comparaciones : null}
+        </View>
+        <View style={escritorio ? est.lleno : null}>
+          {temporada ? <BeneficioTemporada datos={datos} config={config} temporada={temporada} /> : null}
+          {escritorio ? null : comparaciones}
+        </View>
+      </View>
     </>
   );
 
@@ -127,41 +175,7 @@ export default function Resumen({ onPerfil, onIr }) {
         </Text>
       )}
 
-      <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Temporada')}</Text>
-      {temporadas.length === 0 ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onIr && onIr('temporadas', true)}
-          style={[
-            estilos.tarjeta,
-            estilos.fila,
-            { gap: 12, marginBottom: 0, borderStyle: 'dashed', borderColor: colores.verde },
-          ]}
-        >
-          <Ionicons name="calendar-outline" size={24} color={colores.verde} />
-          <Text style={[estilos.tarjetaTexto, { flex: 1, marginTop: 0, fontSize: tam(14), color: colores.texto }]}>
-            {t('Crea una temporada para ver el resumen.')}
-          </Text>
-          <Ionicons name="chevron-forward" size={20} color={colores.verde} />
-        </Pressable>
-      ) : (
-        <FilaChips contentContainerStyle={{ gap: 8 }}>
-          {temporadas.map((x) => {
-            const e = estiloChip(x.id === elegida);
-            return (
-              <Pressable
-                accessibilityRole="button"
-                {...marcado(x.id === elegida)}
-                key={x.id}
-                style={e.caja}
-                onPress={() => setElegida(x.id)}
-              >
-                <Text style={e.texto}>{x.nombre}</Text>
-              </Pressable>
-            );
-          })}
-        </FilaChips>
-      )}
+      {completo ? <SiguientePaso datos={datos} onIr={(clave) => onIr(clave, true)} /> : null}
 
       {completo && avisos.length > 0 ? (
         <View style={est.alerta}>
@@ -212,7 +226,7 @@ export default function Resumen({ onPerfil, onIr }) {
         <Pressable
           accessibilityRole="button"
           onPress={() => setGuia(true)}
-          style={[estilos.tarjeta, estilos.fila, { gap: 12, marginTop: 16, marginBottom: 0 }]}
+          style={[estilos.tarjeta, estilos.fila, { gap: 12 }]}
         >
           <Ionicons name="book-outline" size={24} color={colores.verde} />
           <View style={est.lleno}>
@@ -225,21 +239,8 @@ export default function Resumen({ onPerfil, onIr }) {
         </Pressable>
       ) : null}
 
-      {escritorio ? (
-        <View style={est.columnas}>
-          <View style={est.lleno}>
-            {columnaIzquierda}
-            {comparaciones}
-          </View>
-          <View style={est.columnaDerecha}>{columnaDerecha}</View>
-        </View>
-      ) : (
-        <>
-          {columnaIzquierda}
-          {columnaDerecha}
-          {comparaciones}
-        </>
-      )}
+      {completo ? ahora : deTemporada}
+      {!completo ? ahora : datos.siembras.length ? deTemporada : null}
       {guia ? <Guia onCerrar={() => setGuia(false)} /> : null}
     </ScrollView>
   );
@@ -256,16 +257,23 @@ function crearEstilos() {
       marginBottom: 6,
     },
     cifra: { fontSize: tam(24), fontWeight: '700', color: colores.texto },
-    botones: { flexDirection: 'row', gap: 6, marginTop: 16 },
+    botones: { flexDirection: 'row', gap: 6, marginTop: 14, marginBottom: 12 },
     filaAlerta: { justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 6 },
     textoAlerta: { flexGrow: 1, flexShrink: 1, flexBasis: tam(130) },
     textoFila: { color: colores.texto, fontSize: tam(14), flex: 1 },
     lleno: { flex: 1 },
-    alerta: { backgroundColor: colores.rojoClaro, borderRadius: 10, padding: 14, marginTop: 18, flexDirection: 'row' },
+    alerta: {
+      backgroundColor: colores.rojoClaro,
+      borderRadius: 10,
+      padding: 14,
+      marginBottom: 16,
+      flexDirection: 'row',
+    },
     alertaIcono: { marginRight: 12 },
     alertaTitulo: { color: colores.rojo, fontWeight: '600', fontSize: tam(14), marginBottom: 6 },
     enlacePequeno: { color: colores.verde, fontSize: tam(14), fontWeight: '600' },
     columnas: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
-    columnaDerecha: { flex: 1, marginTop: 16 },
+    subtitulo: { marginTop: 24, marginBottom: 10 },
+    sinTemporada: { gap: 12, marginBottom: 0, borderStyle: 'dashed', borderColor: colores.verde },
   });
 }

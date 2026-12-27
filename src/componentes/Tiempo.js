@@ -74,7 +74,7 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
         : colores.gris;
 
   return (
-    <View style={[estilos.tarjeta, { marginTop: 16 }]}>
+    <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { justifyContent: 'space-between' }]}>
         <View style={[estilos.fila, { gap: 8, flex: 1 }]}>
           <Ionicons name="partly-sunny-outline" size={20} color={colores.verde} />
