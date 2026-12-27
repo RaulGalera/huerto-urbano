@@ -130,3 +130,23 @@ test('leerConSk y leerTodasLasFilas siguen las paginas', async () => {
   assert.equal(llamadas[1].ExclusiveStartKey.pk, 'U#a');
   assert.equal(llamadas[3].ExclusiveStartKey.pk, 'U#a');
 });
+
+test('escribirSiSigue solo guarda si la fila es la misma', async () => {
+  const llamadas = [];
+  let error = null;
+  const almacen = crearAlmacenDynamo({
+    tabla: 'T',
+    enviar: async (n, e) => {
+      llamadas.push([n, e]);
+      if (error) throw error;
+      return {};
+    },
+  });
+  assert.equal(await almacen.escribirSiSigue('U#a', 'IOT', { creado: 'x' }), true);
+  assert.equal(llamadas[0][1].ConditionExpression, '#datos.#creado = :creado');
+  assert.equal(llamadas[0][1].ExpressionAttributeValues[':creado'], 'x');
+  error = Object.assign(new Error('no'), { name: 'ConditionalCheckFailedException' });
+  assert.equal(await almacen.escribirSiSigue('U#a', 'IOT', { creado: 'x' }), false);
+  error = new Error('red');
+  await assert.rejects(almacen.escribirSiSigue('U#a', 'IOT', { creado: 'x' }), /red/);
+});

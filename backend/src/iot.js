@@ -92,9 +92,13 @@ async function leerParcela(proveedor, parcela, anterior, conexion, ahora) {
   return l;
 }
 
+function sinConexion() {
+  return new Fallo(409, 'Primero conecta tus sensores');
+}
+
 async function cargar(pk, almacen) {
   const conexion = await almacen.leer(pk, IOT);
-  if (!conexion) throw new Fallo(409, 'Primero conecta tus sensores');
+  if (!conexion) throw sinConexion();
   conexion.abiertas = conexion.abiertas || {};
   conexion.ultimoAuto = conexion.ultimoAuto || {};
   const filas = await almacen.leerTodo(pk);
@@ -110,8 +114,8 @@ export async function leerTodo(pk, deps) {
   for (const p of conDispositivos(parcelas)) {
     nuevas[p.id] = await leerParcela(proveedor, p, lecturas[p.id], conexion, deps.ahora);
   }
+  if (!(await deps.almacen.escribirSiSigue(pk, IOT, conexion))) throw sinConexion();
   await deps.almacen.escribir(pk, LECTURAS, nuevas);
-  await deps.almacen.escribir(pk, IOT, conexion);
   return { conexion, lecturas: nuevas };
 }
 
@@ -127,15 +131,19 @@ async function abrirValvula(pk, parcela, minutos, { conexion, proveedor, deps, a
   const hasta = new Date(Date.parse(ahora) + minutos * 60000).toISOString();
   const abierta = { hasta, preciso: false, valvula: parcela.valvula };
   conexion.abiertas[parcela.id] = abierta;
-  await deps.almacen.escribir(pk, IOT, conexion);
+  if (!(await deps.almacen.escribirSiSigue(pk, IOT, conexion))) throw sinConexion();
   try {
     abierta.preciso = await proveedor.abrir(parcela, Math.round(minutos * 60));
   } catch (e) {
     abierta.hasta = ahora;
-    await deps.almacen.escribir(pk, IOT, conexion);
+    await deps.almacen.escribirSiSigue(pk, IOT, conexion);
     throw e;
   }
   if (auto) conexion.ultimoAuto[parcela.id] = ahora;
+  if (!(await deps.almacen.escribirSiSigue(pk, IOT, conexion))) {
+    await proveedor.cerrar(parcela);
+    throw sinConexion();
+  }
   const riego = {
     id: deps.nuevoId(),
     parcelaId: parcela.id,
@@ -176,9 +184,7 @@ export async function regar(pk, parcelaId, cuerpo, deps) {
   if (!parcela.valvula) throw new Fallo(409, 'Esa parcela no tiene válvula');
   const minutos = minutosValidos(cuerpo && cuerpo.minutos) || parcela.riegoMinutos || MINUTOS_DEFECTO;
   const proveedor = proveedorDe(conexion, deps);
-  const riego = await abrirValvula(pk, parcela, minutos, { conexion, proveedor, deps });
-  await deps.almacen.escribir(pk, IOT, conexion);
-  return riego;
+  return abrirValvula(pk, parcela, minutos, { conexion, proveedor, deps });
 }
 
 export async function cerrar(pk, parcelaId, deps) {
@@ -188,7 +194,7 @@ export async function cerrar(pk, parcelaId, deps) {
   if (!parcela.valvula) throw new Fallo(409, 'Esa parcela no tiene válvula');
   await proveedorDe(conexion, deps).cerrar(parcela);
   delete conexion.abiertas[parcelaId];
-  await deps.almacen.escribir(pk, IOT, conexion);
+  await deps.almacen.escribirSiSigue(pk, IOT, conexion);
 }
 
 export async function ciclo(pk, deps) {
@@ -226,7 +232,6 @@ export async function ciclo(pk, deps) {
       }
     }
   }
-  await deps.almacen.escribir(pk, LECTURAS, nuevas);
-  await deps.almacen.escribir(pk, IOT, conexion);
+  if (await deps.almacen.escribirSiSigue(pk, IOT, conexion)) await deps.almacen.escribir(pk, LECTURAS, nuevas);
   return { lecturas: nuevas, regadas };
 }
