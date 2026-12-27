@@ -259,8 +259,35 @@ function yaEsta(lista) {
   return t(lista.length === 1 ? 'que ya está en esta parcela.' : 'que ya están en esta parcela.');
 }
 
-export function textoMeses(meses) {
-  return meses.length === 12 ? t('todo el año') : meses.map((m) => t(nombreMes(m))).join(', ');
+function tramosDeMeses(meses) {
+  const siguiente = (m) => (m === 12 ? 1 : m + 1);
+  const anterior = (m) => (m === 1 ? 12 : m - 1);
+  return meses
+    .filter((m) => !meses.includes(anterior(m)))
+    .map((m) => {
+      const tramo = [m];
+      while (meses.includes(siguiente(tramo[tramo.length - 1]))) tramo.push(siguiente(tramo[tramo.length - 1]));
+      return tramo;
+    });
+}
+
+function entre(desde, hasta) {
+  return idioma() === 'en' ? 'from ' + desde + ' to ' + hasta : 'de ' + desde + ' a ' + hasta;
+}
+
+function unir(partes) {
+  return partes.length < 2
+    ? partes.join('')
+    : partes.slice(0, -1).join(', ') + ' ' + t('y') + ' ' + partes[partes.length - 1];
+}
+
+export function cuandoMeses(meses) {
+  if (meses.length === 12) return t('todo el año');
+  const nombre = (m) => t(nombreMes(m));
+  const tramos = tramosDeMeses(meses);
+  const sueltos = tramos.filter((x) => x.length < 3).flat();
+  const largos = tramos.filter((x) => x.length >= 3).map((x) => entre(nombre(x[0]), nombre(x[x.length - 1])));
+  return unir([...(sueltos.length ? [t('en') + ' ' + unir(sueltos.map(nombre))] : []), ...largos]);
 }
 
 export function consejosEpoca(datos, siembra) {
@@ -271,9 +298,7 @@ export function consejosEpoca(datos, siembra) {
   const epoca = epocaSiembra(info, fecha, zona);
   if (epoca.todoElAnio) return [];
   if (!epoca.enEpoca)
-    return [
-      { tono: 'mal', texto: t('Fuera de época: en tu clima se siembra en') + ' ' + textoMeses(epoca.meses) + '.' },
-    ];
+    return [{ tono: 'mal', texto: t('Fuera de época: en tu clima se siembra') + ' ' + cuandoMeses(epoca.meses) + '.' }];
   const lista = [
     {
       tono: 'bien',

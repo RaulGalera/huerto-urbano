@@ -655,7 +655,7 @@ export const en = {
   Fácil: 'Easy',
   Media: 'Medium',
   Difícil: 'Hard',
-  'Siembra en': 'Sow in',
+  'Se siembra': 'Sown',
   'Se cosecha en unos': 'Harvest in about',
   'Pleno sol': 'Full sun',
   'Aguanta la semisombra': 'Copes with partial shade',
@@ -946,7 +946,7 @@ export const en = {
   'Sirve para ajustar las fechas de siembra. Ahora:': 'Used to adjust the sowing dates. Now:',
   'Suele helar hasta el': 'Frost is usual until',
   'todo el año': 'all year round',
-  'Fuera de época: en tu clima se siembra en': 'Out of season: in your climate it is sown in',
+  'Fuera de época: en tu clima se siembra': 'Out of season: in your climate it is sown',
   'Buen momento: en tu clima se puede sembrar hasta el': 'Good time: in your climate you can sow until',
   'En tu zona todavía puede helar: siémbralo en semillero o a cubierto.':
     'There can still be frost in your area: sow in a seedbed or under cover.',

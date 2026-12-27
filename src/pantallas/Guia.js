@@ -6,7 +6,7 @@ import { colores, estilos, tam } from '../estilos';
 import { basicos, fichasGuia } from '../guia';
 import { filtrar, fechaCorta, mayuscula } from '../util';
 import { epocaSiembra, textoZona, zonaDe } from '../clima';
-import { textoMeses } from '../consejos';
+import { cuandoMeses } from '../consejos';
 import { textoConservar } from '../conservar';
 import { hoy, useDatos } from '../datos';
 import { idioma, t } from '../idioma';
@@ -60,7 +60,7 @@ function Ficha({ f, epoca }) {
           </Text>
         </View>
       </View>
-      <Dato icono="calendar-outline" texto={t('Siembra en') + ' ' + textoMeses(f.meses)} />
+      <Dato icono="calendar-outline" texto={t('Se siembra') + ' ' + cuandoMeses(f.meses)} />
       {epoca.hasta ? (
         <Dato icono="hourglass-outline" texto={t('Ahora se puede sembrar, hasta el') + ' ' + fechaCorta(epoca.hasta)} />
       ) : null}
