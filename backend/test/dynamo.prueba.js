@@ -150,3 +150,19 @@ test('escribirSiSigue solo guarda si la fila es la misma', async () => {
   error = new Error('red');
   await assert.rejects(almacen.escribirSiSigue('U#a', 'IOT', { creado: 'x' }), /red/);
 });
+
+test('escribirSiIgual solo guarda si nadie ha cambiado la fila', async () => {
+  let error = null;
+  let puesto = null;
+  const enviar = async (_, entrada) => {
+    if (error) throw error;
+    puesto = entrada;
+  };
+  const almacen = crearAlmacenDynamo({ tabla: 'T', enviar });
+  assert.equal(await almacen.escribirSiIgual('U#a', 'siembras#s1', { n: 2 }, { n: 1 }), true);
+  assert.deepEqual(puesto.Item, { pk: 'U#a', sk: 'siembras#s1', datos: { n: 2 } });
+  assert.equal(puesto.ConditionExpression, '#datos = :antes');
+  assert.deepEqual(puesto.ExpressionAttributeValues, { ':antes': { n: 1 } });
+  error = Object.assign(new Error('no'), { name: 'ConditionalCheckFailedException' });
+  assert.equal(await almacen.escribirSiIgual('U#a', 'siembras#s1', { n: 2 }, { n: 1 }), false);
+});

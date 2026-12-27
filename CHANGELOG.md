@@ -23,6 +23,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - El calendario del inicio ya no dice que no hay ninguna siembra pendiente de cosechar cuando sí la hay para los próximos días: dice que hoy no hay nada listo.
 - En un huerto compartido, subir un dato que el servidor antiguo no guardaba, como si es semilla o plantel, ya no puede pisar lo que otra persona ha cambiado mientras tanto.
 - Si cambias algo, se corta la conexión y lo vuelves a dejar como estaba, se queda como lo dejaste. Antes podía volver el primer cambio.
+- Si dos personas guardan la misma siembra, cosecha o parcela en el mismo instante, también se juntan los dos cambios. Hace falta redesplegar el servidor; con el anterior la app sigue funcionando igual que antes.
 
 ## [1.18.0] - 2026-12-27
 
