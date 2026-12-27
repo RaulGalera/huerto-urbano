@@ -70,12 +70,13 @@ export default function Plagas({ abrirNuevo, inicial, onIr }) {
     { clave: 'tratamiento', etiqueta: t('Tratamiento aplicado'), ejemplo: t('Ej: jabón potásico'), pista: loDeAntes },
     {
       clave: 'resultado',
+      extra: (v) => !v.id,
       etiqueta: t('¿Funcionó?'),
       tipo: 'chips',
       defecto: 'pendiente',
       opciones: RESULTADOS.map((r) => ({ valor: r.valor, texto: t(r.texto) })),
     },
-    { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo' },
+    { clave: 'notas', etiqueta: t('Notas'), tipo: 'largo', extra: true },
   ];
 
   const filtros = [
