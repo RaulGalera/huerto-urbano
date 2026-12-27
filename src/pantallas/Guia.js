@@ -64,7 +64,7 @@ function Ficha({ f, epoca }) {
       {epoca.hasta ? (
         <Dato icono="hourglass-outline" texto={t('Ahora se puede sembrar, hasta el') + ' ' + fechaCorta(epoca.hasta)} />
       ) : null}
-      <Dato icono="time-outline" texto={t('Se cosecha en unos') + ' ' + f.dias + ' ' + t('días')} />
+      <Dato icono="time-outline" texto={textoDias(f)} />
       <Dato
         icono={f.sol === 'pleno' ? 'sunny-outline' : 'partly-sunny-outline'}
         texto={t(f.sol === 'pleno' ? 'Pleno sol' : 'Aguanta la semisombra')}
@@ -88,6 +88,13 @@ function Ficha({ f, epoca }) {
       {conservar ? <Dato icono="snow-outline" texto={conservar} /> : null}
     </View>
   );
+}
+
+function textoDias({ dias, diasFrio, semillero }) {
+  const base = t('Se cosecha en unos') + ' ' + dias + ' ' + t('días');
+  if (semillero) return base + ' ' + t('si pones plantel, o') + ' ' + (dias + semillero) + ' ' + t('desde la semilla');
+  if (diasFrio) return base + ', ' + t('o') + ' ' + diasFrio + ' ' + t('si se siembra en otoño o invierno');
+  return base;
 }
 
 export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {

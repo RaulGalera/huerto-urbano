@@ -1,3 +1,4 @@
+import { diasPrevistos, tandaDe } from './diasCosecha';
 import { claveCultivo } from './util';
 
 export const MINIMO_VECES = 2;
@@ -15,10 +16,12 @@ function mediana(lista) {
   return orden.length % 2 ? orden[medio] : Math.round((orden[medio - 1] + orden[medio]) / 2);
 }
 
-function claves(siembra, claveDe) {
-  const cultivo = claveDe(siembra.cultivo) || claveCultivo(siembra.cultivo);
+function claves(siembra, catalogo, claveDe) {
+  const clave = claveDe(siembra.cultivo);
+  const cultivo = clave || claveCultivo(siembra.cultivo);
+  const tanda = tandaDe(clave ? catalogo[clave] : null, siembra);
   const variedad = claveCultivo(siembra.variedad);
-  return variedad ? [cultivo + '|' + variedad, cultivo] : [cultivo];
+  return variedad ? [cultivo + '|' + variedad + tanda, cultivo + tanda] : [cultivo + tanda];
 }
 
 export function calcularTiempos(datos, catalogo, claveDe) {
@@ -33,10 +36,10 @@ export function calcularTiempos(datos, catalogo, claveDe) {
     if (!s.fecha || !primeras.has(s.id)) return;
     const d = dias(s.fecha, primeras.get(s.id));
     const info = catalogo[claveDe(s.cultivo)];
-    const minimo = info ? info.dias / MARGEN : MIN_DIAS;
-    const maximo = info ? info.dias * MARGEN : MAX_DIAS;
+    const minimo = info ? diasPrevistos(info, s) / MARGEN : MIN_DIAS;
+    const maximo = info ? diasPrevistos(info, s) * MARGEN : MAX_DIAS;
     if (d < minimo || d > maximo) return;
-    claves(s, claveDe).forEach((k) => (muestras[k] = [...(muestras[k] || []), d]));
+    claves(s, catalogo, claveDe).forEach((k) => (muestras[k] = [...(muestras[k] || []), d]));
   });
   return Object.fromEntries(
     Object.entries(muestras)
@@ -45,8 +48,8 @@ export function calcularTiempos(datos, catalogo, claveDe) {
   );
 }
 
-export function tiempoDe(siembra, tiempos, claveDe) {
+export function tiempoDe(siembra, tiempos, catalogo, claveDe) {
   if (!tiempos) return null;
-  const clave = claves(siembra, claveDe).find((k) => Object.hasOwn(tiempos, k));
+  const clave = claves(siembra, catalogo, claveDe).find((k) => Object.hasOwn(tiempos, k));
   return clave ? tiempos[clave] : null;
 }

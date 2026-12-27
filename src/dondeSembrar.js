@@ -19,7 +19,7 @@ function motivosDe(datos, siembra, parcela) {
     });
   const plaga = plagaEnTierra(datos, { ...aqui, fecha });
   if (plaga) motivos.push({ id: 'plaga', texto: t('hubo') + ' ' + nombreProblema(plaga.id).toLowerCase() });
-  const { amigas, enemigas } = vecinas(datos, aqui);
+  const { amigas, enemigas } = vecinas(datos, { ...aqui, fecha });
   if (enemigas.length)
     motivos.push({ id: 'enemigas', texto: t('se lleva mal con') + ' ' + enemigas.join(', ').toLowerCase() });
   const sitio = espacioDeParcela(datos, parcela, fecha);

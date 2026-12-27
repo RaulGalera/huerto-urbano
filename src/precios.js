@@ -2,7 +2,7 @@ import { OTROS_NOMBRES } from './nombres';
 
 const preciosAntiguos = {
   tomate: 2.2,
-  lechuga: 1.5,
+  lechuga: [1.5, 0.88],
   pimiento: 2.4,
   calabacin: 1.6,
   cebolla: 1.2,
@@ -26,7 +26,7 @@ const preciosAntiguos = {
   calabaza: 1.3,
 };
 
-export const VERSION_PRECIOS = 3;
+export const VERSION_PRECIOS = 4;
 
 export const FUENTES = {
   mercamadrid: { nombre: 'Mercamadrid (Mercasa)', tipo: 'precio mayorista' },
@@ -37,7 +37,7 @@ export const FUENTES = {
 
 export const preciosReales = {
   tomate: { precio: 2.12, fuente: 'mercamadrid', fecha: '2026-11-24', nota: 'tomate verde' },
-  lechuga: { precio: 0.88, fuente: 'mercamadrid', fecha: '2026-11-24', nota: 'por unidad' },
+  lechuga: { precio: 2.2, fuente: 'mercamadrid', fecha: '2026-11-24', nota: '0,88 la unidad, contando 400 g' },
   pimiento: { precio: 2.76, fuente: 'mercamadrid', fecha: '2026-11-24', nota: 'pimiento verde' },
   cebolla: { precio: 0.6, fuente: 'mercamadrid', fecha: '2026-11-24' },
   patata: { precio: 0.58, fuente: 'mercamadrid', fecha: '2026-11-24' },
@@ -100,7 +100,7 @@ export const configInicial = {
 export function actualizarPrecios(guardados) {
   const nuevos = { ...guardados };
   Object.keys(preciosReales).forEach((k) => {
-    if (nuevos[k] === undefined || nuevos[k] === preciosAntiguos[k]) nuevos[k] = preciosReales[k].precio;
+    if (nuevos[k] === undefined || [preciosAntiguos[k]].flat().includes(nuevos[k])) nuevos[k] = preciosReales[k].precio;
   });
   return nuevos;
 }

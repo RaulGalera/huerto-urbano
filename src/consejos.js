@@ -5,6 +5,7 @@ import { fechaCorta, leerFecha } from './util';
 import { claveEnCatalogo } from './precios';
 import { fichasGuia } from './guia';
 import { idioma, t } from './idioma';
+import { sigueEnTierra } from './vivas';
 
 export const AMIGAS = [
   ['tomate', 'lechuga'],
@@ -245,8 +246,14 @@ function mesDe(fecha) {
 export function vecinas(datos, siembra) {
   const amigas = [];
   const enemigas = [];
+  const fecha = aIso(siembra.fecha);
+  const coinciden = (s) => {
+    const juntas = s.temporadaId === siembra.temporadaId;
+    if (!fecha || !s.fecha || s.fecha > fecha) return juntas;
+    return sigueEnTierra(s, datos.cosechas || [], fecha);
+  };
   datos.siembras
-    .filter((s) => s.id !== siembra.id && s.parcelaId === siembra.parcelaId && s.temporadaId === siembra.temporadaId)
+    .filter((s) => s.id !== siembra.id && s.parcelaId === siembra.parcelaId && coinciden(s))
     .forEach((s) => {
       const r = relacion(siembra.cultivo, s.cultivo);
       if (r === 'amiga') amigas.push(s.cultivo);

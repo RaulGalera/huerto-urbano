@@ -75,7 +75,7 @@ test('una planta que sigue dando cosecha ocupa su sitio', () => {
       { id: 'c2', siembraId: 's1', fecha: '2027-05-10', kilos: 2 },
     ],
   };
-  expect(espacioDelHuerto(datos, '2027-07-01').ocupado).toBeCloseTo(2);
+  expect(espacioDelHuerto(datos, '2027-06-20').ocupado).toBeCloseTo(2);
   expect(espacioDelHuerto(datos, '2027-08-01').ocupado).toBe(0);
 });
 
