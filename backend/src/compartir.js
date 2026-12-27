@@ -104,9 +104,9 @@ async function unirse(yo, miPerfil, datos, deps) {
   if (inv.dueno === yo.sub) throw new Fallo(409, 'No puedes unirte a tu propio huerto');
   const pkDueno = pkDe(inv.dueno);
   const ya = await almacen.leer(yo.pk, 'HUERTO#' + inv.dueno);
-  if (ya) return respuesta(200, ya);
+  if (ya && (await almacen.leer(pkDueno, 'MIEMBRO#' + yo.sub))) return respuesta(200, ya);
   const propias = await almacen.leerTodo(yo.pk);
-  if (propias.filter((f) => f.sk.startsWith('HUERTO#')).length >= MAX_HUERTOS)
+  if (!ya && propias.filter((f) => f.sk.startsWith('HUERTO#')).length >= MAX_HUERTOS)
     throw new Fallo(409, 'Ya estás en el máximo de ' + MAX_HUERTOS + ' huertos compartidos');
   const delDueno = await almacen.leerTodo(pkDueno);
   if (delDueno.filter((f) => f.sk.startsWith('MIEMBRO#')).length >= MAX_MIEMBROS)

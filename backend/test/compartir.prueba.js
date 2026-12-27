@@ -183,3 +183,12 @@ test('importar no borra los miembros del huerto', async () => {
   assert.equal((await pedir('GET', '/compartir', undefined, ana)).datos.miembros.length, 1);
   assert.equal((await pedir('GET', '/yo/datos?huerto=ana', undefined, luis)).datos.parcelas.length, 0);
 });
+
+test('si una baja se queda a medias, con un codigo nuevo se vuelve a entrar', async () => {
+  const { pedir, almacen } = await preparar();
+  await pedir('POST', '/compartir/unirse', { codigo: 'ABCD2345' }, luis);
+  await almacen.borrar('U#ana', 'MIEMBRO#luis');
+  assert.equal((await pedir('GET', '/yo/datos?huerto=ana', undefined, luis)).estado, 403);
+  assert.equal((await pedir('POST', '/compartir/unirse', { codigo: 'ABCD2345' }, luis)).estado, 201);
+  assert.equal((await pedir('GET', '/yo/datos?huerto=ana', undefined, luis)).estado, 200);
+});
