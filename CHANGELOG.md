@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.19.0] - 2026-12-27
+
 ### Cambiado
 
 - El inicio completo va por orden: primero lo de hoy (riegos, tiempo y calendario) y debajo el resumen de la temporada, con sus gráficas y su dinero. Los botones de temporada están junto a lo que cambian.
