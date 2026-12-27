@@ -9,6 +9,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - El inicio completo va por orden: primero lo de hoy (riegos, tiempo y calendario) y debajo el resumen de la temporada, con sus gráficas y su dinero. Los botones de temporada están junto a lo que cambian.
 - En un huerto vacío, el inicio completo guía los primeros pasos igual que el sencillo, sin contadores ni gráficas a cero.
 - Estadísticas y dinero empieza por el resumen de la temporada, y el tiempo queda al final.
+- El beneficio de la temporada enseña el resultado, y el reparto por parcela y por cultivo se abre con un toque. El PDF sigue llevándolo todo.
 
 ## [1.18.0] - 2026-12-27
 

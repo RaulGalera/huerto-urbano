@@ -116,6 +116,9 @@ describe('Resumen', () => {
     expect(await screen.findByText('Beneficio de la temporada')).toBeTruthy();
     expect(screen.getByText('Lechuga (Bancal Sur) lista para cosechar')).toBeTruthy();
     expect(screen.getByText('12,00 EUR')).toBeTruthy();
+    expect(screen.queryByText('Por cultivo')).toBeNull();
+    await fireEvent.press(screen.getByText('Ver por parcela y por cultivo'));
+    expect(screen.getByText('Por parcela')).toBeTruthy();
     expect(screen.getByText('Por cultivo')).toBeTruthy();
     expect(screen.getByText('-10,00 EUR')).toBeTruthy();
     expect(screen.getAllByText('1,80 EUR').length).toBeGreaterThan(0);
