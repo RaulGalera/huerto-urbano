@@ -92,7 +92,7 @@ function crearEstilos() {
   return StyleSheet.create({
     cabecera: { backgroundColor: colores.heroFondo, borderRadius: 28, marginBottom: 16, overflow: 'hidden' },
     contenido: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 },
-    arriba: { justifyContent: 'space-between', alignItems: 'flex-start' },
+    arriba: { gap: 12, justifyContent: 'space-between', alignItems: 'flex-start' },
     lleno: { flex: 1 },
     perfil: { gap: 6 },
     tiempo: {

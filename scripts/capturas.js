@@ -122,7 +122,7 @@ async function movil(navegador) {
   await foto('graficas');
   await boton('Agua por parcela').click();
   await foto('agua');
-  await arriba('Frente a Temporada anterior');
+  await arriba('Beneficio de la temporada');
   await foto('frente-anterior');
   await arriba('Tus variedades, frente a frente');
   await foto('variedades');

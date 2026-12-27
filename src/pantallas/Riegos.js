@@ -72,7 +72,7 @@ export default function Riegos({ abrirNuevo, inicial, onIr }) {
     const parcela = datos.parcelas.find((p) => p.id === v.parcelaId);
     const n = litrosCalculados(v, parcela);
     if (n !== null) return t('Calculado') + ': ' + numero(n, 0) + ' ' + t('litros');
-    if (v.metodo === 'Goteo') return t('Pon los goteros en la parcela para calcular los litros.');
+    if (v.metodo === 'Goteo') return t('Pon los goteros en la parcela, en Más datos, para calcular los litros.');
     if (v.metodo === 'Manguera')
       return (
         t('Calculamos los litros con el caudal de la parcela') +
