@@ -103,7 +103,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       await cola.current.enviar({ ...primero, ruta: conHuerto(primero.ruta, huerto) });
       const [, tipo, id] = primero.ruta.split('/');
       if (!(await almacen.leerSinSubir())[tipo + '/' + id])
-        resto.forEach((op) => enviar(op.metodo, op.ruta, op.cuerpo));
+        resto.forEach((op) => enviar(op.metodo, op.ruta, op.cuerpo, op.antes));
     }
     return { completos, vacia };
   }

@@ -46,7 +46,7 @@ export function sinElemento(d, tipo, id) {
   return n;
 }
 
-function sonIguales(a, b) {
+export function sonIguales(a, b) {
   return JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
 }
 
