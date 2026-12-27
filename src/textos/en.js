@@ -954,6 +954,8 @@ export const en = {
   'Fechas para': 'Dates for a',
   'Pon tu ciudad en Mi cuenta y se ajustan a tu zona.': 'Set your city in My account to adjust them to your area.',
   'Puedes cambiarlo en Mi cuenta, en Ubicación del huerto.': 'You can change it in My account, under Garden location.',
+  'Para apuntar una cosecha, primero crea tu parcela y luego lo que siembras en ella.':
+    'To log a harvest, first create your plot and then what you sow in it.',
   'Últimos días para sembrar': 'Last days to sow',
   'hasta el': 'until',
   'Solo quien comparte el huerto puede cambiar esto.': 'Only the person who shares the garden can change this.',

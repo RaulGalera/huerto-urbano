@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- En un huerto vacío, Cosechas lleva directamente a crear la parcela. Antes mandaba a apuntar una siembra y allí volvía a pedir otra cosa.
+
 ## [1.17.0] - 2026-12-23
 
 ### Añadido
