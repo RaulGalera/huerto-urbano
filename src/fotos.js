@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { MAX_FOTOS } from './modelo';
 
-export const MAX_FOTOS = 6;
+export { MAX_FOTOS };
 export const MAX_FOTOS_CUENTA = 100;
 const CON_FOTOS = ['parcelas', 'siembras', 'cosechas'];
 export const MAX_LADO = 1000;

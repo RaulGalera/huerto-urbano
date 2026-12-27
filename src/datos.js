@@ -14,6 +14,7 @@ import { CLAVE_ANTIGUA, claveDatos, datosLocalesDe, leerDatos } from './copiaLoc
 import {
   cambiosDe,
   conCambios,
+  conLoEditado,
   conPendientes,
   conRechazados,
   rutaDe,
@@ -134,6 +135,17 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     return { ...op, cuerpo: conCambios(ajustes, cambios) };
   }
 
+  async function conLoEditadoPorOtros(op) {
+    if (!op.antes) return op;
+    const { tipo, id } = rutaDe(op);
+    const lista = await nube.api('GET', conHuerto('/' + tipo, huerto)).catch((e) => {
+      if (e.estado === 404) return [];
+      throw e;
+    });
+    const actual = Array.isArray(lista) && lista.find((x) => x.id === id);
+    return actual ? { ...op, cuerpo: conLoEditado(actual, op) } : op;
+  }
+
   async function crearSiFalta(op) {
     try {
       await nube.api('POST', '/' + rutaDe(op).tipo, op.cuerpo);
@@ -147,7 +159,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
       await crearSiFalta(pendiente);
       return;
     }
-    const op = await conLaFoto(await conLosAjustesDeOtros(pendiente));
+    const op = await conLaFoto(await conLoEditadoPorOtros(await conLosAjustesDeOtros(pendiente)));
     if (!op) return;
     const nuevos = await mandarCompatible(nube, op);
     if (Object.keys(nuevos).length) await guardarSinSubir(juntarGuardados(await leerSinSubir(), nuevos));
@@ -190,9 +202,9 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     });
   }
 
-  function enviar(metodo, ruta, cuerpo, propio) {
+  function enviar(metodo, ruta, cuerpo, { propio = false, antes } = {}) {
     const destino = propio ? ruta : conHuerto(ruta, huerto);
-    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo, siFalta: undefined });
+    if (cola.current) cola.current.enviar({ metodo, ruta: destino, cuerpo, antes, siFalta: undefined });
   }
 
   function guardarYSubirFoto(id, datosFoto) {
@@ -425,13 +437,14 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
   function guardar(tipo, item) {
     if (!puedeCambiar(huerto, tipo)) return;
     const completo = item.id ? item : { ...item, id: nuevoId() };
+    const antes = ultimos.current[tipo].find((x) => x.id === completo.id);
     setDatos((d) => {
       const lista = d[tipo];
       const existe = lista.some((x) => x.id === completo.id);
       const nueva = existe ? lista.map((x) => (x.id === completo.id ? completo : x)) : [...lista, completo];
       return { ...d, [tipo]: nueva };
     });
-    enviar('PUT', '/' + tipo + '/' + completo.id, completo);
+    enviar('PUT', '/' + tipo + '/' + completo.id, completo, { antes });
   }
 
   function borrar(tipo, id) {
@@ -470,7 +483,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     if (!id) return;
     setFotoSinSitio(false);
     borrarFotoLocal(id).catch(() => {});
-    enviar('DELETE', '/fotos/' + id, undefined, true);
+    enviar('DELETE', '/fotos/' + id, undefined, { propio: true });
   }
 
   async function leerFoto(id) {

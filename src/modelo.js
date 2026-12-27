@@ -1,5 +1,7 @@
 const LISTAS = ['temporadas', 'parcelas', 'siembras', 'riegos', 'cosechas', 'plagas', 'semillas'];
 
+export const MAX_FOTOS = 6;
+
 const PADRE = { parcelas: 'parcelaId', temporadas: 'temporadaId', siembras: 'siembraId' };
 
 export const vacio = {
@@ -44,6 +46,28 @@ export function sinElemento(d, tipo, id) {
   return n;
 }
 
+function sonIguales(a, b) {
+  return JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
+}
+
+function juntarFotos(actuales = [], antes = [], ahora = []) {
+  if (sonIguales(actuales, antes)) return ahora;
+  const quedan = actuales.filter((f) => ahora.includes(f) || !antes.includes(f));
+  const nuevas = ahora.filter((f) => !antes.includes(f) && !quedan.includes(f));
+  return [...quedan, ...nuevas].slice(0, MAX_FOTOS);
+}
+
+export function mezclar(actual, antes, ahora) {
+  const claves = [...new Set([...Object.keys(antes), ...Object.keys(ahora)])];
+  const cambiadas = claves.filter((c) => !sonIguales(antes[c], ahora[c]));
+  const mezcla = { ...actual, ...Object.fromEntries(cambiadas.map((c) => [c, ahora[c]])) };
+  if (cambiadas.includes('fotos')) {
+    const fotos = juntarFotos(actual.fotos, antes.fotos, ahora.fotos);
+    mezcla.fotos = fotos.length ? fotos : undefined;
+  }
+  return Object.fromEntries(Object.entries(mezcla).filter(([, v]) => v !== undefined));
+}
+
 export function rutaDe(op) {
   const [tipo, id] = String(op.ruta || '')
     .split('?')[0]
@@ -52,12 +76,16 @@ export function rutaDe(op) {
   return { tipo, id };
 }
 
+export function conLoEditado(actual, op) {
+  return op.antes ? mezclar(actual, op.antes, op.cuerpo) : op.cuerpo;
+}
+
 function conElemento(datos, op) {
   const { tipo, id } = rutaDe(op);
   if (op.metodo !== 'PUT' || !LISTAS.includes(tipo) || !op.cuerpo || op.cuerpo.id !== id) return datos;
   const lista = datos[tipo] || [];
   const nueva = lista.some((x) => x.id === id)
-    ? lista.map((x) => (x.id === id ? op.cuerpo : x))
+    ? lista.map((x) => (x.id === id ? conLoEditado(x, op) : x))
     : [...lista, op.cuerpo];
   return { ...datos, [tipo]: nueva };
 }
