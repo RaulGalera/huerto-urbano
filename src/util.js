@@ -178,3 +178,7 @@ export function filtrar(items, texto, aTexto) {
 function quitarAcentos(s) {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
+
+export function nuevoId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
