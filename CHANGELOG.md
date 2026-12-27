@@ -7,6 +7,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Cambiado
 
 - Mi cuenta solo tiene lo que es de la cuenta: Huerto Urbano y los ODS se abre desde Más, y ya no sale en los dos sitios.
+- En la web, Mi cuenta ya no enseña la tarjeta de avisos de riego, que solo decía que allí no funcionan.
 
 ### Corregido
 

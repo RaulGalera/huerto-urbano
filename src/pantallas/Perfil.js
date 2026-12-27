@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos } from '../estilos';
@@ -86,7 +86,7 @@ export default function Perfil({ onCerrar, incrustado }) {
           />
         </View>
         <View style={dosColumnas ? e.columna : null}>
-          <TarjetaAvisos />
+          {Platform.OS === 'web' ? null : <TarjetaAvisos />}
           {conGoogle || usuario.invitado ? null : <TarjetaContrasena />}
           <TarjetaUbicacion />
           <TarjetaPrivacidad onBorrada={quitarAvisos} />
