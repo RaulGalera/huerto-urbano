@@ -8,6 +8,7 @@ import { mockFicheros } from 'expo-file-system';
 import { leer, montar } from './ayuda/montar';
 import { fechaLocal } from '../src/util';
 import { olvidarTiempo } from '../src/useTiempo';
+import { vacio } from '../src/modelo';
 import { crearDatosEjemplo } from '../src/ejemplo';
 import { NotificacionProvider } from '../src/componentes/Notificacion';
 import Resumen from '../src/pantallas/Resumen';
@@ -115,6 +116,9 @@ describe('Resumen', () => {
     expect(await screen.findByText('Beneficio de la temporada')).toBeTruthy();
     expect(screen.getByText('Lechuga (Bancal Sur) lista para cosechar')).toBeTruthy();
     expect(screen.getByText('12,00 EUR')).toBeTruthy();
+    expect(screen.queryByText('Por cultivo')).toBeNull();
+    await fireEvent.press(screen.getByText('Ver por parcela y por cultivo'));
+    expect(screen.getByText('Por parcela')).toBeTruthy();
     expect(screen.getByText('Por cultivo')).toBeTruthy();
     expect(screen.getByText('-10,00 EUR')).toBeTruthy();
     expect(screen.getAllByText('1,80 EUR').length).toBeGreaterThan(0);
@@ -126,7 +130,7 @@ describe('Resumen', () => {
     await montar(<Resumen onPerfil={() => {}} onIr={() => {}} />, datos);
     await fireEvent.press(await screen.findByText('Vieja'));
     expect(screen.getAllByText('10').length).toBeGreaterThan(0);
-    expect(screen.getByText('Ninguna siembra pendiente de cosechar.')).toBeTruthy();
+    expect(screen.getByText('Lechuga (Bancal Sur) lista para cosechar')).toBeTruthy();
     expect(screen.queryByText(/Frente a/)).toBeNull();
   });
 
@@ -180,6 +184,27 @@ describe('Resumen', () => {
     expect(screen.queryByText('Beneficio de la temporada')).toBeNull();
     await fireEvent.press(screen.getByLabelText('ADMIN, Mi cuenta'));
     expect(onPerfil).toHaveBeenCalled();
+  });
+
+  test('en un huerto vacio guia el primer paso y no enseña un resumen a cero', async () => {
+    const onIr = jest.fn();
+    await montar(<Resumen onIr={onIr} />, { ...vacio, ajustes: {} }, { modo: 'completo' });
+    await fireEvent.press(await screen.findByText('Crear mi parcela'));
+    expect(onIr).toHaveBeenCalledWith('parcelas', true);
+    expect(screen.queryByText('Resumen de la temporada')).toBeNull();
+    expect(screen.queryByText('Gráficas')).toBeNull();
+  });
+
+  test('primero lo de hoy y despues el resumen, y al reves en Estadísticas y dinero', async () => {
+    const orden = async (modo) => {
+      await montar(<Resumen onIr={() => {}} />, datos, { modo });
+      await screen.findByText('Resumen de la temporada');
+      const texto = JSON.stringify(screen.toJSON());
+      await screen.unmount();
+      return texto.indexOf('Calendario del huerto') < texto.indexOf('Resumen de la temporada');
+    };
+    expect(await orden('completo')).toBe(true);
+    expect(await orden('sencillo')).toBe(false);
   });
 
   test('en modo sencillo sin siembras solo invita a apuntar la primera', async () => {

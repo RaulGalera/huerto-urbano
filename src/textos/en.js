@@ -168,6 +168,7 @@ export const en = {
 
   'Mi huerto': 'My garden',
   'Hola,': 'Hi,',
+  'Resumen de la temporada': 'Season summary',
   'Crea una temporada para ver el resumen.': 'Create a season to see the summary.',
   'Rotación: en esta parcela hubo': 'Rotation: this plot had',
   'Mejor cambiar de familia para no cansar la tierra.': 'Better change family so the soil does not wear out.',
@@ -244,6 +245,8 @@ export const en = {
   'Aún no hay cosechas en esta temporada.': 'No harvests this season yet.',
   'Beneficio de la temporada': 'Season profit',
   'Por cultivo': 'By crop',
+  'Ver por parcela y por cultivo': 'See by plot and by crop',
+  'Ocultar el detalle': 'Hide the breakdown',
   'Parcelas sin siembras': 'Plots with no plantings',
   'El agua y los gastos de cada parcela se reparten a partes iguales entre sus siembras.':
     'The water and costs of each plot are split equally among its plantings.',

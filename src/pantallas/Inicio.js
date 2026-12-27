@@ -16,6 +16,7 @@ import { IMAGEN_FUEGO } from '../iconosCultivo';
 import { estadoRiego } from './Parcelas';
 import Guia from './Guia';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
+import SiguientePaso from '../componentes/SiguientePaso';
 import Planta from '../componentes/Planta';
 import BarraCrecer from '../componentes/BarraCrecer';
 import { crecimiento, textoFase } from '../crecimiento';
@@ -60,24 +61,6 @@ function BotonGrande({ icono, texto, color, onPress }) {
       </View>
       <Text style={est.botonGrandeTexto}>{texto}</Text>
     </Pressable>
-  );
-}
-
-function PasoPendiente({ icono, titulo, texto, boton, onPress }) {
-  const est = crearEstilos();
-  return (
-    <View style={[estilos.tarjeta, { borderColor: colores.verde, borderStyle: 'dashed' }]}>
-      <View style={[estilos.fila, { gap: 12 }]}>
-        <Ionicons name={icono} size={28} color={colores.verde} />
-        <View style={est.lleno}>
-          <Text style={estilos.tarjetaTitulo}>{titulo}</Text>
-          <Text style={[estilos.tarjetaTexto, { fontSize: tam(14) }]}>{texto}</Text>
-        </View>
-      </View>
-      <Pressable accessibilityRole="button" onPress={onPress} style={[estilos.boton, { marginTop: 14 }]}>
-        <Text style={estilos.botonTexto}>{boton}</Text>
-      </Pressable>
-    </View>
   );
 }
 
@@ -142,23 +125,7 @@ export default function Inicio({ onPerfil, onIr }) {
         ) : null}
       </CabeceraHuerto>
 
-      {datos.parcelas.length === 0 ? (
-        <PasoPendiente
-          icono="grid-outline"
-          titulo={t('Primer paso: tu parcela')}
-          texto={t('Dinos dónde cultivas: un bancal, unas macetas o una mesa de cultivo.')}
-          boton={t('Crear mi parcela')}
-          onPress={() => onIr('parcelas', true, VUELVE)}
-        />
-      ) : datos.siembras.length === 0 ? (
-        <PasoPendiente
-          icono={ICONOS.siembras + '-outline'}
-          titulo={t('Segundo paso: qué has plantado')}
-          texto={t('Apunta tu primera planta y te diremos cuándo se puede cosechar.')}
-          boton={t('Apuntar una siembra')}
-          onPress={() => onIr('siembras', true, VUELVE)}
-        />
-      ) : null}
+      <SiguientePaso datos={datos} onIr={(clave) => onIr(clave, true, VUELVE)} />
 
       {sedientas.length > 0 ? (
         <View style={[estilos.tarjeta, { backgroundColor: colores.agua + '1a', borderColor: colores.agua + '55' }]}>

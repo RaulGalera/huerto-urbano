@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { calcularBeneficio, euros, REPARTO } from '../calculos';
@@ -26,6 +27,8 @@ export default function BeneficioTemporada({ datos, config, temporada }) {
   const est = crearEstilos();
   const { usuario, esAdmin } = useCuenta();
   const cuentas = calcularBeneficio(datos, config, temporada);
+  const [detalle, setDetalle] = useState(false);
+  const hayDetalle = cuentas.porParcela.length > 0 || cuentas.porCultivo.length > 0;
 
   async function pdf() {
     try {
@@ -73,7 +76,18 @@ export default function BeneficioTemporada({ datos, config, temporada }) {
         color={cuentas.beneficio >= 0 ? colores.verde : colores.rojo}
         negrita
       />
-      {cuentas.porParcela.length > 0 ? (
+      {hayDetalle ? (
+        <Pressable
+          accessibilityRole="button"
+          aria-expanded={detalle}
+          onPress={() => setDetalle(!detalle)}
+          style={[estilos.fila, { gap: 6, minHeight: 44, marginTop: 6, alignSelf: 'flex-start', paddingRight: 12 }]}
+        >
+          <Ionicons name={detalle ? 'chevron-up' : 'chevron-down'} size={18} color={colores.verde} />
+          <Text style={est.enlace}>{t(detalle ? 'Ocultar el detalle' : 'Ver por parcela y por cultivo')}</Text>
+        </Pressable>
+      ) : null}
+      {detalle && cuentas.porParcela.length > 0 ? (
         <View style={est.bloque}>
           <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Por parcela')}</Text>
           {cuentas.porParcela.map((x) => (
@@ -86,7 +100,7 @@ export default function BeneficioTemporada({ datos, config, temporada }) {
           ))}
         </View>
       ) : null}
-      {cuentas.porCultivo.length > 0 ? (
+      {detalle && cuentas.porCultivo.length > 0 ? (
         <View style={est.bloque}>
           <Text style={[estilos.etiqueta, { marginTop: 0 }]}>{t('Por cultivo')}</Text>
           {cuentas.porCultivo.map((x) => (
@@ -118,6 +132,6 @@ function crearEstilos() {
     subtituloFila: { fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 },
     enlace: { color: colores.verde, fontSize: tam(13), fontWeight: '600' },
     separador: { height: 1, backgroundColor: colores.borde, marginTop: 10 },
-    bloque: { marginTop: 14 },
+    bloque: { marginTop: 8, marginBottom: 6 },
   });
 }
