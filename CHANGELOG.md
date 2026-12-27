@@ -9,6 +9,14 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Si cambias de nombre, lo ven también las personas con las que compartes huerto. Antes seguían viendo el antiguo.
 - Si al salir de un huerto compartido fallaba la conexión a medias, con un código nuevo se puede volver a entrar.
 - Si desconectas los sensores o borras la cuenta justo mientras el servidor los está leyendo, la conexión ya no vuelve a aparecer.
+- El calendario del año cuenta el tiempo de semillero: un tomate sembrado en febrero sale para junio y no para abril. La guía dice los días desde el plantel y desde la semilla.
+- El ajo, las habas y los guisantes sembrados en otoño o invierno salen con su fecha de cosecha real, en primavera o verano.
+- La zanahoria pasa de 75 a 90 días, más cerca de lo que dicen las guías españolas.
+- La lechuga se valoraba con el precio de una unidad aunque se apunta en kilos, así que el huerto parecía dar menos dinero. Ahora su precio va por kilo. Si lo habías cambiado a mano, no se toca.
+- Una siembra antigua que nunca se cosechó ya no llena todos los meses del calendario, y los cultivos que dan varias veces, como el tomate, cuentan más de un mes.
+- Los avisos de plantas que se llevan bien o mal ya no cuentan las que ya se recogieron, y sí las que siguen de la temporada anterior.
+- El sitio libre de las parcelas usa la misma regla que el resto de la app para saber qué sigue plantado.
+- En la ganancia por cultivo, Tomate y tomates salen juntos.
 
 ## [1.17.0] - 2026-12-23
 

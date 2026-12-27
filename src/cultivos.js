@@ -1,35 +1,57 @@
 import { delGrupo } from './indice';
 import { buscarEnCatalogo, claveEnCatalogo } from './precios';
 import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
+import { diasPrevistos } from './diasCosecha';
 import { calcularTiempos, tiempoDe } from './tiemposPropios';
 
 export const cultivos = {
-  tomate: { familia: 'solanáceas', dias: 80, meses: [2, 3, 4, 5], agua: 'alta', heladiza: true },
-  lechuga: { familia: 'compuestas', dias: 50, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], agua: 'alta' },
-  pimiento: { familia: 'solanáceas', dias: 90, meses: [2, 3, 4, 5], agua: 'alta', heladiza: true },
+  tomate: { familia: 'solanáceas', dias: 80, semillero: 50, meses: [2, 3, 4, 5], agua: 'alta', heladiza: true },
+  lechuga: { familia: 'compuestas', dias: 50, semillero: 25, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], agua: 'alta' },
+  pimiento: { familia: 'solanáceas', dias: 90, semillero: 60, meses: [2, 3, 4, 5], agua: 'alta', heladiza: true },
   calabacin: { familia: 'cucurbitáceas', dias: 55, meses: [3, 4, 5, 6], agua: 'alta', heladiza: true },
-  cebolla: { familia: 'aliáceas', dias: 120, meses: [1, 2, 9, 10, 11], agua: 'baja' },
+  cebolla: { familia: 'aliáceas', dias: 120, semillero: 60, meses: [1, 2, 9, 10, 11], agua: 'baja' },
   patata: { familia: 'solanáceas', dias: 100, meses: [2, 3, 4, 8], agua: 'media', zonas: { fria: [4, 5] } },
-  zanahoria: { familia: 'umbelíferas', dias: 75, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'media' },
-  berenjena: { familia: 'solanáceas', dias: 95, meses: [3, 4, 5], agua: 'alta', heladiza: true },
+  zanahoria: { familia: 'umbelíferas', dias: 90, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'media' },
+  berenjena: { familia: 'solanáceas', dias: 95, semillero: 50, meses: [3, 4, 5], agua: 'alta', heladiza: true },
   pepino: { familia: 'cucurbitáceas', dias: 60, meses: [3, 4, 5, 6], agua: 'alta', heladiza: true },
   'judia verde': { familia: 'leguminosas', dias: 60, meses: [4, 5, 6, 7], agua: 'alta', heladiza: true },
   fresa: { familia: 'rosáceas', dias: 90, meses: [3, 4, 9, 10], agua: 'alta' },
   espinaca: { familia: 'quenopodiáceas', dias: 45, meses: [2, 3, 9, 10, 11], agua: 'media' },
   acelga: { familia: 'quenopodiáceas', dias: 60, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'media' },
-  ajo: { familia: 'aliáceas', dias: 180, meses: [10, 11, 12, 1], agua: 'baja', zonas: { fria: [2, 3, 10, 11] } },
-  brocoli: { familia: 'crucíferas', dias: 85, meses: [6, 7, 8, 9], agua: 'alta' },
-  puerro: { familia: 'aliáceas', dias: 120, meses: [2, 3, 4, 8, 9], agua: 'media' },
-  haba: { familia: 'leguminosas', dias: 120, meses: [10, 11, 12], agua: 'baja', zonas: { fria: [2, 3, 10, 11] } },
-  guisante: { familia: 'leguminosas', dias: 70, meses: [10, 11, 12, 1, 2], agua: 'baja', zonas: { fria: [2, 3, 4] } },
+  ajo: {
+    familia: 'aliáceas',
+    dias: 130,
+    diasFrio: 210,
+    meses: [10, 11, 12, 1],
+    agua: 'baja',
+    zonas: { fria: [2, 3, 10, 11] },
+  },
+  brocoli: { familia: 'crucíferas', dias: 85, semillero: 40, meses: [6, 7, 8, 9], agua: 'alta' },
+  puerro: { familia: 'aliáceas', dias: 120, semillero: 80, meses: [2, 3, 4, 8, 9], agua: 'media' },
+  haba: {
+    familia: 'leguminosas',
+    dias: 120,
+    diasFrio: 150,
+    meses: [10, 11, 12],
+    agua: 'baja',
+    zonas: { fria: [2, 3, 10, 11] },
+  },
+  guisante: {
+    familia: 'leguminosas',
+    dias: 70,
+    diasFrio: 120,
+    meses: [10, 11, 12, 1, 2],
+    agua: 'baja',
+    zonas: { fria: [2, 3, 4] },
+  },
   rabano: { familia: 'crucíferas', dias: 30, meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], agua: 'media' },
   melon: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5], agua: 'alta', heladiza: true },
   sandia: { familia: 'cucurbitáceas', dias: 90, meses: [3, 4, 5], agua: 'alta', heladiza: true },
-  coliflor: { familia: 'crucíferas', dias: 100, meses: [6, 7, 8], agua: 'alta' },
+  coliflor: { familia: 'crucíferas', dias: 100, semillero: 40, meses: [6, 7, 8], agua: 'alta' },
   calabaza: { familia: 'cucurbitáceas', dias: 110, meses: [3, 4, 5], agua: 'alta', heladiza: true },
   remolacha: { familia: 'quenopodiáceas', dias: 90, meses: [3, 4, 5, 6, 7, 8], agua: 'media' },
-  col: { familia: 'crucíferas', dias: 120, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'alta' },
-  lombarda: { familia: 'crucíferas', dias: 120, meses: [5, 6, 7, 8], agua: 'alta' },
+  col: { familia: 'crucíferas', dias: 120, semillero: 40, meses: [2, 3, 4, 5, 6, 7, 8, 9], agua: 'alta' },
+  lombarda: { familia: 'crucíferas', dias: 120, semillero: 40, meses: [5, 6, 7, 8], agua: 'alta' },
   'col de bruselas': { familia: 'crucíferas', dias: 130, meses: [4, 5, 6], agua: 'alta' },
   kale: { familia: 'crucíferas', dias: 65, meses: [3, 4, 7, 8, 9], agua: 'media' },
   nabo: { familia: 'crucíferas', dias: 60, meses: [3, 4, 8, 9, 10], agua: 'media' },
@@ -53,7 +75,7 @@ export const cultivos = {
   garbanzo: { familia: 'leguminosas', dias: 120, meses: [2, 3, 4], agua: 'baja' },
   esparrago: { familia: 'asparagáceas', dias: 730, meses: [1, 2, 3], agua: 'media' },
   cebollino: { familia: 'aliáceas', dias: 80, meses: [3, 4, 5, 9], agua: 'media' },
-  guindilla: { familia: 'solanáceas', dias: 100, meses: [2, 3, 4], agua: 'media', heladiza: true },
+  guindilla: { familia: 'solanáceas', dias: 100, semillero: 60, meses: [2, 3, 4], agua: 'media', heladiza: true },
 };
 
 const NOMBRES_MES = [
@@ -98,14 +120,14 @@ export function tiemposPropios(datos) {
 }
 
 export function tiempoPropio(siembra, tiempos) {
-  return tiempoDe(siembra, tiempos, claveDeCultivo);
+  return tiempoDe(siembra, tiempos, cultivos, claveDeCultivo);
 }
 
 export function diasHastaCosecha(siembra, tiempos) {
   const propio = tiempoPropio(siembra, tiempos);
   if (propio) return propio.dias;
   const info = infoCultivo(siembra.cultivo);
-  return info ? info.dias : null;
+  return info ? diasPrevistos(info, siembra) : null;
 }
 
 export function fechaCosecha(siembra, tiempos) {

@@ -146,7 +146,7 @@ describe('ganancia por cultivo', () => {
     const r = calcularBeneficio(datos, { ...config, impuestos: 20 }, temporada);
     expect(r.impuestos).toBeGreaterThan(0);
     expect(r.porCultivo.find((x) => x.clave === 'tomate').impuestos).toBeCloseTo(r.impuestos);
-    expect(r.porCultivo.find((x) => x.clave === 'lechugas').impuestos).toBe(0);
+    expect(r.porCultivo.find((x) => x.clave === 'lechuga').impuestos).toBe(0);
     expect(sumaCultivos(r)).toBeCloseTo(r.beneficio);
   });
 

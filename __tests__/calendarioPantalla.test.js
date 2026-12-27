@@ -44,7 +44,7 @@ test('en todos los cultivos se elige un mes y se abre el detalle', async () => {
   expect(screen.queryByLabelText('Tomate')).toBeNull();
   await fireEvent.press(screen.getByLabelText('Ver solo enero'));
   await fireEvent.press(screen.getByLabelText('Tomate'));
-  expect(screen.getByText(/^Se siembra en febrero, marzo, abril, mayo\. Se cosecha en abril/)).toBeTruthy();
+  expect(screen.getByText(/^Se siembra en febrero, marzo, abril, mayo\. Se cosecha en junio/)).toBeTruthy();
 });
 
 test('desde el calendario se va a sembrar con el cultivo puesto', async () => {
