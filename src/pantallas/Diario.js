@@ -14,12 +14,12 @@ import { colores, estilos, tam } from '../estilos';
 import { tituloMes } from '../grupos';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
-import { fechaLarga, numero, verFecha } from '../util';
+import { fechaLarga, verKilos, verFecha } from '../util';
 
 function titulo(x) {
   if (x.tipo === 'siembra') return t('Siembra de') + ' ' + x.nombre;
   if (x.tipo === 'cosecha')
-    return t(x.primera ? 'Primera cosecha de' : 'Cosecha de') + ' ' + x.nombre + ': ' + numero(x.kilos) + ' kg';
+    return t(x.primera ? 'Primera cosecha de' : 'Cosecha de') + ' ' + x.nombre + ': ' + verKilos(x.kilos);
   if (x.tipo === 'plaga') return x.nombre + (x.planta ? ' ' + t('en') + ' ' + x.planta : '');
   return t('Riego');
 }
@@ -65,7 +65,7 @@ function Dias({ datos }) {
   const [parcela, setParcela] = useState('todas');
   const [conRiegos, setConRiegos] = useState(false);
   const [paginas, setPaginas] = useState(1);
-  const dias = diasDelDiario(datos, { parcelaId: parcela === 'todas' ? null : parcela, conRiegos });
+  const dias = diasDelDiario(datos, { parcelaId: parcela === 'todas' ? null : parcela, conRiegos, hasta: hoy() });
   const visibles = dias.slice(0, paginas * DIAS_POR_PAGINA);
   const antes = recuerdos(datos, hoy());
 

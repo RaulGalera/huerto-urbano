@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
-import { calcularBeneficio, euros, REPARTO } from '../calculos';
+import { calcularBeneficio, euros, REPARTO, textoSinLitros } from '../calculos';
 import { useCuenta } from '../cuenta';
 import { hoy } from '../datos';
 import { colores, estilos, tam } from '../estilos';
@@ -65,6 +65,9 @@ export default function BeneficioTemporada({ datos, config, temporada }) {
         valor={euros(-cuentas.agua)}
         color={colores.rojo}
       />
+      {cuentas.sinLitros ? (
+        <Text style={[estilos.tarjetaTexto, { marginTop: 2 }]}>{textoSinLitros(cuentas.sinLitros)}</Text>
+      ) : null}
       <Linea texto={t('Gastos de las parcelas')} valor={euros(-cuentas.gastos)} color={colores.rojo} />
       {cuentas.impuestos > 0 ? (
         <Linea texto={t('Impuestos sobre las ventas')} valor={euros(-cuentas.impuestos)} color={colores.rojo} />

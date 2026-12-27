@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colores, estilos, tam } from '../estilos';
 import { idioma, t } from '../idioma';
-import { numero } from '../util';
+import { cifraKilos, numero, verKilos } from '../util';
 import { euros } from '../calculos';
 import {
   aguaPorMes,
@@ -58,7 +58,7 @@ function Barras({ filas, formato, tipo }) {
   ));
 }
 
-function Columnas({ filas, color, unidad = 'kg', decimales = 1 }) {
+function Columnas({ filas, color, unidad = 'kg', cifra = cifraKilos }) {
   const est = crearEstilos();
   const maximo = Math.max(...filas.map((f) => f.valor), 1);
   const meses = MESES_CORTOS[idioma()] || MESES_CORTOS.es;
@@ -69,9 +69,9 @@ function Columnas({ filas, color, unidad = 'kg', decimales = 1 }) {
           key={f.clave}
           style={est.columna}
           accessible
-          accessibilityLabel={meses[f.mes - 1] + ': ' + numero(f.valor, decimales) + ' ' + unidad}
+          accessibilityLabel={meses[f.mes - 1] + ': ' + cifra(f.valor) + ' ' + unidad}
         >
-          <Text style={est.valor}>{numero(f.valor, decimales)}</Text>
+          <Text style={est.valor}>{cifra(f.valor)}</Text>
           <View
             style={{
               width: '70%',
@@ -90,7 +90,7 @@ function Columnas({ filas, color, unidad = 'kg', decimales = 1 }) {
 }
 
 const FORMATOS = {
-  cultivo: (v) => numero(v) + ' kg',
+  cultivo: verKilos,
   agua: (v, f) => numero(v, 0) + ' L' + (f && f.porMetro !== null ? ' (' + numero(f.porMetro) + ' L/m2)' : ''),
 };
 
@@ -133,7 +133,7 @@ export default function Graficas({ datos, config, temporada }) {
       tipo === 'mes' ? (
         <Columnas filas={filas} color={colores.verde} />
       ) : (
-        <Columnas filas={filas} color={colores.agua} unidad="L" decimales={0} />
+        <Columnas filas={filas} color={colores.agua} unidad="L" cifra={(v) => numero(v, 0)} />
       );
   } else {
     const filas =

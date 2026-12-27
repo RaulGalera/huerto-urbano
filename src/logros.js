@@ -1,7 +1,6 @@
-import { claveDeCultivo, sumarDias } from './cultivos';
+import { claveComun, sumarDias } from './cultivos';
 import { estacionDe } from './paisaje';
 import { diasConActividad } from './racha';
-import { claveCultivo } from './util';
 
 function distintos(eventos, claveDe) {
   const vistos = new Set();
@@ -40,7 +39,7 @@ function historial(datos, hoy) {
   const cosechas = ordenar(datos.cosechas.filter((c) => siembraDe.has(c.siembraId)));
   const cultivo = (c) => {
     const nombre = siembraDe.get(c.siembraId).cultivo;
-    return claveDeCultivo(nombre) || claveCultivo(nombre);
+    return claveComun(nombre);
   };
   return {
     siembras: contar(siembras),

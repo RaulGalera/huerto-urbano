@@ -109,6 +109,16 @@ export function numero(n, decimales = 1) {
   return idioma() === 'en' ? texto : texto.replace('.', ',');
 }
 
+export function cifraKilos(n) {
+  const valor = Number(n) || 0;
+  const texto = String(Number(valor.toFixed(valor < 0.1 ? 3 : 2)));
+  return idioma() === 'en' ? texto : texto.replace('.', ',');
+}
+
+export function verKilos(n) {
+  return cifraKilos(n) + ' kg';
+}
+
 export function nombreSiembra(s) {
   const variedad = String(s.variedad || '').trim();
   if (!variedad) return s.cultivo;
@@ -156,17 +166,6 @@ export function claveCultivo(nombre) {
   return String(nombre || '')
     .trim()
     .toLowerCase();
-}
-
-export function cultivosDe(siembras) {
-  const vistos = {};
-  siembras.forEach((s) => {
-    const k = claveCultivo(s.cultivo);
-    if (k && !vistos[k]) vistos[k] = s.cultivo.trim().charAt(0).toUpperCase() + s.cultivo.trim().slice(1);
-  });
-  return Object.keys(vistos)
-    .sort((a, b) => a.localeCompare(b))
-    .map((k) => ({ id: k, texto: vistos[k] }));
 }
 
 export function filtrar(items, texto, aTexto) {

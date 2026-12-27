@@ -1,4 +1,4 @@
-import { claveDeCultivo, sumarDias } from './cultivos';
+import { claveComun, sumarDias } from './cultivos';
 import { claveCultivo } from './util';
 
 const DIAS_SIN_COSECHA = 30;
@@ -77,7 +77,7 @@ export function compararVariedades(datos, hoy) {
   datos.siembras.forEach((s) => {
     const nombre = variedadDe(s);
     if (!nombre || !cosechasDe.has(s.id)) return;
-    const cultivo = claveDeCultivo(s.cultivo) || claveCultivo(s.cultivo);
+    const cultivo = claveComun(s.cultivo);
     if (!cultivos.has(cultivo)) cultivos.set(cultivo, { cultivo: mayuscula(s.cultivo.trim()), grupos: new Map() });
     const { grupos } = cultivos.get(cultivo);
     const clave = claveCultivo(nombre);

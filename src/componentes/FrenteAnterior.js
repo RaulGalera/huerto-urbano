@@ -3,29 +3,34 @@ import { Ionicons } from './Icono';
 import { colores, estilos, tam } from '../estilos';
 import { comparar, resumenTemporada } from '../estadisticas';
 import { euros } from '../calculos';
-import { numero, ordenarPorFecha } from '../util';
+import { enTemporada, numero, ordenarPorFecha, verKilos } from '../util';
+import { hoy } from '../datos';
 import { t } from '../idioma';
 
+const MARGEN_DIAS = 45;
 const MOSTRAR = ['siembras', 'kilos', 'litros', 'beneficio'];
 
 function formatear(tipo, v) {
   if (tipo === 'euros') return euros(v);
-  if (tipo === 'kilos') return numero(v) + ' kg';
+  if (tipo === 'kilos') return verKilos(v);
   if (tipo === 'litros') return numero(v, 0) + ' L';
   return String(v);
 }
 
-function Cambio({ fila }) {
+function juicioDe(tono) {
+  return tono === 'bien' ? 'mejor' : tono === 'mal' ? 'peor' : 'igual';
+}
+
+function Cambio({ fila, enCurso }) {
   const color = fila.tono === 'bien' ? colores.verde : fila.tono === 'mal' ? colores.rojo : colores.gris;
   const fondo = fila.tono === 'bien' ? colores.verdeClaro : fila.tono === 'mal' ? colores.rojoClaro : colores.fondo;
   const sube = fila.ahora > fila.antes;
   const igual = fila.ahora === fila.antes || (fila.pct !== null && Math.abs(fila.pct) < 0.5);
   const texto = igual ? '=' : fila.pct === null ? t('nuevo') : (fila.pct > 0 ? '+' : '') + numero(fila.pct, 0) + '%';
-  const juicio = fila.tono === 'bien' ? 'mejor' : fila.tono === 'mal' ? 'peor' : 'igual';
   return (
     <View
       accessible
-      accessibilityLabel={(igual ? '' : texto + ', ') + t(juicio)}
+      accessibilityLabel={enCurso && !igual ? texto : (igual ? '' : texto + ', ') + t(juicioDe(fila.tono))}
       style={[
         estilos.fila,
         { gap: 2, backgroundColor: fondo, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3, minHeight: 24 },
@@ -43,15 +48,19 @@ function Cambio({ fila }) {
 export function temporadaAnterior(temporadas, id) {
   const lista = ordenarPorFecha(temporadas, 'inicio');
   const i = lista.findIndex((x) => x.id === id);
-  return i >= 0 && i + 1 < lista.length ? lista[i + 1] : null;
+  if (i < 0) return null;
+  const anteriores = lista.slice(i + 1);
+  const haceUnAnio = (x) => Math.abs((Date.parse(lista[i].inicio) - Date.parse(x.inicio)) / 86400000 - 365);
+  return anteriores.find((x) => haceUnAnio(x) <= MARGEN_DIAS) || anteriores[0] || null;
 }
 
 export default function FrenteAnterior({ datos, config, temporada }) {
   const antes = temporada ? temporadaAnterior(datos.temporadas, temporada.id) : null;
   if (!antes) return null;
-  const filas = comparar(resumenTemporada(datos, config, antes), resumenTemporada(datos, config, temporada)).filter(
-    (f) => MOSTRAR.includes(f.clave),
-  );
+  const enCurso = enTemporada(hoy(), temporada);
+  const filas = comparar(resumenTemporada(datos, config, antes), resumenTemporada(datos, config, temporada))
+    .filter((f) => MOSTRAR.includes(f.clave))
+    .map((f) => (enCurso ? { ...f, tono: 'igual' } : f));
   return (
     <View style={estilos.tarjeta}>
       <View style={[estilos.fila, { gap: 8, marginBottom: 4 }]}>
@@ -63,6 +72,9 @@ export default function FrenteAnterior({ datos, config, temporada }) {
           {t('Frente a')} {antes.nombre}
         </Text>
       </View>
+      {enCurso ? (
+        <Text style={estilos.tarjetaTexto}>{t('Esta temporada sigue en marcha: las cifras irán cambiando.')}</Text>
+      ) : null}
       {filas.map((f) => (
         <View key={f.clave} style={[estilos.fila, { justifyContent: 'space-between', marginTop: 10 }]}>
           <View style={{ flex: 1 }}>
@@ -75,7 +87,7 @@ export default function FrenteAnterior({ datos, config, temporada }) {
               </Text>
             </View>
           </View>
-          <Cambio fila={f} />
+          <Cambio fila={f} enCurso={enCurso} />
         </View>
       ))}
     </View>
