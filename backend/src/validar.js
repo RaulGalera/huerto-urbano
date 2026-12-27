@@ -35,6 +35,7 @@ const ESQUEMAS = {
     parcelaId: ['id', true],
     temporadaId: ['id', true],
     fecha: ['fecha', true],
+    origen: ['opcion', false, ['semilla', 'plantel']],
     cantidad: ['numero'],
     fotos: ['fotos'],
     notas: ['largo'],

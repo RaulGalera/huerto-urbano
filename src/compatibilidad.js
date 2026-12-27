@@ -1,4 +1,4 @@
-const CAMPOS_NUEVOS = { siembras: ['variedad', 'fotos'], cosechas: ['fotos'] };
+const CAMPOS_NUEVOS = { siembras: ['variedad', 'fotos', 'origen'], cosechas: ['fotos'] };
 const LISTAS_NUEVAS = ['semillas'];
 
 function campoDesconocido(e) {
