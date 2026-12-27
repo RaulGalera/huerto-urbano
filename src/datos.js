@@ -17,6 +17,7 @@ import {
   conLoEditado,
   conPendientes,
   conRechazados,
+  deUnoEnUno,
   rutaDe,
   sinElemento,
   sinResueltos,
@@ -228,6 +229,15 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     setDatos((d) => (JSON.stringify(d) === JSON.stringify(nuevos) ? d : nuevos));
   }
 
+  async function importar(subir) {
+    try {
+      await mandar({ metodo: 'POST', ruta: '/importar', cuerpo: subir });
+    } catch (e) {
+      if (esPasajero(e)) throw e;
+      cola.current.enviarVarios(deUnoEnUno(subir));
+    }
+  }
+
   async function descargar(grabacion) {
     const { completos, vacia } = await traerCompletos(grabacion);
     const locales = ultimos.current;
@@ -235,7 +245,7 @@ export function DatosProvider({ usuarioId, migrar, huerto = null, onSinAcceso, c
     const yaSubido = Boolean(await leerTexto(claveAlDia));
     if (vacia && !huerto && !yaSubido && tieneDatos(paraSubir)) {
       const subir = soloDatos(paraSubir);
-      await mandar({ metodo: 'POST', ruta: '/importar', cuerpo: subir });
+      await importar(subir);
       recibir({ ...vacio, ...subir }, grabacion);
       await subirFotosLocales(subir);
       return;
