@@ -8,7 +8,7 @@ import { ultimaAgua } from '../avisos';
 import { crecimiento } from '../crecimiento';
 import { estadoSiembra, tiemposPropios } from '../cultivos';
 import { hoy, nuevoId, useDatos } from '../datos';
-import { colores, estiloChip, estilos, tam } from '../estilos';
+import { colores, estiloChip, estilos, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
 import { diasParaRegar, riegoRapido, tieneGoteoAuto } from '../riego';
@@ -225,8 +225,8 @@ export default function FichaParcela({ id, onCerrar, onIr }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     lugar: { marginTop: -8, marginBottom: 14 },
     texto: { fontSize: tam(15), color: colores.texto, lineHeight: tam(22) },
@@ -238,5 +238,5 @@ function crearEstilos() {
     pregunta: { marginTop: 10, marginBottom: 6 },
     respuestas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     acciones: { marginTop: 8 },
-  });
-}
+  }),
+);

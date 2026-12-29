@@ -3,7 +3,7 @@ import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, useWindowDim
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { Ionicons } from './Icono';
 import Paisaje from './Paisaje';
-import { colores, fuentes, sombra, tam } from '../estilos';
+import { colores, fuentes, sombra, tam, porTema } from '../estilos';
 import { useEscritorio } from '../ancho';
 import { fechaLocal } from '../util';
 import { estacionDe, momentoDe } from '../paisaje';
@@ -110,8 +110,8 @@ export default function MarcoEntrada({ children, bajo, esquina, refScroll }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     encoger: { flexShrink: 1 },
     dosLados: { flex: 1, flexDirection: 'row' },
@@ -151,5 +151,5 @@ function crearEstilos() {
       ...sombra(2),
     },
     columna: { width: '100%', maxWidth: 480, alignSelf: 'center' },
-  });
-}
+  }),
+);

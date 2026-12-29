@@ -1,7 +1,7 @@
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
-import { colores, estilos } from '../estilos';
+import { colores, estilos, porTema } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { useDatos } from '../datos';
 import Admin from './Admin';
@@ -122,8 +122,8 @@ export default function Perfil({ onCerrar, incrustado }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     pantalla: { flex: 1, backgroundColor: colores.fondo },
     contenido: {
       width: '100%',
@@ -136,5 +136,5 @@ function crearEstilos() {
     columnas: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
     columna: { flex: 1, minWidth: 0 },
     salir: { ...estilos.botonSecundario, ...estilos.fila, gap: 8, marginTop: 10 },
-  });
-}
+  }),
+);

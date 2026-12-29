@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import { useDatos } from '../datos';
 import { useHuerto } from '../compartir';
-import { colores, tam } from '../estilos';
+import { colores, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 
 export default function AvisoHuerto() {
@@ -23,8 +23,8 @@ export default function AvisoHuerto() {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     caja: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -46,5 +46,5 @@ function crearEstilos() {
       borderColor: colores.verde,
     },
     botonTexto: { color: colores.verde, fontWeight: '700', fontSize: tam(15) },
-  });
-}
+  }),
+);

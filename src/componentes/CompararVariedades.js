@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { compararVariedades } from '../compararVariedades';
 import { hoy } from '../datos';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { iconoCultivo } from '../iconosCultivo';
 import { t } from '../idioma';
 import { numero, verKilos } from '../util';
@@ -91,8 +91,8 @@ export default function CompararVariedades({ datos }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     tarjeta: { paddingBottom: 18 },
     titular: { gap: 8, marginBottom: 8 },
     titulo: { flex: 1, fontSize: tam(16), fontWeight: '600', color: colores.texto },
@@ -105,5 +105,5 @@ function crearEstilos() {
     mejor: { fontSize: tam(13), fontWeight: '700', color: colores.verde, marginTop: 6 },
     detalle: { fontSize: tam(13), color: colores.gris, marginTop: 4 },
     pie: { fontSize: tam(12), color: colores.gris, marginTop: 14 },
-  });
-}
+  }),
+);

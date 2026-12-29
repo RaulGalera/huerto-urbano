@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { colores, estiloChip, estilos, fuentes, tam } from '../estilos';
+import { colores, estiloChip, estilos, fuentes, tam, porTema } from '../estilos';
 import { useCuenta } from '../cuenta';
 import CampoTexto from '../componentes/CampoTexto';
 import Casilla from '../componentes/Casilla';
@@ -342,8 +342,8 @@ export default function Login({ conGoogle = hayGoogle() }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     titulo: { fontSize: tam(28), fontFamily: fuentes.titulo, color: colores.texto, letterSpacing: -0.3 },
     subtitulo: { fontSize: tam(15), color: colores.gris, marginTop: 4, marginBottom: 4 },
     casillas: { marginTop: 6 },
@@ -380,5 +380,5 @@ function crearEstilos() {
     enlaceTexto: { color: colores.verde, fontSize: tam(14), fontWeight: '700' },
     enlaceLegal: { marginTop: 10, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
     enlaceLegalTexto: { color: colores.gris, fontSize: tam(13), textDecorationLine: 'underline' },
-  });
-}
+  }),
+);

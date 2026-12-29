@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { hoy } from '../datos';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 import { calcularLogros } from '../logros';
 import { ICONOS } from '../modo';
@@ -67,8 +67,8 @@ export default function Logros({ datos }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     cuenta: { fontSize: tam(18), fontWeight: '700', color: colores.texto, marginBottom: 12 },
     tarjeta: { paddingBottom: 18 },
     logro: { flexDirection: 'row', gap: 12, marginTop: 14, alignItems: 'flex-start' },
@@ -77,5 +77,5 @@ function crearEstilos() {
     nombre: { fontSize: tam(15), fontWeight: '600', color: colores.texto },
     que: { fontSize: tam(13), color: colores.gris, marginTop: 2 },
     estado: { fontSize: tam(13), fontWeight: '600', marginTop: 4 },
-  });
-}
+  }),
+);

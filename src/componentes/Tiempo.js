@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { CIUDAD_POR_DEFECTO, consejoRiego, describirCodigo, lluviaReciente } from '../tiempo';
 import { numero, verFecha } from '../util';
 import { ubicacionActual } from '../ubicacion';
@@ -172,8 +172,8 @@ export default function Tiempo({ ciudad, onUbicacion, onLluvias }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     titulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto },
     enlace: { fontSize: tam(13), color: colores.verde, fontWeight: '600' },
     bloque: { marginTop: 12 },
@@ -185,5 +185,5 @@ function crearEstilos() {
     diaTexto: { fontSize: tam(13), color: colores.texto },
     diaLluvia: { fontSize: tam(11), color: colores.gris },
     textoFila: { flex: 1, fontSize: tam(14), color: colores.texto },
-  });
-}
+  }),
+);

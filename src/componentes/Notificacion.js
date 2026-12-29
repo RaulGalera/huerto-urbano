@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
-import { colores, sombra, tam } from '../estilos';
+import { colores, sombra, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 
 const DURACION = { normal: 3500, deshacer: 9000 };
@@ -49,8 +49,8 @@ export function NotificacionProvider({ children }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     zona: { alignItems: 'center', paddingHorizontal: 16 },
     caja: {
@@ -74,5 +74,5 @@ function crearEstilos() {
       fontWeight: '800',
       textDecorationLine: 'underline',
     },
-  });
-}
+  }),
+);

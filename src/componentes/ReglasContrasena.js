@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
-import { colores, tam } from '../estilos';
+import { colores, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 import { reglasContrasena } from '../registro';
 
@@ -27,10 +27,10 @@ export default function ReglasContrasena({ texto, usuario }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lista: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, marginTop: 8 },
     regla: { flexDirection: 'row', alignItems: 'center', gap: 5 },
     texto: { fontSize: tam(13), fontWeight: '600' },
-  });
-}
+  }),
+);

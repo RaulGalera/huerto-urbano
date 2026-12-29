@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { diasDelMes, fechaLocal, leerFecha, verFecha } from '../util';
 import { idioma, t } from '../idioma';
 import { marcado } from '../web';
@@ -169,8 +169,8 @@ export default function SelectorFecha({ valor, onCambio, desde, etiqueta }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     fondo: { flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 20 },
     cubrir: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
     caja: {
@@ -190,5 +190,5 @@ function crearEstilos() {
     boton: { padding: 8 },
     botonHoy: { color: colores.verde, fontWeight: '600' },
     botonCerrar: { color: colores.gris, fontWeight: '600' },
-  });
-}
+  }),
+);

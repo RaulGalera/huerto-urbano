@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { useDatos } from '../datos';
 import { impacto, ODS } from '../ods';
 import { t } from '../idioma';
@@ -69,8 +69,8 @@ export default function Ods({ onCerrar }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     icono: {
       width: 44,
       height: 44,
@@ -86,5 +86,5 @@ function crearEstilos() {
     lleno: { flex: 1 },
     meta: { fontSize: tam(12), fontWeight: '700', color: colores.gris, marginTop: 2 },
     texto: { fontSize: tam(14), color: colores.texto, lineHeight: tam(20), marginTop: 6 },
-  });
-}
+  }),
+);

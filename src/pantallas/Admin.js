@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { hoy, useDatos } from '../datos';
 import { leerDatos } from '../copiaLocal';
@@ -361,8 +361,8 @@ export default function Admin() {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     separado: { marginTop: 6 },
     lleno: { flex: 1 },
     cultivo: { color: colores.texto },
@@ -372,5 +372,5 @@ function crearEstilos() {
     nombre: { color: colores.texto, fontWeight: '600' },
     chip: { borderWidth: 1, borderColor: colores.borde, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
     chipTexto: { fontSize: tam(12), color: colores.texto },
-  });
-}
+  }),
+);

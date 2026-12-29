@@ -4,7 +4,7 @@ import { Ionicons } from '../Icono';
 import IconoCultivo from '../IconoCultivo';
 import Planta from '../Planta';
 import Tierra, { BANCAL } from '../Tierra';
-import { tam } from '../../estilos';
+import { tam, porTema } from '../../estilos';
 import { t } from '../../idioma';
 import { unirNombres } from '../../nombresPlano';
 import { conflictos, moverIndice, posicion, relacionesDe } from '../../plano';
@@ -114,8 +114,8 @@ export default function Cuadricula({ plano, parcela, actual, nombre, onElegir, o
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     cuadricula: {
       alignSelf: 'center',
       marginBottom: 14,
@@ -133,5 +133,5 @@ function crearEstilos() {
       marginTop: 1,
     },
     marcaCelda: { position: 'absolute', top: 2, right: 2 },
-  });
-}
+  }),
+);

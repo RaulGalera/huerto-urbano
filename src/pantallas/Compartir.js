@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { codigoValido, crearCompartir, useHuerto, verCodigo } from '../compartir';
 import { olvidarHuerto, olvidarHuertosSinAcceso } from '../limpiar';
@@ -234,8 +234,8 @@ export default function Compartir({ onCerrar }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     explicacion: { fontSize: tam(15), color: colores.gris, marginBottom: 12 },
     aviso: { color: colores.rojo, fontSize: tam(15), fontWeight: '600', marginBottom: 8 },
     codigo: { fontSize: tam(32), fontWeight: '700', letterSpacing: 4, color: colores.texto },
@@ -253,5 +253,5 @@ function crearEstilos() {
     enlace: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
     enlaceTexto: { color: colores.verde, fontWeight: '700', fontSize: tam(15) },
     campoCodigo: { fontSize: tam(20), letterSpacing: 2 },
-  });
-}
+  }),
+);

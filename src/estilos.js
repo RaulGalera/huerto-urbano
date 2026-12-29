@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 export const paletas = {
   claro: {
     verde: '#2d6a4f',
@@ -65,6 +67,7 @@ export const colores = { ...paletas.claro };
 let temaActual = 'claro';
 let escalaActual = 1;
 let sencilloActual = false;
+let version = 0;
 
 export const ESCALAS = { normal: 1, grande: 1.2, enorme: 1.4 };
 
@@ -150,7 +153,7 @@ function crearEstilos() {
   };
 }
 
-export const estilos = crearEstilos();
+export const estilos = StyleSheet.create(crearEstilos());
 
 export function ponerTema(nombre, texto, sencillo = false) {
   const t = paletas[nombre] ? nombre : 'claro';
@@ -159,8 +162,21 @@ export function ponerTema(nombre, texto, sencillo = false) {
   temaActual = t;
   escalaActual = e;
   sencilloActual = sencillo;
+  version++;
   Object.assign(colores, paletas[t]);
-  Object.assign(estilos, crearEstilos());
+  Object.assign(estilos, StyleSheet.create(crearEstilos()));
+}
+
+export function porTema(crear) {
+  let hechos = null;
+  let deVersion = -1;
+  return () => {
+    if (deVersion !== version) {
+      hechos = crear();
+      deVersion = version;
+    }
+    return hechos;
+  };
 }
 
 export function esSencillo() {

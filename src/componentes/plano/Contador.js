@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../Icono';
-import { colores, estilos, tam } from '../../estilos';
+import { colores, estilos, tam, porTema } from '../../estilos';
 import { LADO_MAX, LADO_MIN } from '../../plano';
 
 export default function Contador({ texto, valor, onCambiar, menos, mas }) {
@@ -40,8 +40,8 @@ export default function Contador({ texto, valor, onCambiar, menos, mas }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     nombreFila: { fontSize: tam(15), color: colores.texto, minWidth: tam(120) },
-  });
-}
+  }),
+);

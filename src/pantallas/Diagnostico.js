@@ -5,7 +5,7 @@ import Chips from '../componentes/Chips';
 import { Ionicons } from '../componentes/Icono';
 import Pagina from '../componentes/Pagina';
 import { hoy, useDatos } from '../datos';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { idioma, t } from '../idioma';
 import { antecedentes, textoAntecedentes } from '../memoriaPlagas';
 import { siembrasVivas } from '../vivas';
@@ -174,8 +174,8 @@ export default function Diagnostico({ parcelaId, onCerrar, onApuntar }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     intro: { fontSize: tam(15), color: colores.texto, lineHeight: tam(22), marginBottom: 12 },
     zona: { marginBottom: 12 },
     titulo: { fontSize: tam(17), fontWeight: '700', color: colores.texto, marginTop: 6, marginBottom: 6 },
@@ -185,5 +185,5 @@ function crearEstilos() {
     boton: { marginTop: 14 },
     aviso: { gap: 8, alignItems: 'flex-start', marginTop: 4 },
     avisoTexto: { flex: 1, fontSize: tam(13), color: colores.gris, lineHeight: tam(19) },
-  });
-}
+  }),
+);

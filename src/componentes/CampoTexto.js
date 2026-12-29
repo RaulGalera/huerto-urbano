@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from './Icono';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 
 export default function CampoTexto({
@@ -93,8 +93,8 @@ export default function CampoTexto({
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     caja: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -123,5 +123,5 @@ function crearEstilos() {
     nota: { flexDirection: 'row', gap: 5, marginTop: 5 },
     notaIcono: { marginTop: 2 },
     notaTexto: { flex: 1, fontSize: tam(13), lineHeight: tam(18) },
-  });
-}
+  }),
+);

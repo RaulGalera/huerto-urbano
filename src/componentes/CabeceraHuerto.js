@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
-import { colores, estilos, fuentes, tam } from '../estilos';
+import { colores, estilos, fuentes, tam, porTema } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { useCuenta } from '../cuenta';
 import { crecimiento } from '../crecimiento';
@@ -88,8 +88,8 @@ export default function CabeceraHuerto({ onPerfil, children }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     cabecera: { backgroundColor: colores.heroFondo, borderRadius: 28, marginBottom: 16, overflow: 'hidden' },
     contenido: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 },
     arriba: { gap: 12, justifyContent: 'space-between', alignItems: 'flex-start' },
@@ -115,5 +115,5 @@ function crearEstilos() {
     etiquetaAdmin: { backgroundColor: colores.miel, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
     etiquetaAdminTexto: { color: '#1c2b22', fontSize: tam(11), fontWeight: '800' },
     marcoFoto: { borderRadius: 24, borderWidth: 2, borderColor: colores.heroSuave, padding: 1 },
-  });
-}
+  }),
+);
