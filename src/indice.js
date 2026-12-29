@@ -25,3 +25,16 @@ export function delGrupo(lista, campo, id) {
   }
   return hechos[campo].get(id) || NADA;
 }
+
+export function recordar(calcular) {
+  let previos = null;
+  let resultado;
+  return (...datos) => {
+    const mismos = previos && previos.length === datos.length && previos.every((x, i) => x === datos[i]);
+    if (!mismos) {
+      resultado = calcular(...datos);
+      previos = datos;
+    }
+    return resultado;
+  };
+}

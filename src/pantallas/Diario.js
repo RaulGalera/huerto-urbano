@@ -14,6 +14,7 @@ import { colores, estilos, tam, porTema } from '../estilos';
 import { tituloMes } from '../grupos';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
+import { usePorPartes } from '../porPartes';
 import { fechaLarga, verKilos, verFecha } from '../util';
 
 function titulo(x) {
@@ -67,6 +68,7 @@ function Dias({ datos }) {
   const [paginas, setPaginas] = useState(1);
   const dias = diasDelDiario(datos, { parcelaId: parcela === 'todas' ? null : parcela, conRiegos, hasta: hoy() });
   const visibles = dias.slice(0, paginas * DIAS_POR_PAGINA);
+  const dibujados = usePorPartes(visibles, 5);
   const antes = recuerdos(datos, hoy());
 
   return (
@@ -95,7 +97,7 @@ function Dias({ datos }) {
       {datos.riegos.length ? (
         <Casilla marcada={conRiegos} onCambiar={setConRiegos} texto={t('Ver también los riegos')} />
       ) : null}
-      {visibles.map((d, i) => {
+      {dibujados.map((d, i) => {
         const mes = tituloMes(d.fecha);
         const cambia = !i || tituloMes(visibles[i - 1].fecha) !== mes;
         return (

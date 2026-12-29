@@ -8,6 +8,7 @@ import { direccionWeb, enlaceParcela } from '../enlaces';
 import { colores, estilos, tam, porTema } from '../estilos';
 import { htmlEtiquetas } from '../etiquetas';
 import { t } from '../idioma';
+import { usePorPartes } from '../porPartes';
 import { descargarPdf, nombrePdf } from '../pdf';
 import { trazoQr } from '../qr';
 
@@ -26,6 +27,7 @@ export default function Etiquetas({ onCerrar, onIr }) {
   const { datos, huerto } = useDatos();
   const vacio = datos.parcelas.length === 0;
   const base = direccionWeb();
+  const dibujadas = usePorPartes(datos.parcelas, 4);
   const [quitadas, setQuitadas] = useState([]);
   const elegidas = datos.parcelas.filter((p) => !quitadas.includes(p.id));
 
@@ -72,7 +74,7 @@ export default function Etiquetas({ onCerrar, onIr }) {
         )}
       </Text>
       <Text style={est.suave}>{t('Para verla hay que entrar con una cuenta de este huerto.')}</Text>
-      {datos.parcelas.map((p) => (
+      {dibujadas.map((p) => (
         <View key={p.id} style={[estilos.tarjeta, estilos.fila, est.fila]}>
           <Qr texto={enlaceParcela(p.id, base)} tamano={92} />
           <View style={est.lleno}>

@@ -10,7 +10,14 @@ export function matrizQr(texto) {
   return Array.from({ length: lado }, (_, f) => Array.from({ length: lado }, (__, c) => qr.isDark(f, c)));
 }
 
+const trazos = new Map();
+
 export function trazoQr(texto) {
+  if (!trazos.has(texto)) trazos.set(texto, calcularTrazo(texto));
+  return trazos.get(texto);
+}
+
+function calcularTrazo(texto) {
   const matriz = matrizQr(texto);
   const partes = matriz.flatMap((fila, f) =>
     fila.map((negro, c) => (negro ? 'M' + (c + MARGEN) + ' ' + (f + MARGEN) + 'h1v1h-1z' : '')).filter(Boolean),

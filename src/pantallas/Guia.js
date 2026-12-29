@@ -9,6 +9,7 @@ import { epocaSiembra, textoZona, zonaDe } from '../clima';
 import { cuandoMeses } from '../consejos';
 import { textoConservar } from '../conservar';
 import { hoy, useDatos } from '../datos';
+import { usePorPartes } from '../porPartes';
 import { idioma, t } from '../idioma';
 import IconoCultivo from '../componentes/IconoCultivo';
 import Buscador from '../componentes/Buscador';
@@ -104,6 +105,7 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
   const contexto = useDatos();
   const zona = zonaDe(contexto && contexto.datos.ajustes);
   const fichas = filtrar(fichasGuia(filtro, mes, lengua, zona), busqueda, (f) => f.nombre);
+  const dibujadas = usePorPartes(fichas, 1);
   return (
     <Pagina titulo={t('Guía de cultivos')} onCerrar={onCerrar}>
       <Text style={{ fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 16 }}>
@@ -150,7 +152,7 @@ export default function Guia({ onCerrar, mes = new Date().getMonth() + 1 }) {
         onCambiar={setFiltro}
       />
       {fichas.length ? (
-        fichas.map((f) => <Ficha key={f.clave} f={f} epoca={epocaSiembra(f, hoy(), zona)} />)
+        dibujadas.map((f) => <Ficha key={f.clave} f={f} epoca={epocaSiembra(f, hoy(), zona)} />)
       ) : (
         <Text style={estilos.vacio}>
           {t(busqueda.trim() ? 'No está en la guía con ese nombre.' : 'Este mes no toca sembrar ninguno de la guía.')}

@@ -334,6 +334,7 @@ src/
     compatibilidad.js       Guardar en el dispositivo lo que un servidor antiguo no entiende
     otraPestana.js          Enterarse de los cambios hechos en otra pestaña del navegador
     indice.js               Buscar por id y por grupo sin recorrer la lista entera cada vez
+    porPartes.js            Enseñar primero el principio de una lista larga y el resto a continuación
     fotos.js                Elegir, reducir y guardar fotos
     pedir.js                Pedir el tiempo y el clima sin quedarse esperando para siempre
     ejemplo.js              Huerto de ejemplo para demostraciones

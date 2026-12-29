@@ -217,6 +217,8 @@ export default function ListaEditable({
       <FlatList
         data={filas}
         keyExtractor={(x) => x.id}
+        initialNumToRender={6}
+        windowSize={7}
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
