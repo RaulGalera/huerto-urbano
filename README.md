@@ -195,7 +195,7 @@ Ninguna fuente de precios tiene API, así que los precios van dentro de la app c
 | Ubicación | expo-location |
 | Iconos | @expo/vector-icons (Ionicons) |
 | Dibujos (paisaje, plantas y pantallas vacías) | react-native-svg, hechos en código |
-| Letra de los títulos | Fraunces (@expo-google-fonts/fraunces con expo-font), incluida en la app |
+| Letra de los títulos | Fraunces con expo-font, incluida en la app y recortada a las letras que hacen falta |
 | Entrar con Google | expo-auth-session y expo-web-browser (OAuth 2.0 con PKCE contra Cognito) |
 | PDF | expo-print y expo-sharing |
 | Avisos | expo-notifications (notificaciones locales) |
@@ -416,7 +416,8 @@ __tests__/                Tests de Jest
 e2e/                      Pruebas de principio a fin con Playwright
 backend/                  API REST en AWS (ver backend/README.md)
 escritorio/               Programa de escritorio con Electron e instalador de Windows
-scripts/                  Versión y notas del Release, insignia de cobertura, capturas y política de seguridad de la web
+scripts/                  Versión y notas del Release, insignia de cobertura, capturas, recortar las letras
+                          (npm run fuentes, al usar un icono nuevo) y política de seguridad de la web
 docs/                     Legal, ODS, accesibilidad, Google, redespliegue y capturas
 .github/workflows/        Tests en cada PR y Release con APK y .exe al subir un tag
 ```

@@ -9,6 +9,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - En el modo sencillo ya no sale Temporadas en Más, porque se crean solas al sembrar. En el modo completo sigue igual.
 - Cambiar de pestaña es casi inmediato: las demás pestañas se preparan en ratos libres, antes de tocarlas.
 - La guía, el calendario, las etiquetas, el diario y las listas largas enseñan enseguida lo primero y completan el resto a continuación.
+- La app descarga menos al abrir: las letras y los iconos llevan solo lo que se usa y el logo pesa menos.
 
 ## [1.19.0] - 2026-12-27
 
