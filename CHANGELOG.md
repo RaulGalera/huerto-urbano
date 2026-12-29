@@ -4,6 +4,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+## [1.20.0] - 2026-12-29
+
 ### Cambiado
 
 - En el modo sencillo ya no sale Temporadas en Más, porque se crean solas al sembrar. En el modo completo sigue igual.
