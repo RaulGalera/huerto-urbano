@@ -1,5 +1,5 @@
-import { delGrupo } from './indice';
-import { buscarEnCatalogo, claveEnCatalogo } from './precios';
+import { delGrupo, recordar } from './indice';
+import { claveEnCatalogo } from './precios';
 import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
 import { diasPrevistos } from './diasCosecha';
 import { claveCultivo, mayuscula } from './util';
@@ -99,7 +99,8 @@ export function nombreMes(mes) {
 }
 
 export function infoCultivo(nombre) {
-  return buscarEnCatalogo(cultivos, nombre);
+  const clave = claveDeCultivo(nombre);
+  return clave === null ? null : cultivos[clave];
 }
 
 export function sumarDias(iso, dias) {
@@ -112,8 +113,11 @@ function diferenciaDias(desde, hasta) {
   return Math.round((new Date(hasta + 'T00:00:00Z') - new Date(desde + 'T00:00:00Z')) / 86400000);
 }
 
+const clavesHechas = new Map();
+
 export function claveDeCultivo(nombre) {
-  return claveEnCatalogo(cultivos, nombre || '');
+  if (!clavesHechas.has(nombre)) clavesHechas.set(nombre, claveEnCatalogo(cultivos, nombre || ''));
+  return clavesHechas.get(nombre);
 }
 
 export function claveComun(nombre) {
@@ -129,8 +133,10 @@ export function cultivosDe(siembras) {
   return [...vistos].map(([id, texto]) => ({ id, texto })).sort((a, b) => a.texto.localeCompare(b.texto));
 }
 
-export function tiemposPropios(datos) {
-  return calcularTiempos(datos, cultivos, claveDeCultivo);
+const tiemposDe = recordar((siembras, cosechas) => calcularTiempos({ siembras, cosechas }, cultivos, claveDeCultivo));
+
+export function tiemposPropios({ siembras, cosechas }) {
+  return tiemposDe(siembras, cosechas);
 }
 
 export function tiempoPropio(siembra, tiempos) {
@@ -180,7 +186,7 @@ export function ultimosDias(fecha, zona, dias = 15) {
 
 export function recordatorioSiembra(datos, fecha) {
   const inicioMes = fecha.slice(0, 8) + '01';
-  const clave = (s) => claveEnCatalogo(cultivos, s.cultivo || '');
+  const clave = (s) => claveDeCultivo(s.cultivo);
   const sembrados = new Set(datos.siembras.filter((s) => s.fecha >= inicioMes && s.fecha <= fecha).map(clave));
   const conocidos = new Set(datos.siembras.map(clave));
   return empiezaSiembra(Number(fecha.slice(5, 7)), zonaDe(datos.ajustes))

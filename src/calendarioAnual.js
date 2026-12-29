@@ -3,6 +3,7 @@ import { epocaSiembra, mesesEnZona, zonaDe } from './clima';
 import { claveCultivoCatalogo } from './consejos';
 import { diasPrevistos } from './diasCosecha';
 import { FICHAS } from './guia';
+import { delGrupo } from './indice';
 import { sirve } from './semillas';
 import { diasDelMes, nombreSiembra } from './util';
 import { daVariasVeces, DIAS_SIN_COSECHAR } from './vivas';
@@ -66,8 +67,8 @@ export function posicionEnAnio(iso, anio) {
 }
 
 function cosechasDe(datos, siembra) {
-  return datos.cosechas
-    .filter((c) => c.siembraId === siembra.id && c.fecha)
+  return delGrupo(datos.cosechas, 'siembraId', siembra.id)
+    .filter((c) => c.fecha)
     .map((c) => c.fecha)
     .sort();
 }

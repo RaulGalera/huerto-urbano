@@ -1,5 +1,5 @@
 import { claveDeCultivo, estadoSiembra, sumarDias, tiemposPropios } from './cultivos';
-import { delGrupo } from './indice';
+import { delGrupo, recordar } from './indice';
 import { enTemporada } from './util';
 
 export const DIAS_TRAS_COSECHAR = 14;
@@ -51,18 +51,21 @@ function recogidaDeUnaVez(siembra, cosechas) {
   return Boolean(conocida) && !DAN_VARIAS_VECES.has(conocida) && ultimaCosecha(cosechas, siembra.id) !== '';
 }
 
-export function siembrasVivas(datos, hoy) {
-  const temporadas = new Map((datos.temporadas || []).map((x) => [x.id, x]));
-  const cosechas = datos.cosechas || [];
+const buscarVivas = recordar((siembras = [], cosechas = [], todas = [], hoy) => {
+  const temporadas = new Map(todas.map((x) => [x.id, x]));
   let tiempos;
-  return (datos.siembras || []).filter((s) => {
+  return siembras.filter((s) => {
     const suya = temporadas.get(s.temporadaId);
     if (s.fecha > hoy) return false;
     if (suya && enTemporada(hoy, suya) && !recogidaDeUnaVez(s, cosechas)) return true;
     if (!s.fecha) return false;
-    if (!tiempos) tiempos = tiemposPropios({ ...datos, cosechas });
+    if (!tiempos) tiempos = tiemposPropios({ siembras, cosechas });
     return sigueEnTierra(s, cosechas, hoy, tiempos);
   });
+});
+
+export function siembrasVivas({ siembras, cosechas, temporadas }, hoy) {
+  return buscarVivas(siembras, cosechas, temporadas, hoy);
 }
 
 export function sigueDando(siembra, cosechas, hoy) {
