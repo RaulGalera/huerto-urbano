@@ -10,7 +10,7 @@ import { estacionDe, momentoDe } from '../paisaje';
 import { t } from '../idioma';
 import { EVITAR_TECLADO } from '../teclado';
 
-const LOGO = require('../../assets/logo.png');
+const LOGO = require('../../assets/logo.webp');
 
 const PLANTAS = [
   { cultivo: 'tomate', fase: 'lista' },
