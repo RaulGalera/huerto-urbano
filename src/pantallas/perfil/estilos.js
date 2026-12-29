@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colores, estilos } from '../../estilos';
+import { colores, estilos, porTema } from '../../estilos';
 
-export function crearEstilos() {
-  return StyleSheet.create({
+export const crearEstilos = porTema(() =>
+  StyleSheet.create({
     filaHueco: { ...estilos.fila, gap: 12 },
     botones: { ...estilos.fila, gap: 10, flexWrap: 'wrap', marginTop: 12 },
     botonIcono: { ...estilos.botonSecundario, ...estilos.fila, gap: 8, flexGrow: 1 },
@@ -22,5 +22,5 @@ export function crearEstilos() {
     resultadoDetalle: { color: colores.gris },
     etiquetaSeparada: { ...estilos.etiqueta, marginTop: 16 },
     textoSeparado: { ...estilos.tarjetaTexto, marginTop: 16 },
-  });
-}
+  }),
+);

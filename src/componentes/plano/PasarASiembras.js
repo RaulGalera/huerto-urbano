@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cuandoMeses } from '../../consejos';
 import { hoy } from '../../datos';
-import { colores, estilos, tam } from '../../estilos';
+import { colores, estilos, tam, porTema } from '../../estilos';
 import { t } from '../../idioma';
 import { planoASiembras } from '../../planoASiembras';
 import { mayuscula } from '../../util';
@@ -74,8 +74,8 @@ export default function PasarASiembras({ datos, parcela, plano, nombre, onSembra
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     cabecera: { gap: 10, minHeight: 44 },
     titulo: { flex: 1, fontSize: tam(15), fontWeight: '700', color: colores.verde },
     cultivo: { gap: 12, marginTop: 14 },
@@ -83,5 +83,5 @@ function crearEstilos() {
     nombre: { fontSize: tam(15), fontWeight: '700', color: colores.texto },
     detalle: { fontSize: tam(13), color: colores.gris, lineHeight: tam(19) },
     hecho: { fontSize: tam(13), fontWeight: '700', color: colores.verde },
-  });
-}
+  }),
+);

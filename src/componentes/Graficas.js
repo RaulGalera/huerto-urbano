@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { idioma, t } from '../idioma';
 import { cifraKilos, numero, verKilos } from '../util';
 import { euros } from '../calculos';
@@ -159,8 +159,8 @@ export default function Graficas({ datos, config, temporada }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     separado: { marginTop: 14, gap: 12 },
     lleno: { flex: 1 },
     icono: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
@@ -172,5 +172,5 @@ function crearEstilos() {
     valor: { fontSize: tam(11), color: colores.texto, marginBottom: 4 },
     mes: { fontSize: tam(11), color: colores.gris, marginTop: 4 },
     titulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto, marginBottom: 10 },
-  });
-}
+  }),
+);

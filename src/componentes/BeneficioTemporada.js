@@ -4,7 +4,7 @@ import { Ionicons } from './Icono';
 import { calcularBeneficio, euros, REPARTO, textoSinLitros } from '../calculos';
 import { useCuenta } from '../cuenta';
 import { hoy } from '../datos';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 import { htmlBalance } from '../informe';
 import { descargarPdf, nombrePdf } from '../pdf';
@@ -130,11 +130,11 @@ export default function BeneficioTemporada({ datos, config, temporada }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     subtituloFila: { fontSize: tam(16), fontWeight: '600', color: colores.texto, flex: 1 },
     enlace: { color: colores.verde, fontSize: tam(13), fontWeight: '600' },
     separador: { height: 1, backgroundColor: colores.borde, marginTop: 10 },
     bloque: { marginTop: 8, marginBottom: 6 },
-  });
-}
+  }),
+);

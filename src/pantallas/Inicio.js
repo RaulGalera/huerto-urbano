@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { sinRegar, textoSiembra, ultimaAgua } from '../avisos';
 import { tieneGoteoAuto } from '../riego';
@@ -317,8 +317,8 @@ export default function Inicio({ onPerfil, onIr }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     botonGrandeTexto: { marginTop: 10, fontSize: tam(18), fontWeight: '700', color: colores.texto },
     cuandoRegada: { fontSize: tam(13), color: colores.gris, marginTop: 2 },
     lleno: { flex: 1 },
@@ -342,5 +342,5 @@ function crearEstilos() {
     fondoModal: { flex: 1, backgroundColor: colores.sombra, justifyContent: 'center', padding: 24 },
     opcion: { paddingVertical: 12, alignItems: 'center' },
     opcionTexto: { color: colores.verde, fontSize: tam(15), fontWeight: '600' },
-  });
-}
+  }),
+);

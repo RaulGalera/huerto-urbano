@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from './Icono';
 import FotoPerfil from './FotoPerfil';
 import { useCuenta } from '../cuenta';
-import { colores, fuentes, tam } from '../estilos';
+import { colores, fuentes, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 
 function fondoMenu(activo, encima) {
@@ -65,8 +65,8 @@ export default function MenuLateral({ pestanas, marcada, perfil, onIr, onPerfil 
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     menu: { width: 248, backgroundColor: colores.heroFondo, paddingTop: 28, paddingHorizontal: 14 },
     marca: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8, marginBottom: 32 },
@@ -91,5 +91,5 @@ function crearEstilos() {
     miCuenta: { marginBottom: 18 },
     opcionMenuTexto: { fontSize: tam(15), fontWeight: '500', color: colores.heroTexto },
     opcionMenuTextoActivo: { fontWeight: '700', color: colores.heroFondo },
-  });
-}
+  }),
+);

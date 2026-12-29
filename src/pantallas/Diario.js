@@ -10,7 +10,7 @@ import Logros from '../componentes/Logros';
 import Pagina from '../componentes/Pagina';
 import { hoy, useDatos } from '../datos';
 import { DIAS_POR_PAGINA, diasDelDiario, recuerdos } from '../diario';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { tituloMes } from '../grupos';
 import { t } from '../idioma';
 import { ICONOS } from '../modo';
@@ -149,8 +149,8 @@ export default function Diario({ onCerrar }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     entrada: { flexDirection: 'row', gap: 12, marginTop: 12, alignItems: 'flex-start' },
     icono: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
@@ -163,5 +163,5 @@ function crearEstilos() {
     mes: { fontSize: tam(18), fontWeight: '700', color: colores.texto, marginTop: 14, marginBottom: 10 },
     dia: { fontSize: tam(13), fontWeight: '700', color: colores.verde },
     vacio: { alignItems: 'center', marginTop: 24 },
-  });
-}
+  }),
+);

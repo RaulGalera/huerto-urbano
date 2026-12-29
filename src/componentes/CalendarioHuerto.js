@@ -4,7 +4,7 @@ import IconoCultivo from './IconoCultivo';
 import { zonaDe } from '../clima';
 import { estadoSiembra, nombreMes, tiemposPropios } from '../cultivos';
 import { hoy } from '../datos';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { nombreFicha } from '../guia';
 import { t } from '../idioma';
 import { paraSembrarAhora } from '../sugerencias';
@@ -66,10 +66,10 @@ export default function CalendarioHuerto({ datos, siembras }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     subtitulo: { fontSize: tam(16), fontWeight: '600', color: colores.texto },
     textoFila: { color: colores.texto, fontSize: tam(14), flex: 1 },
     mes: { color: colores.texto, fontSize: tam(14) },
-  });
-}
+  }),
+);

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useCuenta } from '../cuenta';
-import { colores, tam } from '../estilos';
+import { colores, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 
 export default function AvisoPrueba() {
@@ -17,8 +17,8 @@ export default function AvisoPrueba() {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     caja: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -41,5 +41,5 @@ function crearEstilos() {
       borderColor: colores.verde,
     },
     botonTexto: { color: colores.verde, fontWeight: '700', fontSize: tam(15) },
-  });
-}
+  }),
+);

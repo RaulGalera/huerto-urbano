@@ -5,7 +5,7 @@ import Casilla from '../componentes/Casilla';
 import Pagina from '../componentes/Pagina';
 import { hoy, useDatos } from '../datos';
 import { direccionWeb, enlaceParcela } from '../enlaces';
-import { colores, estilos, tam } from '../estilos';
+import { colores, estilos, tam, porTema } from '../estilos';
 import { htmlEtiquetas } from '../etiquetas';
 import { t } from '../idioma';
 import { descargarPdf, nombrePdf } from '../pdf';
@@ -88,12 +88,12 @@ export default function Etiquetas({ onCerrar, onIr }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     crear: { marginTop: 16 },
     texto: { fontSize: tam(15), color: colores.texto, lineHeight: tam(22) },
     suave: { fontSize: tam(13), color: colores.gris, lineHeight: tam(19), marginTop: 8, marginBottom: 14 },
     fila: { gap: 14 },
-  });
-}
+  }),
+);

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { colores, sombra, tam } from '../estilos';
+import { colores, sombra, tam, porTema } from '../estilos';
 import { hoja } from '../dibujo';
 import { t } from '../idioma';
 import { NATIVO, useAnimar } from '../movimiento';
@@ -105,8 +105,8 @@ export function FestejoProvider({ children }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     encima: { ...StyleSheet.absoluteFill, overflow: 'hidden', pointerEvents: 'none' },
     zona: { position: 'absolute', top: '34%', left: 16, right: 16, alignItems: 'center' },
@@ -123,5 +123,5 @@ function crearEstilos() {
       ...sombra(2),
     },
     texto: { fontSize: tam(20), fontWeight: '800', color: colores.texto },
-  });
-}
+  }),
+);

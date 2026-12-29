@@ -17,7 +17,7 @@ import Condiciones from './src/pantallas/Condiciones';
 import { faltaAceptar } from './src/legal';
 import Perfil from './src/pantallas/Perfil';
 import Bienvenida from './src/componentes/Bienvenida';
-import { colores, ponerTema, tam } from './src/estilos';
+import { colores, ponerTema, tam, porTema } from './src/estilos';
 import Resumen from './src/pantallas/Resumen';
 import Parcelas from './src/pantallas/Parcelas';
 import Siembras from './src/pantallas/Siembras';
@@ -222,8 +222,8 @@ function Cargando() {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     filaLlena: { flex: 1, flexDirection: 'row' },
     cargando: { flex: 1, justifyContent: 'center' },
@@ -254,8 +254,8 @@ function crearEstilos() {
     },
     volverTexto: { color: colores.verde, fontSize: tam(16), fontWeight: '700' },
     contenidoAncho: { flex: 1, width: '100%', maxWidth: 1600, alignSelf: 'center', paddingHorizontal: 16 },
-  });
-}
+  }),
+);
 
 export function elegirTema(preferencia, sistema) {
   if (preferencia === 'claro' || preferencia === 'oscuro') return preferencia;

@@ -15,7 +15,7 @@ import {
 } from '../../cantidades';
 import { claveCultivoCatalogo, cuandoMeses } from '../../consejos';
 import { hoy } from '../../datos';
-import { colores, estilos, tam } from '../../estilos';
+import { colores, estilos, tam, porTema } from '../../estilos';
 import { nombreFicha } from '../../guia';
 import { idioma, t } from '../../idioma';
 import { filtrar, numero } from '../../util';
@@ -222,8 +222,8 @@ export default function Cantidades({ datos, cuentas, onSembrar }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     boton: {
       width: 44,
@@ -248,5 +248,5 @@ function crearEstilos() {
       justifyContent: 'space-between',
       gap: 10,
     },
-  });
-}
+  }),
+);

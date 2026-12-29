@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useDatos } from '../datos';
-import { colores, tam } from '../estilos';
+import { colores, tam, porTema } from '../estilos';
 import { t } from '../idioma';
 
 export default function AvisoRechazos() {
@@ -31,8 +31,8 @@ export default function AvisoRechazos() {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     caja: {
       backgroundColor: colores.rojoClaro,
       borderColor: colores.rojo,
@@ -46,5 +46,5 @@ function crearEstilos() {
     botones: { flexDirection: 'row', gap: 10, marginTop: 10 },
     boton: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: colores.rojo },
     botonTexto: { color: colores.rojo, fontWeight: '700', fontSize: tam(15) },
-  });
-}
+  }),
+);

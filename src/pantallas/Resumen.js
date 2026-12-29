@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import { colores, estiloChip, estilos, tam } from '../estilos';
+import { colores, estiloChip, estilos, tam, porTema } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { delGrupo } from '../indice';
 import { cifraKilos, ordenarPorFecha, temporadaActual } from '../util';
@@ -251,8 +251,8 @@ export default function Resumen({ onPerfil, onIr }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     datoIcono: {
       width: 38,
       height: 38,
@@ -280,5 +280,5 @@ function crearEstilos() {
     columnas: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
     subtitulo: { marginTop: 24, marginBottom: 10 },
     sinTemporada: { gap: 12, marginBottom: 0, borderStyle: 'dashed', borderColor: colores.verde },
-  });
-}
+  }),
+);

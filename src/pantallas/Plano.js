@@ -3,7 +3,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '../componentes/Icono';
 import { conTeclado, marcado } from '../web';
 import Pagina from '../componentes/Pagina';
-import { colores, esSencillo, estiloChip, estilos, tam } from '../estilos';
+import { colores, esSencillo, estiloChip, estilos, tam, porTema } from '../estilos';
 import { hoy, useDatos } from '../datos';
 import { siguienteRotacion, textoRotacion } from '../consejos';
 import { mayuscula, temporadaActual } from '../util';
@@ -215,8 +215,8 @@ export default function Plano({ onCerrar, parcelaId, onCrearParcela, onIr }) {
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     rotacion: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginBottom: 12 },
     rotacionTexto: { flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) },
     explicacion: { fontSize: tam(14), color: colores.gris, lineHeight: tam(20), marginBottom: 12 },
@@ -225,5 +225,5 @@ function crearEstilos() {
     pista: { fontSize: tam(12), color: colores.gris, marginBottom: 8 },
     textoAviso: { flex: 1, fontSize: tam(14), color: colores.texto, lineHeight: tam(20) },
     textoBien: { fontSize: tam(14), color: colores.verde, marginBottom: 10 },
-  });
-}
+  }),
+);

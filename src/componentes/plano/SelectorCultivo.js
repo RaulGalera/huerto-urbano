@@ -6,7 +6,7 @@ import { zonaDe } from '../../clima';
 import { claveCultivoCatalogo } from '../../consejos';
 import { cultivos, paraSembrar } from '../../cultivos';
 import { hoy } from '../../datos';
-import { colores, estiloChip, estilos, tam } from '../../estilos';
+import { colores, estiloChip, estilos, tam, porTema } from '../../estilos';
 import { t } from '../../idioma';
 import { cultivosDeParcela, posicion, sugerencias } from '../../plano';
 import { filtrar, mayuscula } from '../../util';
@@ -140,10 +140,10 @@ export default function SelectorCultivo({ datos, parcela, temporada, plano, casi
   );
 }
 
-function crearEstilos() {
-  return StyleSheet.create({
+const crearEstilos = porTema(() =>
+  StyleSheet.create({
     subtitulo: { fontSize: tam(14), fontWeight: '700', color: colores.texto, marginTop: 10, marginBottom: 6 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     textoMal: { color: colores.rojo, fontSize: tam(14), fontWeight: '600' },
-  });
-}
+  }),
+);

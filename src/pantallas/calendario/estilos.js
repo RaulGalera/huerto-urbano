@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colores, tam } from '../../estilos';
+import { colores, tam, porTema } from '../../estilos';
 
-export function crearEstilos() {
-  return StyleSheet.create({
+export const crearEstilos = porTema(() =>
+  StyleSheet.create({
     lleno: { flex: 1 },
     cabecera: { flexDirection: 'row' },
     mes: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -46,5 +46,5 @@ export function crearEstilos() {
     casillas: { flexDirection: 'row' },
     casilla: { flex: 1, paddingHorizontal: 1, gap: 2 },
     mitad: { height: 8, borderRadius: 3, backgroundColor: colores.grisClaro },
-  });
-}
+  }),
+);
