@@ -10,6 +10,7 @@ import { hoy } from '../../datos';
 import { colores, estilos, tam } from '../../estilos';
 import { nombreFicha } from '../../guia';
 import { idioma, t } from '../../idioma';
+import { usePorPartes } from '../../porPartes';
 import { crearEstilos } from './estilos';
 import { BotonSembrar, Cabecera, Leyenda, MESES } from './piezas';
 
@@ -65,6 +66,7 @@ export default function Cultivos({ datos, onSembrar }) {
   const filas = filasCultivos(zona, Number(hoy().slice(0, 4)), mes).sort((a, b) =>
     nombreFicha(a.clave, idioma()).localeCompare(nombreFicha(b.clave, idioma())),
   );
+  const dibujadas = usePorPartes(filas, 6);
   return (
     <View style={estilos.tarjeta}>
       <Text style={estilos.tarjetaTitulo} accessibilityRole="header" aria-level={2}>
@@ -83,7 +85,7 @@ export default function Cultivos({ datos, onSembrar }) {
       <Text style={[est.textoSuave, { marginTop: 8 }]} accessibilityLiveRegion="polite">
         {filas.length} {t('cultivos')} {mes ? t('en') + ' ' + t(nombreMes(mes)) : ''}
       </Text>
-      {filas.map((f) => (
+      {dibujadas.map((f) => (
         <FilaCultivo
           key={f.clave}
           fila={f}

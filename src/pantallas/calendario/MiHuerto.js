@@ -9,6 +9,7 @@ import { hoy } from '../../datos';
 import { colores, estilos, tam } from '../../estilos';
 import { nombreFicha } from '../../guia';
 import { idioma, t } from '../../idioma';
+import { usePorPartes } from '../../porPartes';
 import { fechaCorta, verFecha } from '../../util';
 import { crearEstilos } from './estilos';
 import { BotonSembrar, Cabecera, Leyenda } from './piezas';
@@ -79,6 +80,7 @@ export default function MiHuerto({ datos, onSembrar }) {
   const [anio, setAnio] = useState(actual);
   const anios = aniosConDatos(datos, hoy());
   const barras = barrasDelAnio(datos, anio);
+  const dibujadas = usePorPartes(barras, 1);
   const linea = anio === actual ? posicionEnAnio(hoy(), anio) * 100 + '%' : null;
   return (
     <>
@@ -99,7 +101,7 @@ export default function MiHuerto({ datos, onSembrar }) {
               ]}
             />
             <Cabecera />
-            {barras.map((b) => (
+            {dibujadas.map((b) => (
               <View key={b.id} style={est.filaBarra} accessible accessibilityLabel={textoBarra(b)}>
                 <View style={[estilos.fila, { gap: 8 }]}>
                   <IconoCultivo cultivo={b.siembra.cultivo} tamano={26} />

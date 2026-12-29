@@ -18,6 +18,7 @@ import { hoy } from '../../datos';
 import { colores, estilos, tam, porTema } from '../../estilos';
 import { nombreFicha } from '../../guia';
 import { idioma, t } from '../../idioma';
+import { usePorPartes } from '../../porPartes';
 import { filtrar, numero } from '../../util';
 
 function Contador({ valor, etiqueta, minimo, maximo, onCambiar }) {
@@ -168,6 +169,7 @@ export default function Cantidades({ datos, cuentas, onSembrar }) {
       Number(tuyos.includes(b.clave)) - Number(tuyos.includes(a.clave)) ||
       nombreFicha(a.clave, lengua).localeCompare(nombreFicha(b.clave, lengua)),
   );
+  const dibujadas = usePorPartes(lista, 6);
 
   return (
     <>
@@ -194,7 +196,7 @@ export default function Cantidades({ datos, cuentas, onSembrar }) {
         onCambiar={setVista}
       />
       <View style={estilos.tarjeta}>
-        {lista.map((c) => {
+        {dibujadas.map((c) => {
           const calculo = plan.filas.find((f) => f.clave === c.clave);
           return (
             <Fila
