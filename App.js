@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { NavigationBar } from 'expo-navigation-bar';
@@ -33,7 +33,7 @@ import BarraPestanas from './src/componentes/BarraPestanas';
 import MenuLateral from './src/componentes/MenuLateral';
 import AvisoConexion from './src/componentes/AvisoConexion';
 import AvisoRechazos from './src/componentes/AvisoRechazos';
-import Transicion from './src/componentes/Transicion';
+import Pestanas, { alIr } from './src/componentes/Pestanas';
 import { NotificacionProvider } from './src/componentes/Notificacion';
 import { FestejoProvider } from './src/componentes/Festejo';
 import { esModoSencillo, PESTANAS_COMPLETO, PESTANAS_SENCILLO, pestanaMarcada, textoDe } from './src/modo';
@@ -76,11 +76,10 @@ function Contenido({ perfil, setPerfil }) {
   }, [cargado, datos, avisos]);
   const sencillo = esModoSencillo(usuario);
   const pestanas = sencillo ? PESTANAS_SENCILLO : PESTANAS_COMPLETO;
-  const [actual, setActual] = useState(pestanas[0].clave);
-  const [abrir, setAbrir] = useState({ clave: null, vez: 0, inicial: null });
+  const [estado, setEstado] = useState({ actual: pestanas[0].clave, nuevo: false, inicial: null, vueltas: {} });
+  const { actual } = estado;
   const [escaneada, setEscaneada] = useState(parcelaEscaneada);
   const { escritorio } = useEscritorio();
-  const Pantalla = PANTALLAS[actual];
   const e = crearEstilos();
   const marcada = pestanaMarcada(pestanas, actual);
 
@@ -88,10 +87,8 @@ function Contenido({ perfil, setPerfil }) {
     recuperarFoco('contenido');
   }, [actual, perfil]);
 
-  function ir(clave, nuevo, inicial = null) {
-    setActual(clave);
-    setAbrir((a) => ({ clave: nuevo ? clave : null, vez: a.vez + 1, inicial }));
-  }
+  const ir = useCallback((clave, nuevo, inicial) => setEstado((e) => alIr(e, clave, nuevo, inicial)), []);
+  const abrirPerfil = useCallback(() => setPerfil(true), [setPerfil]);
 
   function cerrarEscaneada(vista) {
     if (vista) olvidarEscaneo();
@@ -112,14 +109,13 @@ function Contenido({ perfil, setPerfil }) {
       <AvisoRechazos />
       <NotificacionProvider>
         <FestejoProvider>
-          <Transicion key={actual + abrir.vez}>
-            <Pantalla
-              abrirNuevo={abrir.clave === actual}
-              inicial={abrir.inicial}
-              onPerfil={() => setPerfil(true)}
-              onIr={ir}
-            />
-          </Transicion>
+          <Pestanas
+            pantallas={PANTALLAS}
+            preparadas={pestanas.map((x) => x.clave)}
+            estado={estado}
+            onPerfil={abrirPerfil}
+            onIr={ir}
+          />
           {escaneada && (!usuario || usuario.bienvenida) ? (
             <FichaParcela id={escaneada} onCerrar={cerrarEscaneada} onIr={ir} />
           ) : null}
@@ -149,7 +145,7 @@ function Contenido({ perfil, setPerfil }) {
             setPerfil(false);
             ir(clave);
           }}
-          onPerfil={() => setPerfil(true)}
+          onPerfil={abrirPerfil}
         />
         <View style={e.lleno}>
           <View role="main" nativeID="contenido" tabIndex={-1} style={e.contenidoAncho}>
