@@ -84,9 +84,9 @@ test('las pantallas principales cumplen WCAG AA', async ({ page }) => {
 test('al entrar en una opción de Más el teclado sigue dentro de la pantalla', async ({ page }) => {
   await entrar(page, 'admin', 'admin123');
   await page.getByRole('tab', { name: 'Más' }).click();
-  await page.getByRole('button', { name: 'Temporadas' }).focus();
+  await page.getByRole('button', { name: 'Plagas y tratamientos' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Temporadas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plagas y tratamientos' })).toBeVisible();
   await expect(page.getByRole('main')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Volver a Más' })).toBeFocused();
@@ -96,9 +96,9 @@ test('al entrar en una opción de Más el teclado sigue dentro de la pantalla', 
 
 test('Escape cierra un formulario abierto', async ({ page }) => {
   await entrar(page, 'admin', 'admin123');
-  await pestana(page, 'Temporadas');
-  await page.getByRole('button', { name: /Nueva temporada/ }).click();
-  await expect(page.getByRole('dialog', { name: /temporada/i })).toBeVisible();
+  await pestana(page, 'Parcelas');
+  await page.getByRole('button', { name: /Nueva parcela/ }).click();
+  await expect(page.getByRole('dialog', { name: /parcela/i })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });

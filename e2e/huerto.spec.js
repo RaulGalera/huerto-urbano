@@ -271,6 +271,7 @@ test('sembrar sin nada creado lleva paso a paso hasta la siembra', async ({ page
   await expect(page.getByText('Tus plantas tienen sed')).toBeVisible();
   await pestana(page, 'Siembras');
   await expect(page.getByRole('button', { name: /^Lechuga/ })).toBeVisible();
+  await modoCompleto(page);
   await pestana(page, 'Temporadas');
   await expect(page.getByRole('button', { name: /1 siembra/ })).toBeVisible();
 });
