@@ -1,6 +1,7 @@
 const path = require('path');
 const { spawn } = require('child_process');
 const { chromium } = require('@playwright/test');
+const { soloVisible } = require('../instalables/visible');
 
 const DESTINO = path.join(__dirname, '..', 'docs', 'capturas');
 const WEB = 'http://localhost:4173/';
@@ -29,6 +30,7 @@ async function abrir(navegador, opciones) {
   page.on('dialog', (d) => d.accept());
   page.setDefaultTimeout(8000);
   await page.goto(WEB);
+  soloVisible(page);
   await page.getByRole('button', { name: 'Entrar' }).waitFor();
 
   const boton = (name) => page.getByRole('button', { name });

@@ -1,5 +1,6 @@
 const { expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
+const { soloVisible } = require('../instalables/visible');
 
 const REGLAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -9,6 +10,7 @@ async function revisar(page) {
 }
 
 async function preparar(page) {
+  soloVisible(page);
   await page.route('**/api.open-meteo.com/**', (r) => r.fulfill({ json: {} }));
   await page.route('**/geocoding-api.open-meteo.com/**', (r) => r.fulfill({ json: { results: [] } }));
   await page.route('**/archive-api.open-meteo.com/**', (r) => r.fulfill({ json: {} }));

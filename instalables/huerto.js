@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { soloVisible } = require('./visible');
 
 const ESPERA = 20000;
 const PARCELA = 'Bancal de prueba';
@@ -58,6 +59,7 @@ async function regar(page) {
 }
 
 async function crearHuerto(page) {
+  soloVisible(page);
   await entrarSinCuenta(page);
   await crearParcela(page);
   await crearTemporada(page);
@@ -66,6 +68,7 @@ async function crearHuerto(page) {
 }
 
 async function comprobarHuerto(page, foto = async () => {}) {
+  soloVisible(page);
   await expect(page.getByText(/Estás probando sin cuenta/)).toBeVisible({ timeout: ESPERA });
   await expect(page.getByText(PLANTA, { exact: true })).toBeVisible();
   await expect(boton(page, 'Ya he regado ' + PARCELA)).toHaveCount(0);
