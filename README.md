@@ -271,6 +271,7 @@ Están en `e2e/`. Abren la versión web en un navegador con tamaño de móvil y 
 - `funciones.spec.js`: calendario del año, cuánto siembro, diario, logros, variedades, diagnóstico y abrir una parcela desde su etiqueta QR.
 - `fotos.spec.js`: poner y quitar fotos, que siguen ahí al recargar.
 - `accesibilidad.spec.js`: revisión con axe-core (WCAG 2.2 AA) en claro y oscuro, usar la app solo con el teclado y con reducir movimiento.
+- `aparte.spec.js`: las pantallas que la web descarga después abren sin conexión, y si una falla se puede reintentar.
 - `pestanas.spec.js` y `seguridad.spec.js`: dos pestañas abiertas no se pisan los datos y la web no deja ejecutar código de fuera.
 
 ## Versiones, APK y Windows
@@ -375,7 +376,8 @@ src/
     calculos.js             Beneficio por temporada, por parcela y por cultivo
     estadisticas.js, graficas.js
                             Comparación de temporadas y datos de las gráficas
-    informe.js, pdf.js      HTML del balance y crear el PDF
+    informe.js, pdf.js, guardarPdf.js, guardarPdf.web.js
+                            HTML del balance, crear el PDF y guardarlo en el móvil
     etiquetas.js, qr.js, enlaces.js
                             Etiquetas de las parcelas, código QR y abrir la que se escanea
 
@@ -387,7 +389,8 @@ src/
     vivas.js                Qué siembras siguen en la tierra, aunque su temporada haya acabado
     sugerencias.js, vacios.js, grupos.js
                             Cultivos sugeridos, listas vacías y agrupar por día o por mes
-    avisos.js               Avisos de riego y de siembra programados en el móvil
+    avisos.js, notificaciones.js, notificaciones.web.js
+                            Avisos de riego y de siembra programados en el móvil
     confirmar.js            Preguntar antes de borrar o salir
     paisaje.js, crecimiento.js, dibujo.js, iconosCultivo.js
                             Paisaje del inicio y dibujos de las plantas
@@ -397,7 +400,7 @@ src/
     arranque.js             Pasar la web de la dirección http antigua a la https
     web.js                  Foco y teclado en la versión web
     seguro.js               No dejar escribir código en los textos
-    legal.js                Privacidad, aviso legal, condiciones y versión aceptada
+    legal.js                Responsable y versión aceptada (los textos, en textos/legal.js)
     util.js                 Fechas, números, buscador y ayudas varias
 
   componentes/              Piezas que se repiten. Las listas usan ListaEditable y los
@@ -411,6 +414,7 @@ src/
                             Condiciones, Perfil, Admin, Legal, Ods
     calendario/             Las tres partes de Calendario y cantidades
     perfil/                 Las tarjetas de Mi cuenta
+    aparte, aparte.web      Las pantallas que la web descarga por separado, en ratos libres
 
 __tests__/                Tests de Jest
 e2e/                      Pruebas de principio a fin con Playwright

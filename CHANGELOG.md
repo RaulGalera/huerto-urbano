@@ -10,6 +10,7 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Cambiar de pestaña es casi inmediato: las demás pestañas se preparan en ratos libres, antes de tocarlas.
 - La guía, el calendario, las etiquetas, el diario y las listas largas enseñan enseguida lo primero y completan el resto a continuación.
 - La app descarga menos al abrir: las letras y los iconos llevan solo lo que se usa y el logo pesa menos.
+- La web abre antes: las pantallas que no salen al principio, como la guía, el plano o el calendario, se descargan después, en ratos libres. Si alguna no llega por falta de conexión, lo dice y deja reintentar.
 
 ## [1.19.0] - 2026-12-27
 

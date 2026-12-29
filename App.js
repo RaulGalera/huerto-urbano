@@ -13,7 +13,7 @@ import { CuentaProvider, useCuenta } from './src/cuenta';
 import Login from './src/pantallas/Login';
 import Condiciones from './src/pantallas/Condiciones';
 import { faltaAceptar } from './src/legal';
-import Perfil from './src/pantallas/Perfil';
+import { Perfil, prepararPantallas } from './src/pantallas/aparte';
 import Bienvenida from './src/componentes/Bienvenida';
 import { colores, ponerTema, tam, porTema } from './src/estilos';
 import Resumen from './src/pantallas/Resumen';
@@ -263,6 +263,7 @@ const LETRAS = {
 
 function Marco() {
   useFonts(LETRAS);
+  useEffect(prepararPantallas, []);
   const { usuario } = useCuenta();
   const sistema = useColorScheme();
   const [perfil, setPerfil] = useState(false);

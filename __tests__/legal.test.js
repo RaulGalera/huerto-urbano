@@ -1,4 +1,5 @@
-import { RESPONSABLE, textosLegales, VERSION_LEGAL } from '../src/legal';
+import { RESPONSABLE, VERSION_LEGAL } from '../src/legal';
+import { textosLegales } from '../src/textos/legal';
 
 test('los textos legales tienen las mismas secciones en los dos idiomas', () => {
   const es = textosLegales('es');

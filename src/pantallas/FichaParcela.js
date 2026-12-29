@@ -14,7 +14,7 @@ import { ICONOS } from '../modo';
 import { diasParaRegar, riegoRapido, tieneGoteoAuto } from '../riego';
 import { nombreSiembra, ordenarPorFecha, verFecha } from '../util';
 import { siembrasVivas } from '../vivas';
-import Diagnostico from './Diagnostico';
+import { Diagnostico } from './aparte';
 import { estadoRiego } from './Parcelas';
 import { RESULTADOS } from './Plagas';
 

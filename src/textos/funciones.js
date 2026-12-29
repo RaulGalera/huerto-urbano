@@ -192,4 +192,8 @@ export const funciones = {
   'riego sin litros apuntados no cuenta': 'watering has no litres noted and does not count',
   'riegos sin litros apuntados no cuentan': 'waterings have no litres noted and do not count',
   'Esta temporada sigue en marcha: las cifras irán cambiando.': 'This season is still going: the figures will change.',
+  Abriendo: 'Opening',
+  'No se ha podido abrir': 'It could not be opened',
+  'Esta parte no se ha podido descargar. Revisa la conexión y prueba otra vez.':
+    'This part could not be downloaded. Check your connection and try again.',
 };

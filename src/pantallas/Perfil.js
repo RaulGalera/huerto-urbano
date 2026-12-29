@@ -4,7 +4,7 @@ import Pagina from '../componentes/Pagina';
 import { colores, estilos, porTema } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { useDatos } from '../datos';
-import Admin from './Admin';
+import { Admin } from './aparte';
 import { useEscritorio } from '../ancho';
 import { IDIOMAS, t } from '../idioma';
 import { programarAvisos } from '../avisos';

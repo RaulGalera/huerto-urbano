@@ -7,7 +7,7 @@ import CampoTexto from '../componentes/CampoTexto';
 import Casilla from '../componentes/Casilla';
 import MarcoEntrada from '../componentes/MarcoEntrada';
 import ReglasContrasena from '../componentes/ReglasContrasena';
-import Legal from './Legal';
+import { Legal } from './aparte';
 import { IDIOMAS, idioma, ponerIdioma, t } from '../idioma';
 import { hayGoogle } from '../google';
 import { fallosEntrar, fallosRegistro } from '../registro';

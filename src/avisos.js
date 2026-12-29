@@ -6,6 +6,7 @@ import { t } from './idioma';
 import { diasParaRegar, tieneGoteoAuto } from './riego';
 import { recordatorioSiembra } from './cultivos';
 import { nombreEnFrase } from './guia';
+import { moduloAvisos } from './notificaciones';
 
 export const HORA_AVISO = 9;
 export const DIAS_PROGRAMADOS = 7;
@@ -104,7 +105,7 @@ export function planSiembra(datos, ahora) {
 
 function modulo() {
   if (Platform.OS === 'web') return null;
-  const N = require('expo-notifications');
+  const N = moduloAvisos();
   N.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,

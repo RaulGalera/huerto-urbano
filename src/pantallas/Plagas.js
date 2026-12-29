@@ -8,7 +8,7 @@ import { nombrePor, nombreSiembra, opcionesSiembra, ordenarPorFecha, verFecha } 
 import { t } from '../idioma';
 import { antecedentes, textoAntecedentes } from '../memoriaPlagas';
 import { problemaDe } from '../problemas';
-import Diagnostico from './Diagnostico';
+import { Diagnostico } from './aparte';
 
 export const RESULTADOS = [
   { valor: 'pendiente', texto: 'Sin saber aún', color: 'gris' },

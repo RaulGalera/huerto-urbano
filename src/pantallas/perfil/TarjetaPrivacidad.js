@@ -4,7 +4,7 @@ import { Ionicons } from '../../componentes/Icono';
 import { colores, estilos } from '../../estilos';
 import { useCuenta } from '../../cuenta';
 import { t } from '../../idioma';
-import Legal from '../Legal';
+import { Legal } from '../aparte';
 import { crearEstilos } from './estilos';
 
 export default function TarjetaPrivacidad({ onBorrada }) {

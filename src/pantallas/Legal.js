@@ -1,7 +1,8 @@
 import { Text, View } from 'react-native';
 import Pagina from '../componentes/Pagina';
 import { colores, estilos, tam } from '../estilos';
-import { textosLegales, VERSION_LEGAL } from '../legal';
+import { VERSION_LEGAL } from '../legal';
+import { textosLegales } from '../textos/legal';
 import { idioma, t } from '../idioma';
 import { verFecha } from '../util';
 

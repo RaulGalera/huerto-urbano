@@ -6,7 +6,7 @@ import { prepararFotos } from '../fotos';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '../componentes/Icono';
-import Repetir from './Repetir';
+import { Repetir } from './aparte';
 import { temporadaDestino, temporadaNueva, temporadasOrigen } from '../repetir';
 import { hoy, nuevoId, useDatos } from '../datos';
 import { delGrupo } from '../indice';
