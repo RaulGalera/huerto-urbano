@@ -4,8 +4,6 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
-import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Ionicons } from './src/componentes/Icono';
 import { DatosProvider, useDatos } from './src/datos';
 import { HuertoActivo } from './src/compartir';
@@ -258,8 +256,13 @@ export function elegirTema(preferencia, sistema) {
   return sistema === 'dark' ? 'oscuro' : 'claro';
 }
 
+const LETRAS = {
+  Fraunces_600SemiBold: require('./assets/fuentes/Fraunces_600SemiBold.ttf'),
+  Fraunces_700Bold: require('./assets/fuentes/Fraunces_700Bold.ttf'),
+};
+
 function Marco() {
-  useFonts({ Fraunces_600SemiBold, Fraunces_700Bold });
+  useFonts(LETRAS);
   const { usuario } = useCuenta();
   const sistema = useColorScheme();
   const [perfil, setPerfil] = useState(false);
