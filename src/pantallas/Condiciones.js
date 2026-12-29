@@ -5,7 +5,7 @@ import Casilla from '../componentes/Casilla';
 import { colores, estilos, tam } from '../estilos';
 import { useCuenta } from '../cuenta';
 import { t } from '../idioma';
-import Legal from './Legal';
+import { Legal } from './aparte';
 
 export default function Condiciones() {
   const { usuario, aceptarCondiciones, salir } = useCuenta();

@@ -19,7 +19,7 @@ import { esModoSencillo, ICONOS } from '../modo';
 import { useEscritorio } from '../ancho';
 import Dibujo from '../componentes/Dibujo';
 import FilaChips from '../componentes/FilaChips';
-import Guia from './Guia';
+import { Guia } from './aparte';
 import { marcado } from '../web';
 import { useRegar } from '../useRegar';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';

@@ -8,13 +8,7 @@ import { useEscritorio } from '../ancho';
 import { useDatos } from '../datos';
 import { t } from '../idioma';
 import { direccionWeb } from '../enlaces';
-import Guia from './Guia';
-import Plano from './Plano';
-import Calendario from './Calendario';
-import Diario from './Diario';
-import Etiquetas from './Etiquetas';
-import Ods from './Ods';
-import Compartir from './Compartir';
+import { Calendario, Compartir, Diario, Etiquetas, Guia, Ods, Plano } from './aparte';
 
 function Opcion({ icono, titulo, texto, onPress }) {
   const { escritorio } = useEscritorio();

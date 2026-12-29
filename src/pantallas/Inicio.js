@@ -14,7 +14,7 @@ import { calcularRacha, mensajeRacha } from '../racha';
 import { t } from '../idioma';
 import { IMAGEN_FUEGO } from '../iconosCultivo';
 import { estadoRiego } from './Parcelas';
-import Guia from './Guia';
+import { Guia } from './aparte';
 import CabeceraHuerto from '../componentes/CabeceraHuerto';
 import SiguientePaso from '../componentes/SiguientePaso';
 import Planta from '../componentes/Planta';
