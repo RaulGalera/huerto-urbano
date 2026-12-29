@@ -123,12 +123,14 @@ export default function Mas({ onPerfil, onIr }) {
             onPress={() => onIr('parcelas')}
           />
         ) : null}
-        <Opcion
-          icono={ICONOS.temporadas + '-outline'}
-          titulo={t('Temporadas')}
-          texto={t('Primavera, verano... y lo que sacaste en cada una.')}
-          onPress={() => onIr('temporadas')}
-        />
+        {sencillo ? null : (
+          <Opcion
+            icono={ICONOS.temporadas + '-outline'}
+            titulo={t('Temporadas')}
+            texto={t('Primavera, verano... y lo que sacaste en cada una.')}
+            onPress={() => onIr('temporadas')}
+          />
+        )}
         <Opcion
           icono={ICONOS.plagas + '-outline'}
           titulo={t('Plagas y tratamientos')}

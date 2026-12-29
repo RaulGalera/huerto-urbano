@@ -123,7 +123,7 @@ test('la siembra sale rellena, descuenta y no guarda datos de mas', async () => 
 
 test('en modo sencillo solo salen si ya hay semillas', async () => {
   await montar(<Mas onIr={() => {}} />, datosCon([]), { modo: 'sencillo' });
-  expect(await screen.findByText('Temporadas')).toBeTruthy();
+  expect(await screen.findByText('Plagas y tratamientos')).toBeTruthy();
   expect(screen.queryByText('Mis semillas')).toBeNull();
   await screen.unmount();
   await montar(<Mas onIr={() => {}} />, datosCon([raf]), { modo: 'sencillo' });

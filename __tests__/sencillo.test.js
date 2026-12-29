@@ -175,7 +175,7 @@ test('Más del modo sencillo no separa lo de planificar', async () => {
   const { montar } = require('./ayuda/montar');
   await montar(<Mas onIr={jest.fn()} onPerfil={() => {}} />, {}, { modo: 'sencillo' });
   expect(await screen.findByText('Plano del huerto')).toBeTruthy();
-  ['Planificar', 'Calendario y cantidades', 'Diario del huerto'].forEach((x) =>
+  ['Planificar', 'Temporadas', 'Calendario y cantidades', 'Diario del huerto'].forEach((x) =>
     expect(screen.queryByText(x)).toBeNull(),
   );
 });

@@ -71,7 +71,7 @@ Quien tiene un huerto en una terraza, un patio o un huerto municipal suele apunt
 
 Gestión del huerto
 
-- Temporadas con fecha de inicio y fin. En el modo sencillo se crean solas al sembrar. Cada temporada muestra sus siembras, kilos y beneficio.
+- Temporadas con fecha de inicio y fin. Se crean solas al sembrar, y en el modo completo se pueden cambiar en Más > Temporadas. Cada temporada muestra sus siembras, kilos y beneficio.
 - Fotos: foto de perfil y hasta 6 fotos por parcela, siembra o cosecha, desde la galería o con la cámara del móvil. Se reducen a 1000 px antes de subirlas (unos 50 KB cada una).
 - Parcelas con superficie, ubicación, gastos (por temporada, al mes, al año o pago único), caudal de la manguera, litros de la regadera, goteros y estado del riego.
 - Goteo automático: si la parcela tiene programador, el riego de cada día se apunta solo con los minutos de goteo.
