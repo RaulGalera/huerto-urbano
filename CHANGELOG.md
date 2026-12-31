@@ -4,6 +4,10 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Si al entrar o al crear la cuenta el servidor falla, la app dice qué ha pasado. Antes se quedaba en la misma pantalla sin ningún mensaje.
+
 ## [1.20.0] - 2026-12-29
 
 ### Cambiado

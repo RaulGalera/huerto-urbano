@@ -105,6 +105,8 @@ export const en = {
   'No se ha podido conectar con tu cuenta': 'Could not connect to your account',
   'Revisa los datos del formulario': 'Check the form data',
   'Error del servidor': 'Server error',
+  'Tu cuenta ya está creada, pero no se ha podido abrir. Entra con tu usuario y tu contraseña.':
+    'Your account has been created, but it could not be opened. Log in with your username and password.',
   'Tiene que quedar al menos un administrador': 'There must be at least one administrator',
   'No puedes borrar tu propio usuario': 'You cannot delete your own user',
 
