@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useDatos } from '../datos';
 import { colores, tam, porTema } from '../estilos';
-import { t } from '../idioma';
+import { t, tError } from '../idioma';
 
 export default function AvisoRechazos() {
   const { rechazos, reintentarRechazos, descartarRechazos } = useDatos();
@@ -15,7 +15,7 @@ export default function AvisoRechazos() {
         {(n === 1
           ? t('1 cambio no se ha podido guardar en la nube')
           : n + ' ' + t('cambios no se han podido guardar en la nube')) +
-          (motivo ? ': ' + motivo : '') +
+          (motivo ? ': ' + tError(motivo) : '') +
           '. ' +
           t('Siguen en este dispositivo.')}
       </Text>

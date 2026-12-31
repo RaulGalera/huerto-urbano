@@ -9,6 +9,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 - Si al entrar o al crear la cuenta el servidor falla, la app dice qué ha pasado. Antes se quedaba en la misma pantalla sin ningún mensaje.
 - En el móvil, el precio y el botón de añadir un cultivo ya no se salen de la pantalla en Administración.
 - En pantallas estrechas con la letra muy grande, el título del inicio ya no parte las palabras.
+- Los textos con un solo día, planta o parcela van en singular, y si ha llovido hoy lo dice en vez de poner hace 0 días.
+- Con la app en inglés, los errores de compartir el huerto y de los sensores también salen en inglés.
 
 ## [1.20.0] - 2026-12-29
 

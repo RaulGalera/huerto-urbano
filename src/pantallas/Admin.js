@@ -186,7 +186,7 @@ export default function Admin() {
               </Text>
               <Text style={estilos.tarjetaTexto}>
                 {u.proveedor === 'google' ? 'Google' : '@' + u.usuario} - {t(u.rol === 'admin' ? 'Admin' : 'Usuario')} -{' '}
-                {stats ? stats.porUsuario[i] : 0} {t('parcelas')}
+                {stats ? stats.porUsuario[i] : 0} {t(stats && stats.porUsuario[i] === 1 ? 'parcela' : 'parcelas')}
               </Text>
             </View>
             {u.rol === 'admin' && admins === 1 ? null : (

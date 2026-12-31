@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useCuenta } from './cuenta';
 import { nivel } from './estilos';
-import { t } from './idioma';
+import { t, tError } from './idioma';
 import { numero } from './util';
 
 export const HUMEDAD_MINIMA = 30;
@@ -69,7 +69,7 @@ export function useIot() {
     try {
       return await accion();
     } catch (e) {
-      setError((e && e.message) || t('No se ha podido conectar'));
+      setError((e && tError(e.message)) || t('No se ha podido conectar'));
       return null;
     } finally {
       setOcupado(false);

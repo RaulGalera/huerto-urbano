@@ -13,7 +13,9 @@ function detalle(v) {
   const partes = [
     v.veces + ' ' + t(v.veces === 1 ? 'siembra' : 'siembras'),
     verKilos(v.kilos),
-    v.dias === null ? '' : v.dias + ' ' + t('días hasta la primera cosecha'),
+    v.dias === null
+      ? ''
+      : v.dias + ' ' + t(v.dias === 1 ? 'día hasta la primera cosecha' : 'días hasta la primera cosecha'),
     v.plagas ? v.plagas + ' ' + t(v.plagas === 1 ? 'problema' : 'problemas') : '',
   ];
   return partes.filter(Boolean).join(' - ');

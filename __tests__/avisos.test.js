@@ -58,6 +58,7 @@ test('textoAviso con una y varias parcelas', () => {
   const una = textoAviso([{ parcela: { nombre: 'Bancal 1' }, dias: 4 }]);
   expect(una.titulo).toBe('Toca regar: Bancal 1');
   expect(una.cuerpo).toBe('Bancal 1 (4 días sin riego)');
+  expect(textoAviso([{ parcela: { nombre: 'Bancal 1' }, dias: 1 }]).cuerpo).toBe('Bancal 1 (1 día sin riego)');
   const varias = textoAviso(sinRegar(datos, '2026-09-27'));
   expect(varias.titulo).toBe('Toca regar: 2 parcelas');
   expect(varias.cuerpo).toBe('Bancal 1 (3 días sin riego), Maceta (nunca regada)');

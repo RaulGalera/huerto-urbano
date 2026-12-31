@@ -299,7 +299,11 @@ export default function Siembras({ abrirNuevo, inicial, onIr }) {
         items={ordenarPorFecha(datos.siembras)}
         renderTitulo={nombreSiembra}
         renderTexto={(s) => [
-          [nombrePor(datos.parcelas, s.parcelaId), verFecha(s.fecha), s.cantidad ? s.cantidad + ' ' + t('plantas') : '']
+          [
+            nombrePor(datos.parcelas, s.parcelaId),
+            verFecha(s.fecha),
+            s.cantidad ? s.cantidad + ' ' + t(Number(s.cantidad) === 1 ? 'planta' : 'plantas') : '',
+          ]
             .filter(Boolean)
             .join(' - '),
           cosechado(s.id) || cosechaEstimada(s),

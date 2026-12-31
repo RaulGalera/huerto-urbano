@@ -19,6 +19,7 @@ import { prepararFotos } from '../fotos';
 export function estadoRiego(agua, cada = 3) {
   if (!agua) return { texto: t('Sin riegos'), ...nivel('mal') };
   const dias = agua.dias;
+  if (agua.lluvia && dias <= 0) return { texto: t('Ha llovido hoy'), ...nivel('bien') };
   if (agua.lluvia && dias <= 2)
     return {
       texto: dias === 1 ? t('Llovió ayer') : t('Llovió hace') + ' ' + dias + ' ' + t('días'),
