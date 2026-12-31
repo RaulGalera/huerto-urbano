@@ -16,6 +16,8 @@ const CLAVE_SESION = 'huerto_nube_sesion';
 const CLAVE_PERFIL = 'huerto_nube_perfil';
 const CLAVE_CONFIG = 'huerto_nube_config';
 
+const CREADA_SIN_ABRIR = 'Tu cuenta ya está creada, pero no se ha podido abrir. Entra con tu usuario y tu contraseña.';
+
 const almacenSesion = crearAlmacenSesion(CLAVE_SESION);
 
 export const nubeApp = crearNube({
@@ -84,15 +86,18 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
       const perfil = await nube.api('GET', '/yo');
       const listo = conPrueba ? await pasarPrueba(perfil).catch(() => perfil) : perfil;
       if (antes === cambio.current) ponerPerfil(listo);
+      return null;
     } catch (e) {
-      if (antes !== cambio.current) return;
+      if (antes !== cambio.current) return null;
       if (e.estado === 401) {
         ponerPerfil(null);
         await nube.salir();
-        return;
+        return e;
       }
       const guardado = await leerJson(CLAVE_PERFIL);
-      if (guardado && antes === cambio.current) setUsuario(guardado);
+      if (!guardado) return e;
+      if (antes === cambio.current) setUsuario(guardado);
+      return null;
     }
   }
 
@@ -112,7 +117,15 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
   }
 
   async function cargar(conPrueba) {
-    await Promise.all([cargarPerfil(conPrueba), cargarConfig()]);
+    const [error] = await Promise.all([cargarPerfil(conPrueba), cargarConfig()]);
+    return error;
+  }
+
+  async function abrir(conPrueba, mensaje) {
+    const error = await cargar(conPrueba);
+    if (!error) return;
+    await nube.salir();
+    throw mensaje ? new Error(mensaje) : error;
   }
 
   const iniciar = useEffectEvent(async () => {
@@ -160,7 +173,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
   function entrar(nombreUsuario, contrasena) {
     return intentar(async () => {
       await nube.entrar(nombreUsuario, contrasena);
-      await cargar();
+      await abrir();
     });
   }
 
@@ -174,7 +187,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
       }
       if (!tokens) return;
       await nube.entrarConTokens(tokens);
-      await cargar(acepta.prueba);
+      await abrir(acepta.prueba);
     });
   }
 
@@ -201,7 +214,7 @@ export function CuentaNubeProvider({ children, nube = nubeApp }) {
       } catch (e) {
         console.warn('La cuenta se ha creado, pero falta guardar el perfil: ' + e.message);
       }
-      await cargar(acepta.prueba);
+      await abrir(acepta.prueba, CREADA_SIN_ABRIR);
     });
   }
 

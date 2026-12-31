@@ -259,6 +259,53 @@ test('si la cuenta se crea pero falla el perfil se entra igual', async () => {
   aviso.mockRestore();
 });
 
+function sinPerfil(estado) {
+  const nube = crearNubeFalsa();
+  const api = nube.api;
+  nube.api = async function (metodo, ruta, cuerpo) {
+    if (ruta === '/yo')
+      throw new ErrorNube(estado === 401 ? 'Tienes que iniciar sesión' : 'Error del servidor', estado);
+    return api.call(this, metodo, ruta, cuerpo);
+  };
+  nube.entrarConTokens = () => nube.entrar('ana', 'clave12345');
+  return nube;
+}
+
+test('si al entrar no llega el perfil se ensena el motivo', async () => {
+  await entrar(sinPerfil(500));
+  expect(await screen.findByText('Error del servidor')).toBeTruthy();
+  expect(screen.getByText('Entrar')).toBeTruthy();
+});
+
+test.each([401, 500, 0])(
+  'entrar sin perfil con un %s devuelve el error y no deja la sesion a medias',
+  async (estado) => {
+    const nube = sinPerfil(estado);
+    const c = await montarCuenta(nube);
+    let r;
+    await act(async () => (r = await c.actual.entrar('ana', 'clave12345')));
+    expect(r).toBeTruthy();
+    expect(await nube.haySesion()).toBe(false);
+    await act(async () => (r = await c.actual.entrarConGoogle(async () => ({ IdToken: 'i', RefreshToken: 'r' }))));
+    expect(r).toBeTruthy();
+    expect(c.actual.usuario).toBe(null);
+    expect(await nube.haySesion()).toBe(false);
+  },
+);
+
+test('si la cuenta se crea pero no se puede abrir se dice que ya existe', async () => {
+  const aviso = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const nube = sinPerfil(500);
+  const c = await montarCuenta(nube);
+  let r;
+  await act(async () => {
+    r = await c.actual.registrar('Ana', 'ana', 'secreta123', 'es', { edad: true, privacidad: true });
+  });
+  expect(r).toBe('Tu cuenta ya está creada, pero no se ha podido abrir. Entra con tu usuario y tu contraseña.');
+  expect(await nube.haySesion()).toBe(false);
+  aviso.mockRestore();
+});
+
 test('borrar la cuenta quita del dispositivo todo lo de esa persona y nada mas', async () => {
   const nube = crearNubeFalsa();
   await nube.entrar('ana', 'clave12345');
