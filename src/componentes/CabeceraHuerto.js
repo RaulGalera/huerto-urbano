@@ -29,6 +29,7 @@ export default function CabeceraHuerto({ onPerfil, children }) {
   const ciudad = datos.ajustes && datos.ajustes.ciudad;
   const tiempo = useTiempo(ciudad);
   const { ancho } = useEscritorio();
+  const estrecha = ancho / tam(10) < 30;
   const dia = hoy();
   const estacion = estacionDe(dia, ciudad ? ciudad.latitud : undefined);
   const momento = momentoDe(new Date().getHours(), estacion);
@@ -68,7 +69,7 @@ export default function CabeceraHuerto({ onPerfil, children }) {
           <Pressable
             onPress={onPerfil}
             hitSlop={10}
-            style={[estilos.fila, est.perfil]}
+            style={[estilos.fila, est.perfil, estrecha && est.perfilEstrecho]}
             accessibilityRole="button"
             accessibilityLabel={esAdmin ? 'ADMIN, ' + t('Mi cuenta') : t('Mi cuenta')}
           >
@@ -95,6 +96,7 @@ const crearEstilos = porTema(() =>
     arriba: { gap: 12, justifyContent: 'space-between', alignItems: 'flex-start' },
     lleno: { flex: 1 },
     perfil: { gap: 6 },
+    perfilEstrecho: { flexDirection: 'column-reverse' },
     tiempo: {
       position: 'absolute',
       top: 12,

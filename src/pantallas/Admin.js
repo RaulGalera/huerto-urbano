@@ -308,7 +308,7 @@ export default function Admin() {
         <View style={[estilos.fila, { gap: 8, marginTop: 12 }]}>
           <TextInput
             accessibilityLabel={t('Nuevo cultivo')}
-            style={[estilos.input, { flex: 1, minHeight: 38 }]}
+            style={[estilos.input, { flex: 1, minWidth: 0, minHeight: 38 }]}
             value={nuevoCultivo}
             onChangeText={setNuevoCultivo}
             placeholder={t('Nuevo cultivo')}
