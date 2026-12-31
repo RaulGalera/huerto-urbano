@@ -31,7 +31,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 beforeEach(() => AsyncStorage.clear());
 
 const zona = zonaDe({});
-const raf = { id: 'a', cultivo: 'Tomate', variedad: 'Raf', cantidad: 30, caducidad: '2028-01-01' };
+const raf = { id: 'a', cultivo: 'Tomate', variedad: 'Raf', cantidad: 30, caducidad: '2099-01-01' };
 const datosCon = (semillas) => ({
   temporadas: [{ id: 't1', nombre: 'Primavera', inicio: '2026-01-01' }],
   parcelas: [{ id: 'p1', nombre: 'Bancal' }],
