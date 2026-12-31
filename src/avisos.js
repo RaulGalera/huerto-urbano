@@ -60,7 +60,11 @@ export function textoAviso(lista) {
       : t('Toca regar') + ': ' + lista.length + ' ' + t('parcelas');
   const cuerpo = lista
     .map(
-      (a) => a.parcela.nombre + ' (' + (a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')) + ')',
+      (a) =>
+        a.parcela.nombre +
+        ' (' +
+        (a.dias === null ? t('nunca regada') : a.dias + ' ' + t(a.dias === 1 ? 'día sin riego' : 'días sin riego')) +
+        ')',
     )
     .join(', ');
   return { titulo, cuerpo };

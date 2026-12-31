@@ -290,6 +290,7 @@ describe('Cosechas', () => {
 describe('Parcelas', () => {
   test('estadoRiego avisa segun los dias sin agua', () => {
     expect(estadoRiego(null).texto).toBe('Sin riegos');
+    expect(estadoRiego({ dias: 0, lluvia: true }).texto).toBe('Ha llovido hoy');
     expect(estadoRiego({ dias: 1, lluvia: true }).texto).toBe('Llovió ayer');
     expect(estadoRiego({ dias: 2, lluvia: true }).texto).toBe('Llovió hace 2 días');
     expect(estadoRiego({ dias: 0 }).texto).toBe('Regada hoy');

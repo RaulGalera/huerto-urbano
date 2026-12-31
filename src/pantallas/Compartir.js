@@ -7,7 +7,7 @@ import { useCuenta } from '../cuenta';
 import { codigoValido, crearCompartir, useHuerto, verCodigo } from '../compartir';
 import { olvidarHuerto, olvidarHuertosSinAcceso } from '../limpiar';
 import { confirmar } from '../confirmar';
-import { t } from '../idioma';
+import { t, tError } from '../idioma';
 import { verFecha } from '../util';
 
 function Boton({ texto, onPress, secundario, icono }) {
@@ -69,7 +69,7 @@ export default function Compartir({ onCerrar }) {
       await olvidarHuertosSinAcceso(usuario.id, mios);
       return nuevo;
     } catch (err) {
-      setAviso(err.message || t('No se ha podido conectar con el servidor'));
+      setAviso(tError(err.message) || t('No se ha podido conectar con el servidor'));
       return null;
     }
   }

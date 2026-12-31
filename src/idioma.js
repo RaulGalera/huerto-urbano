@@ -24,6 +24,13 @@ export function t(texto) {
   return d && d[texto] !== undefined ? d[texto] : texto;
 }
 
+export function tError(texto) {
+  const entero = t(texto);
+  const corte = String(texto || '').indexOf(': ');
+  if (entero !== texto || corte < 0) return entero;
+  return t(texto.slice(0, corte)) + texto.slice(corte);
+}
+
 export function tieneTraduccion(texto) {
   return Object.keys(textos).every((x) => textos[x][texto] !== undefined);
 }

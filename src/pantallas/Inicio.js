@@ -137,7 +137,9 @@ export default function Inicio({ onPerfil, onIr }) {
             <View key={a.parcela.id} style={[estilos.fila, { gap: 10, marginTop: 12, flexWrap: 'wrap' }]}>
               <Text style={[est.tarjetaTexto, { flexGrow: 1, flexShrink: 1, flexBasis: tam(130) }]}>
                 {a.parcela.nombre}:{' '}
-                {a.dias === null ? t('todavía no la has regado') : a.dias + ' ' + t('días sin agua')}
+                {a.dias === null
+                  ? t('todavía no la has regado')
+                  : a.dias + ' ' + t(a.dias === 1 ? 'día sin agua' : 'días sin agua')}
               </Text>
               <Pressable
                 accessibilityRole="button"

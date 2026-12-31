@@ -190,7 +190,10 @@ export default function Resumen({ onPerfil, onIr }) {
             {avisos.map((a) => (
               <View key={a.parcela.id} style={[estilos.fila, est.filaAlerta]}>
                 <Text style={[est.textoFila, est.textoAlerta]}>
-                  {a.parcela.nombre} - {a.dias === null ? t('nunca regada') : a.dias + ' ' + t('días sin riego')}
+                  {a.parcela.nombre} -{' '}
+                  {a.dias === null
+                    ? t('nunca regada')
+                    : a.dias + ' ' + t(a.dias === 1 ? 'día sin riego' : 'días sin riego')}
                 </Text>
                 <Pressable
                   accessibilityRole="button"

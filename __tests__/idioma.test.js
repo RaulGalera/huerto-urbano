@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import { ponerIdioma, t, tieneTraduccion } from '../src/idioma';
+import { MAX_HUERTOS, MAX_MIEMBROS } from '../backend/src/compartir';
+import { ponerIdioma, t, tError, tieneTraduccion } from '../src/idioma';
 import { numero } from '../src/util';
 import { euros } from '../src/calculos';
 import { nombreEnFrase, nombreFicha } from '../src/guia';
@@ -63,4 +64,28 @@ test('los cultivos salen con mayuscula solo al principio y en el idioma elegido'
   ponerIdioma('en');
   expect(nombreFicha('tomate')).toBe('Tomato');
   ponerIdioma('es');
+});
+
+test('los errores que manda el servidor al compartir y con los sensores estan en ingles', () => {
+  const carpeta = path.join(__dirname, '../backend/src');
+  const errores = ['compartir', 'iot', 'rutas-iot', 'tuya']
+    .flatMap((f) => fs.readFileSync(path.join(carpeta, f + '.js'), 'utf8').match(/Fallo\(\d+, .*\)/g) || [])
+    .flatMap((l) => (l.match(/^Fallo\(\d+, '([^']+)'\)/) || []).slice(1))
+    .filter((x) => !['Ruta no encontrada', 'id no es un id válido'].includes(x))
+    .filter((x) => !x.startsWith('modo tiene') && !x.startsWith('El cuerpo'));
+  expect(errores.length).toBeGreaterThan(12);
+  expect(errores.filter((x) => !tieneTraduccion(x))).toEqual([]);
+  expect(tieneTraduccion('Ya estás en el máximo de ' + MAX_HUERTOS + ' huertos compartidos')).toBe(true);
+  expect(tieneTraduccion('Ese huerto ya tiene el máximo de ' + MAX_MIEMBROS + ' personas')).toBe(true);
+});
+
+test('un error con detalle traduce su principio y deja el detalle', () => {
+  ponerIdioma('en');
+  expect(tError('Tuya ha respondido con un error: token invalid')).toBe('Tuya answered with an error: token invalid');
+  expect(tError('El código no existe o ha caducado')).toBe('The code does not exist or has expired');
+  expect(tError(undefined)).toBeUndefined();
+  ponerIdioma('es');
+  expect(tError('Tuya ha respondido con un error: token invalid')).toBe(
+    'Tuya ha respondido con un error: token invalid',
+  );
 });
