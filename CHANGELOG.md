@@ -7,6 +7,8 @@ Todos los cambios importantes de la app. Las fechas van en formato AAAA-MM-DD.
 ### Corregido
 
 - Si al entrar o al crear la cuenta el servidor falla, la app dice qué ha pasado. Antes se quedaba en la misma pantalla sin ningún mensaje.
+- En el móvil, el precio y el botón de añadir un cultivo ya no se salen de la pantalla en Administración.
+- En pantallas estrechas con la letra muy grande, el título del inicio ya no parte las palabras.
 
 ## [1.20.0] - 2026-12-29
 
